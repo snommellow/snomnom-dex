@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - main
+  # Commits pushed by a workflow don't trigger "push", so data refreshes need their own trigger.
+  workflow_run:
+    workflows: ["Regenerate Pokémon Data"]
+    types: [completed]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -17,9 +23,12 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-node@v4
         with:

@@ -1,7 +1,15 @@
 import type { NextConfig } from "next";
 
+// Set only by the GitHub Pages deploy workflow — local `next dev`/`next build` stay unprefixed.
+const basePath = process.env.GITHUB_PAGES === "true" ? "/snomnom-dex" : undefined;
+
 const nextConfig: NextConfig = {
+  // GitHub Pages only serves static files — no server for SSR or on-demand image optimization.
+  output: "export",
+  basePath,
   images: {
+    // Static export can't run the image-optimization server; browsers fetch originals directly.
+    unoptimized: true,
     remotePatterns: [
       {
         // Single wildcard covers all GitHub raw content repos
@@ -28,6 +36,27 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "assets.tcgdex.net",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "s3.pokeos.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "limitlesstcg.nyc3.cdn.digitaloceanspaces.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "static.tcgcollector.com",
+        pathname: "/**",
+      },
+      {
+        // Bulbapedia official-artwork fallback for named trainers with no TCG/Pocket card.
+        protocol: "https",
+        hostname: "archives.bulbagarden.net",
         pathname: "/**",
       },
     ],

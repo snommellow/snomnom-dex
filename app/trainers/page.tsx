@@ -6,8 +6,6 @@ import type { TrainerEntry } from "@/lib/trainerapi";
 import TrainersClient from "@/components/TrainersClient";
 import ComingSoon from "@/components/ComingSoon";
 
-export const dynamic = "force-dynamic";
-
 export default function TrainersPage() {
   const staticPath = path.join(process.cwd(), "lib/trainer-data.json");
   if (!fs.existsSync(staticPath)) {

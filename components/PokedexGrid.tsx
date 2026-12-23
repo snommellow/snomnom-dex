@@ -99,7 +99,9 @@ export default async function PokedexGrid() {
               types: tcgOnly.types,
               artworkUrl: null,
               category: "mega",
+              displayCategory: "mega",
               tcgUrl: null,
+              homeSpriteUrl: null,
             } satisfies AltForm);
           }
           return filtered;

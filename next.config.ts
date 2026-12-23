@@ -1,7 +1,15 @@
 import type { NextConfig } from "next";
 
+// Set only by the GitHub Pages deploy workflow — local `next dev`/`next build` stay unprefixed.
+const basePath = process.env.GITHUB_PAGES === "true" ? "/snomnom-dex" : undefined;
+
 const nextConfig: NextConfig = {
+  // GitHub Pages only serves static files — no server for SSR or on-demand image optimization.
+  output: "export",
+  basePath,
   images: {
+    // Static export can't run the image-optimization server; browsers fetch originals directly.
+    unoptimized: true,
     remotePatterns: [
       {
         // Single wildcard covers all GitHub raw content repos

@@ -71,22 +71,13 @@ const HARDCODED_BG_URLS: Record<number, string> = {
   // outside promoSvPick's scope (only scans "svp"), so this card is structurally unreachable by
   // any automated pass, not just losing a comparison — can't be converted to a blacklist entry.
   22: "https://images.pokemontcg.io/xyp/XY57_hires.png",
-  // #077 Ponyta: Mainland China-exclusive promo full art. Not indexed by pokemontcg.io or
-  // TCGdex (checked both — no data for this card/set), so pinned directly by URL.
-  77: "https://s3.pokeos.com/pokeos-uploads/tcg/chn/574/107.webp?v=2026-04-01T20:23:04.000Z",
   385: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/P-B/P-B_025_EN_SM.webp", // Jirachi
   443: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/P-A/P-A_046_EN_SM.webp", // Gible
-  935: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_022_R_EN_LG.png", // Charcadet
-  390: "https://images.scrydex.com/pokemon/mep-41/medium", // Chimchar
-  728: "https://images.scrydex.com/pokemon/mep-45/medium", // Popplio
-  816: "https://images.scrydex.com/pokemon/mep-54/medium", // Sobble
-  810: "https://images.scrydex.com/pokemon/mep-52/medium", // Grookey
   696: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_070_R_EN_LG.png", // Tyrunt
   // #82 Magneton, #164 Noctowl, #230 Kingdra, #374 Beldum, #658 Greninja, #991 Iron Bundle:
   // pinned full-art picks.
   877: "https://images.pokemontcg.io/svp/206_hires.png", // Morpeko (Full Belly Mode) — Marnie's Morpeko
   1017: "https://images.pokemontcg.io/svp/123_hires.png", // Ogerpon (Teal Mask)
-  778: "https://images.pokemontcg.io/svp/75_hires.png", // Mimikyu
   741: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_024_R_EN.png", // Oricorio (Baile Style)
   82: "https://images.pokemontcg.io/svp/159_hires.png",
   164: "https://images.pokemontcg.io/svp/141_hires.png",
@@ -99,17 +90,14 @@ const HARDCODED_BG_URLS: Record<number, string> = {
   // blacklisting — hardcoding sidesteps that entirely. Snorlax's equivalent hardcode was
   // dropped so it falls through to the automated pick instead.
   150: "https://images.pokemontcg.io/svp/52_hires.png",
-  // #576 Gothitelle, #494 Victini, #642 Thundurus, #641 Tornadus: user-provided full-art SVP
-  // promos (#211/#208/#209/#210), not yet indexed by pokemontcg.io — pinned directly by URL.
+  // #576 Gothitelle, #642 Thundurus, #641 Tornadus: user-provided full-art SVP
+  // promos (#211/#209/#210), not yet indexed by pokemontcg.io — pinned directly by URL.
   576: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/SVP/SVP_211_R_EN.png",
-  494: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/SVP/SVP_208_R_EN_LG.png",
   642: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/SVP/SVP_209_R_EN.png",
   641: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/SVP/SVP_210_R_EN.png",
   // #93 Haunter: user-provided Mega Evolution Powers promo (MEP 027), not indexed by
   // pokemontcg.io or tcgdex — pinned directly by URL, full-bleed per user confirmation.
   93: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_027_R_EN.png",
-  // #653 Fennekin: user-provided Mega Evolution Black Star Promos card (MEP 080).
-  653: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_080_R_EN.png",
   // #652 Chesnaught: user-provided full-art V card.
   652: "https://images.pokemontcg.io/swsh12/15_hires.png",
   // #487 Giratina (Altered Forme): user-confirmed swap — this Pocket TCG card actually depicts
@@ -119,15 +107,38 @@ const HARDCODED_BG_URLS: Record<number, string> = {
   487: "https://assets.tcgdex.net/en/tcgp/A2b/096/high.webp",
   // #970 Glimmora: replaces the plain cropped sv2-126, which was pinned because the "ex" card crops badly.
   970: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3a/B3a_078_EN_SM.webp",
-  // User-picked Pocket full art, replacing busier V, EX and Tag Team cards.
+  // User-picked Pocket full art, chosen from a side-by-side with the previous cards.
   39: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3b/B3b_075_EN_SM.webp", // Jigglypuff
+  77: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4/B4_160_EN_SM.webp", // Ponyta
+  179: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/P-C/P-C_025_EN_SM.webp", // Mareep
+  180: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/P-C/P-C_026_EN_SM.webp", // Flaaffy
+  241: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B2b/B2b_075_EN_SM.webp", // Miltank
+  255: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/SP1/SP1_008_EN_SM.webp", // Torchic
+  261: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4/B4_171_EN_SM.webp", // Poochyena
+  351: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3/B3_178_EN_SM.webp", // Castform
   382: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4/B4_162_EN_SM.webp", // Kyogre
+  387: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/SP1/SP1_010_EN_SM.webp", // Turtwig
+  390: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/SP1/SP1_011_EN_SM.webp", // Chimchar
   395: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B2b/B2b_071_EN_SM.webp", // Empoleon
+  402: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4/B4_158_EN_SM.webp", // Kricketune
+  494: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/P-B/P-B_049_EN_SM.webp", // Victini
+  653: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C2/C2_090_EN_SM.webp", // Fennekin
+  654: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C2/C2_091_EN_SM.webp", // Braixen
   655: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4a/B4a_073_EN_SM.webp", // Delphox
+  687: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3/B3_175_EN_SM.webp", // Malamar
   701: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3a/B3a_080_EN_SM.webp", // Hawlucha
   715: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4/B4_176_EN_SM.webp", // Noivern
+  728: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/SP1/SP1_021_EN_SM.webp", // Popplio
+  743: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C1/C1_135_EN_SM.webp", // Ribombee
+  746: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C2/C2_092_EN_SM.webp", // Wishiwashi
+  778: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C1/C1_143_EN_SM.webp", // Mimikyu
+  810: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/SP1/SP1_022_EN_SM.webp", // Grookey
+  816: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/SP1/SP1_024_EN_SM.webp", // Sobble
+  820: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3b/B3b_077_EN_SM.webp", // Greedent
   855: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C2/C2_094_EN_SM.webp", // Polteageist
+  869: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/P-C/P-C_011_EN_SM.webp", // Alcremie
   887: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C2/C2_097_EN_SM.webp", // Dragapult
+  935: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/P-B/P-B_035_EN_SM.webp", // Charcadet
 };
 
 // Direct fallback (cropped) card URLs for base Pokémon where automated lookup picks wrong card.

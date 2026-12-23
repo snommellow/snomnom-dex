@@ -13619,7 +13619,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/77.png",
     "genus": "Fire Horse Pokémon",
     "bgCandidates": [
-      "https://s3.pokeos.com/pokeos-uploads/tcg/chn/574/107.webp?v=2026-04-01T20:23:04.000Z"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4/B4_160_EN_SM.webp"
     ],
     "altForms": [
       {
@@ -31992,12 +31992,12 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/179.png",
     "genus": "Wool Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/swsh12pt5gg/GG34_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/P-C/P-C_025_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 179,
     "familyOrder": 0,
-    "cardRank": 6,
+    "cardRank": 2,
     "flavorText": "If static electricity builds in its body, its fleece doubles in volume. Touching it will shock you.",
     "heightM": 0.6,
     "weightKg": 7.8,
@@ -32137,12 +32137,12 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/180.png",
     "genus": "Wool Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/swsh12tg/TG03_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/P-C/P-C_026_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 179,
     "familyOrder": 1,
-    "cardRank": 6,
+    "cardRank": 2,
     "flavorText": "As a result of storing too much electricity, it developed patches where even downy wool won't grow.",
     "heightM": 0.8,
     "weightKg": 13.3,
@@ -41853,12 +41853,12 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/241.png",
     "genus": "Milk Cow Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/swsh12pt5gg/GG24_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B2b/B2b_075_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 241,
     "familyOrder": 0,
-    "cardRank": 6,
+    "cardRank": 2,
     "flavorText": "Its milk is packed with nutrition, making it the ultimate beverage for the sick or weary.",
     "heightM": 1.2,
     "weightKg": 75.5,
@@ -43962,12 +43962,12 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/255.png",
     "genus": "Chick Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/xy5/26_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/SP1/SP1_008_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 255,
     "familyOrder": 0,
-    "cardRank": 5,
+    "cardRank": 2,
     "flavorText": "Torchic sticks with its Trainer, following behind with unsteady steps. This Pokémon breathes fire of over 1,800 degrees F, including fireballs that leave the foe scorched black.",
     "heightM": 0.4,
     "weightKg": 2.5,
@@ -44941,12 +44941,12 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/261.png",
     "genus": "Bite Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/swsh12pt5gg/GG33_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4/B4_171_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 261,
     "familyOrder": 0,
-    "cardRank": 6,
+    "cardRank": 2,
     "flavorText": "At first sight, Poochyena takes a bite at anything that moves. This Pokémon chases after prey until the victim becomes exhausted. However, it may turn tail if the prey strikes back.",
     "heightM": 0.5,
     "weightKg": 13.6,
@@ -58368,7 +58368,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/351.png",
     "genus": "Weather Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/swsh11tg/TG11_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3/B3_178_EN_SM.webp"
     ],
     "altForms": [
       {
@@ -58687,7 +58687,7 @@
     ],
     "familyId": 351,
     "familyOrder": 0,
-    "cardRank": 6,
+    "cardRank": 2,
     "flavorText": "Castform’s appearance changes with the weather. This Pokémon gained the ability to use the vast power of nature to protect its tiny body.",
     "heightM": 0.3,
     "weightKg": 0.8,
@@ -64463,12 +64463,12 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/387.png",
     "genus": "Tiny Leaf Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/swsh12pt5gg/GG31_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/SP1/SP1_010_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 387,
     "familyOrder": 0,
-    "cardRank": 6,
+    "cardRank": 2,
     "flavorText": "Made from soil, the shell on its back hardens when it drinks water. It lives along lakes.",
     "heightM": 0.4,
     "weightKg": 10.2,
@@ -64873,7 +64873,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/390.png",
     "genus": "Chimp Pokémon",
     "bgCandidates": [
-      "https://images.scrydex.com/pokemon/mep-41/medium"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/SP1/SP1_011_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 390,
@@ -66547,12 +66547,12 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/402.png",
     "genus": "Cricket Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/swsh12pt5gg/GG02_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4/B4_158_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 401,
     "familyOrder": 1,
-    "cardRank": 6,
+    "cardRank": 2,
     "flavorText": "It crosses its knifelike arms in front of its chest when it cries. It can compose melodies ad lib.",
     "heightM": 1,
     "weightKg": 25.5,
@@ -81090,7 +81090,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/494.png",
     "genus": "Victory Pokémon",
     "bgCandidates": [
-      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/SVP/SVP_208_R_EN_LG.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/P-B/P-B_049_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 494,
@@ -106591,7 +106591,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/653.png",
     "genus": "Fox Pokémon",
     "bgCandidates": [
-      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_080_R_EN.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C2/C2_090_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 653,
@@ -106731,12 +106731,12 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/654.png",
     "genus": "Fox Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/swsh12tg/TG01_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C2/C2_091_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 653,
     "familyOrder": 1,
-    "cardRank": 6,
+    "cardRank": 2,
     "flavorText": "It has a twig stuck in its tail. With friction from its tail fur, it sets the twig on fire and launches into battle.",
     "heightM": 1,
     "weightKg": 14.5,
@@ -111950,7 +111950,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/687.png",
     "genus": "Overturning Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/swsh12tg/TG06_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3/B3_175_EN_SM.webp"
     ],
     "altForms": [
       {
@@ -112007,7 +112007,7 @@
     ],
     "familyId": 686,
     "familyOrder": 1,
-    "cardRank": 6,
+    "cardRank": 2,
     "flavorText": "It wields the most compelling hypnotic powers of any Pokémon, and it forces others to do whatever it wants.",
     "heightM": 1.5,
     "weightKg": 47,
@@ -119757,7 +119757,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/728.png",
     "genus": "Sea Lion Pokémon",
     "bgCandidates": [
-      "https://images.scrydex.com/pokemon/mep-45/medium"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/SP1/SP1_021_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 728,
@@ -122193,12 +122193,12 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/743.png",
     "genus": "Bee Fly Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/sv9/164_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C1/C1_135_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 742,
     "familyOrder": 1,
-    "cardRank": 3,
+    "cardRank": 2,
     "flavorText": "It rolls up pollen into puffs. It makes many different varieties, some used as food and others used in battle.",
     "heightM": 0.2,
     "weightKg": 0.5,
@@ -122900,7 +122900,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/746.png",
     "genus": "Small Fry Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/sm12/240_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C2/C2_092_EN_SM.webp"
     ],
     "altForms": [
       {
@@ -123015,7 +123015,7 @@
     ],
     "familyId": 746,
     "familyOrder": 0,
-    "cardRank": 6,
+    "cardRank": 2,
     "flavorText": "When it’s in trouble, its eyes moisten and begin to shine. The shining light attracts its comrades, and they stand together against their enemies.",
     "heightM": 0.2,
     "weightKg": 0.3,
@@ -127339,7 +127339,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png",
     "genus": "Disguise Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/svp/75_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C1/C1_143_EN_SM.webp"
     ],
     "altForms": [
       {
@@ -132279,7 +132279,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/810.png",
     "genus": "Chimp Pokémon",
     "bgCandidates": [
-      "https://images.scrydex.com/pokemon/mep-52/medium"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/SP1/SP1_022_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 810,
@@ -133197,7 +133197,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png",
     "genus": "Water Lizard Pokémon",
     "bgCandidates": [
-      "https://images.scrydex.com/pokemon/mep-54/medium"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/SP1/SP1_024_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 816,
@@ -133779,12 +133779,12 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/820.png",
     "genus": "Greedy Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/sv10/205_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3b/B3b_077_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 819,
     "familyOrder": 1,
-    "cardRank": 3,
+    "cardRank": 2,
     "flavorText": "It stashes berries in its tail—so many berries that they fall out constantly. But this Pokémon is a bit slow-witted, so it doesn’t notice the loss.",
     "heightM": 0.6,
     "weightKg": 6,
@@ -141367,7 +141367,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/869.png",
     "genus": "Cream Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/swsh9tg/TG08_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/P-C/P-C_011_EN_SM.webp"
     ],
     "altForms": [
       {
@@ -141427,7 +141427,7 @@
     ],
     "familyId": 868,
     "familyOrder": 1,
-    "cardRank": 6,
+    "cardRank": 2,
     "flavorText": "When it trusts a Trainer, it will treat them to berries it’s decorated with cream.",
     "heightM": 0.3,
     "weightKg": 0.5,
@@ -152945,7 +152945,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/935.png",
     "genus": "Fire Child Pokémon",
     "bgCandidates": [
-      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_022_R_EN_LG.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/P-B/P-B_035_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 935,

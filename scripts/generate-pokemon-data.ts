@@ -74,6 +74,9 @@ const HARDCODED_BG_URLS: Record<number, string> = {
   385: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/P-B/P-B_025_EN_SM.webp", // Jirachi
   443: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/P-A/P-A_046_EN_SM.webp", // Gible
   696: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_070_R_EN_LG.png", // Tyrunt
+  // User-picked full-art promos, which pokemontcg.io doesn't have.
+  30: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_101_R_EN.png", // Nidorina
+  893: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_088_R_EN.png", // Zarude
   // #82 Magneton, #164 Noctowl, #230 Kingdra, #374 Beldum, #658 Greninja, #991 Iron Bundle:
   // pinned full-art picks.
   877: "https://images.pokemontcg.io/svp/206_hires.png", // Morpeko (Full Belly Mode) — Marnie's Morpeko
@@ -215,9 +218,8 @@ const HARDCODED_FORM_URLS: Record<string, string> = {
   "Pa'u Style Oricorio": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3/B3_166_EN_SM.webp",
   "Hoopa Unbound": "https://images.pokemontcg.io/swsh12pt5gg/GG53_hires.png",
   "Complete Forme Zygarde": "https://images.pokemontcg.io/sm6/73_hires.png",
-  // Mega Mewtwo X: automated pass returns xy8-160 instead, which may be an X/Y-variant name
-  // mismatch rather than a losing-candidate issue — not yet root-caused enough to convert safely.
-  "Mega Mewtwo X":   "https://images.pokemontcg.io/xy8/63_hires.png",
+  // Mega Mewtwo X: user-picked three-star Pocket card.
+  "Mega Mewtwo X":   "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C1/C1_185_EN_SM.webp",
   // Sunny Forme Castform: sv8-195 is a genuine modern Illustration Rare full art — the only
   // Castform weather forme with one. Picked by hand since it isn't distinguishable from the
   // Rain/Snow-cloud formes by any automated pass (see HARDCODED_FORM_REGULAR_URLS below).

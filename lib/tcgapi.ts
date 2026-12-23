@@ -3,6 +3,7 @@
 
 import { buildChainSets } from "./chains";
 import { recordLookupFailure } from "./lookupFailures";
+import { fetchBackupCards } from "./tcgdexCards";
 
 const PTCGIO_BASE = "https://api.pokemontcg.io/v2";
 
@@ -342,9 +343,23 @@ async function fetchAllPages(q: string, noCache = false): Promise<PtcgCard[]> {
   }
   // Every non-name query is a bulk index known to match cards, so an empty one is a failure too.
   if (totalCount === null || results.length < totalCount || (!results.length && !q.startsWith("name:"))) {
+    // Still a failure even if the backup answers: that way a backup card can only improve on the
+    // saved one, never replace an equal or better one.
     recordLookupFailure(`tcg:${q}`);
+    results.push(...await backupResults(q, results));
   }
   return results;
+}
+
+// TCGdex's illustration rares that match the query and aren't in `found` already.
+async function backupResults(q: string, found: PtcgCard[]): Promise<PtcgCard[]> {
+  if (q.includes(" subtypes:Tera")) return [];
+  const rarity = q.match(/^rarity:"([^"]+)"/)?.[1];
+  const name = q.match(/^name:"([^"]+)"/)?.[1];
+  const rarities = [...IR_RARITIES].filter((r) => name || r === rarity);
+  const cards = (await Promise.all(rarities.map(fetchBackupCards))).flat();
+  const ids = new Set(found.map((c) => c.id));
+  return cards.filter((c) => !ids.has(c.id) && (!name || nameMatches(c.name, name)));
 }
 
 // Build a name→cards index from a bulk rarity fetch.

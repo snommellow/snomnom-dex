@@ -1,6 +1,7 @@
 // Rules for merging a fresh data refresh with the previous one, so a failed lookup can never drop
 // a Pokémon or swap a good card for nothing (or a worse one). Pure functions, no network.
 import type { AltForm, PokemonSummary } from "./pokeapi";
+import { ptcgIdFromTcgdexUrl } from "./tcgdexCards";
 import type { TrainerEntry } from "./trainerapi";
 
 export interface CardPick {
@@ -16,7 +17,7 @@ export interface CardPick {
 export function cardIdFromUrl(url: string): string | null {
   const ptcg = url.match(/images\.pokemontcg\.io\/([^/]+)\/([^/_.]+)/);
   if (ptcg) return `${ptcg[1]}-${ptcg[2]}`;
-  return url.match(/images\.scrydex\.com\/pokemon\/([^/]+)/)?.[1] ?? null;
+  return url.match(/images\.scrydex\.com\/pokemon\/([^/]+)/)?.[1] ?? ptcgIdFromTcgdexUrl(url);
 }
 
 // lookupsFailed: some lookup that feeds this pick gave up, so `next` may only be second best.

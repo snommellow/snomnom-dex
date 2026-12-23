@@ -13,6 +13,9 @@ on:
       - 'lib/chains.ts'
       - 'scripts/**'
       - '.github/workflows/generate-pokemon-data.yml'
+  # Weekly, so new Pocket sets and cards appear without a code change.
+  schedule:
+    - cron: '17 9 * * 1'
   workflow_dispatch:
 
 jobs:

@@ -14456,7 +14456,7 @@
         "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10071.png",
         "category": "mega",
         "displayCategory": "mega",
-        "tcgUrl": "https://images.pokemontcg.io/xy12/27_hires.png",
+        "tcgUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B2b/B2b_083_EN_SM.webp",
         "heightM": 2,
         "weightKg": 120,
         "abilities": [
@@ -14493,7 +14493,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 1
       },
       {
         "slug": "slowbro-galar",
@@ -15227,7 +15227,7 @@
     ],
     "familyId": 83,
     "familyOrder": 0,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "The sprig of green onions it holds is its weapon. It is used much like a metal sword.",
     "heightM": 0.8,
     "weightKg": 15,
@@ -27082,7 +27082,7 @@
     "altForms": [],
     "familyId": 147,
     "familyOrder": 0,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "Long considered a mythical Pokémon until recently when a small colony was found living underwater.",
     "heightM": 1.8,
     "weightKg": 3.3,
@@ -28562,7 +28562,7 @@
     "altForms": [],
     "familyId": 155,
     "familyOrder": 1,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "Be careful if it turns its back during battle. It means that it will attack with the fire on its back.",
     "heightM": 0.9,
     "weightKg": 19,
@@ -34551,7 +34551,7 @@
     "altForms": [],
     "familyId": 194,
     "familyOrder": 1,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "This carefree Pokémon has an easy-going nature. While swimming, it always bumps into boat hulls.",
     "heightM": 1.4,
     "weightKg": 75,
@@ -37410,7 +37410,7 @@
         "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10046.png",
         "category": "mega",
         "displayCategory": "mega",
-        "tcgUrl": "https://images.pokemontcg.io/xy9/120_hires.png",
+        "tcgUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B2b/B2b_080_EN_SM.webp",
         "heightM": 2,
         "weightKg": 125,
         "abilities": [
@@ -37447,7 +37447,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 1
       }
     ],
     "familyId": 123,
@@ -39849,7 +39849,7 @@
         "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10284.png",
         "category": "mega",
         "displayCategory": "mega",
-        "tcgUrl": "https://images.scrydex.com/pokemon/me3-106/large",
+        "tcgUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C1/C1_179_EN_SM.webp",
         "heightM": 1.7,
         "weightKg": 40.4,
         "abilities": [
@@ -39886,7 +39886,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 1
       }
     ],
     "familyId": 227,
@@ -42730,7 +42730,7 @@
     "altForms": [],
     "familyId": 246,
     "familyOrder": 1,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "Its shell is as hard as sheet rock, and it is also very strong. Its Thrashing can topple a mountain.",
     "heightM": 1.2,
     "weightKg": 152,
@@ -42888,7 +42888,7 @@
         "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10049.png",
         "category": "mega",
         "displayCategory": "mega",
-        "tcgUrl": "https://images.pokemontcg.io/xy7/92_hires.png",
+        "tcgUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C1/C1_178_EN_SM.webp",
         "heightM": 2.5,
         "weightKg": 255,
         "abilities": [
@@ -42925,7 +42925,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 1
       }
     ],
     "familyId": 246,
@@ -43480,7 +43480,7 @@
     "altForms": [],
     "familyId": 252,
     "familyOrder": 0,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "Treecko has small hooks on the bottom of its feet that enable it to scale vertical walls. This Pokémon attacks by slamming foes with its thick tail.",
     "heightM": 0.5,
     "weightKg": 5,
@@ -43625,7 +43625,7 @@
     "altForms": [],
     "familyId": 252,
     "familyOrder": 1,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "The leaves growing out of Grovyle’s body are convenient for camouflaging it from enemies in the forest. This Pokémon is a master at climbing trees in jungles.",
     "heightM": 0.9,
     "weightKg": 21.6,
@@ -43780,7 +43780,7 @@
         "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10065.png",
         "category": "mega",
         "displayCategory": "mega",
-        "tcgUrl": "https://images.pokemontcg.io/xy7/85_hires.png",
+        "tcgUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3/B3_194_EN_SM.webp",
         "heightM": 1.9,
         "weightKg": 55.2,
         "abilities": [
@@ -43817,7 +43817,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 1
       }
     ],
     "familyId": 252,
@@ -44459,7 +44459,7 @@
     "altForms": [],
     "familyId": 258,
     "familyOrder": 0,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "The fin on Mudkip’s head acts as highly sensitive radar. Using this fin to sense movements of water and air, this Pokémon can determine what is taking place around it without using its eyes.",
     "heightM": 0.4,
     "weightKg": 7.6,
@@ -45810,7 +45810,7 @@
     "altForms": [],
     "familyId": 265,
     "familyOrder": 0,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "Using the spikes on its rear end, Wurmple peels the bark off trees and feeds on the sap that oozes out. This Pokémon’s feet are tipped with suction pads that allow it to cling to glass without slipping.",
     "heightM": 0.3,
     "weightKg": 3.6,
@@ -48610,7 +48610,7 @@
     "altForms": [],
     "familyId": 285,
     "familyOrder": 0,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "Shroomish live in damp soil in the dark depths of forests. They are often found keeping still under fallen leaves. This Pokémon feeds on compost that is made up of fallen, rotted leaves.",
     "heightM": 0.4,
     "weightKg": 4.5,
@@ -51029,7 +51029,7 @@
         "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10066.png",
         "category": "mega",
         "displayCategory": "mega",
-        "tcgUrl": "https://images.pokemontcg.io/sm11/226_hires.png",
+        "tcgUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3b/B3b_088_EN_SM.webp",
         "heightM": 0.5,
         "weightKg": 161,
         "abilities": [
@@ -51066,7 +51066,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 1
       }
     ],
     "familyId": 302,
@@ -52427,7 +52427,7 @@
         "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10055.png",
         "category": "mega",
         "displayCategory": "mega",
-        "tcgUrl": "https://images.pokemontcg.io/me1/158_hires.png",
+        "tcgUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B2b/B2b_084_EN_SM.webp",
         "heightM": 1.8,
         "weightKg": 44,
         "abilities": [
@@ -52464,7 +52464,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 1
       }
     ],
     "familyId": 309,
@@ -54398,7 +54398,7 @@
         "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10087.png",
         "category": "mega",
         "displayCategory": "mega",
-        "tcgUrl": "https://images.pokemontcg.io/me1/156_hires.png",
+        "tcgUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3/B3_195_EN_SM.webp",
         "heightM": 2.5,
         "weightKg": 320.5,
         "abilities": [
@@ -54435,7 +54435,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 1
       }
     ],
     "familyId": 322,
@@ -56319,7 +56319,7 @@
     "altForms": [],
     "familyId": 336,
     "familyOrder": 0,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "Seviper shares a generations-long feud with Zangoose. The scars on its body are evidence of vicious battles. This Pokémon attacks using its sword- edged tail.",
     "heightM": 2.7,
     "weightKg": 52.5,
@@ -57137,7 +57137,7 @@
     "altForms": [],
     "familyId": 341,
     "familyOrder": 1,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "Crawdaunt has an extremely violent nature that compels it to challenge other living things to battle. Other life-forms refuse to live in ponds inhabited by this Pokémon, making them desolate places.",
     "heightM": 1.1,
     "weightKg": 32.8,
@@ -57858,7 +57858,7 @@
     "altForms": [],
     "familyId": 347,
     "familyOrder": 0,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "Anorith was regenerated from a prehistoric fossil. This primitive Pokémon once lived in warm seas. It grips its prey firmly between its two large claws.",
     "heightM": 0.7,
     "weightKg": 12.5,
@@ -60068,7 +60068,7 @@
     "altForms": [],
     "familyId": 202,
     "familyOrder": 0,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "Wynaut can always be seen with a big, happy smile on its face. Look at its tail to determine if it is angry. When angered, this Pokémon will be slapping the ground with its tail.",
     "heightM": 0.6,
     "weightKg": 14,
@@ -62399,7 +62399,7 @@
         "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10076.png",
         "category": "mega",
         "displayCategory": "mega",
-        "tcgUrl": "https://images.pokemontcg.io/xyp/XY35_hires.png",
+        "tcgUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4/B4_200_EN_SM.webp",
         "heightM": 2.5,
         "weightKg": 942.9,
         "abilities": [
@@ -62436,7 +62436,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 1
       }
     ],
     "familyId": 374,
@@ -71718,7 +71718,7 @@
     "altForms": [],
     "familyId": 185,
     "familyOrder": 0,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "It looks as if it is always crying. It is actually adjusting its body’s fluid levels by eliminating excess.",
     "heightM": 0.5,
     "weightKg": 15,
@@ -72009,7 +72009,7 @@
     "altForms": [],
     "familyId": 113,
     "familyOrder": 0,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "It loves round white things. It carries an egg-shaped rock in imitation of Chansey.",
     "heightM": 0.6,
     "weightKg": 24.4,
@@ -77388,7 +77388,7 @@
         "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10068.png",
         "category": "mega",
         "displayCategory": "mega",
-        "tcgUrl": "https://images.pokemontcg.io/xy6/100_hires.png",
+        "tcgUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4/B4_198_EN_SM.webp",
         "heightM": 1.6,
         "weightKg": 56.4,
         "abilities": [
@@ -77425,7 +77425,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 1
       }
     ],
     "familyId": 280,
@@ -86478,7 +86478,7 @@
         "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10069.png",
         "category": "mega",
         "displayCategory": "mega",
-        "tcgUrl": "https://images.scrydex.com/pokemon/me2pt5-253/large",
+        "tcgUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3/B3_202_EN_SM.webp",
         "heightM": 1.5,
         "weightKg": 32,
         "abilities": [
@@ -86515,7 +86515,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 1
       }
     ],
     "familyId": 531,
@@ -106891,7 +106891,7 @@
         "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10293.png",
         "category": "mega",
         "displayCategory": "mega",
-        "tcgUrl": "https://images.scrydex.com/pokemon/me5-8/large",
+        "tcgUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C2/C2_109_EN_SM.webp",
         "heightM": 1.5,
         "weightKg": 39,
         "abilities": [
@@ -106928,7 +106928,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 1
       }
     ],
     "familyId": 653,
@@ -123139,7 +123139,7 @@
     "altForms": [],
     "familyId": 747,
     "familyOrder": 0,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "It plunges the poison spike on its head into its prey. When the prey has weakened, Mareanie deals the finishing blow with its 10 tentacles.",
     "heightM": 0.4,
     "weightKg": 8,
@@ -129136,7 +129136,7 @@
     "altForms": [],
     "familyId": 789,
     "familyOrder": 1,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "Motionless as if dead, its body is faintly warm to the touch. In the distant past, it was called the cocoon of the stars.",
     "heightM": 0.1,
     "weightKg": 999.9,
@@ -136291,7 +136291,7 @@
     "altForms": [],
     "familyId": 837,
     "familyOrder": 1,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "It forms coal inside its body. Coal dropped by this Pokémon once helped fuel the lives of people in the Galar region.",
     "heightM": 1.1,
     "weightKg": 78,
@@ -145087,7 +145087,7 @@
     "altForms": [],
     "familyId": 891,
     "familyOrder": 0,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "Kubfu trains hard to perfect its moves. The moves it masters will determine which form it takes when it evolves.",
     "heightM": 0.6,
     "weightKg": 12,
@@ -154646,7 +154646,7 @@
     "altForms": [],
     "familyId": 946,
     "familyOrder": 1,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "It will open the branches of its head to envelop its prey. Once it absorbs all the life energy it needs, it expels the prey and discards it.",
     "heightM": 1.2,
     "weightKg": 6,
@@ -155804,7 +155804,7 @@
     "altForms": [],
     "familyId": 955,
     "familyOrder": 0,
-    "cardRank": 8,
+    "cardRank": 1,
     "flavorText": "Flittle’s toes levitate about half an inch above the ground because of the psychic power emitted from the frills on the Pokémon’s belly.",
     "heightM": 0.2,
     "weightKg": 1.5,

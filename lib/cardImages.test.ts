@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { smallCardUrl } from "./cardImages";
-import { pocketDbImageUrl, pocketDbPokemonCards, pocketDbTrainerCards, type PocketDbCard } from "./pocketdb";
+import { isPocketCard } from "./pocketapi";
+import { pocketDbFormCards, pocketDbImageUrl, pocketDbPokemonCards, pocketDbTrainerCards, type PocketDbCard } from "./pocketdb";
 
 const sets = { sv8: { path: "sv/sv08", digits: 3, missing: ["9"] }, me2pt5: { path: "me/me02.5", digits: 3 }, xyp: { path: "xy/xyp", digits: 3 } };
 
@@ -33,12 +34,29 @@ test("Pocket art matches name, rarity and type, newest first", () => {
   assert.deepEqual(pocketDbPokemonCards(cards, "farfetchd", ["normal", "flying"]).map((c) => c.number), [5, 359]);
 });
 
+test("a form uses its best Pocket card, and a special illustration beats a newer reprint", () => {
+  const cards = [
+    card("B3", 180, "Mega Sceptile ex", { rarity: "SR" }), card("B3", 194, "Mega Sceptile ex", { rarity: "SAR" }),
+    card("B3", 24, "Mega Sceptile ex", { rarity: "RR" }), card("B4b", 410, "Mega Sceptile ex", { rarity: "SR" }),
+    card("B3", 1, "Sceptile", { rarity: "AR" }),
+  ];
+  assert.deepEqual(pocketDbFormCards(cards, "Mega Sceptile").map((c) => c.number), [194, 410, 180]);
+});
+
 test("trainer art uses full-art Supporters, even before their type is listed", () => {
   const cards = [
     card("B4", 191, "Calem", { type: "supporter", rarity: "SR" }), card("B4", 151, "Calem", { type: "supporter", rarity: "U" }),
     card("C2", 106, "Calem", { type: undefined, rarity: "SR" }), card("C2", 9, "Calem", { type: "item", rarity: "SR" }),
   ];
   assert.deepEqual(pocketDbTrainerCards(cards, ["Calem"]).map((c) => c.number), [106, 191]);
+});
+
+test("any Pocket set counts, including ones that don't exist yet", () => {
+  const image = (set: string, series = "tcgp") => `https://assets.tcgdex.net/en/${series}/${set}/001`;
+  for (const set of ["A1", "B3a", "C2", "D1", "SP1"]) assert.equal(isPocketCard({ id: `${set}-001`, image: image(set) }), true, set);
+  assert.equal(isPocketCard({ id: "sv08-204", image: image("sv08", "sv") }), false);
+  assert.equal(isPocketCard({ id: "P-A-001", image: image("P-A") }), false);
+  assert.equal(isPocketCard({ id: "C1-001" }), false);
 });
 
 test("Pocket promo sets use their short name in picture links", () => {

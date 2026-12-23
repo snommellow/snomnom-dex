@@ -1,6 +1,6 @@
 // Pokémon TCG Pocket cards from a community database, for sets TCGdex hasn't added yet.
 // https://github.com/flibustier/pokemon-tcg-pocket-database (MIT). Images come from Limitless.
-// Only used where nothing better was found, so it never competes with the other sources.
+// Used where TCGdex has no Pocket card. Set names aren't listed anywhere, so new sets just work.
 import { recordLookupFailure } from "./lookupFailures";
 import { POKEAPI_TO_TCG_TYPE } from "./pocketapi";
 import { formatName } from "./pokemonNames";
@@ -35,6 +35,18 @@ export function pocketDbPokemonCards(cards: PocketDbCard[], slug: string, gameTy
   return cards
     .filter((c) => c.type === "pokemon" && c.rarity === "AR" && normalize(c.name) === name && energies.has(c.element ?? ""))
     .reverse();
+}
+
+// Best first: three-star, two-star special illustration, two-star full art, one-star.
+const FORM_RARITIES = ["IM", "SAR", "SR", "AR"];
+
+// Full-art cards of a named form, e.g. "Mega Sceptile" → "Mega Sceptile ex". Best rarity, then newest.
+export function pocketDbFormCards(cards: PocketDbCard[], displayName: string): PocketDbCard[] {
+  const name = normalize(displayName);
+  return cards
+    .filter((c) => (c.type ?? "pokemon") === "pokemon" && FORM_RARITIES.includes(c.rarity) && [name, `${name} ex`].includes(normalize(c.name)))
+    .reverse()
+    .sort((a, b) => FORM_RARITIES.indexOf(a.rarity) - FORM_RARITIES.indexOf(b.rarity));
 }
 
 // Full-art ("SR") Supporter cards, newest first.
@@ -89,10 +101,18 @@ export async function firstAvailableImage(cards: PocketDbCard[]): Promise<{ url:
   return { url: null, complete };
 }
 
-export async function fetchPocketDbImage(slug: string, gameTypes: string[]): Promise<string | null> {
+async function fetchImage(name: string, find: (cards: PocketDbCard[]) => PocketDbCard[]): Promise<string | null> {
   const cards = await loadPocketDb();
   if (!cards) return null;
-  const { url, complete } = await firstAvailableImage(pocketDbPokemonCards(cards, slug, gameTypes));
-  if (!complete) recordLookupFailure(`pocket:${slug}`);
+  const { url, complete } = await firstAvailableImage(find(cards));
+  if (!complete) recordLookupFailure(`pocket:${name}`);
   return url;
+}
+
+export function fetchPocketDbImage(slug: string, gameTypes: string[]): Promise<string | null> {
+  return fetchImage(slug, (cards) => pocketDbPokemonCards(cards, slug, gameTypes));
+}
+
+export function fetchPocketDbFormImage(displayName: string): Promise<string | null> {
+  return fetchImage(displayName, (cards) => pocketDbFormCards(cards, displayName));
 }

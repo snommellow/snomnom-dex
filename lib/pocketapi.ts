@@ -23,9 +23,10 @@ function withRateLimit<T>(fn: () => Promise<T>): Promise<T> {
   });
 }
 
-// Pocket set IDs start with A or B followed by a digit
-function isPocketSet(setId: string): boolean {
-  return /^[AB]\d/i.test(setId);
+// TCGdex files every Pocket picture under its "tcgp" series, so new sets count whatever they're
+// called. Promo sets ("P-A", "P-B"…) are left out.
+export function isPocketCard(card: { id: string; image?: string }): boolean {
+  return !!card.image?.includes("/tcgp/") && !card.id.startsWith("P-");
 }
 function setIdFromCardId(id: string): string { return id.split("-")[0] ?? ""; }
 // Newer set = alphabetically greater (A1 < A1a < A2 < A2b < B1 < B2 < B2a)
@@ -159,7 +160,7 @@ export async function fetchPocketImages(
       };
       const prefiltered = STAR_RARITIES.flatMap((rarity, i) =>
         results[i]
-          .filter((c) => c.image && nameMatches(c.name) && !isExcluded(c.name) && isPocketSet(setIdFromCardId(c.id)))
+          .filter((c) => c.image && nameMatches(c.name) && !isExcluded(c.name) && isPocketCard(c))
           .map((c) => ({ ...c, rarity }))
       );
 
@@ -216,7 +217,7 @@ export async function fetchPocketAltForm(
   );
   const exactCards = STAR_RARITIES.flatMap((rarity, i) =>
     exactResults[i]
-      .filter((c) => c.image && matchesName(c.name) && isPocketSet(setIdFromCardId(c.id)))
+      .filter((c) => c.image && matchesName(c.name) && isPocketCard(c))
       .map((c) => ({ ...c, rarity }))
   );
   if (exactCards.length) {

@@ -7,6 +7,7 @@
 // trainers, not a catalog of every card that happens to exist.
 
 import { trainerSprite } from "./trainerSprites";
+import { isPocketCard } from "./pocketapi";
 import { firstAvailableImage, loadPocketDb, pocketDbTrainerCards } from "./pocketdb";
 
 const PTCGIO_BASE = "https://api.pokemontcg.io/v2";
@@ -1249,10 +1250,6 @@ interface TcgdexCard {
 
 const POCKET_STAR_SCORE: Record<string, number> = { "Three Star": 0, "Two Star": 1, "One Star": 2 };
 
-function isPocketSetId(setId: string): boolean {
-  return /^[AB]\d/i.test(setId);
-}
-
 // Throws once retries run out, so callers can tell "lookup failed" from "no such card".
 async function fetchTcgdexJson<T>(url: string): Promise<T> {
   return withTcgdexRateLimit(async () => {
@@ -1271,7 +1268,7 @@ async function fetchPocketTrainerImage(searchNames: string[]): Promise<{ url: st
   for (const name of searchNames) {
     const list = await fetchTcgdexJson<TcgdexCard[]>(`${TCGDEX_BASE}/cards?name=${encodeURIComponent(name)}`);
     const candidates = list.filter(
-      (c) => c.name.toLowerCase() === name.toLowerCase() && isPocketSetId(c.id.split("-")[0] ?? "")
+      (c) => c.name.toLowerCase() === name.toLowerCase() && isPocketCard(c)
     );
     if (!candidates.length) continue;
     const details = await Promise.all(candidates.map((c) => fetchTcgdexJson<TcgdexCard>(`${TCGDEX_BASE}/cards/${c.id}`)));

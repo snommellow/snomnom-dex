@@ -16,7 +16,7 @@ import {
 } from "../lib/tcgapi";
 import { buildChainSets } from "../lib/chains";
 import { fetchPocketImages, fetchPocketAltForm, fetchPocketFallback } from "../lib/pocketapi";
-import { fetchPocketDbImage } from "../lib/pocketdb";
+import { fetchPocketDbFormImage, fetchPocketDbImage } from "../lib/pocketdb";
 import { lookupFailures } from "../lib/lookupFailures";
 import {
   baseCard, cardIdFromUrl, formCard, restoreBaseCard, restoreDetails, restoreFormCard,
@@ -312,8 +312,6 @@ const HARDCODED_FORM_REGULAR_URLS: Record<string, string> = {
 // card so the client can compare a base entity's card against its alt forms' cards — needed for
 // the alt-forms filter's "show the better card even if its category is hidden" rule.
 const TIER_ORDER = ["ir", "pocket", "hardcoded", "trainerIr", "trainerVgx", "ancientTrait", "vgx", "teraIr"] as const;
-// Pocket art from lib/pocketdb.ts, tried only after every tier above came up empty.
-const POCKET_DB_RANK = TIER_ORDER.length;
 function pickTcgUrl(tiers: {
   ir: string | null;
   pocket: string | null;
@@ -546,6 +544,12 @@ async function main() {
     }
   });
 
+  // Newer Pocket sets that TCGdex doesn't have yet rank the same as the ones it does.
+  await mapWithConcurrency(raw.filter((p) => !irMap.has(p.id) && !pocketMap.has(p.id)), 10, async (p) => {
+    const url = await fetchPocketDbImage(p.name, p.types.map((t) => t.type.name));
+    if (url) pocketMap.set(p.id, url);
+  });
+
   const noCardPokemon = raw.filter((p) => {
     const pocketUrl = pocketMap.get(p.id);
     return !irMap.has(p.id) && !pocketUrl &&
@@ -607,7 +611,8 @@ async function main() {
             const vgxResult = vgxFromIndex ?? vgxFromFormCard;
             const vgxUrl = vgxResult && !vgxResult.isOldStyle ? vgxResult.tcgUrl : null;
             const vgxCropUrl = vgxResult?.isOldStyle ? vgxResult.tcgUrl : null;
-            const pocketUrl = pocket.url || null;
+            // Newer Pocket sets that TCGdex doesn't have yet rank the same as the ones it does.
+            const pocketUrl = pocket.url || (irUrl ? null : await fetchPocketDbFormImage(form.displayName));
 
             // Same pickTcgUrl priority order used for base Pokémon — regional promo (a curated,
             // manual lookup, no base-Pokémon equivalent) folds into the "hardcoded" tier slot
@@ -675,15 +680,6 @@ async function main() {
     const regularUrl = HARDCODED_REGULAR_CARD_URLS[p.id];
     if (regularUrl) { p.regularCardUrl = regularUrl; p.bgCandidates = []; }
   }
-
-  // Newer Pocket sets that TCGdex doesn't have yet: full art beats a cropped card, but nothing else.
-  await mapWithConcurrency(pokemon.filter((p) => !p.bgCandidates.length && !HARDCODED_REGULAR_CARD_URLS[p.id]), 10, async (p) => {
-    const url = await fetchPocketDbImage(p.name, p.types);
-    if (!url) return;
-    p.bgCandidates = [url];
-    p.regularCardUrl = undefined;
-    p.cardRank = POCKET_DB_RANK;
-  });
 
   // User-requested swap: Crowned Sword/Shield become the primary entity shown in the main grid,
   // with Hero of Many Battles demoted to an alt form — the reverse of PokéAPI's default variety

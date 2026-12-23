@@ -6,7 +6,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://images.pokemontcg.io/sv9/179_hires.png",
+    "imageUrl": "https://images.pokemontcg.io/sm9/172_hires.png",
     "isFullArt": true
   },
   {
@@ -26,8 +26,8 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://images.pokemontcg.io/me1/185_hires.png",
-    "isFullArt": true
+    "imageUrl": "https://images.pokemontcg.io/gym1/17_hires.png",
+    "isFullArt": false
   },
   {
     "name": "Erika",
@@ -217,7 +217,7 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://images.pokemontcg.io/sv8pt5/173_hires.png",
+    "imageUrl": "https://images.pokemontcg.io/sv6pt5/88_hires.png",
     "isFullArt": true
   },
   {
@@ -367,7 +367,7 @@
     "roles": [
       "Protagonist"
     ],
-    "imageUrl": "https://images.pokemontcg.io/sv10/236_hires.png",
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/c/c0/HeartGold_SoulSilver_Ethan.png",
     "isFullArt": true
   },
   {
@@ -417,7 +417,7 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://images.pokemontcg.io/sv10/237_hires.png",
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/e/ec/HeartGold_SoulSilver_Ariana.png",
     "isFullArt": true
   },
   {
@@ -427,7 +427,7 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://images.pokemontcg.io/sv10/227_hires.png",
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/a/a9/HeartGold_SoulSilver_Proton.png",
     "isFullArt": true
   },
   {
@@ -437,7 +437,7 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://images.pokemontcg.io/sv10/226_hires.png",
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/4/45/HeartGold_SoulSilver_Petrel.png",
     "isFullArt": true
   },
   {
@@ -447,7 +447,7 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://images.pokemontcg.io/sv10/223_hires.png",
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/2d/HeartGold_SoulSilver_Archer.png",
     "isFullArt": true
   },
   {
@@ -537,8 +537,8 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://images.pokemontcg.io/xy6/96_hires.png",
-    "isFullArt": false
+    "imageUrl": "https://images.pokemontcg.io/xy6/108_hires.png",
+    "isFullArt": true
   },
   {
     "name": "Tate",
@@ -547,7 +547,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://images.scrydex.com/pokemon/me6-130/large",
+    "imageUrl": "https://images.pokemontcg.io/sm7/166_hires.png",
     "isFullArt": true
   },
   {
@@ -730,7 +730,7 @@
     "roles": [
       "Rival"
     ],
-    "imageUrl": "https://images.pokemontcg.io/me1/186_hires.png",
+    "imageUrl": "https://images.pokemontcg.io/xy6/107_hires.png",
     "isFullArt": true
   },
   {
@@ -740,7 +740,7 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://images.pokemontcg.io/ex14/73_hires.png",
+    "imageUrl": "https://images.pokemontcg.io/ex6/88_hires.png",
     "isFullArt": false
   },
   {
@@ -780,7 +780,7 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://images.scrydex.com/pokemon/me6-140/large",
+    "imageUrl": "https://images.pokemontcg.io/sm75/70_hires.png",
     "isFullArt": true
   },
   {
@@ -800,7 +800,7 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://images.pokemontcg.io/pl2/89_hires.png",
+    "imageUrl": "https://images.pokemontcg.io/dp2/109_hires.png",
     "isFullArt": false
   },
   {
@@ -1040,7 +1040,7 @@
     "roles": [
       "Protagonist"
     ],
-    "imageUrl": "https://images.pokemontcg.io/me2/129_hires.png",
+    "imageUrl": "https://assets.tcgdex.net/en/tcgp/A2/194/high.webp",
     "isFullArt": true
   },
   {
@@ -1510,7 +1510,7 @@
     "roles": [
       "Elite Four"
     ],
-    "imageUrl": "https://images.pokemontcg.io/me2/120_hires.png",
+    "imageUrl": "https://images.pokemontcg.io/sm11/234_hires.png",
     "isFullArt": true
   },
   {
@@ -1540,7 +1540,7 @@
     "roles": [
       "Champion"
     ],
-    "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-292/large",
+    "imageUrl": "https://images.pokemontcg.io/bw10/101_hires.png",
     "isFullArt": true
   },
   {
@@ -1570,7 +1570,7 @@
     "roles": [
       "Protagonist"
     ],
-    "imageUrl": "https://images.pokemontcg.io/rsv10pt5/171_hires.png",
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/6/6f/Black_White_Hilda.png",
     "isFullArt": true
   },
   {
@@ -1590,7 +1590,7 @@
     "roles": [
       "Rival"
     ],
-    "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-258/large",
+    "imageUrl": "https://images.pokemontcg.io/bw7/148_hires.png",
     "isFullArt": true
   },
   {
@@ -1650,8 +1650,8 @@
     "roles": [
       "Professor"
     ],
-    "imageUrl": "https://images.pokemontcg.io/bw1/101_hires.png",
-    "isFullArt": false
+    "imageUrl": "https://images.pokemontcg.io/bw9/116_hires.png",
+    "isFullArt": true
   },
   {
     "name": "Ghetsis",
@@ -1660,8 +1660,8 @@
     "roles": [
       "Team Leader"
     ],
-    "imageUrl": "https://images.pokemontcg.io/bw9/101_hires.png",
-    "isFullArt": false
+    "imageUrl": "https://images.pokemontcg.io/bw9/115_hires.png",
+    "isFullArt": true
   },
   {
     "name": "N",
@@ -1670,7 +1670,7 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://images.pokemontcg.io/zsv10pt5/170_hires.png",
+    "imageUrl": "https://images.pokemontcg.io/bw3/101_hires.png",
     "isFullArt": true
   },
   {
@@ -1690,7 +1690,7 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-254/large",
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/8/88/Black_2_White_2_Anthea_and_Concordia.png",
     "isFullArt": true
   },
   {
@@ -1700,7 +1700,7 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-254/large",
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/8/88/Black_2_White_2_Anthea_and_Concordia.png",
     "isFullArt": true
   },
   {
@@ -1760,8 +1760,8 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://images.pokemontcg.io/rsv10pt5/163_hires.png",
-    "isFullArt": true
+    "imageUrl": null,
+    "isFullArt": false
   },
   {
     "name": "Cedric Juniper",
@@ -1780,8 +1780,8 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://images.pokemontcg.io/zsv10pt5/162_hires.png",
-    "isFullArt": true
+    "imageUrl": null,
+    "isFullArt": false
   },
   {
     "name": "Viola",
@@ -1810,7 +1810,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://images.pokemontcg.io/swsh5/160_hires.png",
+    "imageUrl": "https://images.pokemontcg.io/xy3/111_hires.png",
     "isFullArt": true
   },
   {
@@ -1952,7 +1952,7 @@
     "roles": [
       "Rival"
     ],
-    "imageUrl": "https://images.pokemontcg.io/xy0/39_hires.png",
+    "imageUrl": "https://images.pokemontcg.io/xy4/107_hires.png",
     "isFullArt": false
   },
   {
@@ -1972,8 +1972,8 @@
     "roles": [
       "Professor"
     ],
-    "imageUrl": "https://images.pokemontcg.io/xy1/122_hires.png",
-    "isFullArt": false
+    "imageUrl": "https://images.pokemontcg.io/xy11/114_hires.png",
+    "isFullArt": true
   },
   {
     "name": "Lysandre",
@@ -2172,7 +2172,7 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-214/large",
+    "imageUrl": null,
     "isFullArt": false
   },
   {
@@ -2182,8 +2182,8 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-291/large",
-    "isFullArt": true
+    "imageUrl": null,
+    "isFullArt": false
   },
   {
     "name": "Philippe",
@@ -2293,7 +2293,7 @@
     "roles": [
       "Trial Captain"
     ],
-    "imageUrl": "https://images.pokemontcg.io/me1/183_hires.png",
+    "imageUrl": "https://images.pokemontcg.io/swsh9tg/TG24_hires.png",
     "isFullArt": true
   },
   {
@@ -2423,7 +2423,7 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://images.pokemontcg.io/me1/184_hires.png",
+    "imageUrl": "https://images.pokemontcg.io/sm12/267_hires.png",
     "isFullArt": true
   },
   {
@@ -2803,8 +2803,8 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://images.pokemontcg.io/sv8pt5/135_hires.png",
-    "isFullArt": true
+    "imageUrl": "https://images.pokemontcg.io/sv3/187_hires.png",
+    "isFullArt": false
   },
   {
     "name": "Iono",
@@ -2873,8 +2873,8 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://images.pokemontcg.io/sv8pt5/143_hires.png",
-    "isFullArt": true
+    "imageUrl": "https://images.pokemontcg.io/sv8/190_hires.png",
+    "isFullArt": false
   },
   {
     "name": "Rika",
@@ -2963,8 +2963,8 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://images.pokemontcg.io/sv9/142_hires.png",
-    "isFullArt": false
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/e/ef/Glitterati_Billy_and_O%27Nare.png",
+    "isFullArt": true
   },
   {
     "name": "Arven",
@@ -3013,8 +3013,8 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://images.pokemontcg.io/sv8pt5/170_hires.png",
-    "isFullArt": true
+    "imageUrl": "https://images.pokemontcg.io/sv8pt5/93_hires.png",
+    "isFullArt": false
   },
   {
     "name": "Giacomo",
@@ -3043,8 +3043,8 @@
     "roles": [
       "Team Leader"
     ],
-    "imageUrl": "https://images.pokemontcg.io/sv8pt5/134_hires.png",
-    "isFullArt": true
+    "imageUrl": "https://images.pokemontcg.io/sv4pt5/77_hires.png",
+    "isFullArt": false
   },
   {
     "name": "Ortega",
@@ -3113,7 +3113,7 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://images.pokemontcg.io/sv8pt5/171_hires.png",
+    "imageUrl": "https://images.pokemontcg.io/sv7/164_hires.png",
     "isFullArt": true
   },
   {
@@ -3123,7 +3123,7 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://images.pokemontcg.io/sv8pt5/175_hires.png",
+    "imageUrl": "https://images.pokemontcg.io/sv7/172_hires.png",
     "isFullArt": true
   },
   {
@@ -3153,8 +3153,8 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://images.pokemontcg.io/sv8pt5/142_hires.png",
-    "isFullArt": true
+    "imageUrl": "https://images.pokemontcg.io/sv6/161_hires.png",
+    "isFullArt": false
   },
   {
     "name": "Saguaro",
@@ -3493,8 +3493,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-255/large",
-    "isFullArt": true
+    "imageUrl": "https://images.pokemontcg.io/hgss4/85_hires.png",
+    "isFullArt": false
   },
   {
     "name": "Chief",
@@ -3663,7 +3663,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://images.pokemontcg.io/me2/119_hires.png",
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/4/4b/Gold_Silver_Firebreather.png",
     "isFullArt": true
   },
   {
@@ -3913,8 +3913,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-215/large",
-    "isFullArt": false
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/4/48/VSWaitress_SV.png",
+    "isFullArt": true
   },
   {
     "name": "Worker",
@@ -4033,7 +4033,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://images.pokemontcg.io/base1/76_hires.png",
+    "imageUrl": "https://images.pokemontcg.io/base6/102_hires.png",
     "isFullArt": false
   },
   {
@@ -4043,8 +4043,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://images.pokemontcg.io/xy11/104_hires.png",
-    "isFullArt": false
+    "imageUrl": "https://images.pokemontcg.io/xy11/113_hires.png",
+    "isFullArt": true
   },
   {
     "name": "Preschooler",
@@ -4213,7 +4213,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-293/large",
+    "imageUrl": "https://images.pokemontcg.io/sv8/235_hires.png",
     "isFullArt": true
   },
   {
@@ -4353,7 +4353,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://images.pokemontcg.io/sv9/181_hires.png",
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/2a/VSRuffian_1.png",
     "isFullArt": true
   },
   {

@@ -17061,7 +17061,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png",
     "genus": "Shadow Pokémon",
     "bgCandidates": [
-      "https://assets.tcgdex.net/en/tcgp/A1/277/high.webp"
+      "https://images.scrydex.com/pokemon/me55-154/large"
     ],
     "altForms": [
       {
@@ -17168,7 +17168,7 @@
     ],
     "familyId": 92,
     "familyOrder": 2,
-    "cardRank": 1,
+    "cardRank": 0,
     "flavorText": "Under a full moon, this Pokémon likes to mimic the shadows of people and laugh at their fright.",
     "heightM": 1.5,
     "weightKg": 40.5,
@@ -18509,7 +18509,7 @@
         ],
         "movesGame": "scarlet-violet",
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 2
       }
     ],
     "familyId": 100,
@@ -27684,7 +27684,7 @@
     ],
     "familyId": 150,
     "familyOrder": 0,
-    "cardRank": 1,
+    "cardRank": 0,
     "flavorText": "It was created by a scientist after years of horrific gene splicing and DNA engineering experiments.",
     "heightM": 2,
     "weightKg": 122,
@@ -42151,12 +42151,12 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/243.png",
     "genus": "Thunder Pokémon",
     "bgCandidates": [
-      "https://assets.tcgdex.net/en/tcgp/A4a/088/high.webp"
+      "https://images.scrydex.com/pokemon/me6-136/large"
     ],
     "altForms": [],
     "familyId": 243,
     "familyOrder": 0,
-    "cardRank": 1,
+    "cardRank": 0,
     "flavorText": "The rain clouds it carries let it fire thunderbolts at will. They say that it descended with lightning.",
     "heightM": 1.9,
     "weightKg": 178,
@@ -63885,7 +63885,7 @@
     "altForms": [],
     "familyId": 385,
     "familyOrder": 0,
-    "cardRank": 2,
+    "cardRank": 0,
     "flavorText": "A legend states that Jirachi will make true any wish that is written on notes attached to its head when it awakens. If this Pokémon senses danger, it will fight without awakening.",
     "heightM": 0.3,
     "weightKg": 1.1,
@@ -107556,7 +107556,7 @@
     ],
     "familyId": 656,
     "familyOrder": 2,
-    "cardRank": 1,
+    "cardRank": 0,
     "flavorText": "It creates throwing stars out of compressed water. When it spins them and throws them at high speed, these stars can split metal in two.",
     "heightM": 1.5,
     "weightKg": 40,
@@ -113915,12 +113915,12 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/700.png",
     "genus": "Intertwining Pokémon",
     "bgCandidates": [
-      "https://assets.tcgdex.net/en/tcgp/A3b/089/high.webp"
+      "https://images.scrydex.com/pokemon/me55-153/large"
     ],
     "altForms": [],
     "familyId": 133,
     "familyOrder": 8,
-    "cardRank": 1,
+    "cardRank": 0,
     "flavorText": "It sends a soothing aura from its ribbonlike feelers to calm fights.",
     "heightM": 1,
     "weightKg": 23.5,
@@ -132146,7 +132146,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 0
       }
     ],
     "familyId": 808,
@@ -136485,7 +136485,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 0
       }
     ],
     "familyId": 837,
@@ -137390,7 +137390,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 0
       }
     ],
     "familyId": 843,
@@ -138632,7 +138632,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 0
       }
     ],
     "familyId": 850,
@@ -141422,7 +141422,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 0
+        "cardRank": 6
       }
     ],
     "familyId": 868,
@@ -143100,7 +143100,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 0
+        "cardRank": 6
       }
     ],
     "familyId": 878,

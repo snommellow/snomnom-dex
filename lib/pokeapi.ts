@@ -105,7 +105,11 @@ export async function fetchPokemon(
         next: { revalidate: 86400 },
       });
       if (!res.ok) continue;
-      return await res.json();
+      const data = await res.json();
+      // pokeapi.co occasionally returns 200 with a truncated/malformed body under load — treat
+      // that as a failed attempt too instead of handing a half-built Pokemon to the caller.
+      if (!data || !Array.isArray(data.types) || !data.sprites) continue;
+      return data;
     } catch { /* retry */ }
   }
   process.stderr.write(`[fetchPokemon] giving up on "${nameOrId}" after 4 attempts\n`);

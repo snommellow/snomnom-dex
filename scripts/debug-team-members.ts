@@ -3,6 +3,24 @@ import { writeFileSync } from "fs";
 import { join } from "path";
 
 const BULBAPEDIA_API = "https://bulbapedia.bulbagarden.net/w/api.php";
+// Wikimedia's API etiquette asks for a descriptive User-Agent; omitting one can also trigger a
+// WAF block page (HTML, not JSON) under load, which is what broke the previous uncredited run.
+const USER_AGENT = "snomnom-dex-roster-check/1.0 (https://github.com/snommellow/snomnom-dex)";
+
+async function fetchJsonWithRetry(url: string, attempts = 5): Promise<{ query?: { categorymembers?: { title: string }[] }; continue?: { cmcontinue?: string } }> {
+  let lastErr: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const res = await fetch(url, { headers: { "User-Agent": USER_AGENT, Accept: "application/json" } });
+      const text = await res.text();
+      return JSON.parse(text);
+    } catch (e) {
+      lastErr = e;
+      await new Promise((r) => setTimeout(r, 1000 * (i + 1)));
+    }
+  }
+  throw lastErr;
+}
 
 async function fetchCategoryMembers(category: string): Promise<string[]> {
   const titles: string[] = [];
@@ -15,8 +33,7 @@ async function fetchCategoryMembers(category: string): Promise<string[]> {
     url.searchParams.set("cmlimit", "500");
     url.searchParams.set("format", "json");
     if (cmcontinue) url.searchParams.set("cmcontinue", cmcontinue);
-    const res = await fetch(url.toString());
-    const json = await res.json();
+    const json = await fetchJsonWithRetry(url.toString());
     const members = json?.query?.categorymembers ?? [];
     for (const m of members) titles.push(m.title);
     cmcontinue = json?.continue?.cmcontinue;

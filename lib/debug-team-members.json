@@ -1,0 +1,32 @@
+{
+  "Team Aqua": [
+    "ERROR: SyntaxError: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+  ],
+  "Team Magma": [
+    "ERROR: SyntaxError: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+  ],
+  "Team Snagem": [
+    "ERROR: SyntaxError: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+  ],
+  "Team Star": [
+    "ERROR: SyntaxError: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+  ],
+  "Rust Syndicate": [
+    "ERROR: SyntaxError: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+  ],
+  "Team Captain": [
+    "ERROR: SyntaxError: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+  ],
+  "Clan Leader": [
+    "ERROR: SyntaxError: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+  ],
+  "Ultra Recon Squad": [
+    "ERROR: SyntaxError: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+  ],
+  "Subway Boss": [
+    "ERROR: SyntaxError: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+  ],
+  "Aether Foundation": [
+    "ERROR: SyntaxError: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+  ]
+}

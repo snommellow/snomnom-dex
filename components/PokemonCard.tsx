@@ -1,8 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useRef, useEffect } from "react";
+import { memo, useState, useRef, useEffect } from "react";
+import CardImage from "@/components/CardImage";
 import type { PokemonSummary, AltForm } from "@/lib/pokeapi";
+import { loadDetails } from "@/lib/pokedexDetails";
+import { baseFormLabel, extractAltFormParts, formatName } from "@/lib/pokemonNames";
 import { TYPE_COLOR, typeIconUrl } from "@/lib/typeColors";
 
 const OFFICIAL_ART = (id: number) =>
@@ -20,186 +23,20 @@ const FORM_ICON_URL: Record<string, string> = {
   regional: `${SPRITES}/oval-charm.png`,
 };
 
-const NAME_DISPLAY: Record<string, string> = {
-  "nidoran-f": "Nidoran♀",
-  "nidoran-m": "Nidoran♂",
-  "mr-mime":   "Mr. Mime",
-  "ho-oh":     "Ho-Oh",
-  "farfetchd": "Farfetch'd",
-  "deoxys-normal": "Deoxys",
-  "wormadam-plant": "Wormadam",
-  "giratina-altered": "Giratina",
-  "shaymin-land": "Shaymin",
-  "mime-jr": "Mime Jr.",
-  "basculin-red-striped": "Basculin",
-  "darmanitan-standard": "Darmanitan",
-  "frillish-male": "Frillish",
-  "jellicent-male": "Jellicent",
-  "tornadus-incarnate": "Tornadus",
-  "thundurus-incarnate": "Thundurus",
-  "landorus-incarnate": "Landorus",
-  "keldeo-ordinary": "Keldeo",
-  "meloetta-aria": "Meloetta",
-  "pyroar-male": "Pyroar",
-  "flabebe": "Flabébé",
-  "meowstic-male": "Meowstic",
-  "aegislash-shield": "Aegislash",
-  "pumpkaboo-average": "Pumpkaboo",
-  "gourgeist-average": "Gourgeist",
-  "zygarde-50": "Zygarde",
-  "oricorio-baile": "Oricorio",
-  "lycanroc-midday": "Lycanroc",
-  "wishiwashi-solo": "Wishiwashi",
-  "type-null": "Type: Null",
-  "minior-red-meteor": "Minior",
-  "mimikyu-disguised": "Mimikyu",
-  "toxtricity-amped": "Toxtricity",
-  "tapu-koko": "Tapu Koko",
-  "tapu-lele": "Tapu Lele",
-  "tapu-bulu": "Tapu Bulu",
-  "tapu-fini": "Tapu Fini",
-  "obstagoon": "Obstagoon",
-  "perrserker": "Perrserker",
-  "cursola": "Cursola",
-  "sirfetchd": "Sirfetch'd",
-  "mr-rime": "Mr. Rime",
-  "runerigus": "Runerigus",
-  "eiscue-ice": "Eiscue",
-  "indeedee-male": "Indeedee",
-  "morpeko-full-belly": "Morpeko",
-  "urshifu-single-strike": "Urshifu",
-  "basculegion-male": "Basculegion",
-  "sneasler": "Sneasler",
-  "overqwil": "Overqwil",
-  "enamorus-incarnate": "Enamorus",
-  "oinkologne-male": "Oinkologne",
-  "maushold-family-of-four": "Maushold",
-  "squawkabilly-green-plumage": "Squawkabilly",
-  "palafin-zero": "Palafin",
-  "tatsugiri-curly": "Tatsugiri",
-  "clodsire": "Clodsire",
-  "dudunsparce-two-segment": "Dudunsparce",
-  "great-tusk": "Great Tusk",
-  "scream-tail": "Scream Tail",
-  "brute-bonnet": "Brute Bonnet",
-  "flutter-mane": "Flutter Mane",
-  "slither-wing": "Slither Wing",
-  "sandy-shocks": "Sandy Shocks",
-  "iron-treads": "Iron Treads",
-  "iron-bundle": "Iron Bundle",
-  "iron-hands": "Iron Hands",
-  "iron-jugulis": "Iron Jugulis",
-  "iron-moth": "Iron Moth",
-  "iron-thorns": "Iron Thorns",
-  "roaring-moon": "Roaring Moon",
-  "iron-valiant": "Iron Valiant",
-  "walking-wake": "Walking Wake",
-  "iron-leaves": "Iron Leaves",
-  "raging-bolt": "Raging Bolt",
-  "ogerpon": "Ogerpon",
-};
-
-// Galar/Hisui/Paldea-exclusive evolutions (no non-regional base form exists in-game) have their
-// region baked into the TCG card name, but showing it as part of the title truncates awkwardly
-// on the fixed-width card — show it as a subtitle instead, matching every other regional-form
-// label in this file.
-const REGIONAL_ONLY_LABELS: Record<string, string> = {
-  "obstagoon": "Galarian", "perrserker": "Galarian", "cursola": "Galarian",
-  "sirfetchd": "Galarian", "mr-rime": "Galarian", "runerigus": "Galarian",
-  "sneasler": "Hisuian", "overqwil": "Hisuian",
-  "clodsire": "Paldean",
-};
-
-// Base entities with a same-named alt-form sibling (e.g. "Attack Forme Deoxys") that had no
-// subtitle at all, making them visually indistinguishable from their own alt form in the grid.
-const BASE_FORM_LABELS: Record<string, string> = {
-  "deoxys-normal": "Normal Forme",
-  "wormadam-plant": "Plant Cloak",
-  "giratina-altered": "Altered Forme",
-  "shaymin-land": "Land Forme",
-  "darmanitan-standard": "Standard Mode",
-  "keldeo-ordinary": "Ordinary Forme",
-  "meloetta-aria": "Aria Forme",
-  "wishiwashi-solo": "Solo Form",
-  "mimikyu-disguised": "Disguised Form",
-  "eiscue-ice": "Ice Face",
-  "enamorus-incarnate": "Incarnate Forme",
-  "oinkologne-male": "Male",
-  "maushold-family-of-four": "Family of Four",
-  "squawkabilly-green-plumage": "Green Plumage",
-  "palafin-zero": "Zero Form",
-  "tatsugiri-curly": "Curly Form",
-  "dudunsparce-two-segment": "Two-Segment Form",
-  "terapagos": "Normal Forme",
-};
-
-function formatName(name: string): string {
-  return NAME_DISPLAY[name]
-    ?? name.split("-").map(w => (w[0]?.toUpperCase() ?? "") + w.slice(1)).join(" ");
-}
+export type SelectHandler = (selection: { pokemon: PokemonSummary; form?: AltForm; formLabel?: string }) => void;
 
 interface Props {
   pokemon: PokemonSummary;
-  formCategory?: AltForm["category"];
+  // Set when this card is an alternate form; `pokemon` then describes that form.
+  form?: AltForm;
   formLabel?: string;
-  onSelect?: (pokemon: PokemonSummary, formLabel?: string) => void;
+  onSelect?: SelectHandler;
 }
 
-export default function PokemonCard({ pokemon, formCategory, formLabel, onSelect }: Props) {
-  // Meowstic's base entity is the Male variety (Female is a separate alt form); give it a
-  // matching "The Male." subtitle so the two aren't visually indistinguishable in the grid.
-  if (pokemon.name === "meowstic-male" && !formLabel) formLabel = "Male";
-  // Basculin's base entity is the Red-Striped variety (Blue/White-Striped are separate alt
-  // forms); give it a matching subtitle so all three are distinguishable in the grid.
-  if (pokemon.name === "basculin-red-striped" && !formLabel) formLabel = "Red-Striped";
-  // Aegislash's base entity is the Shield Forme (Blade Forme is a separate alt form); give it
-  // a matching subtitle so the two aren't visually indistinguishable in the grid.
-  if (pokemon.name === "aegislash-shield" && !formLabel) formLabel = "Shield Forme";
-  // Pumpkaboo/Gourgeist's base entity is the Average size (Small/Large/Super are separate alt
-  // forms); give it a matching subtitle so all four sizes are distinguishable in the grid.
-  if ((pokemon.name === "pumpkaboo-average" || pokemon.name === "gourgeist-average") && !formLabel) formLabel = "Average Size";
-  // Tornadus/Thundurus/Landorus's base entity is the Incarnate Forme (Therian is a separate alt
-  // form); give it a matching subtitle so the two are distinguishable in the grid.
-  if ((pokemon.name === "tornadus-incarnate" || pokemon.name === "thundurus-incarnate" || pokemon.name === "landorus-incarnate") && !formLabel) formLabel = "Incarnate Forme";
-  // Zygarde's base entity is the 50% Forme (10%/Complete are separate alt forms); give it a
-  // matching subtitle so all three are distinguishable in the grid.
-  if (pokemon.name === "zygarde-50" && !formLabel) formLabel = "50% Forme";
-  // Hoopa's base entity is the Confined form (Unbound is a separate alt form); give it a
-  // matching subtitle so the two are distinguishable in the grid.
-  if (pokemon.name === "hoopa" && !formLabel) formLabel = "Confined";
-  // Morpeko's base entity is Full Belly Mode (Hangry Mode is a separate alt form); give it a
-  // matching subtitle so the two are distinguishable in the grid.
-  if (pokemon.name === "morpeko-full-belly" && !formLabel) formLabel = "Full Belly Mode";
-  // Indeedee's base entity is the Male variety (Female is a separate alt form); give it a
-  // matching subtitle so the two are distinguishable in the grid.
-  if (pokemon.name === "indeedee-male" && !formLabel) formLabel = "Male";
-  // Zacian/Zamazenta's base entity is Hero of Many Battles (Crowned Sword/Shield are separate
-  // alt forms); give it a matching subtitle so the two are distinguishable in the grid.
-  // Base entity now depicts the Crowned Sword/Shield form (Hero of Many Battles was demoted to
-  // an alt form) per user request — see the swap in scripts/generate-pokemon-data.ts.
-  if (pokemon.name === "zacian" && !formLabel) formLabel = "Crowned Sword";
-  if (pokemon.name === "zamazenta" && !formLabel) formLabel = "Crowned Shield";
-  // Oricorio's base entity is the Baile Style (Pom-Pom/Pa'u/Sensu are separate alt forms); give
-  // it a matching subtitle so all four styles are distinguishable in the grid.
-  if (pokemon.name === "oricorio-baile" && !formLabel) formLabel = "Baile Style";
-  // Lycanroc's base entity is the Midday Form (Midnight/Dusk are separate alt forms); give it
-  // a matching subtitle so all three are distinguishable in the grid.
-  if (pokemon.name === "lycanroc-midday" && !formLabel) formLabel = "Midday Form";
-  // Toxtricity's base entity is the Amped Form (Low Key is a separate alt form); give it a
-  // matching subtitle so the two are distinguishable in the grid.
-  if (pokemon.name === "toxtricity-amped" && !formLabel) formLabel = "Amped Form";
-  // Urshifu's base entity is the Single Strike Style (Rapid Strike is a separate alt form);
-  // Ogerpon's base entity is the Teal Mask (Wellspring/Hearthflame/Cornerstone are separate alt
-  // forms). Both had their style/mask baked into the title, causing the same truncation issue
-  // as the regional-only evolutions above — moved to a subtitle instead.
-  if (pokemon.name === "urshifu-single-strike" && !formLabel) formLabel = "Single Strike Style";
-  if (pokemon.name === "ogerpon" && !formLabel) formLabel = "Teal Mask";
-  // Remaining base entities with a same-named alt-form sibling that had no subtitle at all.
-  if (BASE_FORM_LABELS[pokemon.name] && !formLabel) formLabel = BASE_FORM_LABELS[pokemon.name];
-  // Basculegion is both Hisuian-only AND has a separate Female alt form — needs both qualifiers,
-  // not just the generic regional label below.
-  if (pokemon.name === "basculegion-male" && !formLabel) formLabel = "Hisuian Male";
-  if (REGIONAL_ONLY_LABELS[pokemon.name] && !formLabel) formLabel = REGIONAL_ONLY_LABELS[pokemon.name];
+const PokemonCard = memo(function PokemonCard({ pokemon, form, formLabel: formLabelProp, onSelect }: Props) {
+  const formCategory = form?.category;
+  // Base entries with same-named alt forms get their own subtitle so the grid can tell them apart.
+  const formLabel = formLabelProp || baseFormLabel(pokemon.name);
   const primaryType = pokemon.types[0] ?? "normal";
   const typeColor = TYPE_COLOR[primaryType] ?? "#828282";
 
@@ -248,15 +85,19 @@ export default function PokemonCard({ pokemon, formCategory, formLabel, onSelect
   return (
     <article
       className="group cursor-pointer select-none h-full"
-      onClick={() => onSelect?.(pokemon, formLabel)}
+      onClick={() => onSelect?.({ pokemon, form, formLabel })}
       role={onSelect ? "button" : undefined}
       tabIndex={onSelect ? 0 : undefined}
-      onKeyDown={onSelect ? (e) => { if (e.key === "Enter" || e.key === " ") onSelect(pokemon, formLabel); } : undefined}
+      onKeyDown={onSelect ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect({ pokemon, form, formLabel }); } } : undefined}
     >
       <div
         ref={cardRef}
         onMouseMove={handleMouseMove}
-        onMouseEnter={() => setIsHovered(true)}
+        onMouseEnter={() => {
+          setIsHovered(true);
+          // Get a head start on the detail view; a failure here is retried when it opens.
+          loadDetails(pokemon.id).catch(() => {});
+        }}
         onMouseLeave={handleMouseLeave}
         style={{
           transformStyle: "preserve-3d",
@@ -288,8 +129,7 @@ export default function PokemonCard({ pokemon, formCategory, formLabel, onSelect
         >
           {/* Background layer 1: blurred */}
           <div className="absolute inset-0 z-0 overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={!hasSpecialCard && pokemon.regularCardUrl ? pokemon.regularCardUrl : bgUrl} alt="" aria-hidden loading="lazy" style={{
+            <CardImage url={!hasSpecialCard && pokemon.regularCardUrl ? pokemon.regularCardUrl : bgUrl} style={{
               position: "absolute", inset: "-40px", width: "calc(100% + 80px)", height: "calc(100% + 80px)",
               objectFit: "cover", objectPosition: "center",
               opacity: 0.55, filter: "blur(25px)",
@@ -308,12 +148,8 @@ export default function PokemonCard({ pokemon, formCategory, formLabel, onSelect
           }}>
             {!hasSpecialCard && pokemon.regularCardUrl ? (
               /* Regular card: scale up from top so only name + artwork fits in container */
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={pokemon.regularCardUrl}
-                alt=""
-                aria-hidden
-                loading="lazy"
+              <CardImage
+                url={pokemon.regularCardUrl}
                 style={{
                   position: "absolute", top: 0, left: "50%",
                   width: "100%", height: "auto",
@@ -323,16 +159,10 @@ export default function PokemonCard({ pokemon, formCategory, formLabel, onSelect
                 }}
               />
             ) : (
-              <Image
-                src={bgUrl}
-                alt=""
-                aria-hidden
-                fill
-                sizes="300px"
-                unoptimized={bgUrl.includes("githubusercontent.com")}
-                className="object-cover object-top"
+              <CardImage
+                url={bgUrl}
+                className="absolute inset-0 w-full h-full object-cover object-top"
                 style={{ opacity: 0.55, transform: "scale(1.05) translateY(5%)", transformOrigin: "top center" }}
-                loading="lazy"
                 onError={() => setBgIndex((i) => Math.min(i + 1, candidates.length - 1))}
               />
             )}
@@ -461,136 +291,27 @@ export default function PokemonCard({ pokemon, formCategory, formLabel, onSelect
       </div>
     </article>
   );
-}
+});
 
-
-const FORM_PREFIXES = ["Gigantamax ", "Alolan ", "Galarian ", "Hisuian ", "Paldean ", "Mega ", "Primal ", "Attack Forme ", "Defense Forme ", "Speed Forme ", "Sunny Forme ", "Rainy Forme ", "Snowy Forme ", "Blaze Breed ", "Aqua Breed ", "Sandy Cloak ", "Trash Cloak ", "Origin Forme ", "Sky Forme ", "Heat ", "Wash ", "Frost ", "Fan ", "Mow ", "White Plumage ", "White ", "Black ", "Therian Forme ", "Zen Mode ", "Resolute Forme ", "Pirouette Forme ", "Blue-Striped ", "White-Striped ", "Ash-", "10% Forme ", "Complete Forme ", "Blade Forme ", "Small ", "Large ", "Super ", "Dusk Mane ", "Dawn Wings ", "Ultra ", "Crowned Sword ", "Crowned Shield ", "Eternamax ", "Rapid Strike ", "Single Strike ", "Ice Rider ", "Shadow Rider ", "Bloodmoon ", "Wellspring Mask ", "Hearthflame Mask ", "Cornerstone Mask ", "Teal Mask ", "Female ", "Family of Three ", "Blue Plumage ", "Yellow Plumage ", "Droopy Form ", "Stretchy Form ", "Three-Segment Form ", "Hero Form ", "Roaming Form ", "Low Key Form ", "Amped ", "Low Key ", "Noice Face ", "Hangry Mode ", "Pom-Pom Style ", "Pa'u Style ", "Sensu Style ", "Midnight Form ", "Dusk Form ", "School Form ", "Busted Form ", "Terastal Forme ", "Stellar Forme "] as const;
-
-function extractAltFormParts(displayName: string, category: AltForm["category"]): { baseName: string; formLabel: string } {
-  // Hoopa Unbound is a suffix form (base name first), unlike every other prefix-style forme.
-  if (displayName === "Hoopa Unbound") return { baseName: "Hoopa", formLabel: "Unbound" };
-  // Zacian/Zamazenta's Hero of Many Battles alt form (demoted from base per user request) is
-  // also suffix-style.
-  if (displayName === "Zacian Hero of Many Battles") return { baseName: "Zacian", formLabel: "Hero of Many Battles" };
-  if (displayName === "Zamazenta Hero of Many Battles") return { baseName: "Zamazenta", formLabel: "Hero of Many Battles" };
-  let baseName = displayName;
-  // Keep stripping — some forms layer two prefixes (e.g. "Blaze Breed Paldean Tauros").
-  let stripped = true;
-  while (stripped) {
-    stripped = false;
-    for (const prefix of FORM_PREFIXES) {
-      if (baseName.startsWith(prefix)) { baseName = baseName.slice(prefix.length); stripped = true; break; }
-    }
-  }
-  if (category === "mega") baseName = baseName.replace(/ [XY]$/, "");
-
-  let label = "";
-  if (category === "mega") {
-    label = displayName.endsWith(" X") ? "Mega X" : displayName.endsWith(" Y") ? "Mega Y" : "Mega";
-  } else if (category === "gmax") {
-    if (displayName.includes("Single Strike")) label = "Gigantamax Single Strike";
-    else if (displayName.includes("Rapid Strike")) label = "Gigantamax Rapid Strike";
-    else if (displayName.includes("Amped")) label = "Gigantamax Amped";
-    else if (displayName.includes("Low Key")) label = "Gigantamax Low Key";
-    else label = "Gigantamax";
-  } else if (category === "regional") {
-    if (displayName.startsWith("Alolan")) label = "Alolan";
-    else if (displayName.startsWith("Galarian")) label = "Galarian";
-    else if (displayName.startsWith("Hisuian")) label = "Hisuian";
-    else if (displayName === "Paldean Tauros") label = "Combat Breed";
-    else if (displayName.startsWith("Paldean")) label = "Paldean";
-    else if (displayName.startsWith("Heat")) label = "Heat";
-    else if (displayName.startsWith("Wash")) label = "Wash";
-    else if (displayName.startsWith("Frost")) label = "Frost";
-    else if (displayName.startsWith("Fan")) label = "Fan";
-    else if (displayName.startsWith("Mow")) label = "Mow";
-    else if (displayName.startsWith("Origin Forme")) label = "Origin Forme";
-    else if (displayName.startsWith("White")) label = "White";
-    else if (displayName.startsWith("Black")) label = "Black";
-    else if (displayName.startsWith("Ash-")) label = "Battle Bond";
-    else if (displayName.startsWith("Dusk Mane")) label = "Dusk Mane";
-    else if (displayName.startsWith("Dawn Wings")) label = "Dawn Wings";
-    else if (displayName.startsWith("Ultra")) label = "Ultra";
-    else if (displayName.startsWith("Crowned Sword")) label = "Crowned Sword";
-    else if (displayName.startsWith("Crowned Shield")) label = "Crowned Shield";
-    else if (displayName.startsWith("Eternamax")) label = "Eternamax";
-    else if (displayName.startsWith("Rapid Strike")) label = "Rapid Strike";
-    else if (displayName.startsWith("Ice Rider")) label = "Ice Rider";
-    else if (displayName.startsWith("Shadow Rider")) label = "Shadow Rider";
-    else if (displayName.startsWith("Bloodmoon")) label = "Bloodmoon";
-    else if (displayName.startsWith("Wellspring Mask")) label = "Wellspring Mask";
-    else if (displayName.startsWith("Hearthflame Mask")) label = "Hearthflame Mask";
-    else if (displayName.startsWith("Cornerstone Mask")) label = "Cornerstone Mask";
-  } else if (category === "primal") {
-    label = "Primal Reversion";
-  } else if (category === "forme") {
-    if (displayName.startsWith("Attack Forme")) label = "Attack Forme";
-    else if (displayName.startsWith("Defense Forme")) label = "Defense Forme";
-    else if (displayName.startsWith("Speed Forme")) label = "Speed Forme";
-    else if (displayName.startsWith("Sunny Forme")) label = "Sunny Forme";
-    else if (displayName.startsWith("Rainy Forme")) label = "Rainy Forme";
-    else if (displayName.startsWith("Snowy Forme")) label = "Snowy Forme";
-    else if (displayName.startsWith("Blaze Breed")) label = "Blaze Breed";
-    else if (displayName.startsWith("Aqua Breed")) label = "Aqua Breed";
-    else if (displayName.startsWith("Sandy Cloak")) label = "Sandy Cloak";
-    else if (displayName.startsWith("Trash Cloak")) label = "Trash Cloak";
-    else if (displayName.startsWith("Sky Forme")) label = "Sky Forme";
-    else if (displayName.startsWith("Therian Forme")) label = "Therian Forme";
-    else if (displayName.startsWith("Zen Mode Galarian")) label = "Zen Mode Galarian";
-    else if (displayName.startsWith("Zen Mode")) label = "Zen Mode";
-    else if (displayName.startsWith("Resolute Forme")) label = "Resolute Forme";
-    else if (displayName.startsWith("Pirouette Forme")) label = "Pirouette Forme";
-    else if (displayName.startsWith("Blue-Striped")) label = "Blue-Striped";
-    else if (displayName.startsWith("White-Striped")) label = "White-Striped";
-    else if (displayName.startsWith("10% Forme")) label = "10% Forme";
-    else if (displayName.startsWith("Complete Forme")) label = "Complete Forme";
-    else if (displayName.startsWith("Blade Forme")) label = "Blade Forme";
-    else if (displayName.startsWith("Small")) label = "Small";
-    else if (displayName.startsWith("Large")) label = "Large";
-    else if (displayName.startsWith("Super")) label = "Super";
-    else if (displayName.startsWith("Female")) label = "Female";
-    else if (displayName.startsWith("Family of Three")) label = "Family of Three";
-    else if (displayName.startsWith("Blue Plumage")) label = "Blue Plumage";
-    else if (displayName.startsWith("Yellow Plumage")) label = "Yellow Plumage";
-    else if (displayName.startsWith("White Plumage")) label = "White Plumage";
-    else if (displayName.startsWith("Droopy Form")) label = "Droopy Form";
-    else if (displayName.startsWith("Stretchy Form")) label = "Stretchy Form";
-    else if (displayName.startsWith("Three-Segment Form")) label = "Three-Segment Form";
-    else if (displayName.startsWith("Hero Form")) label = "Hero Form";
-    else if (displayName.startsWith("Roaming Form")) label = "Roaming Form";
-    else if (displayName.startsWith("Low Key Form")) label = "Low Key Form";
-    else if (displayName.startsWith("Noice Face")) label = "Noice Face";
-    else if (displayName.startsWith("Hangry Mode")) label = "Hangry Mode";
-    else if (displayName.startsWith("Pom-Pom Style")) label = "Pom-Pom Style";
-    else if (displayName.startsWith("Pa'u Style")) label = "Pa'u Style";
-    else if (displayName.startsWith("Sensu Style")) label = "Sensu Style";
-    else if (displayName.startsWith("Midnight Form")) label = "Midnight Form";
-    else if (displayName.startsWith("Dusk Form")) label = "Dusk Form";
-    else if (displayName.startsWith("School Form")) label = "School Form";
-    else if (displayName.startsWith("Busted Form")) label = "Busted Form";
-    else if (displayName.startsWith("Terastal Forme")) label = "Terastal Forme";
-    else if (displayName.startsWith("Stellar Forme")) label = "Stellar Forme";
-  }
-  return { baseName, formLabel: label };
-}
+export default PokemonCard;
 
 // Alt form card: converts AltForm data into a PokemonSummary and renders the exact same PokemonCard
-export function AltFormCard({ form, baseId, genus, onSelect }: { form: AltForm; baseId: number; genus?: string | null; onSelect?: (pokemon: PokemonSummary, formLabel?: string) => void }) {
+export const AltFormCard = memo(function AltFormCard({ form, base, onSelect }: { form: AltForm; base: PokemonSummary; onSelect?: SelectHandler }) {
   const { baseName, formLabel } = extractAltFormParts(form.displayName, form.category);
   const summary: PokemonSummary = {
-    id: baseId,
+    id: base.id,
     name: baseName,
     types: form.types,
     spriteUrl: form.homeSpriteUrl,
     artworkUrl: form.artworkUrl,
-    genus: genus ?? null,
+    genus: base.genus,
     bgCandidates: form.regularCardUrl
       ? []
       : [form.tcgUrl, form.artworkUrl].filter((u): u is string => !!u),
     regularCardUrl: form.regularCardUrl ?? undefined,
     altForms: [],
-    familyId: baseId,
+    familyId: base.id,
     familyOrder: 0,
   };
-  return <PokemonCard pokemon={summary} formCategory={form.category} formLabel={formLabel} onSelect={onSelect} />;
-}
+  return <PokemonCard pokemon={summary} form={form} formLabel={formLabel} onSelect={onSelect} />;
+});

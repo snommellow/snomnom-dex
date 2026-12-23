@@ -6,6 +6,9 @@
 // they no longer define who counts as a trainer, per the point of this page being a dex of
 // trainers, not a catalog of every card that happens to exist.
 
+import { trainerSprite } from "./trainerSprites";
+import { firstAvailableImage, loadPocketDb, pocketDbTrainerCards } from "./pocketdb";
+
 const PTCGIO_BASE = "https://api.pokemontcg.io/v2";
 
 function getHeaders(): HeadersInit {
@@ -34,6 +37,8 @@ export interface TrainerEntry {
   // scale-and-shift treatment the Pokémon pipeline uses for non-full-art cards (regularCardUrl),
   // not the full-bleed background treatment, or the rules text bleeds through mid-card.
   isFullArt: boolean;
+  // Artist to credit for a fan-made sprite.
+  imageCredit?: string;
 }
 
 // pokemontcg.io set IDs for the original WotC-era prints (1998-2003) — Base Set through Neo
@@ -123,6 +128,10 @@ function effectiveRarityScore(card: PtcgCard): number {
 // after all. Moved to Paldea below instead of blacklisted.)
 const WRONG_CHARACTER_BLACKLIST = new Set<string>([]);
 
+export function isRejectedTrainerCard(cardId: string): boolean {
+  return WRONG_CHARACTER_BLACKLIST.has(cardId);
+}
+
 function pickBestCard(cards: PtcgCard[]): PtcgCard | null {
   cards = cards.filter((c) => !WRONG_CHARACTER_BLACKLIST.has(c.id));
   if (!cards.length) return null;
@@ -137,7 +146,7 @@ function pickBestCard(cards: PtcgCard[]): PtcgCard | null {
   });
 }
 
-async function fetchAllPages(q: string): Promise<PtcgCard[]> {
+async function fetchAllPages(q: string): Promise<{ cards: PtcgCard[]; complete: boolean }> {
   const results: PtcgCard[] = [];
   let page = 1;
   let totalCount: number | null = null;
@@ -187,7 +196,7 @@ async function fetchAllPages(q: string): Promise<PtcgCard[]> {
     if (totalCount !== null && results.length >= totalCount) break;
     page++;
   }
-  return results;
+  return { cards: results, complete: totalCount !== null && results.length >= totalCount };
 }
 
 // Role(s) shown in the card subtitle, replacing the generic "Trainer of {region}." filler that
@@ -219,14 +228,16 @@ assignRole("Elite Four", [
   "Malva", "Siebold", "Wikstrom", "Drasna",
   "Rika", "Poppy", "Hassel",
 ]);
-assignRole("Champion", ["Lance", "Wallace", "Steven", "Cynthia", "Alder", "Iris", "Diantha", "Leon", "Geeta"]);
+assignRole("Champion", ["Lance", "Wallace", "Steven", "Cynthia", "Alder", "Iris", "Diantha", "Leon", "Geeta", "Trace"]);
 assignRole("Rival", [
   "Blue", "Green", "Silver", "May", "Brendan", "Wally", "Barry", "Cheren", "Bianca", "Hugh",
   "Serena", "Calem", "Shauna", "Tierno", "Trevor", "Hau", "Hop", "Marnie", "Bede", "Nemona", "Arven",
+  "Trace", "Taunie", "Urbain",
 ]);
 assignRole("Protagonist", [
   "Red", "Leaf", "Ethan", "Lyra", "Kris", "Dawn", "Lucas", "Hilda", "Hilbert", "Rosa", "Nate",
   "Gloria", "Victor", "Elio", "Selene", "Florian", "Juliana", "Akari", "Rei",
+  "Chase", "Elaine", "Harmony", "Paxton",
 ]);
 // May/Brendan/Calem/Serena are also playable protagonists (whichever you don't pick becomes your
 // rival) — already listed under Rival above; adding Protagonist here gives them both roles.
@@ -239,14 +250,14 @@ assignRole("Professor", [
 ]);
 assignRole("Team Leader", [
   "Archie", "Maxie", "Cyrus", "Ghetsis", "Lysandre", "Guzma", "Rose", "Giacomo", "Mela", "Atticus", "Ortega", "Eri",
-  "Blanche", "Candela", "Spark",
+  "Blanche", "Candela", "Spark", "Corbeau", "Grisham",
 ]);
 assignRole("Team Admin", [
   "Ariana", "Proton", "Petrel", "Archer", "Mars", "Jupiter", "Saturn", "Charon",
   "N", "Colress", "Zinnia", "Xerosic", "Plumeria", "Lusamine", "Faba", "Wicke", "Oleana",
   "Cassiopeia", "Penny", "Sordward", "Shielbert", "Emma",
   "Domino", "Matt", "Shelly", "Tabitha", "Courtney",
-  "Zinzolin", "Rood", "Gorm", "Bronius", "Ryoku",
+  "Zinzolin", "Rood", "Gorm", "Bronius", "Ryoku", "Giallo",
   "Aliana", "Celosia", "Bryony", "Mable",
 ]);
 assignRole("Kahuna", ["Hala", "Olivia", "Nanu", "Hapu"]);
@@ -326,7 +337,9 @@ export function toTrainerSlug(name: string): string {
 // Professor Oak, Team Rocket/Giovanni) — these get the single best/most valuable card regardless
 // of era, unlike generic trainer classes which prefer the period-accurate 1998-2003 WotC-era
 // print.
-const KANTO_ROSTER: { name: string; searchNames: string[]; special?: boolean; region?: string }[] = [
+// bulbapediaPage is the exact article to take fallback art from, for names whose plain title is a
+// different character or a disambiguation page.
+const KANTO_ROSTER: { name: string; searchNames: string[]; special?: boolean; region?: string; bulbapediaPage?: string }[] = [
   // Gym Leaders
   { name: "Brock", searchNames: ["Brock"], special: true },
   { name: "Misty", searchNames: ["Misty"], special: true },
@@ -361,6 +374,15 @@ const KANTO_ROSTER: { name: string; searchNames: string[]; special?: boolean; re
   // Domino ("Agent 009"): a named Team Rocket agent from Pokémon Yellow.
   { name: "Domino", searchNames: ["Domino"], special: true },
   { name: "Professor Ivy", searchNames: ["Professor Ivy", "Ivy"], special: true },
+  // Let's Go: its two protagonists and Trace, the rival who becomes Champion.
+  { name: "Trace", searchNames: ["Trace"], special: true, bulbapediaPage: "Trace (game)" },
+  { name: "Chase", searchNames: ["Chase"], special: true, bulbapediaPage: "Chase (game)" },
+  { name: "Elaine", searchNames: ["Elaine"], special: true, bulbapediaPage: "Elaine (game)" },
+  // Koichi leads Saffron's Fighting Dojo; Gideon and Selphy are fought in the Sevii Islands (FRLG).
+  { name: "Koichi", searchNames: ["Koichi"], special: true },
+  { name: "Gideon", searchNames: ["Gideon"], special: true },
+  { name: "Selphy", searchNames: ["Selphy"], special: true },
+  { name: "Celio", searchNames: ["Celio"], special: true },
   // Johto (Gen 2) named characters. Bruno, Koga, and Lance are NOT repeated here — they're the
   // same people already listed above, canonically reappearing as Johto's Elite Four (Bruno,
   // Koga) and Champion (Lance).
@@ -387,6 +409,12 @@ const KANTO_ROSTER: { name: string; searchNames: string[]; special?: boolean; re
   { name: "Lyra", searchNames: ["Lyra"], special: true, region: "Johto" },
   // Crystal's own protagonist design, distinct from HGSS's Lyra.
   { name: "Kris", searchNames: ["Kris"], special: true, region: "Johto" },
+  // Kiyo leads the Fighting Dojo in Gen 2, Li is Sprout Tower's Elder, and Cal and Carrie are
+  // fought in the Trainer House.
+  { name: "Kiyo", searchNames: ["Kiyo"], special: true, region: "Johto" },
+  { name: "Li", searchNames: ["Li"], special: true, region: "Johto" },
+  { name: "Cal", searchNames: ["Cal"], special: true, region: "Johto", bulbapediaPage: "Cal (game)" },
+  { name: "Carrie", searchNames: ["Carrie"], special: true, region: "Johto", bulbapediaPage: "Carrie (game)" },
   // Hoenn (Gen 3) named characters. Steven is Ruby/Sapphire's Champion; Wallace succeeds him as
   // Emerald's Champion (and is also the 8th Gym Leader in Ruby/Sapphire) — both kept as their
   // own entries since both are canonically Champion depending on version.
@@ -415,14 +443,12 @@ const KANTO_ROSTER: { name: string; searchNames: string[]; special?: boolean; re
   { name: "Tabitha", searchNames: ["Tabitha"], special: true, region: "Hoenn" },
   { name: "Courtney", searchNames: ["Courtney"], special: true, region: "Hoenn" },
   { name: "Wally", searchNames: ["Wally"], special: true, region: "Hoenn" },
-  { name: "Celio", searchNames: ["Celio"], special: true, region: "Hoenn" },
   { name: "Mr. Briney", searchNames: ["Mr. Briney"], special: true, region: "Hoenn" },
   { name: "Mr. Stone", searchNames: ["Mr. Stone"], special: true, region: "Hoenn" },
-  { name: "Roseanne", searchNames: ["Roseanne"], special: true, region: "Hoenn" },
   { name: "Zinnia", searchNames: ["Zinnia"], special: true, region: "Hoenn" },
   { name: "Lisia", searchNames: ["Lisia"], special: true, region: "Hoenn" },
-  { name: "Bebe", searchNames: ["Bebe"], special: true, region: "Hoenn" },
   { name: "Lanette", searchNames: ["Lanette"], special: true, region: "Hoenn" },
+  { name: "Professor Cozmo", searchNames: ["Professor Cozmo"], special: true, region: "Hoenn" },
   // Battle Frontier (Emerald) — Scott recruits the player; the 7 Frontier Brains each head one
   // facility (Anabel/Battle Tower, Noland/Battle Factory, Greta/Battle Arena, Tucker/Battle
   // Dome, Lucy/Battle Pike, Spenser/Battle Palace, Brandon/Battle Pyramid).
@@ -434,6 +460,8 @@ const KANTO_ROSTER: { name: string; searchNames: string[]; special?: boolean; re
   { name: "Lucy", searchNames: ["Lucy"], special: true, region: "Hoenn" },
   { name: "Spenser", searchNames: ["Spenser"], special: true, region: "Hoenn" },
   { name: "Brandon", searchNames: ["Brandon"], special: true, region: "Hoenn" },
+  { name: "Gabby and Ty", searchNames: ["Gabby and Ty"], special: true, region: "Hoenn" },
+  { name: "Aarune", searchNames: ["Aarune"], special: true, region: "Hoenn" },
   // Sinnoh (Gen 4) named characters
   { name: "Roark", searchNames: ["Roark"], special: true, region: "Sinnoh" },
   { name: "Gardenia", searchNames: ["Gardenia"], special: true, region: "Sinnoh" },
@@ -463,6 +491,10 @@ const KANTO_ROSTER: { name: string; searchNames: string[]; special?: boolean; re
   { name: "Marley", searchNames: ["Marley"], special: true, region: "Sinnoh" },
   { name: "Riley", searchNames: ["Riley"], special: true, region: "Sinnoh" },
   { name: "Felicity", searchNames: ["Felicity"], special: true, region: "Sinnoh" },
+  // Stat Trainer partner, like Cheryl/Buck/Marley/Riley above.
+  { name: "Mira", searchNames: ["Mira"], special: true, region: "Sinnoh" },
+  { name: "Roseanne", searchNames: ["Roseanne"], special: true, region: "Sinnoh" },
+  { name: "Bebe", searchNames: ["Bebe"], special: true, region: "Sinnoh" },
   // Battle Frontier (Platinum) — Palmer heads the Battle Tower; Argenta (Battle Castle), Dahlia
   // (Battle Hall), Darach (Battle Arcade), and Thorton (Battle Factory) each head another
   // facility.
@@ -511,6 +543,8 @@ const KANTO_ROSTER: { name: string; searchNames: string[]; special?: boolean; re
   { name: "Gorm", searchNames: ["Gorm"], special: true, region: "Unova" },
   { name: "Bronius", searchNames: ["Bronius"], special: true, region: "Unova" },
   { name: "Ryoku", searchNames: ["Ryoku"], special: true, region: "Unova" },
+  { name: "Giallo", searchNames: ["Giallo"], special: true, region: "Unova" },
+  { name: "Shadow Triad", searchNames: ["Shadow Triad"], special: true, region: "Unova" },
   { name: "Harlequin", searchNames: ["Harlequin"], special: true, region: "Unova" },
   { name: "Cedric Juniper", searchNames: ["Cedric Juniper"], special: true, region: "Unova" },
   { name: "Fennel", searchNames: ["Fennel"], special: true, region: "Unova" },
@@ -518,6 +552,7 @@ const KANTO_ROSTER: { name: string; searchNames: string[]; special?: boolean; re
   { name: "Nate", searchNames: ["Nate"], special: true, region: "Unova" },
   { name: "Hilda", searchNames: ["Hilda"], special: true, region: "Unova" },
   { name: "Hilbert", searchNames: ["Hilbert"], special: true, region: "Unova" },
+  { name: "Charles", searchNames: ["Charles"], special: true, region: "Unova" },
   // Kalos (Gen 6) named characters
   { name: "Viola", searchNames: ["Viola"], special: true, region: "Kalos" },
   { name: "Grant", searchNames: ["Grant"], special: true, region: "Kalos" },
@@ -546,7 +581,6 @@ const KANTO_ROSTER: { name: string; searchNames: string[]; special?: boolean; re
   { name: "Bryony", searchNames: ["Bryony"], special: true, region: "Kalos" },
   { name: "Mable", searchNames: ["Mable"], special: true, region: "Kalos" },
   { name: "AZ", searchNames: ["AZ"], special: true, region: "Kalos" },
-  { name: "Cyrano", searchNames: ["Cyrano"], special: true, region: "Kalos" },
   { name: "Bonnie", searchNames: ["Bonnie"], special: true, region: "Kalos" },
   // Dana/Nita: Battle Chateau-titled trainers (Bulbapedia-confirmed X and Y characters).
   { name: "Dana", searchNames: ["Dana"], special: true, region: "Kalos" },
@@ -557,6 +591,11 @@ const KANTO_ROSTER: { name: string; searchNames: string[]; special?: boolean; re
   { name: "Evelyn", searchNames: ["Evelyn"], special: true, region: "Kalos" },
   { name: "Cassius", searchNames: ["Cassius"], special: true, region: "Kalos" },
   { name: "Emma", searchNames: ["Emma"], special: true, region: "Kalos" },
+  // Sina/Dexio: Professor Sycamore's assistants, fought in Alola. Inver runs Inverse Battles.
+  { name: "Sina", searchNames: ["Sina"], special: true, region: "Kalos" },
+  { name: "Dexio", searchNames: ["Dexio"], special: true, region: "Kalos" },
+  { name: "Chalmers", searchNames: ["Chalmers"], special: true, region: "Kalos" },
+  { name: "Inver", searchNames: ["Inver"], special: true, region: "Kalos" },
   // Alola (Gen 7) named characters
   { name: "Ilima", searchNames: ["Ilima"], special: true, region: "Alola" },
   { name: "Lana", searchNames: ["Lana"], special: true, region: "Alola" },
@@ -588,7 +627,13 @@ const KANTO_ROSTER: { name: string; searchNames: string[]; special?: boolean; re
   { name: "Welder", searchNames: ["Welder"], special: true, region: "Alola" },
   { name: "Faba", searchNames: ["Faba"], special: true, region: "Alola" },
   { name: "Wicke", searchNames: ["Wicke"], special: true, region: "Alola" },
-  { name: "Professor Cozmo", searchNames: ["Professor Cozmo"], special: true, region: "Alola" },
+  { name: "Ryuki", searchNames: ["Ryuki"], special: true, region: "Alola" },
+  { name: "Harper and Sarah", searchNames: ["Harper and Sarah"], special: true, region: "Alola" },
+  // Ultra Recon Squad (Ultra Sun/Ultra Moon): from Ultra Megalopolis, but only met in Alola.
+  { name: "Dulse", searchNames: ["Dulse"], special: true, region: "Alola" },
+  { name: "Zossie", searchNames: ["Zossie"], special: true, region: "Alola" },
+  { name: "Soliera", searchNames: ["Soliera"], special: true, region: "Alola" },
+  { name: "Phyco", searchNames: ["Phyco"], special: true, region: "Alola" },
   // Galar (Gen 8) named characters
   { name: "Milo", searchNames: ["Milo"], special: true, region: "Galar" },
   { name: "Nessa", searchNames: ["Nessa"], special: true, region: "Galar" },
@@ -617,6 +662,7 @@ const KANTO_ROSTER: { name: string; searchNames: string[]; special?: boolean; re
   { name: "The Masked Royal", searchNames: ["The Masked Royal"], special: true, region: "Galar" },
   { name: "Gloria", searchNames: ["Gloria"], special: true, region: "Galar" },
   { name: "Victor", searchNames: ["Victor"], special: true, region: "Galar" },
+  { name: "Honey", searchNames: ["Honey"], special: true, region: "Galar" },
   // Mustard's cards are named "Rapid Strike Style Mustard" / "Single Strike Style Mustard" — no
   // possessive, so soloIndexName's stripping doesn't reduce them to "Mustard" alone; listed as
   // literal candidates instead of writing new parsing logic for this one case.
@@ -658,6 +704,7 @@ const KANTO_ROSTER: { name: string; searchNames: string[]; special?: boolean; re
   { name: "Briar", searchNames: ["Briar"], special: true, region: "Paldea" },
   { name: "Crispin", searchNames: ["Crispin"], special: true, region: "Paldea" },
   { name: "Lacey", searchNames: ["Lacey"], special: true, region: "Paldea" },
+  { name: "Drayton", searchNames: ["Drayton"], special: true, region: "Paldea" },
   { name: "Cara Liss", searchNames: ["Cara Liss"], special: true, region: "Galar" },
   { name: "Dendra", searchNames: ["Dendra"], special: true, region: "Paldea" },
   { name: "Gwynn", searchNames: ["Gwynn"], special: true, region: "Lumiose" },
@@ -669,11 +716,17 @@ const KANTO_ROSTER: { name: string; searchNames: string[]; special?: boolean; re
   { name: "Salvatore", searchNames: ["Salvatore"], special: true, region: "Paldea" },
   { name: "Tarragon", searchNames: ["Tarragon"], special: true, region: "Lumiose" },
   { name: "Arezu", searchNames: ["Arezu"], special: true, region: "Hisui" },
-  { name: "Honey", searchNames: ["Honey"], special: true, region: "Paldea" },
   { name: "Jacinthe", searchNames: ["Jacinthe"], special: true, region: "Lumiose" },
   { name: "Professor Sada", searchNames: ["Professor Sada", "Sada"], special: true, region: "Paldea" },
   { name: "Professor Turo", searchNames: ["Professor Turo", "Turo"], special: true, region: "Paldea" },
   { name: "Cassiopeia", searchNames: ["Cassiopeia"], special: true, region: "Paldea" },
+  // Billy is O'Nare's husband; Bulbapedia covers the pair in one "Glitterati" article.
+  { name: "Billy", searchNames: ["Billy"], special: true, region: "Paldea", bulbapediaPage: "Glitterati" },
+  { name: "Yukito and Hideko", searchNames: ["Yukito and Hideko"], special: true, region: "Paldea" },
+  { name: "Harrington", searchNames: ["Harrington"], special: true, region: "Paldea" },
+  { name: "Carmen", searchNames: ["Carmen"], special: true, region: "Paldea" },
+  { name: "Youssef", searchNames: ["Youssef"], special: true, region: "Paldea" },
+  { name: "Cyrano", searchNames: ["Cyrano"], special: true, region: "Paldea" },
   // Hisui (Legends: Arceus) named characters
   { name: "Professor Laventon", searchNames: ["Professor Laventon", "Laventon"], special: true, region: "Hisui" },
   { name: "Cyllene", searchNames: ["Cyllene"], special: true, region: "Hisui" },
@@ -685,13 +738,46 @@ const KANTO_ROSTER: { name: string; searchNames: string[]; special?: boolean; re
   { name: "Cogita", searchNames: ["Cogita"], special: true, region: "Hisui" },
   { name: "Kamado", searchNames: ["Kamado"], special: true, region: "Hisui" },
   { name: "Choy", searchNames: ["Choy"], special: true, region: "Hisui" },
+  // Remaining Diamond/Pearl Clan wardens (Iscan and Arezu are listed above).
+  { name: "Mai", searchNames: ["Mai"], special: true, region: "Hisui" },
+  { name: "Lian", searchNames: ["Lian"], special: true, region: "Hisui" },
+  { name: "Palina", searchNames: ["Palina"], special: true, region: "Hisui" },
+  { name: "Gaeric", searchNames: ["Gaeric"], special: true, region: "Hisui" },
+  { name: "Melli", searchNames: ["Melli"], special: true, region: "Hisui" },
+  { name: "Calaba", searchNames: ["Calaba"], special: true, region: "Hisui" },
+  { name: "Sabi", searchNames: ["Sabi"], special: true, region: "Hisui" },
+  // Galaxy Team fighters, then the Miss Fortune sisters.
+  { name: "Beni", searchNames: ["Beni"], special: true, region: "Hisui" },
+  { name: "Ress", searchNames: ["Ress"], special: true, region: "Hisui" },
+  { name: "Charm", searchNames: ["Charm"], special: true, region: "Hisui", bulbapediaPage: "Charm (Hisui)" },
+  { name: "Clover", searchNames: ["Clover"], special: true, region: "Hisui" },
+  { name: "Coin", searchNames: ["Coin"], special: true, region: "Hisui", bulbapediaPage: "Coin (Hisui)" },
   // Lumiose (Legends: Z-A) named characters. AZ already exists as a Kalos entry above and
-  // returns in Z-A, so not duplicated here. Only Urbain and Jett confirmed against the card
-  // catalog — other reported characters (Taunie, Vinnie) have no card yet.
+  // returns in Z-A, so not duplicated here. Most have no card yet, so they use Bulbapedia art.
   { name: "Urbain", searchNames: ["Urbain"], special: true, region: "Lumiose" },
   { name: "Canari", searchNames: ["Canari"], special: true, region: "Lumiose" },
   { name: "Philippe", searchNames: ["Philippe"], special: true, region: "Lumiose" },
   { name: "Jett", searchNames: ["Jett"], special: true, region: "Lumiose" },
+  { name: "Harmony", searchNames: ["Harmony"], special: true, region: "Lumiose", bulbapediaPage: "Harmony (game)" },
+  { name: "Paxton", searchNames: ["Paxton"], special: true, region: "Lumiose", bulbapediaPage: "Paxton (game)" },
+  { name: "Taunie", searchNames: ["Taunie"], special: true, region: "Lumiose" },
+  { name: "Lida", searchNames: ["Lida"], special: true, region: "Lumiose" },
+  { name: "Ansha", searchNames: ["Ansha"], special: true, region: "Lumiose" },
+  { name: "Vinnie", searchNames: ["Vinnie"], special: true, region: "Lumiose" },
+  { name: "Corbeau", searchNames: ["Corbeau"], special: true, region: "Lumiose" },
+  { name: "Ivor", searchNames: ["Ivor"], special: true, region: "Lumiose" },
+  { name: "Josée", searchNames: ["Josée"], special: true, region: "Lumiose" },
+  { name: "Lebanne", searchNames: ["Lebanne"], special: true, region: "Lumiose" },
+  { name: "Grisham", searchNames: ["Grisham"], special: true, region: "Lumiose" },
+  { name: "Griselle", searchNames: ["Griselle"], special: true, region: "Lumiose" },
+  { name: "Mani", searchNames: ["Mani"], special: true, region: "Lumiose" },
+  { name: "Asami", searchNames: ["Asami"], special: true, region: "Lumiose" },
+  // Z-A Royale promotion-match opponents.
+  { name: "Zach", searchNames: ["Zach"], special: true, region: "Lumiose" },
+  { name: "Xavi", searchNames: ["Xavi"], special: true, region: "Lumiose" },
+  { name: "Yvon", searchNames: ["Yvon"], special: true, region: "Lumiose" },
+  { name: "Rintaro", searchNames: ["Rintaro"], special: true, region: "Lumiose" },
+  { name: "Andi", searchNames: ["Andi"], special: true, region: "Lumiose" },
   // Pokémon GO — the three Team Leaders, not tied to any mainline region.
   { name: "Blanche", searchNames: ["Blanche"], special: true, region: "Pokémon GO" },
   { name: "Candela", searchNames: ["Candela"], special: true, region: "Pokémon GO" },
@@ -1048,6 +1134,9 @@ const KANTO_ROSTER: { name: string; searchNames: string[]; special?: boolean; re
   // The Winstrates are a specific named family near Mauville City, not a recurring generic
   // class every region has — region-locked to Hoenn, unlike its neighbors in this list.
   { name: "Winstrate Family", searchNames: ["Winstrate Family"], region: "Hoenn" },
+  // Same for these named groups, each tied to a single game's challenge.
+  { name: "Eevee Users", searchNames: ["Eevee Users"], region: "Alola", bulbapediaPage: "Eevee users" },
+  { name: "Furfrou League", searchNames: ["Furfrou League"], region: "Lumiose" },
   { name: "World Champion", searchNames: ["World Champion"] },
   { name: "World Finalist", searchNames: ["World Finalist"] },
   { name: "World Runner-up", searchNames: ["World Runner-up"] },
@@ -1129,22 +1218,24 @@ const TCGDEX_BASE = "https://api.tcgdex.net/v2/en";
 // Same rate-limit queue pattern as pocketapi.ts — with 300+ trainers now, every miss firing an
 // unthrottled TCGdex request at once (150+ concurrent) is a likely cause of the request
 // failures/rate-limiting seen in recent regens, on top of the fetchAllPages pagination bug.
-const MAX_CONCURRENT_TCGDEX = 20;
-let _tcgdexActive = 0;
-const _tcgdexQueue: Array<() => void> = [];
-function withTcgdexRateLimit<T>(fn: () => Promise<T>): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const run = () => {
-      _tcgdexActive++;
-      fn().then(resolve, reject).finally(() => {
-        _tcgdexActive--;
-        if (_tcgdexQueue.length > 0) _tcgdexQueue.shift()!();
-      });
-    };
-    if (_tcgdexActive < MAX_CONCURRENT_TCGDEX) run();
-    else _tcgdexQueue.push(run);
-  });
+function createRateLimit(maxConcurrent: number) {
+  let active = 0;
+  const queue: Array<() => void> = [];
+  return <T>(fn: () => Promise<T>): Promise<T> =>
+    new Promise((resolve, reject) => {
+      const run = () => {
+        active++;
+        fn().then(resolve, reject).finally(() => {
+          active--;
+          if (queue.length > 0) queue.shift()!();
+        });
+      };
+      if (active < maxConcurrent) run();
+      else queue.push(run);
+    });
 }
+const withTcgdexRateLimit = createRateLimit(20);
+const withBulbapediaRateLimit = createRateLimit(4);
 
 interface TcgdexCard {
   id: string;
@@ -1162,30 +1253,30 @@ function isPocketSetId(setId: string): boolean {
   return /^[AB]\d/i.test(setId);
 }
 
-async function fetchTcgdexJson<T>(url: string): Promise<T | null> {
+// Throws once retries run out, so callers can tell "lookup failed" from "no such card".
+async function fetchTcgdexJson<T>(url: string): Promise<T> {
   return withTcgdexRateLimit(async () => {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         if (attempt > 0) await new Promise((r) => setTimeout(r, 500 * attempt));
         const res = await fetch(url, { next: { revalidate: 86400 } } as RequestInit);
-        if (!res.ok) return null;
-        return (await res.json()) as T;
+        if (res.ok) return (await res.json()) as T;
       } catch { /* retry */ }
     }
-    return null;
+    throw new Error(`TCGdex lookup failed: ${url}`);
   });
 }
 
 async function fetchPocketTrainerImage(searchNames: string[]): Promise<{ url: string | null; isFullArt: boolean }> {
   for (const name of searchNames) {
     const list = await fetchTcgdexJson<TcgdexCard[]>(`${TCGDEX_BASE}/cards?name=${encodeURIComponent(name)}`);
-    const candidates = (list ?? []).filter(
+    const candidates = list.filter(
       (c) => c.name.toLowerCase() === name.toLowerCase() && isPocketSetId(c.id.split("-")[0] ?? "")
     );
     if (!candidates.length) continue;
     const details = await Promise.all(candidates.map((c) => fetchTcgdexJson<TcgdexCard>(`${TCGDEX_BASE}/cards/${c.id}`)));
     const supporterCards = details.filter(
-      (d): d is TcgdexCard => !!d && d.category === "Trainer" && d.trainerType === "Supporter" && !!d.image
+      (d) => d.category === "Trainer" && d.trainerType === "Supporter" && !!d.image
     );
     if (!supporterCards.length) continue;
     const best = supporterCards.reduce((a, b) => {
@@ -1211,21 +1302,26 @@ const BULBAPEDIA_API = "https://bulbapedia.bulbagarden.net/w/api.php";
 // Bulbapedia uses for generic trainer-class pages (e.g. "Skier (Trainer class)"), which is why
 // generic classes need it tried too, not just named individuals. redirects=1 handles the common
 // case where the plain title is itself a redirect to the disambiguated page.
-async function fetchBulbapediaArtwork(name: string): Promise<string | null> {
-  for (const title of [name, `${name} (game)`, `${name} (Trainer class)`]) {
+//
+// `complete` is false when any title's lookup failed (Bulbapedia blocks GitHub Actions, for one):
+// the right page may have been missed, even if a later title did return something.
+async function fetchBulbapediaArtwork(name: string, page?: string): Promise<{ url: string | null; complete: boolean }> {
+  let complete = true;
+  for (const title of page ? [page] : [name, `${name} (game)`, `${name} (Trainer class)`]) {
     try {
       const url = `${BULBAPEDIA_API}?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&piprop=original&format=json&redirects=1`;
-      const res = await fetch(url);
-      if (!res.ok) continue;
+      const res = await withBulbapediaRateLimit(() => fetch(url));
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
-      const page = Object.values(json?.query?.pages ?? {})[0] as { missing?: unknown; original?: { source?: string } } | undefined;
+      if (!json?.query?.pages) throw new Error("malformed body");
+      const page = Object.values(json.query.pages)[0] as { missing?: unknown; original?: { source?: string } } | undefined;
       if (!page || page.missing !== undefined) continue;
-      if (page.original?.source) return page.original.source;
+      if (page.original?.source) return { url: page.original.source, complete };
     } catch {
-      // try next candidate title
+      complete = false; // try next candidate title
     }
   }
-  return null;
+  return { url: null, complete };
 }
 
 // Builds the Kanto trainer roster with portrait art pulled from pokemontcg.io Trainer cards
@@ -1234,8 +1330,12 @@ async function fetchBulbapediaArtwork(name: string): Promise<string | null> {
 // supertype:Trainer cards, not just subtypes:Supporter, since the classic 1998-2003 WotC-era
 // cards that best represent the original Gen 1 look predate the Supporter subtype and would
 // otherwise be invisible to a Supporter-scoped search.
-export async function fetchTrainerEntries(): Promise<TrainerEntry[]> {
-  const cards = await fetchAllPages("supertype:Trainer");
+//
+// `incomplete` holds the slugs whose art lookup hit a failure, so their pick can't be trusted.
+export async function fetchTrainerEntries(): Promise<{ entries: TrainerEntry[]; incomplete: Set<string> }> {
+  const { cards, complete: catalogComplete } = await fetchAllPages("supertype:Trainer");
+  if (!catalogComplete) console.warn("Trainer card catalog is incomplete this run.");
+  const incomplete = new Set<string>();
   const soloByName = new Map<string, PtcgCard[]>();
   const comboByName = new Map<string, PtcgCard[]>();
   for (const c of cards) {
@@ -1274,9 +1374,11 @@ export async function fetchTrainerEntries(): Promise<TrainerEntry[]> {
   }
 
   const entries = await Promise.all(
-    KANTO_ROSTER.map(async ({ name, searchNames, special, region }, rosterIndex) => {
+    KANTO_ROSTER.map(async ({ name, searchNames, special, region, bulbapediaPage }, rosterIndex) => {
       let imageUrl: string | null = null;
       let isFullArt = false;
+      const slug = toTrainerSlug(name);
+      if (!catalogComplete) incomplete.add(slug);
       // Solo cards always win first — a co-starring tag-team card is only used if the trainer
       // has no dedicated card of their own at all.
       for (const map of [soloByName, comboByName]) {
@@ -1289,14 +1391,33 @@ export async function fetchTrainerEntries(): Promise<TrainerEntry[]> {
         }
       }
       if (!imageUrl) {
-        const pocket = await fetchPocketTrainerImage(searchNames);
-        imageUrl = pocket.url;
-        isFullArt = pocket.isFullArt;
+        try {
+          const pocket = await fetchPocketTrainerImage(searchNames);
+          imageUrl = pocket.url;
+          isFullArt = pocket.isFullArt;
+        } catch {
+          incomplete.add(slug);
+        }
       }
+      // Newer Pocket sets that TCGdex doesn't have yet.
+      if (!imageUrl) {
+        const db = await loadPocketDb();
+        const card = db && await firstAvailableImage(pocketDbTrainerCards(db, searchNames));
+        if (!card?.complete) incomplete.add(slug);
+        if (card?.url) { imageUrl = card.url; isFullArt = true; }
+      }
+      let imageCredit: string | undefined;
+      if (!imageUrl) {
+        const sprite = trainerSprite(name);
+        if (sprite) { imageUrl = sprite.url; imageCredit = sprite.artist; isFullArt = true; }
+      }
+      // Last, because Bulbapedia blocks other sites from showing most of its pictures.
       // Generic trainer classes (Youngster, Sailor, etc.) get a Bulbapedia lookup too — they
       // have their own "X (Trainer class)" pages with official art, same as named individuals.
       if (!imageUrl) {
-        imageUrl = await fetchBulbapediaArtwork(name);
+        const artwork = await fetchBulbapediaArtwork(name, bulbapediaPage);
+        imageUrl = artwork.url;
+        if (!artwork.complete) incomplete.add(slug);
         // Character art, not a bordered TCG card — same full-bleed treatment as a full-art card.
         isFullArt = imageUrl !== null;
       }
@@ -1305,11 +1426,12 @@ export async function fetchTrainerEntries(): Promise<TrainerEntry[]> {
       // defaulting to Kanto when not overridden (Johto entries set region explicitly).
       return {
         name,
-        slug: toTrainerSlug(name),
+        slug,
         region: region ?? (special ? "Kanto" : "Universal"),
         roles: special ? assignRolesFor(name) : ["Trainer Class"],
         imageUrl,
         isFullArt,
+        ...(imageCredit ? { imageCredit } : {}),
         rosterIndex,
       };
     })
@@ -1324,9 +1446,12 @@ export async function fetchTrainerEntries(): Promise<TrainerEntry[]> {
     // the actual gym sequence, not alphabetical) — use that instead of re-alphabetizing over it.
     return a.rosterIndex - b.rosterIndex;
   });
-  return entries.map((entry) => {
-    const { rosterIndex, ...rest } = entry;
-    void rosterIndex;
-    return rest;
-  });
+  return {
+    entries: entries.map((entry) => {
+      const { rosterIndex, ...rest } = entry;
+      void rosterIndex;
+      return rest;
+    }),
+    incomplete,
+  };
 }

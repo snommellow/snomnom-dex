@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useMemo, useEffect, type CSSProperties } from "react";
-import Image from "next/image";
 import { Search, X, UserCircle } from "lucide-react";
+import CardImage from "@/components/CardImage";
+import { isTrainerSprite } from "@/lib/trainerSprites";
 import type { TrainerEntry } from "@/lib/trainerapi";
 import TrainerCard from "./TrainerCard";
 
@@ -20,6 +21,7 @@ interface Props {
 export default function TrainersClient({ trainers }: Props) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<TrainerEntry | null>(null);
+  const [failedArt, setFailedArt] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -87,14 +89,21 @@ export default function TrainersClient({ trainers }: Props) {
         >
           <div className="flex flex-col items-center gap-3" onClick={(e) => e.stopPropagation()}>
             <div className="relative w-[240px] aspect-[3/4] rounded-2xl overflow-hidden shadow-2xl border-4 border-amber-100/80 bg-amber-900/20 flex items-center justify-center">
-              {selected.imageUrl ? (
-                <Image src={selected.imageUrl} alt={selected.name} fill sizes="240px" className="object-cover" />
+              {selected.imageUrl && failedArt !== selected.imageUrl ? (
+                <CardImage url={selected.imageUrl} alt={selected.name} aria-hidden={false} loading="eager" onError={() => setFailedArt(selected.imageUrl)}
+                  className={`absolute inset-0 w-full h-full ${isTrainerSprite(selected.imageUrl) ? "object-contain p-4" : "object-cover"}`}
+                  style={isTrainerSprite(selected.imageUrl) ? { imageRendering: "pixelated" } : undefined} />
               ) : (
                 <UserCircle size={72} strokeWidth={1.25} className="text-amber-100/60" />
               )}
             </div>
             <p className="text-white font-bold text-lg">{selected.name}</p>
             <p className="text-white/50 text-xs font-semibold uppercase tracking-wide">{selected.roles.join(" · ")} · {selected.region}</p>
+            {isTrainerSprite(selected.imageUrl) && (
+              <p className="text-white/50 text-xs">
+                Sprite{selected.imageCredit ? ` by ${selected.imageCredit}` : ""} via Pokémon Showdown
+              </p>
+            )}
             <button
               onClick={() => setSelected(null)}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold bg-white/10 text-white hover:bg-white/20 transition-colors"

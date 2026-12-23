@@ -121,6 +121,18 @@
     "isFullArt": true
   },
   {
+    "name": "Trace",
+    "slug": "trace",
+    "region": "Kanto",
+    "roles": [
+      "Champion",
+      "Rival"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/trace.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
+  },
+  {
     "name": "Red",
     "slug": "red",
     "region": "Kanto",
@@ -139,6 +151,28 @@
     ],
     "imageUrl": "https://assets.tcgdex.net/en/tcgp/A1a/082/high.webp",
     "isFullArt": true
+  },
+  {
+    "name": "Chase",
+    "slug": "chase",
+    "region": "Kanto",
+    "roles": [
+      "Protagonist"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/chase.png",
+    "isFullArt": true,
+    "imageCredit": "Brumirage"
+  },
+  {
+    "name": "Elaine",
+    "slug": "elaine",
+    "region": "Kanto",
+    "roles": [
+      "Protagonist"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/elaine.png",
+    "isFullArt": true,
+    "imageCredit": "Brumirage"
   },
   {
     "name": "Blue",
@@ -261,6 +295,46 @@
     "isFullArt": true
   },
   {
+    "name": "Koichi",
+    "slug": "koichi",
+    "region": "Kanto",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/c/cd/Karate_Master_JN.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Gideon",
+    "slug": "gideon",
+    "region": "Kanto",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": null,
+    "isFullArt": false
+  },
+  {
+    "name": "Selphy",
+    "slug": "selphy",
+    "region": "Kanto",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": null,
+    "isFullArt": false
+  },
+  {
+    "name": "Celio",
+    "slug": "celio",
+    "region": "Kanto",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/ex6/88_hires.png",
+    "isFullArt": false
+  },
+  {
     "name": "Falkner",
     "slug": "falkner",
     "region": "Johto",
@@ -277,7 +351,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/6/6b/HeartGold_SoulSilver_Bugsy.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/bugsy.png",
     "isFullArt": true
   },
   {
@@ -307,7 +381,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/b/bd/HeartGold_SoulSilver_Chuck.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/chuck.png",
     "isFullArt": true
   },
   {
@@ -327,7 +401,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/0/02/HeartGold_SoulSilver_Pryce.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/pryce.png",
     "isFullArt": true
   },
   {
@@ -337,7 +411,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/f/fe/HeartGold_SoulSilver_Clair.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/clair.png",
     "isFullArt": true
   },
   {
@@ -367,7 +441,7 @@
     "roles": [
       "Protagonist"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/c/c0/HeartGold_SoulSilver_Ethan.png",
+    "imageUrl": "https://images.pokemontcg.io/sv10/236_hires.png",
     "isFullArt": true
   },
   {
@@ -387,8 +461,9 @@
     "roles": [
       "Protagonist"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/e/e1/Crystal_Kris.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/kris.png",
+    "isFullArt": true,
+    "imageCredit": "Selena"
   },
   {
     "name": "Silver",
@@ -417,7 +492,7 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/e/ec/HeartGold_SoulSilver_Ariana.png",
+    "imageUrl": "https://images.pokemontcg.io/sv10/237_hires.png",
     "isFullArt": true
   },
   {
@@ -427,7 +502,7 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/a/a9/HeartGold_SoulSilver_Proton.png",
+    "imageUrl": "https://images.pokemontcg.io/sv10/227_hires.png",
     "isFullArt": true
   },
   {
@@ -437,7 +512,7 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/4/45/HeartGold_SoulSilver_Petrel.png",
+    "imageUrl": "https://images.pokemontcg.io/sv10/226_hires.png",
     "isFullArt": true
   },
   {
@@ -447,7 +522,7 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/2d/HeartGold_SoulSilver_Archer.png",
+    "imageUrl": "https://images.pokemontcg.io/sv10/223_hires.png",
     "isFullArt": true
   },
   {
@@ -457,7 +532,7 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/7/7a/HeartGold_SoulSilver_Eusine.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/eusine.png",
     "isFullArt": true
   },
   {
@@ -477,7 +552,48 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/1/12/HeartGold_SoulSilver_Kurt.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/kurt.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
+  },
+  {
+    "name": "Kiyo",
+    "slug": "kiyo",
+    "region": "Johto",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/7/77/Kiyo_anime.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Li",
+    "slug": "li",
+    "region": "Johto",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/li.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Cal",
+    "slug": "cal",
+    "region": "Johto",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": null,
+    "isFullArt": false
+  },
+  {
+    "name": "Carrie",
+    "slug": "carrie",
+    "region": "Johto",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/1/16/CarriePS2.png",
     "isFullArt": true
   },
   {
@@ -507,7 +623,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/a/a0/Omega_Ruby_Alpha_Sapphire_Wattson.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/wattson.png",
     "isFullArt": true
   },
   {
@@ -578,7 +694,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/d/d0/Emerald_Juan.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/juan.png",
     "isFullArt": true
   },
   {
@@ -650,8 +766,9 @@
       "Rival",
       "Protagonist"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/brendan.png",
+    "isFullArt": true,
+    "imageCredit": "hyo-oppa"
   },
   {
     "name": "Professor Birch",
@@ -690,8 +807,9 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/3/30/Omega_Ruby_Alpha_Sapphire_Matt.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/matt.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Shelly",
@@ -700,8 +818,9 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/f/f1/Omega_Ruby_Alpha_Sapphire_Shelly.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/shelly.png",
+    "isFullArt": true,
+    "imageCredit": "Gnomowladny"
   },
   {
     "name": "Tabitha",
@@ -710,8 +829,9 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/4/4e/Omega_Ruby_Alpha_Sapphire_Tabitha.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/tabitha.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Courtney",
@@ -720,8 +840,9 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/8/85/Omega_Ruby_Alpha_Sapphire_Courtney.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/courtney.png",
+    "isFullArt": true,
+    "imageCredit": "ZacWeavile"
   },
   {
     "name": "Wally",
@@ -732,16 +853,6 @@
     ],
     "imageUrl": "https://images.pokemontcg.io/xy6/107_hires.png",
     "isFullArt": true
-  },
-  {
-    "name": "Celio",
-    "slug": "celio",
-    "region": "Hoenn",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/ex6/88_hires.png",
-    "isFullArt": false
   },
   {
     "name": "Mr. Briney",
@@ -764,16 +875,6 @@
     "isFullArt": false
   },
   {
-    "name": "Roseanne",
-    "slug": "roseanne",
-    "region": "Hoenn",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/swsh9/172_hires.png",
-    "isFullArt": true
-  },
-  {
     "name": "Zinnia",
     "slug": "zinnia",
     "region": "Hoenn",
@@ -794,16 +895,6 @@
     "isFullArt": true
   },
   {
-    "name": "Bebe",
-    "slug": "bebe",
-    "region": "Hoenn",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/dp2/109_hires.png",
-    "isFullArt": false
-  },
-  {
     "name": "Lanette",
     "slug": "lanette",
     "region": "Hoenn",
@@ -811,6 +902,16 @@
       "Trainer"
     ],
     "imageUrl": "https://images.pokemontcg.io/ex9/77_hires.png",
+    "isFullArt": false
+  },
+  {
+    "name": "Professor Cozmo",
+    "slug": "professor-cozmo",
+    "region": "Hoenn",
+    "roles": [
+      "Professor"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/ex8/90_hires.png",
     "isFullArt": false
   },
   {
@@ -830,8 +931,9 @@
     "roles": [
       "Frontier Brain"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/a/aa/Anabel_SM_concept_art.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/anabel.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Noland",
@@ -840,8 +942,9 @@
     "roles": [
       "Frontier Brain"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/6/65/Emerald_Noland.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/noland.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Greta",
@@ -850,8 +953,9 @@
     "roles": [
       "Frontier Brain"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/7/79/Emerald_Greta.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/greta.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Tucker",
@@ -860,8 +964,9 @@
     "roles": [
       "Frontier Brain"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/4/44/Emerald_Tucker.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/tucker.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Lucy",
@@ -870,8 +975,9 @@
     "roles": [
       "Frontier Brain"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/lucy.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Spenser",
@@ -880,8 +986,9 @@
     "roles": [
       "Frontier Brain"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/0/0b/Emerald_Spenser.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/spenser.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Brandon",
@@ -891,6 +998,26 @@
       "Frontier Brain"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh12/188_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Gabby and Ty",
+    "slug": "gabby-and-ty",
+    "region": "Hoenn",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/0/00/ORAS_Interviewers.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Aarune",
+    "slug": "aarune",
+    "region": "Hoenn",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://images.scrydex.com/pokemon/me6-139/large",
     "isFullArt": true
   },
   {
@@ -930,7 +1057,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/1/1a/Brilliant_Diamond_Shining_Pearl_Maylene.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/maylene.png",
     "isFullArt": true
   },
   {
@@ -960,7 +1087,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/d/db/Brilliant_Diamond_Shining_Pearl_Byron.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/byron.png",
     "isFullArt": true
   },
   {
@@ -1050,7 +1177,7 @@
     "roles": [
       "Protagonist"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/e/e4/Brilliant_Diamond_Shining_Pearl_Lucas.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/lucas.png",
     "isFullArt": true
   },
   {
@@ -1100,7 +1227,7 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/e/e5/Brilliant_Diamond_Shining_Pearl_Jupiter.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/jupiter.png",
     "isFullArt": true
   },
   {
@@ -1110,7 +1237,7 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/1/1f/Brilliant_Diamond_Shining_Pearl_Saturn.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/saturn.png",
     "isFullArt": true
   },
   {
@@ -1184,6 +1311,36 @@
     "isFullArt": false
   },
   {
+    "name": "Mira",
+    "slug": "mira",
+    "region": "Sinnoh",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/mira.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Roseanne",
+    "slug": "roseanne",
+    "region": "Sinnoh",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/swsh9/172_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Bebe",
+    "slug": "bebe",
+    "region": "Sinnoh",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/dp2/109_hires.png",
+    "isFullArt": false
+  },
+  {
     "name": "Palmer",
     "slug": "palmer",
     "region": "Sinnoh",
@@ -1200,7 +1357,7 @@
     "roles": [
       "Frontier Brain"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/7/75/Platinum_Argenta.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/argenta.png",
     "isFullArt": true
   },
   {
@@ -1210,7 +1367,7 @@
     "roles": [
       "Frontier Brain"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/9/9d/Platinum_Dahlia.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/dahlia.png",
     "isFullArt": true
   },
   {
@@ -1220,8 +1377,8 @@
     "roles": [
       "Frontier Brain"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/darach.png",
+    "isFullArt": true
   },
   {
     "name": "Thorton",
@@ -1240,8 +1397,9 @@
     "roles": [
       "Protagonist"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/3/38/Legends_Arceus_Akari.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/akari.png",
+    "isFullArt": true,
+    "imageCredit": "Brumirage"
   },
   {
     "name": "Rei",
@@ -1250,8 +1408,9 @@
     "roles": [
       "Protagonist"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/6/68/Legends_Arceus_Rei.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/rei.png",
+    "isFullArt": true,
+    "imageCredit": "Brumirage"
   },
   {
     "name": "Zisu",
@@ -1340,8 +1499,9 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/a/a9/Legends_Arceus_Cogita.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/cogita.png",
+    "isFullArt": true,
+    "imageCredit": "Brumirage"
   },
   {
     "name": "Kamado",
@@ -1362,6 +1522,137 @@
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh10/182_hires.png",
     "isFullArt": true
+  },
+  {
+    "name": "Mai",
+    "slug": "mai",
+    "region": "Hisui",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/mai.png",
+    "isFullArt": true,
+    "imageCredit": "Brumirage"
+  },
+  {
+    "name": "Lian",
+    "slug": "lian",
+    "region": "Hisui",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/lian.png",
+    "isFullArt": true,
+    "imageCredit": "Brumirage"
+  },
+  {
+    "name": "Palina",
+    "slug": "palina",
+    "region": "Hisui",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/palina.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
+  },
+  {
+    "name": "Gaeric",
+    "slug": "gaeric",
+    "region": "Hisui",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/gaeric.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
+  },
+  {
+    "name": "Melli",
+    "slug": "melli",
+    "region": "Hisui",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/melli.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
+  },
+  {
+    "name": "Calaba",
+    "slug": "calaba",
+    "region": "Hisui",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/calaba.png",
+    "isFullArt": true,
+    "imageCredit": "Brumirage"
+  },
+  {
+    "name": "Sabi",
+    "slug": "sabi",
+    "region": "Hisui",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/sabi.png",
+    "isFullArt": true,
+    "imageCredit": "Brumirage"
+  },
+  {
+    "name": "Beni",
+    "slug": "beni",
+    "region": "Hisui",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/beni.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
+  },
+  {
+    "name": "Ress",
+    "slug": "ress",
+    "region": "Hisui",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/1/14/VSSecurity_Corps_M.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Charm",
+    "slug": "charm",
+    "region": "Hisui",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/charm.png",
+    "isFullArt": true,
+    "imageCredit": "ZacWeavile"
+  },
+  {
+    "name": "Clover",
+    "slug": "clover",
+    "region": "Hisui",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/clover.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
+  },
+  {
+    "name": "Coin",
+    "slug": "coin",
+    "region": "Hisui",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/coin.png",
+    "isFullArt": true,
+    "imageCredit": "ZacWeavile"
   },
   {
     "name": "Cilan",
@@ -1400,7 +1691,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/b/b8/Black_White_Lenora_2.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/lenora.png",
     "isFullArt": true
   },
   {
@@ -1410,7 +1701,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/a/ae/Black_White_Burgh.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/burgh.png",
     "isFullArt": true
   },
   {
@@ -1460,7 +1751,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/7/7a/Black_White_Drayden.png",
+    "imageUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4/B4_191_EN_SM.webp",
     "isFullArt": true
   },
   {
@@ -1500,7 +1791,7 @@
     "roles": [
       "Elite Four"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/1/18/Black_White_Marshal.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/marshal.png",
     "isFullArt": true
   },
   {
@@ -1530,7 +1821,7 @@
     "roles": [
       "Champion"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/7/71/Black_White_Alder.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/alder.png",
     "isFullArt": true
   },
   {
@@ -1560,7 +1851,7 @@
     "roles": [
       "Protagonist"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/6/61/Black_2_White_2_Nate.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/nate.png",
     "isFullArt": true
   },
   {
@@ -1570,7 +1861,7 @@
     "roles": [
       "Protagonist"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/6/6f/Black_White_Hilda.png",
+    "imageUrl": "https://images.pokemontcg.io/rsv10pt5/164_hires.png",
     "isFullArt": true
   },
   {
@@ -1580,7 +1871,7 @@
     "roles": [
       "Protagonist"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/a/a4/Black_White_Hilbert.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/hilbert.png",
     "isFullArt": true
   },
   {
@@ -1610,7 +1901,7 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/f/f1/Black_2_White_2_Benga.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/benga.png",
     "isFullArt": true
   },
   {
@@ -1690,7 +1981,7 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/8/88/Black_2_White_2_Anthea_and_Concordia.png",
+    "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-254/large",
     "isFullArt": true
   },
   {
@@ -1700,7 +1991,7 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/8/88/Black_2_White_2_Anthea_and_Concordia.png",
+    "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-254/large",
     "isFullArt": true
   },
   {
@@ -1710,7 +2001,7 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/b/b7/Black_2_White_2_Zinzolin.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/zinzolin.png",
     "isFullArt": true
   },
   {
@@ -1720,7 +2011,7 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/e/ed/Rood_Adventures.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/rood.png",
     "isFullArt": true
   },
   {
@@ -1754,14 +2045,34 @@
     "isFullArt": true
   },
   {
+    "name": "Giallo",
+    "slug": "giallo",
+    "region": "Unova",
+    "roles": [
+      "Team Admin"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/0/00/Giallo_Adventures.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Shadow Triad",
+    "slug": "shadow-triad",
+    "region": "Unova",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/bw9/102_hires.png",
+    "isFullArt": false
+  },
+  {
     "name": "Harlequin",
     "slug": "harlequin",
     "region": "Unova",
     "roles": [
       "Trainer"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://images.pokemontcg.io/rsv10pt5/163_hires.png",
+    "isFullArt": true
   },
   {
     "name": "Cedric Juniper",
@@ -1780,8 +2091,18 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://images.pokemontcg.io/zsv10pt5/162_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Charles",
+    "slug": "charles",
+    "region": "Unova",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/3/35/Charles_anime.png",
+    "isFullArt": true
   },
   {
     "name": "Viola",
@@ -1790,8 +2111,9 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/viola.png",
+    "isFullArt": true,
+    "imageCredit": "Gnomowladny"
   },
   {
     "name": "Grant",
@@ -1820,8 +2142,9 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/b/b8/XY_Ramos.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/ramos.png",
+    "isFullArt": true,
+    "imageCredit": "Gnomowladny"
   },
   {
     "name": "Clemont",
@@ -1840,8 +2163,9 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/1/18/XY_Valerie.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/valerie.png",
+    "isFullArt": true,
+    "imageCredit": "Gnomowladny"
   },
   {
     "name": "Olympia",
@@ -1860,8 +2184,9 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/c/c7/XY_Wulfric.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/wulfric.png",
+    "isFullArt": true,
+    "imageCredit": "Gnomowladny"
   },
   {
     "name": "Malva",
@@ -1870,8 +2195,9 @@
     "roles": [
       "Elite Four"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/malva.png",
+    "isFullArt": true,
+    "imageCredit": "Gnomowladny"
   },
   {
     "name": "Siebold",
@@ -1890,8 +2216,9 @@
     "roles": [
       "Elite Four"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/7/7a/XY_Wikstrom.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/wikstrom.png",
+    "isFullArt": true,
+    "imageCredit": "Gnomowladny"
   },
   {
     "name": "Drasna",
@@ -1932,8 +2259,8 @@
       "Rival",
       "Protagonist"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B2b/B2b_082_EN_SM.webp",
+    "isFullArt": true
   },
   {
     "name": "Shauna",
@@ -2022,8 +2349,9 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/e/ed/XY_Bryony.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/bryony.png",
+    "isFullArt": true,
+    "imageCredit": "Gnomowladny"
   },
   {
     "name": "Mable",
@@ -2032,8 +2360,9 @@
     "roles": [
       "Team Admin"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/0/05/ZA_Mable.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/mable.png",
+    "isFullArt": true,
+    "imageCredit": "Horo"
   },
   {
     "name": "AZ",
@@ -2043,16 +2372,6 @@
       "Trainer"
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me4-120/large",
-    "isFullArt": true
-  },
-  {
-    "name": "Cyrano",
-    "slug": "cyrano",
-    "region": "Kalos",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv8/230_hires.png",
     "isFullArt": true
   },
   {
@@ -2126,6 +2445,70 @@
     "isFullArt": true
   },
   {
+    "name": "Sina",
+    "slug": "sina",
+    "region": "Kalos",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/sina.png",
+    "isFullArt": true,
+    "imageCredit": "Beliot419"
+  },
+  {
+    "name": "Dexio",
+    "slug": "dexio",
+    "region": "Kalos",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/dexio.png",
+    "isFullArt": true,
+    "imageCredit": "Beliot419"
+  },
+  {
+    "name": "Chalmers",
+    "slug": "chalmers",
+    "region": "Kalos",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": null,
+    "isFullArt": false
+  },
+  {
+    "name": "Inver",
+    "slug": "inver",
+    "region": "Kalos",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/5/52/XY_Psychic.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Harmony",
+    "slug": "harmony",
+    "region": "Lumiose",
+    "roles": [
+      "Protagonist"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/harmony.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
+  },
+  {
+    "name": "Paxton",
+    "slug": "paxton",
+    "region": "Lumiose",
+    "roles": [
+      "Protagonist"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/paxton.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
+  },
+  {
     "name": "Gwynn",
     "slug": "gwynn",
     "region": "Lumiose",
@@ -2170,9 +2553,9 @@
     "slug": "urbain",
     "region": "Lumiose",
     "roles": [
-      "Trainer"
+      "Rival"
     ],
-    "imageUrl": null,
+    "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-214/large",
     "isFullArt": false
   },
   {
@@ -2182,8 +2565,8 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C2/C2_106_EN_SM.webp",
+    "isFullArt": true
   },
   {
     "name": "Philippe",
@@ -2206,6 +2589,192 @@
     "isFullArt": false
   },
   {
+    "name": "Taunie",
+    "slug": "taunie",
+    "region": "Lumiose",
+    "roles": [
+      "Rival"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/taunie.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
+  },
+  {
+    "name": "Lida",
+    "slug": "lida",
+    "region": "Lumiose",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/lida.png",
+    "isFullArt": true,
+    "imageCredit": "Horo"
+  },
+  {
+    "name": "Ansha",
+    "slug": "ansha",
+    "region": "Lumiose",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/ansha.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
+  },
+  {
+    "name": "Vinnie",
+    "slug": "vinnie",
+    "region": "Lumiose",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": null,
+    "isFullArt": false
+  },
+  {
+    "name": "Corbeau",
+    "slug": "corbeau",
+    "region": "Lumiose",
+    "roles": [
+      "Team Leader"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/corbeau.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
+  },
+  {
+    "name": "Ivor",
+    "slug": "ivor",
+    "region": "Lumiose",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/ivor.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
+  },
+  {
+    "name": "Josée",
+    "slug": "josee",
+    "region": "Lumiose",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/6/62/Infinite_Z-A_Royale_Profile_Jos%C3%A9e.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Lebanne",
+    "slug": "lebanne",
+    "region": "Lumiose",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/lebanne.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
+  },
+  {
+    "name": "Grisham",
+    "slug": "grisham",
+    "region": "Lumiose",
+    "roles": [
+      "Team Leader"
+    ],
+    "imageUrl": "https://images.scrydex.com/pokemon/me6-93/large",
+    "isFullArt": false
+  },
+  {
+    "name": "Griselle",
+    "slug": "griselle",
+    "region": "Lumiose",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/22/ZA_Griselle.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Mani",
+    "slug": "mani",
+    "region": "Lumiose",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/e/ee/Infinite_Z-A_Royale_Profile_Mani.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Asami",
+    "slug": "asami",
+    "region": "Lumiose",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/f/f9/Infinite_Z-A_Royale_Profile_Asami.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Zach",
+    "slug": "zach",
+    "region": "Lumiose",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/d/db/Z-A_Royale_Profile_Zach.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Xavi",
+    "slug": "xavi",
+    "region": "Lumiose",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/a/a0/Z-A_Royale_Profile_Xavi.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Yvon",
+    "slug": "yvon",
+    "region": "Lumiose",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/2f/Z-A_Royale_Profile_Yvon.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Rintaro",
+    "slug": "rintaro",
+    "region": "Lumiose",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/21/Z-A_Royale_Profile_Rintaro.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Andi",
+    "slug": "andi",
+    "region": "Lumiose",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/d/d4/Infinite_Z-A_Royale_Profile_Andi.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Furfrou League",
+    "slug": "furfrou-league",
+    "region": "Lumiose",
+    "roles": [
+      "Trainer Class"
+    ],
+    "imageUrl": null,
+    "isFullArt": false
+  },
+  {
     "name": "Molayne",
     "slug": "molayne",
     "region": "Alola",
@@ -2223,8 +2792,9 @@
     "roles": [
       "Protagonist"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/6/6e/Ultra_Sun_Ultra_Moon_Elio.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/elio.png",
+    "isFullArt": true,
+    "imageCredit": "Beliot419"
   },
   {
     "name": "Selene",
@@ -2233,8 +2803,9 @@
     "roles": [
       "Protagonist"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/2a/Ultra_Sun_Ultra_Moon_Selene.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/selene.png",
+    "isFullArt": true,
+    "imageCredit": "Beliot419"
   },
   {
     "name": "Ilima",
@@ -2433,8 +3004,9 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/24/Mohn_USUM_OD.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/mohn.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Kahili",
@@ -2487,13 +3059,78 @@
     "isFullArt": true
   },
   {
-    "name": "Professor Cozmo",
-    "slug": "professor-cozmo",
+    "name": "Ryuki",
+    "slug": "ryuki",
     "region": "Alola",
     "roles": [
-      "Professor"
+      "Trainer"
     ],
-    "imageUrl": "https://images.pokemontcg.io/ex8/90_hires.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/ryuki.png",
+    "isFullArt": true,
+    "imageCredit": "Beliot419"
+  },
+  {
+    "name": "Harper and Sarah",
+    "slug": "harper-and-sarah",
+    "region": "Alola",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/1/15/Harper_and_Sarah.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Dulse",
+    "slug": "dulse",
+    "region": "Alola",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/dulse.png",
+    "isFullArt": true,
+    "imageCredit": "ZacWeavile"
+  },
+  {
+    "name": "Zossie",
+    "slug": "zossie",
+    "region": "Alola",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/zossie.png",
+    "isFullArt": true,
+    "imageCredit": "ZacWeavile"
+  },
+  {
+    "name": "Soliera",
+    "slug": "soliera",
+    "region": "Alola",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/soliera.png",
+    "isFullArt": true,
+    "imageCredit": "ZacWeavile"
+  },
+  {
+    "name": "Phyco",
+    "slug": "phyco",
+    "region": "Alola",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/phyco.png",
+    "isFullArt": true,
+    "imageCredit": "ZacWeavile"
+  },
+  {
+    "name": "Eevee Users",
+    "slug": "eevee-users",
+    "region": "Alola",
+    "roles": [
+      "Trainer Class"
+    ],
+    "imageUrl": null,
     "isFullArt": false
   },
   {
@@ -2623,8 +3260,9 @@
     "roles": [
       "Protagonist"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/victor.png",
+    "isFullArt": true,
+    "imageCredit": "Brumirage"
   },
   {
     "name": "Hop",
@@ -2765,6 +3403,16 @@
     ],
     "imageUrl": "https://images.pokemontcg.io/sm7/139_hires.png",
     "isFullArt": false
+  },
+  {
+    "name": "Honey",
+    "slug": "honey",
+    "region": "Galar",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/swsh6/192_hires.png",
+    "isFullArt": true
   },
   {
     "name": "Mustard",
@@ -2923,8 +3571,9 @@
     "roles": [
       "Protagonist"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/florian-s.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Juliana",
@@ -2933,7 +3582,7 @@
     "roles": [
       "Protagonist"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/5/51/Scarlet_Juliana.png",
+    "imageUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3a/B3a_086_EN_SM.webp",
     "isFullArt": true
   },
   {
@@ -3127,6 +3776,16 @@
     "isFullArt": true
   },
   {
+    "name": "Drayton",
+    "slug": "drayton",
+    "region": "Paldea",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv8pt5/172_hires.png",
+    "isFullArt": true
+  },
+  {
     "name": "Dendra",
     "slug": "dendra",
     "region": "Paldea",
@@ -3177,16 +3836,6 @@
     "isFullArt": true
   },
   {
-    "name": "Honey",
-    "slug": "honey",
-    "region": "Paldea",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/swsh6/192_hires.png",
-    "isFullArt": true
-  },
-  {
     "name": "Professor Sada",
     "slug": "professor-sada",
     "region": "Paldea",
@@ -3214,6 +3863,67 @@
       "Team Admin"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv6pt5/94_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Billy",
+    "slug": "billy",
+    "region": "Paldea",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv9/142_hires.png",
+    "isFullArt": false
+  },
+  {
+    "name": "Yukito and Hideko",
+    "slug": "yukito-and-hideko",
+    "region": "Paldea",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/yukito-hideko.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
+  },
+  {
+    "name": "Harrington",
+    "slug": "harrington",
+    "region": "Paldea",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/d/d4/VSHarrington_SV.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Carmen",
+    "slug": "carmen",
+    "region": "Paldea",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/8/8f/Carmen_PPW.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Youssef",
+    "slug": "youssef",
+    "region": "Paldea",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://archives.bulbagarden.net/media/upload/d/db/VSYoussef_V.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Cyrano",
+    "slug": "cyrano",
+    "region": "Paldea",
+    "roles": [
+      "Trainer"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv8/230_hires.png",
     "isFullArt": true
   },
   {
@@ -3253,8 +3963,9 @@
     "roles": [
       "Professor"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/willow.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Team Rocket Grunt",
@@ -3303,7 +4014,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/6/67/VSSailor_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/sailor.png",
     "isFullArt": true
   },
   {
@@ -3313,7 +4024,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/0/0a/VSCamper_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/jrtrainer-gen1.png",
     "isFullArt": true
   },
   {
@@ -3323,7 +4034,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/1/13/VSPicnicker_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/jrtrainerf-gen1.png",
     "isFullArt": true
   },
   {
@@ -3333,8 +4044,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/pokemaniac.png",
+    "isFullArt": true
   },
   {
     "name": "Super Nerd",
@@ -3343,7 +4054,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/e/ed/VSSuper_Nerd_PE.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/supernerd.png",
     "isFullArt": true
   },
   {
@@ -3363,7 +4074,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/a/a6/Chopper.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/biker.png",
     "isFullArt": true
   },
   {
@@ -3373,7 +4084,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/c/ce/VSBurglar_PE.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/burglar.png",
     "isFullArt": true
   },
   {
@@ -3403,7 +4114,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/c/cf/VSSwimmer_F_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/swimmer.png",
     "isFullArt": true
   },
   {
@@ -3413,7 +4124,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/6/67/VSRoughneck_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/cueball-gen3.png",
     "isFullArt": true
   },
   {
@@ -3453,7 +4164,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/c/c3/VSRocker_PE.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/rocker-gen3.png",
     "isFullArt": true
   },
   {
@@ -3473,7 +4184,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/c/c2/VSTamer_PE.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/tamer-gen3.png",
     "isFullArt": true
   },
   {
@@ -3513,7 +4224,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/4/4b/VSScientist_SV.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/scientist.png",
     "isFullArt": true
   },
   {
@@ -3543,7 +4254,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/7/73/VSGentleman_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/gentleman.png",
     "isFullArt": true
   },
   {
@@ -3563,7 +4274,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/0/0a/VSCamper_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/camper.png",
     "isFullArt": true
   },
   {
@@ -3583,7 +4294,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/c/cf/VSPok%C3%A9_Fan_M_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/pokefan.png",
     "isFullArt": true
   },
   {
@@ -3593,7 +4304,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/4/44/Spr_SM_Office_Worker_F.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/teacher.png",
     "isFullArt": true
   },
   {
@@ -3603,8 +4314,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/boarder.png",
+    "isFullArt": true
   },
   {
     "name": "Skier",
@@ -3613,7 +4324,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/6/66/VSSkier_M_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/skier.png",
     "isFullArt": true
   },
   {
@@ -3623,8 +4334,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/medium.png",
+    "isFullArt": true
   },
   {
     "name": "Kimono Girl",
@@ -3633,7 +4344,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/1/14/Gold_Silver_Kimono_Girl.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/kimonogirl.png",
     "isFullArt": true
   },
   {
@@ -3653,7 +4364,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/c/c8/VSPolice_Officer_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/officer-gen2.png",
     "isFullArt": true
   },
   {
@@ -3663,7 +4374,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/4/4b/Gold_Silver_Firebreather.png",
+    "imageUrl": "https://images.pokemontcg.io/me2/119_hires.png",
     "isFullArt": true
   },
   {
@@ -3673,7 +4384,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/8/8b/VSGuitarist_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/guitarist.png",
     "isFullArt": true
   },
   {
@@ -3693,8 +4404,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/e/e5/ORAS_Bug_Maniac.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/bugmaniac-gen6.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Collector",
@@ -3703,7 +4415,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/c/cd/VSCollector_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/collector.png",
     "isFullArt": true
   },
   {
@@ -3713,8 +4425,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/crushgirl-gen3.png",
+    "isFullArt": true
   },
   {
     "name": "Expert",
@@ -3723,8 +4435,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/expert-gen6.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Kindler",
@@ -3763,7 +4476,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/d/d1/ORAS_Old_Couple.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/oldcouple-gen3.png",
     "isFullArt": true
   },
   {
@@ -3773,7 +4486,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/5/59/VSRich_Boy_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/richboy.png",
     "isFullArt": true
   },
   {
@@ -3783,7 +4496,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/29/VSRuin_Maniac_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/ruinmaniac.png",
     "isFullArt": true
   },
   {
@@ -3793,7 +4506,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/4/40/VSSchool_Kid_M_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/schoolkid.png",
     "isFullArt": true
   },
   {
@@ -3803,7 +4516,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/4/46/ORAS_Sis_and_Bro.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/sisandbro.png",
     "isFullArt": true
   },
   {
@@ -3813,8 +4526,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/4/48/ORAS_Triathlete_Swimmer.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/triathleterunner-gen6.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Tuber",
@@ -3823,7 +4537,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/5/51/VSTuber_M_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/tuber.png",
     "isFullArt": true
   },
   {
@@ -3863,7 +4577,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/c/c3/VSBattle_Girl_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/battlegirl.png",
     "isFullArt": true
   },
   {
@@ -3873,7 +4587,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/f/f3/VSCyclist_M_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/cyclist.png",
     "isFullArt": true
   },
   {
@@ -3883,7 +4597,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/1/13/VSDragon_Tamer_SV.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/dragontamer.png",
     "isFullArt": true
   },
   {
@@ -3893,7 +4607,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/6/67/VSRoughneck_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/roughneck.png",
     "isFullArt": true
   },
   {
@@ -3903,7 +4617,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/f/fc/VSVeteran_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/veteran.png",
     "isFullArt": true
   },
   {
@@ -3913,8 +4627,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/4/48/VSWaitress_SV.png",
-    "isFullArt": true
+    "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-215/large",
+    "isFullArt": false
   },
   {
     "name": "Worker",
@@ -3943,7 +4657,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/f/fd/VSArtist_SV.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/artist.png",
     "isFullArt": true
   },
   {
@@ -3953,7 +4667,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/6/66/VSBackpacker_SV.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/backpacker.png",
     "isFullArt": true
   },
   {
@@ -3963,7 +4677,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/3/39/Baker_Chris_Adventures.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/baker.png",
     "isFullArt": true
   },
   {
@@ -3973,7 +4687,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/7/72/VSOffice_Worker_SV.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/clerk.png",
     "isFullArt": true
   },
   {
@@ -3983,7 +4697,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/a/a6/VSRail_Staff.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/depotagent.png",
     "isFullArt": true
   },
   {
@@ -4003,7 +4717,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/a/ae/Pok%C3%A9mon_Center_lady_and_Blissey.jpg",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/nurse.png",
     "isFullArt": true
   },
   {
@@ -4013,7 +4727,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/d/d0/Daniela.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/nurseryaide.png",
     "isFullArt": true
   },
   {
@@ -4053,7 +4767,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/1/14/Spr_SM_Preschooler_M.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/preschooler.png",
     "isFullArt": true
   },
   {
@@ -4073,7 +4787,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/9/95/VSWaiter_SV.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/waiter.png",
     "isFullArt": true
   },
   {
@@ -4083,7 +4797,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/3/30/VSMusician_SV.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/musician.png",
     "isFullArt": true
   },
   {
@@ -4103,8 +4817,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/b/b8/XY_Fairy_Tale_Girl.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/fairytalegirl.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Furisode Girl",
@@ -4133,8 +4848,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/8/81/VSPunk_Guy_PE.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/punkguy.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Punk Girl",
@@ -4143,8 +4859,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/a/aa/Spr_SM_Punk_Girl.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/punkgirl.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Sky Trainer",
@@ -4153,8 +4870,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/25/XY_Sky_Trainer_M.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/skytrainer.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Team Flare Grunt",
@@ -4183,8 +4901,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/2a/Spr_SM_Golfer_M.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/golfer.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Office Worker",
@@ -4193,8 +4912,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/7/72/VSOffice_Worker_SV.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/officeworker.png",
+    "isFullArt": true,
+    "imageCredit": "Beliot419"
   },
   {
     "name": "Rising Star",
@@ -4203,7 +4923,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/5/58/Spr_SM_Rising_Star_M.png",
+    "imageUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C1/C1_170_EN_SM.webp",
     "isFullArt": true
   },
   {
@@ -4273,7 +4993,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/f/f7/VSRancher_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/rancher.png",
     "isFullArt": true
   },
   {
@@ -4353,7 +5073,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/2a/VSRuffian_1.png",
+    "imageUrl": "https://images.pokemontcg.io/sv9/181_hires.png",
     "isFullArt": true
   },
   {
@@ -4533,8 +5253,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/backers.png",
+    "isFullArt": true
   },
   {
     "name": "Bandana Guy",
@@ -4613,8 +5333,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/2e/Spr_SM_Bellhop.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/bellhop.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Big Star",
@@ -4633,8 +5354,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/a/a5/XD_Bodybuilder_m.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/bodybuilder-gen9.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Bolts & Brawn",
@@ -4683,8 +5405,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/8/82/Butler.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/butler.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Cabbie",
@@ -4693,7 +5416,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/0/08/VSCabbie_SV.png",
+    "imageUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3/B3_191_EN_SM.webp",
     "isFullArt": true
   },
   {
@@ -4713,7 +5436,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/4/43/VSCameraman_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/cameraman.png",
     "isFullArt": true
   },
   {
@@ -4783,8 +5506,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/2a/XY_Chef.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/chef.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Chic Actress",
@@ -4823,7 +5547,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/b/b5/VSClown_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/clown.png",
     "isFullArt": true
   },
   {
@@ -4933,8 +5657,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/26/VSCourier_SV.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/courier.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Cowgirl",
@@ -4943,7 +5668,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/a/a0/VSCowgirl_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/cowgirl.png",
     "isFullArt": true
   },
   {
@@ -4953,8 +5678,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/crushkin-gen3.png",
+    "isFullArt": true
   },
   {
     "name": "Curmudgeon",
@@ -5023,7 +5748,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/5/51/Double_Team_IX.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/doubleteam.png",
     "isFullArt": true
   },
   {
@@ -5083,7 +5808,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/f/f9/RocketExecs.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/rocketexecutive-gen2.png",
     "isFullArt": true
   },
   {
@@ -5133,8 +5858,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/b/b7/Spr_SM_Firefighter.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/firefighter.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Fist of Justice",
@@ -5153,8 +5879,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/freediver.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Freshwoman",
@@ -5193,8 +5920,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/b/b8/XY_Gardener.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/gardener.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Garçon",
@@ -5203,8 +5931,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/f/fb/XY_Gar%C3%A7on.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/garcon.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Girl In Love",
@@ -5383,7 +6112,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/4/4a/Hooligans_TCG.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/hooligans.png",
     "isFullArt": true
   },
   {
@@ -5393,8 +6122,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/hoopster.png",
+    "isFullArt": true
   },
   {
     "name": "Hunter",
@@ -5433,7 +6162,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/7/70/VSIdol_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/idol.png",
     "isFullArt": true
   },
   {
@@ -5443,8 +6172,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/infielder.png",
+    "isFullArt": true
   },
   {
     "name": "Instructor",
@@ -5463,7 +6192,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/0/00/ORAS_Interviewers.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/interviewers.png",
     "isFullArt": true
   },
   {
@@ -5473,7 +6202,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/a/a6/VSJanitor_SV.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/janitor.png",
     "isFullArt": true
   },
   {
@@ -5483,7 +6212,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/1/1b/VSJogger_ZA.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/jogger.png",
     "isFullArt": true
   },
   {
@@ -5543,8 +6272,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/linebacker.png",
+    "isFullArt": true
   },
   {
     "name": "Lone Wolf",
@@ -5583,7 +6312,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/4/44/VSMadame_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/madame.png",
     "isFullArt": true
   },
   {
@@ -5603,8 +6332,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/maid.png",
+    "isFullArt": true
   },
   {
     "name": "Marchioness",
@@ -5743,8 +6472,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/7/78/VSModel_SV.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/model-gen8.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Monsieur",
@@ -5883,8 +6613,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/d/d1/XY_Owner.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/owner.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Painter",
@@ -5893,8 +6624,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/painter-gen3.png",
+    "isFullArt": true
   },
   {
     "name": "Passionate Man",
@@ -5963,8 +6694,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/pilot.png",
+    "isFullArt": true
   },
   {
     "name": "Poison Tongue Boy",
@@ -6003,8 +6734,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/c/c8/VSPolice_Officer_BDSP.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/policeman-gen7.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Postman",
@@ -6013,8 +6745,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/20/VSPostman.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/postman.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Principal",
@@ -6063,8 +6796,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/a/a6/VSRail_Staff.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/railstaff.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Rangers",
@@ -6083,7 +6817,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/2a/VSReporter_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/reporter.png",
     "isFullArt": true
   },
   {
@@ -6163,8 +6897,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/0/08/ORAS_Scuba_Diver.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/scubadiver.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Secret Base Trainer",
@@ -6223,8 +6958,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/smasher.png",
+    "isFullArt": true
   },
   {
     "name": "Sparring Partners",
@@ -6273,8 +7008,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/5/54/ORAS_Street_Thug.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/streetthug.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Striker",
@@ -6283,8 +7019,8 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/striker.png",
+    "isFullArt": true
   },
   {
     "name": "Stubborn Boy",
@@ -6383,8 +7119,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/25/XY_Tourist_M.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/tourist.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Tourist Couple",
@@ -6433,8 +7170,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/a/a2/Spr_SM_Trial_Guide_M.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/trialguide.png",
+    "isFullArt": true,
+    "imageCredit": "kyledove"
   },
   {
     "name": "Twin Brothers",
@@ -6583,7 +7321,7 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/e/e6/VSYoung_Couple_BDSP.png",
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/youngcouple.png",
     "isFullArt": true
   },
   {
@@ -6593,8 +7331,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/5/5d/Spr_SM_Youth_Athlete_M.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/youngathlete.png",
+    "isFullArt": true,
+    "imageCredit": "Beliot419"
   },
   {
     "name": "Youthful Couple",
@@ -6663,8 +7402,9 @@
     "roles": [
       "Trainer Class"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/3/34/Rainbow_Rocket_Grunts_Concept.png",
-    "isFullArt": true
+    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/rainbowrocketgrunt.png",
+    "isFullArt": true,
+    "imageCredit": "Brumirage"
   },
   {
     "name": "Cipher Admin",

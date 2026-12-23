@@ -1,0 +1,690 @@
+{
+  "Trace": {
+    "sprite": "trace",
+    "artist": "kyledove"
+  },
+  "Chase": {
+    "sprite": "chase",
+    "artist": "Brumirage"
+  },
+  "Elaine": {
+    "sprite": "elaine",
+    "artist": "Brumirage"
+  },
+  "Bugsy": {
+    "sprite": "bugsy"
+  },
+  "Chuck": {
+    "sprite": "chuck"
+  },
+  "Pryce": {
+    "sprite": "pryce"
+  },
+  "Clair": {
+    "sprite": "clair"
+  },
+  "Ethan": {
+    "sprite": "ethan"
+  },
+  "Kris": {
+    "sprite": "kris",
+    "artist": "Selena"
+  },
+  "Ariana": {
+    "sprite": "ariana"
+  },
+  "Proton": {
+    "sprite": "proton"
+  },
+  "Petrel": {
+    "sprite": "petrel"
+  },
+  "Archer": {
+    "sprite": "archer"
+  },
+  "Eusine": {
+    "sprite": "eusine"
+  },
+  "Kurt": {
+    "sprite": "kurt",
+    "artist": "kyledove"
+  },
+  "Li": {
+    "sprite": "li"
+  },
+  "Wattson": {
+    "sprite": "wattson"
+  },
+  "Juan": {
+    "sprite": "juan"
+  },
+  "Brendan": {
+    "sprite": "brendan",
+    "artist": "hyo-oppa"
+  },
+  "Matt": {
+    "sprite": "matt",
+    "artist": "kyledove"
+  },
+  "Shelly": {
+    "sprite": "shelly",
+    "artist": "Gnomowladny"
+  },
+  "Tabitha": {
+    "sprite": "tabitha",
+    "artist": "kyledove"
+  },
+  "Courtney": {
+    "sprite": "courtney",
+    "artist": "ZacWeavile"
+  },
+  "Anabel": {
+    "sprite": "anabel",
+    "artist": "kyledove"
+  },
+  "Noland": {
+    "sprite": "noland",
+    "artist": "kyledove"
+  },
+  "Greta": {
+    "sprite": "greta",
+    "artist": "kyledove"
+  },
+  "Tucker": {
+    "sprite": "tucker",
+    "artist": "kyledove"
+  },
+  "Lucy": {
+    "sprite": "lucy",
+    "artist": "kyledove"
+  },
+  "Spenser": {
+    "sprite": "spenser",
+    "artist": "kyledove"
+  },
+  "Maylene": {
+    "sprite": "maylene"
+  },
+  "Byron": {
+    "sprite": "byron"
+  },
+  "Lucas": {
+    "sprite": "lucas"
+  },
+  "Jupiter": {
+    "sprite": "jupiter"
+  },
+  "Saturn": {
+    "sprite": "saturn"
+  },
+  "Mira": {
+    "sprite": "mira"
+  },
+  "Argenta": {
+    "sprite": "argenta"
+  },
+  "Dahlia": {
+    "sprite": "dahlia"
+  },
+  "Darach": {
+    "sprite": "darach"
+  },
+  "Akari": {
+    "sprite": "akari",
+    "artist": "Brumirage"
+  },
+  "Rei": {
+    "sprite": "rei",
+    "artist": "Brumirage"
+  },
+  "Cogita": {
+    "sprite": "cogita",
+    "artist": "Brumirage"
+  },
+  "Mai": {
+    "sprite": "mai",
+    "artist": "Brumirage"
+  },
+  "Lian": {
+    "sprite": "lian",
+    "artist": "Brumirage"
+  },
+  "Palina": {
+    "sprite": "palina",
+    "artist": "kyledove"
+  },
+  "Gaeric": {
+    "sprite": "gaeric",
+    "artist": "kyledove"
+  },
+  "Melli": {
+    "sprite": "melli",
+    "artist": "kyledove"
+  },
+  "Calaba": {
+    "sprite": "calaba",
+    "artist": "Brumirage"
+  },
+  "Sabi": {
+    "sprite": "sabi",
+    "artist": "Brumirage"
+  },
+  "Beni": {
+    "sprite": "beni",
+    "artist": "kyledove"
+  },
+  "Charm": {
+    "sprite": "charm",
+    "artist": "ZacWeavile"
+  },
+  "Clover": {
+    "sprite": "clover",
+    "artist": "kyledove"
+  },
+  "Coin": {
+    "sprite": "coin",
+    "artist": "ZacWeavile"
+  },
+  "Lenora": {
+    "sprite": "lenora"
+  },
+  "Burgh": {
+    "sprite": "burgh"
+  },
+  "Marshal": {
+    "sprite": "marshal"
+  },
+  "Alder": {
+    "sprite": "alder"
+  },
+  "Nate": {
+    "sprite": "nate"
+  },
+  "Hilda": {
+    "sprite": "hilda"
+  },
+  "Hilbert": {
+    "sprite": "hilbert"
+  },
+  "Benga": {
+    "sprite": "benga"
+  },
+  "Anthea": {
+    "sprite": "anthea",
+    "artist": "kyledove"
+  },
+  "Concordia": {
+    "sprite": "concordia",
+    "artist": "kyledove"
+  },
+  "Zinzolin": {
+    "sprite": "zinzolin"
+  },
+  "Rood": {
+    "sprite": "rood"
+  },
+  "Harlequin": {
+    "sprite": "harlequin"
+  },
+  "Fennel": {
+    "sprite": "fennel",
+    "artist": "kyledove"
+  },
+  "Viola": {
+    "sprite": "viola",
+    "artist": "Gnomowladny"
+  },
+  "Ramos": {
+    "sprite": "ramos",
+    "artist": "Gnomowladny"
+  },
+  "Valerie": {
+    "sprite": "valerie",
+    "artist": "Gnomowladny"
+  },
+  "Wulfric": {
+    "sprite": "wulfric",
+    "artist": "Gnomowladny"
+  },
+  "Malva": {
+    "sprite": "malva",
+    "artist": "Gnomowladny"
+  },
+  "Wikstrom": {
+    "sprite": "wikstrom",
+    "artist": "Gnomowladny"
+  },
+  "Bryony": {
+    "sprite": "bryony",
+    "artist": "Gnomowladny"
+  },
+  "Mable": {
+    "sprite": "mable",
+    "artist": "Horo"
+  },
+  "Sina": {
+    "sprite": "sina",
+    "artist": "Beliot419"
+  },
+  "Dexio": {
+    "sprite": "dexio",
+    "artist": "Beliot419"
+  },
+  "Harmony": {
+    "sprite": "harmony",
+    "artist": "kyledove"
+  },
+  "Paxton": {
+    "sprite": "paxton",
+    "artist": "kyledove"
+  },
+  "Urbain": {
+    "sprite": "urbain",
+    "artist": "kyledove"
+  },
+  "Taunie": {
+    "sprite": "taunie",
+    "artist": "kyledove"
+  },
+  "Lida": {
+    "sprite": "lida",
+    "artist": "Horo"
+  },
+  "Ansha": {
+    "sprite": "ansha",
+    "artist": "kyledove"
+  },
+  "Corbeau": {
+    "sprite": "corbeau",
+    "artist": "kyledove"
+  },
+  "Ivor": {
+    "sprite": "ivor",
+    "artist": "kyledove"
+  },
+  "Lebanne": {
+    "sprite": "lebanne",
+    "artist": "kyledove"
+  },
+  "Elio": {
+    "sprite": "elio",
+    "artist": "Beliot419"
+  },
+  "Selene": {
+    "sprite": "selene",
+    "artist": "Beliot419"
+  },
+  "Mohn": {
+    "sprite": "mohn",
+    "artist": "kyledove"
+  },
+  "Ryuki": {
+    "sprite": "ryuki",
+    "artist": "Beliot419"
+  },
+  "Dulse": {
+    "sprite": "dulse",
+    "artist": "ZacWeavile"
+  },
+  "Zossie": {
+    "sprite": "zossie",
+    "artist": "ZacWeavile"
+  },
+  "Soliera": {
+    "sprite": "soliera",
+    "artist": "ZacWeavile"
+  },
+  "Phyco": {
+    "sprite": "phyco",
+    "artist": "ZacWeavile"
+  },
+  "Victor": {
+    "sprite": "victor",
+    "artist": "Brumirage"
+  },
+  "Florian": {
+    "sprite": "florian-s",
+    "artist": "kyledove"
+  },
+  "Yukito and Hideko": {
+    "sprite": "yukito-hideko",
+    "artist": "kyledove"
+  },
+  "Professor Willow": {
+    "sprite": "willow",
+    "artist": "kyledove"
+  },
+  "Sailor": {
+    "sprite": "sailor"
+  },
+  "Jr. Trainer♂": {
+    "sprite": "jrtrainer-gen1"
+  },
+  "Jr. Trainer♀": {
+    "sprite": "jrtrainerf-gen1"
+  },
+  "Pokémaniac": {
+    "sprite": "pokemaniac"
+  },
+  "Super Nerd": {
+    "sprite": "supernerd"
+  },
+  "Biker": {
+    "sprite": "biker"
+  },
+  "Burglar": {
+    "sprite": "burglar"
+  },
+  "Swimmer": {
+    "sprite": "swimmer"
+  },
+  "Cue Ball": {
+    "sprite": "cueball-gen3"
+  },
+  "Rocker": {
+    "sprite": "rocker-gen3"
+  },
+  "Tamer": {
+    "sprite": "tamer-gen3"
+  },
+  "Scientist": {
+    "sprite": "scientist"
+  },
+  "Gentleman": {
+    "sprite": "gentleman"
+  },
+  "Camper": {
+    "sprite": "camper"
+  },
+  "Poké Fan": {
+    "sprite": "pokefan"
+  },
+  "Teacher": {
+    "sprite": "teacher"
+  },
+  "Boarder": {
+    "sprite": "boarder"
+  },
+  "Skier": {
+    "sprite": "skier"
+  },
+  "Medium": {
+    "sprite": "medium"
+  },
+  "Kimono Girl": {
+    "sprite": "kimonogirl"
+  },
+  "Officer": {
+    "sprite": "officer-gen2"
+  },
+  "Firebreather": {
+    "sprite": "firebreather"
+  },
+  "Guitarist": {
+    "sprite": "guitarist"
+  },
+  "Bug Maniac": {
+    "sprite": "bugmaniac-gen6",
+    "artist": "kyledove"
+  },
+  "Collector": {
+    "sprite": "collector"
+  },
+  "Crush Girl": {
+    "sprite": "crushgirl-gen3"
+  },
+  "Expert": {
+    "sprite": "expert-gen6",
+    "artist": "kyledove"
+  },
+  "Old Couple": {
+    "sprite": "oldcouple-gen3"
+  },
+  "Rich Boy": {
+    "sprite": "richboy"
+  },
+  "Ruin Maniac": {
+    "sprite": "ruinmaniac"
+  },
+  "School Kid": {
+    "sprite": "schoolkid"
+  },
+  "Sis and Bro": {
+    "sprite": "sisandbro"
+  },
+  "Triathlete": {
+    "sprite": "triathleterunner-gen6",
+    "artist": "kyledove"
+  },
+  "Tuber": {
+    "sprite": "tuber"
+  },
+  "Battle Girl": {
+    "sprite": "battlegirl"
+  },
+  "Cyclist": {
+    "sprite": "cyclist"
+  },
+  "Dragon Tamer": {
+    "sprite": "dragontamer"
+  },
+  "Roughneck": {
+    "sprite": "roughneck"
+  },
+  "Veteran": {
+    "sprite": "veteran"
+  },
+  "Waitress": {
+    "sprite": "waitress"
+  },
+  "Artist": {
+    "sprite": "artist"
+  },
+  "Backpacker": {
+    "sprite": "backpacker"
+  },
+  "Baker": {
+    "sprite": "baker"
+  },
+  "Clerk": {
+    "sprite": "clerk"
+  },
+  "Depot Agent": {
+    "sprite": "depotagent"
+  },
+  "Nurse": {
+    "sprite": "nurse"
+  },
+  "Nursery Aide": {
+    "sprite": "nurseryaide"
+  },
+  "Preschooler": {
+    "sprite": "preschooler"
+  },
+  "Waiter": {
+    "sprite": "waiter"
+  },
+  "Musician": {
+    "sprite": "musician"
+  },
+  "Fairy Tale Girl": {
+    "sprite": "fairytalegirl",
+    "artist": "kyledove"
+  },
+  "Punk Guy": {
+    "sprite": "punkguy",
+    "artist": "kyledove"
+  },
+  "Punk Girl": {
+    "sprite": "punkgirl",
+    "artist": "kyledove"
+  },
+  "Sky Trainer": {
+    "sprite": "skytrainer",
+    "artist": "kyledove"
+  },
+  "Golfer": {
+    "sprite": "golfer",
+    "artist": "kyledove"
+  },
+  "Office Worker": {
+    "sprite": "officeworker",
+    "artist": "Beliot419"
+  },
+  "Rancher": {
+    "sprite": "rancher"
+  },
+  "Ruffian": {
+    "sprite": "ruffian",
+    "artist": "kyledove"
+  },
+  "Backers": {
+    "sprite": "backers"
+  },
+  "Bellhop": {
+    "sprite": "bellhop",
+    "artist": "kyledove"
+  },
+  "Bodybuilder": {
+    "sprite": "bodybuilder-gen9",
+    "artist": "kyledove"
+  },
+  "Butler": {
+    "sprite": "butler",
+    "artist": "kyledove"
+  },
+  "Cameraman": {
+    "sprite": "cameraman"
+  },
+  "Chef": {
+    "sprite": "chef",
+    "artist": "kyledove"
+  },
+  "Clown": {
+    "sprite": "clown"
+  },
+  "Courier": {
+    "sprite": "courier",
+    "artist": "kyledove"
+  },
+  "Cowgirl": {
+    "sprite": "cowgirl"
+  },
+  "Crush Kin": {
+    "sprite": "crushkin-gen3"
+  },
+  "Double Team": {
+    "sprite": "doubleteam"
+  },
+  "Executive": {
+    "sprite": "rocketexecutive-gen2"
+  },
+  "Firefighter": {
+    "sprite": "firefighter",
+    "artist": "kyledove"
+  },
+  "Free Diver": {
+    "sprite": "freediver",
+    "artist": "kyledove"
+  },
+  "Gardener": {
+    "sprite": "gardener",
+    "artist": "kyledove"
+  },
+  "Garçon": {
+    "sprite": "garcon",
+    "artist": "kyledove"
+  },
+  "Hooligans": {
+    "sprite": "hooligans"
+  },
+  "Hoopster": {
+    "sprite": "hoopster"
+  },
+  "Idol": {
+    "sprite": "idol"
+  },
+  "Infielder": {
+    "sprite": "infielder"
+  },
+  "Interviewers": {
+    "sprite": "interviewers"
+  },
+  "Janitor": {
+    "sprite": "janitor"
+  },
+  "Jogger": {
+    "sprite": "jogger"
+  },
+  "Linebacker": {
+    "sprite": "linebacker"
+  },
+  "Madame": {
+    "sprite": "madame"
+  },
+  "Maid": {
+    "sprite": "maid"
+  },
+  "Model": {
+    "sprite": "model-gen8",
+    "artist": "kyledove"
+  },
+  "Owner": {
+    "sprite": "owner",
+    "artist": "kyledove"
+  },
+  "Painter": {
+    "sprite": "painter-gen3"
+  },
+  "Pilot": {
+    "sprite": "pilot"
+  },
+  "Police Officer": {
+    "sprite": "policeman-gen7",
+    "artist": "kyledove"
+  },
+  "Postman": {
+    "sprite": "postman",
+    "artist": "kyledove"
+  },
+  "Rail Staff": {
+    "sprite": "railstaff",
+    "artist": "kyledove"
+  },
+  "Reporter": {
+    "sprite": "reporter"
+  },
+  "Scuba Diver": {
+    "sprite": "scubadiver",
+    "artist": "kyledove"
+  },
+  "Smasher": {
+    "sprite": "smasher"
+  },
+  "Street Thug": {
+    "sprite": "streetthug",
+    "artist": "kyledove"
+  },
+  "Striker": {
+    "sprite": "striker"
+  },
+  "Tourist": {
+    "sprite": "tourist",
+    "artist": "kyledove"
+  },
+  "Trial Guide": {
+    "sprite": "trialguide",
+    "artist": "kyledove"
+  },
+  "Young Couple": {
+    "sprite": "youngcouple"
+  },
+  "Youth Athlete": {
+    "sprite": "youngathlete",
+    "artist": "Beliot419"
+  },
+  "Team Rainbow Rocket Grunt": {
+    "sprite": "rainbowrocketgrunt",
+    "artist": "Brumirage"
+  }
+}

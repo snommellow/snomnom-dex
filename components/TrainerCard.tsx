@@ -1,8 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useState, useRef, useEffect } from "react";
 import { UserCircle } from "lucide-react";
+import CardImage from "@/components/CardImage";
+import { isTrainerSprite } from "@/lib/trainerSprites";
 import type { TrainerEntry } from "@/lib/trainerapi";
 
 // Structural 1:1 copy of PokemonCard's book-tilt rendering — same masthead/name/portrait/pill
@@ -32,6 +33,9 @@ interface Props {
 
 export default function TrainerCard({ trainer, onSelect }: Props) {
   const ACCENT = REGION_ACCENT[trainer.region] ?? "#c0392b";
+  const [artFailed, setArtFailed] = useState(false);
+  const artUrl = artFailed ? null : trainer.imageUrl;
+  const isSprite = isTrainerSprite(artUrl);
   const cardRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [mouse, setMouse] = useState({ x: 50, y: 50 });
@@ -111,10 +115,9 @@ export default function TrainerCard({ trainer, onSelect }: Props) {
           }}
         >
           {/* Background layer 1: blurred */}
-          {trainer.imageUrl && (
+          {artUrl && !isSprite && (
             <div className="absolute inset-0 z-0 overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={trainer.imageUrl} alt="" aria-hidden loading="lazy" style={{
+              <CardImage url={artUrl} style={{
                 position: "absolute", inset: "-40px", width: "calc(100% + 80px)", height: "calc(100% + 80px)",
                 objectFit: "cover", objectPosition: "center",
                 opacity: 0.55, filter: "blur(25px)",
@@ -132,15 +135,12 @@ export default function TrainerCard({ trainer, onSelect }: Props) {
               : "linear-gradient(to bottom, transparent 0%, transparent 10%, black 26%, black 78%, transparent 94%, transparent 100%)",
             transition: "mask-image 0.2s",
           }}>
-            {trainer.imageUrl && !trainer.isFullArt ? (
+            {isSprite ? null : artUrl && !trainer.isFullArt ? (
               /* Plain bordered card: scale up from top so only name + art fits in container,
                  hiding the rules text box — same crop as PokemonCard's regularCardUrl branch */
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={trainer.imageUrl}
-                alt=""
-                aria-hidden
-                loading="lazy"
+              <CardImage
+                url={artUrl}
+                onError={() => setArtFailed(true)}
                 style={{
                   position: "absolute", top: 0, left: "50%",
                   width: "100%", height: "auto",
@@ -149,16 +149,12 @@ export default function TrainerCard({ trainer, onSelect }: Props) {
                   opacity: 0.8,
                 }}
               />
-            ) : trainer.imageUrl ? (
-              <Image
-                src={trainer.imageUrl}
-                alt=""
-                aria-hidden
-                fill
-                sizes="300px"
-                className="object-cover object-top"
+            ) : artUrl ? (
+              <CardImage
+                url={artUrl}
+                onError={() => setArtFailed(true)}
+                className="absolute inset-0 w-full h-full object-cover object-top"
                 style={{ opacity: 0.55, transform: "scale(1.05) translateY(5%)", transformOrigin: "top center" }}
-                loading="lazy"
               />
             ) : null}
           </div>
@@ -201,7 +197,15 @@ export default function TrainerCard({ trainer, onSelect }: Props) {
 
           {/* Portrait area */}
           <div className="relative z-10 flex-1" style={{ minHeight: 120 }}>
-            {!trainer.imageUrl && (
+            {artUrl && isSprite && (
+              <CardImage
+                url={artUrl}
+                onError={() => setArtFailed(true)}
+                className="absolute inset-0 w-full h-full object-contain"
+                style={{ imageRendering: "pixelated" }}
+              />
+            )}
+            {!artUrl && (
               <div className="absolute bottom-1 right-1 w-10 h-10" style={{ opacity: isHovered ? 0 : 1, transition: "opacity 0.25s" }}>
                 <UserCircle size={40} strokeWidth={1} style={{ color: `${ACCENT}88` }} />
               </div>

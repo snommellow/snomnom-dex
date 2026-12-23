@@ -1,31 +1,6 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import PokedexGrid from "@/components/PokedexGrid";
-
-function GridSkeleton() {
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex gap-3">
-        <div className="h-9 w-72 rounded-xl bg-amber-200/40 animate-pulse" />
-        <div className="h-9 w-24 rounded-xl bg-amber-200/40 animate-pulse" />
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {Array.from({ length: 10 }).map((_, i) => (
-          <div key={i} className="h-6 w-16 rounded-full bg-amber-200/40 animate-pulse" />
-        ))}
-      </div>
-      <div
-        className="grid gap-x-3 gap-y-4"
-        style={{ gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))" }}
-      >
-        {Array.from({ length: 32 }).map((_, i) => (
-          <div key={i} className="rounded-md bg-amber-200/40 animate-pulse h-44" />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export default function PokedexPage() {
   return (
@@ -87,9 +62,9 @@ export default function PokedexPage() {
         />
 
         <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-          <Suspense fallback={<GridSkeleton />}>
-            <PokedexGrid />
-          </Suspense>
+          {/* No Suspense: the page is prerendered, and a boundary would hide the finished cards until
+              scripts run. */}
+          <PokedexGrid />
         </main>
       </div>
     </>

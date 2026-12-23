@@ -2,6 +2,8 @@
 // https://tcgdex.dev  |  Pocket series IDs: A1, A1a, A2, A2b, B1, B2, B2a, …
 
 
+import { recordLookupFailure } from "./lookupFailures";
+
 const TCGDEX_BASE = "https://api.tcgdex.net/v2/en";
 
 const MAX_CONCURRENT = 20;
@@ -58,7 +60,7 @@ interface TcgdexCard {
 // Maps PokéAPI type names to Pocket TCG energy types.
 // Poison maps to both Grass (e.g. Weedle, Caterpie) and Psychic (e.g. Nidoqueen, Zubat)
 // because Pocket TCG splits Poison Pokémon across both energy types.
-const POKEAPI_TO_TCG_TYPE: Record<string, string[]> = {
+export const POKEAPI_TO_TCG_TYPE: Record<string, string[]> = {
   normal:   ["Colorless"], fire:     ["Fire"],    water:    ["Water"],
   electric: ["Lightning"], grass:    ["Grass"],   ice:      ["Water"],
   fighting: ["Fighting"],  poison:   ["Grass", "Psychic", "Darkness"], ground: ["Fighting"],
@@ -78,23 +80,28 @@ async function fetchStarCards(name: string, rarity: string): Promise<TcgdexCard[
       try {
         if (attempt > 0) await new Promise(r => setTimeout(r, 300 * attempt));
         const res = await fetch(url, { next: { revalidate: 86400 } });
-        if (res.status === 429 && attempt < 2) continue;
-        if (!res.ok) return [];
+        if (!res.ok) continue;
         const json = await res.json();
         return (Array.isArray(json) ? json : (json?.data ?? [])) as TcgdexCard[];
-      } catch { if (attempt === 2) return []; }
+      } catch { /* retry */ }
     }
+    recordLookupFailure(`pocket:${name}`);
     return [];
   });
 }
 
-async function fetchCardDetail(id: string): Promise<TcgdexCard | null> {
+async function fetchCardDetail(id: string, name: string): Promise<TcgdexCard | null> {
   return withRateLimit(async () => {
-    try {
-      const res = await fetch(`${TCGDEX_BASE}/cards/${encodeURIComponent(id)}`, { next: { revalidate: 86400 } });
-      if (!res.ok) return null;
-      return await res.json() as TcgdexCard;
-    } catch { return null; }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        if (attempt > 0) await new Promise(r => setTimeout(r, 300 * attempt));
+        const res = await fetch(`${TCGDEX_BASE}/cards/${encodeURIComponent(id)}`, { next: { revalidate: 86400 } });
+        if (!res.ok) continue;
+        return await res.json() as TcgdexCard;
+      } catch { /* retry */ }
+    }
+    recordLookupFailure(`pocket:${name}`);
+    return null;
   });
 }
 
@@ -161,7 +168,7 @@ export async function fetchPocketImages(
       const detailed = await Promise.all(
         prefiltered.map(async (c) => {
           if (c.types?.length) return c;
-          const detail = await fetchCardDetail(c.id);
+          const detail = await fetchCardDetail(c.id, name);
           return detail ? { ...c, types: detail.types } : c;
         })
       );
@@ -245,4 +252,3 @@ export async function fetchPocketFallback(
 ): Promise<PocketResult[]> {
   return pokemon.map(() => ({ url: null }));
 }
-

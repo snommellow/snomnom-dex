@@ -4,18 +4,24 @@
 
 import { writeFileSync, existsSync, readFileSync } from "fs";
 import { join } from "path";
-import { fetchFirst151, fetchSpeciesData, fetchAltForms, fetchEvolutionChainIds, fetchEvolutionChainDetails, fetchAllAbilityEffects, toPokemonSummary, type AltForm, type PokemonSummary, type EvolutionStep } from "../lib/pokeapi";
+import { fetchFirst151, fetchSpeciesData, fetchAltForms, fetchEvolutionChainIds, fetchEvolutionChainDetails, fetchAllAbilityEffects, mapWithConcurrency, pickDetails, toPokemonSummary, type AltForm, type PokemonSummary, type EvolutionStep } from "../lib/pokeapi";
 import {
   buildIrSirData, buildTeraIrSirData, irSirCandidates, irSirPick, trainerIrPick,
   buildVgxData, vgxCandidates, vgxPick, trainerVgxPick,
   buildAncientTraitData, ancientTraitPick,
   buildFallbackArtData, fallbackArtPick,
   fetchFormCard, fetchFormCardLastResort, fetchRegionalPromoPriority,
-  fetchTcgLastResort, toDisplayName, randomFormePick,
+  fetchTcgLastResort, toDisplayName, randomFormePick, isRejectedCard,
   IR_RARITIES, VGX_RARITIES,
 } from "../lib/tcgapi";
 import { buildChainSets } from "../lib/chains";
 import { fetchPocketImages, fetchPocketAltForm, fetchPocketFallback } from "../lib/pocketapi";
+import { fetchPocketDbImage } from "../lib/pocketdb";
+import { lookupFailures } from "../lib/lookupFailures";
+import {
+  baseCard, cardIdFromUrl, formCard, restoreBaseCard, restoreDetails, restoreFormCard,
+  restoreMissingPokemon, shouldKeepOldCard, type CardPick,
+} from "../lib/preserve";
 
 const TCG_ONLY_MEGAS: Record<number, { displayName: string; types: string[] }> = {
   149: { displayName: "Mega Dragonite", types: ["dragon", "flying"] },
@@ -49,9 +55,6 @@ const HARDCODED_BG_URLS: Record<number, string> = {
   // a genuine Hero of Many Battles card is provided.
   876: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B2/B2_169_EN_SM.webp", // Indeedee (Male)
   720: "https://images.scrydex.com/pokemon/xyp_ja-155/medium", // Hoopa (Confined)
-  // #855 Polteageist: swshp-SWSH021's crop treatment showed border/text bleeding through
-  // (confirmed by user); switched to full-bleed background instead.
-  855: "https://images.pokemontcg.io/swshp/SWSH021_hires.png",
   832: "https://images.pokemontcg.io/swshp/SWSH049_hires.png", // Dubwool V, SWSH Black Star Promos
   // #786 Tapu Lele, #788 Tapu Fini: both have a real "One Star" Pocket TCG card (A3-170/A3-164,
   // same tier as Tapu Koko's A3-166), but TCGdex's per-rarity search query consistently returns
@@ -107,14 +110,24 @@ const HARDCODED_BG_URLS: Record<number, string> = {
   93: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_027_R_EN.png",
   // #653 Fennekin: user-provided Mega Evolution Black Star Promos card (MEP 080).
   653: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_080_R_EN.png",
-  // #652 Chesnaught, #655 Delphox: user-provided full-art V cards.
+  // #652 Chesnaught: user-provided full-art V card.
   652: "https://images.pokemontcg.io/swsh12/15_hires.png",
-  655: "https://images.pokemontcg.io/swsh11/27_hires.png",
   // #487 Giratina (Altered Forme): user-confirmed swap — this Pocket TCG card actually depicts
   // the Altered Forme design, while swsh11-186 (the automated pick) actually depicts Origin
   // Forme's design despite being a plain "Giratina V" card name — see "Origin Forme Giratina"
   // hardcode below for the other half of the swap.
   487: "https://assets.tcgdex.net/en/tcgp/A2b/096/high.webp",
+  // #970 Glimmora: replaces the plain cropped sv2-126, which was pinned because the "ex" card crops badly.
+  970: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3a/B3a_078_EN_SM.webp",
+  // User-picked Pocket full art, replacing busier V, EX and Tag Team cards.
+  39: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3b/B3b_075_EN_SM.webp", // Jigglypuff
+  382: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4/B4_162_EN_SM.webp", // Kyogre
+  395: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B2b/B2b_071_EN_SM.webp", // Empoleon
+  655: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4a/B4a_073_EN_SM.webp", // Delphox
+  701: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3a/B3a_080_EN_SM.webp", // Hawlucha
+  715: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4/B4_176_EN_SM.webp", // Noivern
+  855: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C2/C2_094_EN_SM.webp", // Polteageist
+  887: "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C2/C2_097_EN_SM.webp", // Dragapult
 };
 
 // Direct fallback (cropped) card URLs for base Pokémon where automated lookup picks wrong card.
@@ -126,14 +139,13 @@ const HARDCODED_REGULAR_CARD_URLS: Record<number, string> = {
   // #916 Oinkologne (Male): sv1-234 "Oinkologne ex" cropped with border/text bleeding through
   // (confirmed by user); sv1-157 is a plain Stage 1 card with no ability box, crops cleanly.
   916: "https://images.pokemontcg.io/sv1/157_hires.png",
-  // #930 Arboliva, #942 Maschiff, #970 Glimmora, #979 Annihilape, #980 Clodsire: the highest-
+  // #930 Arboliva, #942 Maschiff, #979 Annihilape, #980 Clodsire: the highest-
   // market-value candidate for each is a full-art "ex" card with ability/attack text overlapping
   // the illustration, which bleeds through when center-cropped for the regular-card treatment
   // (confirmed by user screenshot). Picked a plain, bounded-illustration card instead — same
   // fix pattern as Oinkologne above.
   930: "https://images.pokemontcg.io/sv1/23_hires.png",
   942: "https://images.pokemontcg.io/sv1/135_hires.png",
-  970: "https://images.pokemontcg.io/sv2/126_hires.png",
   979: "https://images.pokemontcg.io/sv1/109_hires.png",
   980: "https://images.pokemontcg.io/sv3/128_hires.png",
   // #123 Scyther: ex1-102 Scyther ex Ruby & Sapphire ($101) — pokemontcg.io shows $0 market
@@ -289,6 +301,8 @@ const HARDCODED_FORM_REGULAR_URLS: Record<string, string> = {
 // card so the client can compare a base entity's card against its alt forms' cards — needed for
 // the alt-forms filter's "show the better card even if its category is hidden" rule.
 const TIER_ORDER = ["ir", "pocket", "hardcoded", "trainerIr", "trainerVgx", "ancientTrait", "vgx", "teraIr"] as const;
+// Pocket art from lib/pocketdb.ts, tried only after every tier above came up empty.
+const POCKET_DB_RANK = TIER_ORDER.length;
 function pickTcgUrl(tiers: {
   ir: string | null;
   pocket: string | null;
@@ -315,6 +329,72 @@ function pickTcgUrl(tiers: {
   return { url, rank: rank === -1 ? TIER_ORDER.length : rank };
 }
 
+// User-requested swap (applied in main): dex ID → the alt form that takes the base entry's place.
+const CROWNED_SWAPS: Record<number, { crownedSlug: string; crownedName: string; heroLabel: string }> = {
+  888: { crownedSlug: "zacian-crowned", crownedName: "Crowned Sword Zacian", heroLabel: "Zacian Hero of Many Battles" },
+  889: { crownedSlug: "zamazenta-crowned", crownedName: "Crowned Shield Zamazenta", heroLabel: "Zamazenta Hero of Many Battles" },
+};
+
+const OUT_PATH = join(import.meta.dirname, "../lib/pokemon-data.json");
+
+// Merges this run with the previous data so failed lookups can't drop or downgrade anything.
+function preservePrevious(pokemon: PokemonSummary[], chainUrlByDex: Map<number, string | null>): PokemonSummary[] {
+  if (!existsSync(OUT_PATH)) return pokemon;
+  const previous = JSON.parse(readFileSync(OUT_PATH, "utf-8")) as PokemonSummary[];
+  const previousById = new Map(previous.map((p) => [p.id, p]));
+
+  const failedKeys = [...lookupFailures];
+  const failedFormSlugs = new Set(failedKeys.filter((k) => k.startsWith("form:")).map((k) => k.slice(5)));
+  // Bulk indexes feed every Pokémon's pick; name lookups only affect the Pokémon they mention.
+  const bulkFailed = failedKeys.some((k) => (k.startsWith("tcg:") && !k.startsWith("tcg:name:")) || k.startsWith("pocketdb:"));
+  const failedNames = failedKeys.filter((k) => /^(tcg:name|pocket):/.test(k)).map((k) => k.toLowerCase());
+  const isRejected = (card: CardPick) => !!card.url && isRejectedCard(cardIdFromUrl(card.url), card.fullBleed);
+
+  const kept: string[] = [];
+  const merged = pokemon.map((p) => {
+    const old = previousById.get(p.id);
+    if (!old) return p;
+
+    const swap = CROWNED_SWAPS[p.id];
+    // Without its Crowned form the swap below never ran, so nothing here lines up with `old`.
+    if (swap && !p.altForms.some((f) => f.slug === swap.crownedSlug)) {
+      kept.push(`${p.name} (whole entry)`);
+      return old;
+    }
+
+    const speciesFailed = lookupFailures.has(`species:${p.id}`);
+    const chainFailed = lookupFailures.has(`chain:${chainUrlByDex.get(p.id)}`);
+    restoreDetails(p, old, { species: speciesFailed, chain: chainFailed, formSlugs: failedFormSlugs });
+
+    const names = [p.name.toLowerCase(), toDisplayName(p.name).toLowerCase()];
+    const lookupsFailed = bulkFailed || speciesFailed || chainFailed
+      || failedNames.some((k) => names.some((n) => k.includes(n)));
+
+    const pinnedUrl = HARDCODED_BG_URLS[p.id] ?? HARDCODED_REGULAR_CARD_URLS[p.id] ?? HARDCODED_FORM_URLS[swap?.crownedName];
+    if (shouldKeepOldCard(baseCard(p), baseCard(old), { lookupsFailed, pinnedUrl, isRejected })) {
+      restoreBaseCard(p, old);
+      kept.push(p.name);
+    }
+    const oldForms = new Map(old.altForms.map((f) => [f.slug, f]));
+    for (const form of p.altForms) {
+      const oldForm = oldForms.get(form.slug);
+      if (!oldForm) continue;
+      const pinnedFormUrl = HARDCODED_FORM_REGULAR_URLS[form.displayName] ?? HARDCODED_FORM_URLS[form.displayName];
+      if (shouldKeepOldCard(formCard(form), formCard(oldForm), { lookupsFailed, pinnedUrl: pinnedFormUrl, isRejected })) {
+        restoreFormCard(form, oldForm);
+        kept.push(form.slug);
+      }
+    }
+    return p;
+  });
+
+  const complete = restoreMissingPokemon(merged, previous);
+  if (lookupFailures.size) console.warn(`${lookupFailures.size} lookups failed this run:\n  ${failedKeys.join("\n  ")}`);
+  if (complete.length > merged.length) console.warn(`Restored ${complete.length - merged.length} Pokémon that could not be fetched.`);
+  if (kept.length) console.warn(`Kept ${kept.length} existing cards: ${kept.join(", ")}`);
+  return complete;
+}
+
 async function main() {
   console.log("Fetching Pokémon list...");
   const raw = await fetchFirst151();
@@ -322,15 +402,12 @@ async function main() {
   const pocketPromise = fetchPocketImages(raw.map((p) => ({ id: p.id, name: p.name, gameTypes: p.types.map(t => t.type.name) })));
 
   console.log("Fetching species data...");
-  const speciesData = await Promise.all(raw.map((p) => fetchSpeciesData(p.id)));
-
-  console.log("Fetching ability effects...");
-  const abilityEffects = await fetchAllAbilityEffects(raw);
+  const speciesData = await mapWithConcurrency(raw, 20, (p) => fetchSpeciesData(p.id));
 
   const uniqueChainUrls = [...new Set(speciesData.map(s => s.evolutionChainUrl).filter(Boolean) as string[])];
-  const chainResults = await Promise.all(uniqueChainUrls.map(url => fetchEvolutionChainIds(url)));
+  const chainResults = await mapWithConcurrency(uniqueChainUrls, 20, fetchEvolutionChainIds);
   const urlToIds = new Map(uniqueChainUrls.map((url, i) => [url, chainResults[i]]));
-  const chainDetailResults = await Promise.all(uniqueChainUrls.map(url => fetchEvolutionChainDetails(url)));
+  const chainDetailResults = await mapWithConcurrency(uniqueChainUrls, 20, fetchEvolutionChainDetails);
   const urlToSteps = new Map(uniqueChainUrls.map((url, i) => [url, chainDetailResults[i]]));
 
   const chainsByDex = new Map<number, number[]>();
@@ -397,6 +474,13 @@ async function main() {
       )
     ),
   ]);
+
+  console.log("Fetching ability effects...");
+  const abilityEffects = await fetchAllAbilityEffects([
+    ...raw.flatMap((p) => p.abilities.map((a) => a.ability.name)),
+    ...altFormsData.flat().flatMap((f) => (f.abilities ?? []).map((a) => a.name)),
+  ]);
+  for (const a of altFormsData.flat().flatMap((f) => f.abilities ?? [])) a.effect = abilityEffects.get(a.name) ?? null;
 
   const irCandidatesList = raw.map(p => irSirCandidates(irData, toDisplayName(p.name)));
   const irSetsByDex = new Map(raw.map((p, i) => [p.id, new Set(irCandidatesList[i].map(c => c.set.id))]));
@@ -573,31 +657,7 @@ async function main() {
     return toPokemonSummary(p, tcgResult, (pocketUrl && tcgResult.tcgUrl !== pocketUrl) ? [pocketUrl] : [], speciesData[i].genus, altFormsWithCards[i], fallbackCrop, familyByDex.get(p.id), pickedTcgUrl ? cardRank : undefined, speciesData[i].flavorText, abilityEffects, speciesData[i].eggGroups, evolutionStepsByDex.get(p.id));
   });
 
-  // Preserve cards from previous run when the new run returned null.
-  // Guards against transient API failures (rate limits, timeouts) wiping out previously-found cards.
-  const outPath = join(import.meta.dirname, "../lib/pokemon-data.json");
-  if (existsSync(outPath)) {
-    const prev = JSON.parse(readFileSync(outPath, "utf-8")) as PokemonSummary[];
-    const prevById = new Map(prev.map(p => [p.id, p]));
-    for (const p of pokemon) {
-      const old = prevById.get(p.id);
-      if (!old) continue;
-      // Preserve base form fallback card
-      if (!p.regularCardUrl && !p.bgCandidates.length) {
-        if (old.regularCardUrl && !/\/(base|gym|neo)\d\//i.test(old.regularCardUrl)) p.regularCardUrl = old.regularCardUrl;
-      }
-      // Preserve alt form cards
-      const oldFormBySlug = new Map((old.altForms ?? []).map(f => [f.slug, f]));
-      for (const form of p.altForms ?? []) {
-        if (form.tcgUrl || form.regularCardUrl) continue;
-        const oldForm = oldFormBySlug.get(form.slug);
-        if (oldForm?.tcgUrl && !oldForm.tcgUrl.includes("scrydex.com")) form.tcgUrl = oldForm.tcgUrl;
-        else if (oldForm?.regularCardUrl) form.regularCardUrl = oldForm.regularCardUrl;
-      }
-    }
-  }
-
-  // Apply hardcodes last — after preserve loop — so they always win.
+  // Apply hardcodes last so they always win.
   for (const p of pokemon) {
     const bgUrl = HARDCODED_BG_URLS[p.id];
     if (bgUrl) { p.bgCandidates = [bgUrl]; p.regularCardUrl = undefined; }
@@ -605,20 +665,27 @@ async function main() {
     if (regularUrl) { p.regularCardUrl = regularUrl; p.bgCandidates = []; }
   }
 
+  // Newer Pocket sets that TCGdex doesn't have yet: full art beats a cropped card, but nothing else.
+  await mapWithConcurrency(pokemon.filter((p) => !p.bgCandidates.length && !HARDCODED_REGULAR_CARD_URLS[p.id]), 10, async (p) => {
+    const url = await fetchPocketDbImage(p.name, p.types);
+    if (!url) return;
+    p.bgCandidates = [url];
+    p.regularCardUrl = undefined;
+    p.cardRank = POCKET_DB_RANK;
+  });
+
   // User-requested swap: Crowned Sword/Shield become the primary entity shown in the main grid,
   // with Hero of Many Battles demoted to an alt form — the reverse of PokéAPI's default variety
   // assignment (which treats Hero of Many Battles as the base species). Swaps types/artwork/
   // sprites/cards between the base entry and its Crowned alt form, and relabels the alt form.
-  for (const [dexId, crownedSlug, heroLabel] of [
-    [888, "zacian-crowned", "Zacian Hero of Many Battles"],
-    [889, "zamazenta-crowned", "Zamazenta Hero of Many Battles"],
-  ] as const) {
-    const p = pokemon.find(x => x.id === dexId);
+  for (const [dexId, { crownedSlug, heroLabel }] of Object.entries(CROWNED_SWAPS)) {
+    const p = pokemon.find(x => x.id === Number(dexId));
     const crownedForm = p?.altForms.find(f => f.slug === crownedSlug);
     if (!p || !crownedForm) continue;
     const heroSnapshot = {
       types: p.types, artworkUrl: p.artworkUrl, spriteUrl: p.spriteUrl,
       bgCandidates: p.bgCandidates, regularCardUrl: p.regularCardUrl, cardRank: p.cardRank,
+      details: pickDetails(p),
     };
     p.types = crownedForm.types;
     p.artworkUrl = crownedForm.artworkUrl;
@@ -626,6 +693,8 @@ async function main() {
     p.bgCandidates = crownedForm.tcgUrl ? [crownedForm.tcgUrl] : [];
     p.regularCardUrl = crownedForm.regularCardUrl ?? undefined;
     p.cardRank = crownedForm.cardRank;
+    Object.assign(p, pickDetails(crownedForm));
+    Object.assign(crownedForm, heroSnapshot.details);
     crownedForm.displayName = heroLabel;
     crownedForm.types = heroSnapshot.types;
     crownedForm.artworkUrl = heroSnapshot.artworkUrl;
@@ -636,8 +705,11 @@ async function main() {
     crownedForm.cardRank = heroSnapshot.cardRank;
   }
 
-  writeFileSync(outPath, JSON.stringify(pokemon, null, 2));
-  console.log(`Written ${pokemon.length} Pokémon to lib/pokemon-data.json`);
+  const chainUrlByDex = new Map(raw.map((p, i) => [p.id, speciesData[i].evolutionChainUrl]));
+  const output = preservePrevious(pokemon, chainUrlByDex);
+  if (!output.length) throw new Error("No Pokémon fetched and no previous data to fall back on");
+  writeFileSync(OUT_PATH, JSON.stringify(output, null, 2));
+  console.log(`Written ${output.length} Pokémon to lib/pokemon-data.json`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useMemo, useRef, useEffect, type CSSProperties } from "react";
+import { useState, useMemo, useRef, useEffect, useCallback, useDeferredValue, type CSSProperties } from "react";
 import { Search, X, GitBranch, LayoutGrid, SlidersHorizontal } from "lucide-react";
 import type { PokemonSummary, AltForm, DisplayCategory } from "@/lib/pokeapi";
+import { searchPokedex, type PokedexEntry } from "@/lib/pokedexSearch";
 import { TYPE_COLOR, typeIconUrl } from "@/lib/typeColors";
-import PokemonCard, { AltFormCard } from "./PokemonCard";
+import CardSlot from "./CardSlot";
+import type { SelectHandler } from "./PokemonCard";
 import PokemonDetailModal from "./PokemonDetailModal";
 
 // Filters use displayCategory (UI grouping), not category (card-search strategy) — see
@@ -107,6 +109,17 @@ const ALL_TYPES = [
   "dragon","dark","steel","fairy",
 ] as const;
 
+// Cards drawn before any scrolling: enough to fill a large screen.
+const EAGER_CARDS = 28;
+
+// Each entry's own card (if it matched) followed by its forms.
+function cardsOf(entries: PokedexEntry[]): { key: string; pokemon: PokemonSummary; form?: AltForm }[] {
+  return entries.flatMap(({ pokemon, showBase }) => [
+    ...(showBase ? [{ key: `${pokemon.id}`, pokemon }] : []),
+    ...pokemon.altForms.map((form) => ({ key: form.slug, pokemon, form })),
+  ]);
+}
+
 interface Props {
   pokemon: PokemonSummary[];
 }
@@ -116,9 +129,11 @@ export default function PokedexClient({ pokemon }: Props) {
   const [activeType, setActiveType] = useState<string | null>(null);
   const [familyView, setFamilyView] = useState(false);
   const [hiddenAltFormCategories, setHiddenAltFormCategories] = useState<Set<DisplayCategory>>(new Set());
-  const [selected, setSelected] = useState<{ pokemon: PokemonSummary; formLabel?: string } | null>(null);
+  const [selected, setSelected] = useState<Parameters<SelectHandler>[0] | null>(null);
   const [hiddenCardTypes, setHiddenCardTypes] = useState<Set<CardTypeFilter>>(new Set());
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
+  const closeDetails = useCallback(() => setSelected(null), []);
+  const deferredQuery = useDeferredValue(query);
   const filterMenuRef = useRef<HTMLDivElement>(null);
   const activeFilterCount = (activeType ? 1 : 0) + hiddenAltFormCategories.size + hiddenCardTypes.size;
 
@@ -134,22 +149,17 @@ export default function PokedexClient({ pokemon }: Props) {
   }, [filterMenuOpen]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return pokemon
-      .filter((p) => {
-        const matchesQuery =
-          !q || p.name.includes(q) || p.types.some((t) => t.includes(q));
-        const matchesType = !activeType || p.types.includes(activeType);
-        return matchesQuery && matchesType;
-      })
-      .map((p) => {
+    return searchPokedex(pokemon, deferredQuery, activeType)
+      .map(({ pokemon: p, showBase }) => {
         // Card-type filtering runs on alt forms first so a disallowed card can never win the
         // category-swap comparison below, then again on the (possibly swapped) base entity.
-        const withFilteredForms = { ...p, altForms: p.altForms.map((f) => applyCardTypeFilterToAltForm(f, hiddenCardTypes)) };
+        const withFilteredForms = !hiddenCardTypes.size ? p : { ...p, altForms: p.altForms.map((f) => applyCardTypeFilterToAltForm(f, hiddenCardTypes)) };
         const withCategoryFilter = applyAltFormFilter(withFilteredForms, hiddenAltFormCategories);
-        return applyCardTypeFilterToPokemon(withCategoryFilter, hiddenCardTypes);
-      });
-  }, [pokemon, query, activeType, hiddenAltFormCategories, hiddenCardTypes]);
+        return { pokemon: applyCardTypeFilterToPokemon(withCategoryFilter, hiddenCardTypes), showBase };
+      })
+      // A search that only matched forms leaves nothing to show once those forms are hidden.
+      .filter((e) => e.showBase || e.pokemon.altForms.length > 0);
+  }, [pokemon, deferredQuery, activeType, hiddenAltFormCategories, hiddenCardTypes]);
 
   // Family view: group by evolution family, families ordered by their lowest dex number,
   // members within a family ordered by evolution stage (baby → basic → stage 1 → stage 2).
@@ -157,23 +167,21 @@ export default function PokedexClient({ pokemon }: Props) {
   // after, in the same row — not interleaved per-stage.
   const families = useMemo(() => {
     if (!familyView) return null;
-    const groups = new Map<number, PokemonSummary[]>();
-    for (const p of filtered) {
-      const group = groups.get(p.familyId);
-      if (group) group.push(p);
-      else groups.set(p.familyId, [p]);
+    const groups = new Map<number, typeof filtered>();
+    for (const entry of filtered) {
+      const { familyId } = entry.pokemon;
+      const group = groups.get(familyId);
+      if (group) group.push(entry);
+      else groups.set(familyId, [entry]);
     }
-    for (const group of groups.values()) group.sort((a, b) => a.familyOrder - b.familyOrder);
+    for (const group of groups.values()) group.sort((a, b) => a.pokemon.familyOrder - b.pokemon.familyOrder);
+    let count = 0;
     return [...groups.entries()]
       .sort(([a], [b]) => a - b)
       .map(([familyId, members]) => {
-        const items = [
-          ...members.map((p) => ({ kind: "base" as const, key: `${p.id}`, pokemon: p })),
-          ...members.flatMap((p) =>
-            (p.altForms ?? [])
-              .map((f) => ({ kind: "form" as const, key: f.slug, form: f, baseId: p.id, genus: p.genus }))
-          ),
-        ];
+        const cards = cardsOf(members);
+        const items = [...cards.filter((c) => !c.form), ...cards.filter((c) => c.form)]
+          .map((c) => ({ ...c, eager: count++ < EAGER_CARDS }));
         return { familyId, items };
       });
   }, [filtered, familyView]);
@@ -191,7 +199,8 @@ export default function PokedexClient({ pokemon }: Props) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by name or type…"
+            placeholder="Search name, number, form or type…"
+            aria-label="Search Pokémon"
             className="w-full pl-9 pr-9 py-2 rounded-xl border border-amber-800/30 bg-amber-50/80 shadow-inner text-sm text-amber-950 focus:outline-none focus:ring-2 focus:ring-red-400 focus:border-transparent placeholder:text-amber-800/40"
           />
           {query && (
@@ -360,24 +369,17 @@ export default function PokedexClient({ pokemon }: Props) {
           <div className="flex flex-col gap-5">
             {families.map(({ familyId, items }) => (
               <div key={familyId} className="grid gap-x-3 gap-y-4" style={SHELF_GRID_STYLE}>
-                {items.map((item) =>
-                  item.kind === "base" ? (
-                    <PokemonCard key={item.key} pokemon={item.pokemon} onSelect={(pokemon, formLabel) => setSelected({ pokemon, formLabel })} />
-                  ) : (
-                    <AltFormCard key={item.key} form={item.form} baseId={item.baseId} genus={item.genus} onSelect={(pokemon, formLabel) => setSelected({ pokemon, formLabel })} />
-                  )
-                )}
+                {items.map((item) => (
+                  <CardSlot key={item.key} pokemon={item.pokemon} form={item.form} eager={item.eager} onSelect={setSelected} />
+                ))}
               </div>
             ))}
           </div>
         ) : (
           <div className="grid gap-x-3 gap-y-4" style={SHELF_GRID_STYLE}>
-            {filtered.flatMap((p) => [
-              <PokemonCard key={p.id} pokemon={p} onSelect={(pokemon, formLabel) => setSelected({ pokemon, formLabel })} />,
-              ...(p.altForms ?? []).map((form) => (
-                <AltFormCard key={form.slug} form={form} baseId={p.id} genus={p.genus} onSelect={(pokemon, formLabel) => setSelected({ pokemon, formLabel })} />
-              )),
-            ])}
+            {cardsOf(filtered).map((item, i) => (
+              <CardSlot key={item.key} pokemon={item.pokemon} form={item.form} eager={i < EAGER_CARDS} onSelect={setSelected} />
+            ))}
           </div>
         )
       ) : (
@@ -396,8 +398,9 @@ export default function PokedexClient({ pokemon }: Props) {
       {selected && (
         <PokemonDetailModal
           pokemon={selected.pokemon}
+          form={selected.form}
           formLabel={selected.formLabel}
-          onClose={() => setSelected(null)}
+          onClose={closeDetails}
         />
       )}
     </div>

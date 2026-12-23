@@ -1,0 +1,336 @@
+{
+  "bw10": {
+    "path": "bw/bw10",
+    "digits": 1
+  },
+  "bw11": {
+    "path": "bw/bw11",
+    "digits": 1
+  },
+  "bw3": {
+    "path": "bw/bw3",
+    "digits": 1
+  },
+  "bw4": {
+    "path": "bw/bw4",
+    "digits": 1
+  },
+  "bw6": {
+    "path": "bw/bw6",
+    "digits": 1
+  },
+  "bw7": {
+    "path": "bw/bw7",
+    "digits": 1
+  },
+  "bw8": {
+    "path": "bw/bw8",
+    "digits": 1
+  },
+  "bw9": {
+    "path": "bw/bw9",
+    "digits": 1
+  },
+  "bwp": {
+    "path": "bw/bwp",
+    "digits": 3
+  },
+  "dc1": {
+    "path": "xy/dc1",
+    "digits": 1
+  },
+  "dv1": {
+    "path": "bw/dv1",
+    "digits": 1
+  },
+  "g1": {
+    "path": "xy/g1",
+    "digits": 1
+  },
+  "me1": {
+    "path": "me/me01",
+    "digits": 3
+  },
+  "me2": {
+    "path": "me/me02",
+    "digits": 3
+  },
+  "me2pt5": {
+    "path": "me/me02.5",
+    "digits": 3
+  },
+  "me3": {
+    "path": "me/me03",
+    "digits": 3
+  },
+  "me4": {
+    "path": "me/me04",
+    "digits": 3
+  },
+  "me5": {
+    "path": "me/me05",
+    "digits": 3
+  },
+  "me6": {
+    "path": "me/me06",
+    "digits": 3
+  },
+  "pgo": {
+    "path": "swsh/swsh10.5",
+    "digits": 3
+  },
+  "rsv10pt5": {
+    "path": "sv/sv10.5w",
+    "digits": 3
+  },
+  "sm1": {
+    "path": "sm/sm1",
+    "digits": 1
+  },
+  "sm10": {
+    "path": "sm/sm10",
+    "digits": 1
+  },
+  "sm11": {
+    "path": "sm/sm11",
+    "digits": 1
+  },
+  "sm115": {
+    "path": "sm/sm115",
+    "digits": 1
+  },
+  "sm12": {
+    "path": "sm/sm12",
+    "digits": 1,
+    "missing": [
+      "143a"
+    ]
+  },
+  "sm2": {
+    "path": "sm/sm2",
+    "digits": 1,
+    "missing": [
+      "143"
+    ]
+  },
+  "sm3": {
+    "path": "sm/sm3",
+    "digits": 1
+  },
+  "sm4": {
+    "path": "sm/sm4",
+    "digits": 1
+  },
+  "sm5": {
+    "path": "sm/sm5",
+    "digits": 1
+  },
+  "sm6": {
+    "path": "sm/sm6",
+    "digits": 1
+  },
+  "sm7": {
+    "path": "sm/sm7",
+    "digits": 1
+  },
+  "sm8": {
+    "path": "sm/sm8",
+    "digits": 1
+  },
+  "sm9": {
+    "path": "sm/sm9",
+    "digits": 1
+  },
+  "sma": {
+    "path": "sm/sma",
+    "digits": 3
+  },
+  "smp": {
+    "path": "sm/smp",
+    "digits": 3,
+    "missing": [
+      "SM236",
+      "SM246"
+    ]
+  },
+  "sv1": {
+    "path": "sv/sv01",
+    "digits": 3
+  },
+  "sv10": {
+    "path": "sv/sv10",
+    "digits": 3
+  },
+  "sv2": {
+    "path": "sv/sv02",
+    "digits": 3
+  },
+  "sv3": {
+    "path": "sv/sv03",
+    "digits": 3
+  },
+  "sv3pt5": {
+    "path": "sv/sv03.5",
+    "digits": 3
+  },
+  "sv4": {
+    "path": "sv/sv04",
+    "digits": 3
+  },
+  "sv4pt5": {
+    "path": "sv/sv04.5",
+    "digits": 3
+  },
+  "sv5": {
+    "path": "sv/sv05",
+    "digits": 3
+  },
+  "sv6": {
+    "path": "sv/sv06",
+    "digits": 3
+  },
+  "sv6pt5": {
+    "path": "sv/sv06.5",
+    "digits": 3
+  },
+  "sv7": {
+    "path": "sv/sv07",
+    "digits": 3
+  },
+  "sv8": {
+    "path": "sv/sv08",
+    "digits": 3
+  },
+  "sv8pt5": {
+    "path": "sv/sv08.5",
+    "digits": 3
+  },
+  "sv9": {
+    "path": "sv/sv09",
+    "digits": 3
+  },
+  "svp": {
+    "path": "sv/svp",
+    "digits": 3
+  },
+  "swsh1": {
+    "path": "swsh/swsh1",
+    "digits": 1
+  },
+  "swsh10": {
+    "path": "swsh/swsh10",
+    "digits": 3
+  },
+  "swsh11": {
+    "path": "swsh/swsh11",
+    "digits": 3
+  },
+  "swsh12": {
+    "path": "swsh/swsh12",
+    "digits": 3
+  },
+  "swsh12pt5": {
+    "path": "swsh/swsh12.5",
+    "digits": 3
+  },
+  "swsh2": {
+    "path": "swsh/swsh2",
+    "digits": 1
+  },
+  "swsh3": {
+    "path": "swsh/swsh3",
+    "digits": 1
+  },
+  "swsh35": {
+    "path": "swsh/swsh3.5",
+    "digits": 1
+  },
+  "swsh4": {
+    "path": "swsh/swsh4",
+    "digits": 1
+  },
+  "swsh45": {
+    "path": "swsh/swsh4.5",
+    "digits": 1
+  },
+  "swsh5": {
+    "path": "swsh/swsh5",
+    "digits": 1
+  },
+  "swsh6": {
+    "path": "swsh/swsh6",
+    "digits": 1
+  },
+  "swsh7": {
+    "path": "swsh/swsh7",
+    "digits": 1
+  },
+  "swsh8": {
+    "path": "swsh/swsh8",
+    "digits": 1
+  },
+  "swsh9": {
+    "path": "swsh/swsh9",
+    "digits": 3
+  },
+  "swshp": {
+    "path": "swsh/swshp",
+    "digits": 3
+  },
+  "xy1": {
+    "path": "xy/xy1",
+    "digits": 1
+  },
+  "xy10": {
+    "path": "xy/xy10",
+    "digits": 1
+  },
+  "xy11": {
+    "path": "xy/xy11",
+    "digits": 1
+  },
+  "xy12": {
+    "path": "xy/xy12",
+    "digits": 1
+  },
+  "xy2": {
+    "path": "xy/xy2",
+    "digits": 1
+  },
+  "xy3": {
+    "path": "xy/xy3",
+    "digits": 1
+  },
+  "xy4": {
+    "path": "xy/xy4",
+    "digits": 1
+  },
+  "xy5": {
+    "path": "xy/xy5",
+    "digits": 1
+  },
+  "xy6": {
+    "path": "xy/xy6",
+    "digits": 1
+  },
+  "xy7": {
+    "path": "xy/xy7",
+    "digits": 1
+  },
+  "xy8": {
+    "path": "xy/xy8",
+    "digits": 1
+  },
+  "xy9": {
+    "path": "xy/xy9",
+    "digits": 1
+  },
+  "xyp": {
+    "path": "xy/xyp",
+    "digits": 3
+  },
+  "zsv10pt5": {
+    "path": "sv/sv10.5b",
+    "digits": 3
+  }
+}

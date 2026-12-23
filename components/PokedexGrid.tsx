@@ -11,6 +11,7 @@ import {
   fetchTcgLastResort, toDisplayName,
   IR_RARITIES, VGX_RARITIES,
 } from "@/lib/tcgapi";
+import { toGridPokemon } from "@/lib/pokedexDetails";
 import { buildChainSets } from "@/lib/chains";
 import { fetchPocketImages, fetchPocketAltForm, fetchPocketFallback } from "@/lib/pocketapi";
 import PokedexClient from "./PokedexClient";
@@ -45,7 +46,7 @@ export default async function PokedexGrid() {
   const staticPath = path.join(process.cwd(), "lib/pokemon-data.json");
   if (fs.existsSync(staticPath)) {
     const pokemon = JSON.parse(fs.readFileSync(staticPath, "utf-8")) as PokemonSummary[];
-    return <PokedexClient pokemon={pokemon} />;
+    return <PokedexClient pokemon={pokemon.map(toGridPokemon)} />;
   }
 
   const raw = await fetchFirst151();
@@ -239,5 +240,5 @@ export default async function PokedexGrid() {
     );
   });
 
-  return <PokedexClient pokemon={pokemon} />;
+  return <PokedexClient pokemon={pokemon.map(toGridPokemon)} />;
 }

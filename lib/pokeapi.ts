@@ -1,4 +1,22 @@
+import { recordLookupFailure } from "./lookupFailures";
+import { formatName, formatTerm } from "./pokemonNames";
+
 const BASE_URL = "https://pokeapi.co/api/v2";
+
+// Fetches and parses with retries. `parse` should throw on a malformed body (pokeapi.co sometimes
+// returns 200 with a truncated one). Records failureKey and returns null after the last attempt.
+async function fetchWithRetry<T>(url: string, failureKey: string, parse: (data: any) => T): Promise<T | null> { // eslint-disable-line @typescript-eslint/no-explicit-any
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      if (attempt > 0) await new Promise(r => setTimeout(r, 500 * attempt));
+      const res = await fetch(url, { next: { revalidate: 86400 } });
+      if (!res.ok) continue;
+      return parse(await res.json());
+    } catch { /* retry */ }
+  }
+  recordLookupFailure(failureKey);
+  return null;
+}
 
 export interface PokemonType {
   slot: number;
@@ -23,7 +41,7 @@ export interface Pokemon {
   abilities: { ability: { name: string }; is_hidden: boolean }[];
   moves: {
     move: { name: string };
-    version_group_details: { level_learned_at: number; move_learn_method: { name: string }; version_group: { name: string } }[];
+    version_group_details: { level_learned_at: number; move_learn_method: { name: string }; version_group: { name: string; url: string } }[];
   }[];
 }
 
@@ -56,7 +74,19 @@ export function deriveDisplayCategory(category: FormCategory, displayName: strin
   return "other";
 }
 
-export interface AltForm {
+// Everything the detail view shows that differs between a Pokémon and its alternate forms.
+export interface PokemonDetails {
+  heightM?: number;
+  // Missing when the games list the weight as unknown (every Gigantamax form).
+  weightKg?: number;
+  abilities?: { name: string; isHidden: boolean; effect: string | null }[];
+  stats?: { name: string; value: number }[];
+  levelUpMoves?: { name: string; level: number }[];
+  // The game levelUpMoves was taken from, as a PokeAPI version group ("scarlet-violet").
+  movesGame?: string;
+}
+
+export interface AltForm extends PokemonDetails {
   slug: string;
   displayName: string;
   types: string[];
@@ -79,15 +109,11 @@ export async function fetchPokemonList(
   limit = 151,
   offset = 0
 ): Promise<PokemonListItem[]> {
-  try {
-    const res = await fetch(
-      `${BASE_URL}/pokemon?limit=${limit}&offset=${offset}`,
-      { next: { revalidate: 86400 } }
-    );
-    if (!res.ok) return [];
-    const data = await res.json();
+  const list = await fetchWithRetry(`${BASE_URL}/pokemon?limit=${limit}&offset=${offset}`, "list", (data) => {
+    if (!data.results?.length) throw new Error("empty list");
     return data.results as PokemonListItem[];
-  } catch { return []; }
+  });
+  return list ?? [];
 }
 
 // Retries, like fetchAllPages/imageExists in lib/tcgapi.ts — firing 1025+ concurrent requests
@@ -108,7 +134,7 @@ export async function fetchPokemon(
       const data = await res.json();
       // pokeapi.co occasionally returns 200 with a truncated/malformed body under load — treat
       // that as a failed attempt too instead of handing a half-built Pokemon to the caller.
-      if (!data || !Array.isArray(data.types) || !data.sprites) continue;
+      if (!data?.types?.length || !data.stats?.length || !data.abilities || !data.moves || !data.sprites?.other) continue;
       return data;
     } catch { /* retry */ }
   }
@@ -118,7 +144,7 @@ export async function fetchPokemon(
 
 // Bounds concurrency so 1000+ Pokémon don't all hit pokeapi.co at once — reduces the rate of
 // transient failures fetchPokemon's retries above have to absorb in the first place.
-async function mapWithConcurrency<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+export async function mapWithConcurrency<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
   const results: R[] = new Array(items.length);
   let next = 0;
   async function worker() {
@@ -133,12 +159,17 @@ async function mapWithConcurrency<T, R>(items: T[], limit: number, fn: (item: T)
 
 export async function fetchFirst151(): Promise<Pokemon[]> {
   const list = await fetchPokemonList(1025);
-  const results = await mapWithConcurrency(list, 20, (p) => fetchPokemon(p.name));
+  // The list's own URL is keyed by dex number. The by-name URL can keep serving a junk 200
+  // (seen with /pokemon/seadra while /pokemon/117 was fine), so it's only the fallback.
+  const results = await mapWithConcurrency(list, 20, async (p) => {
+    const id = p.url.split("/").filter(Boolean).pop() ?? p.name;
+    return await fetchPokemon(id) ?? await fetchPokemon(p.name);
+  });
   return results.filter((p): p is Pokemon => p !== null);
 }
 
 // Pull out just what the UI needs so client bundles stay lean
-export interface PokemonSummary {
+export interface PokemonSummary extends PokemonDetails {
   id: number;
   name: string;
   types: string[];
@@ -159,17 +190,23 @@ export interface PokemonSummary {
   // Priority-tier rank of this entity's own card (see AltForm.cardRank for the full explanation).
   cardRank?: number;
   // Detail-view fields (Pokédex entry description, physical stats, abilities, base stats).
-  // Optional because alt forms (synthesized client-side from AltForm data, not their own
-  // species fetch) don't have their own copy of these — the detail modal falls back to
-  // showing what's available.
+  // Optional because alt forms only have the ones that are known for that form.
   flavorText?: string | null;
-  heightM?: number;
-  weightKg?: number;
-  abilities?: { name: string; isHidden: boolean; effect: string | null }[];
-  stats?: { name: string; value: number }[];
   eggGroups?: string[];
-  levelUpMoves?: { name: string; level: number }[];
   evolutionSteps?: EvolutionStep[];
+}
+
+// Older games' text is full of line-wrapping soft hyphens ("scav\u00ad enges") and all-caps POKéMON.
+export function cleanFlavorText(text: string): string {
+  return text
+    .replace(/\u00ad\s*/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/POK[éÉ]MON/g, "Pokémon")
+    .replace(/POK[éÉ]/g, "Poké")
+    .replace(/MAWHILE/g, "MAWILE") // PokeAPI typo
+    // Other all-caps names ("SHELLDER"); short ones like DNA, UFO and KO are real acronyms.
+    .replace(/\b[A-Z]{4,}s?\b/g, (w) => w[0] + w.slice(1).toLowerCase())
+    .trim();
 }
 
 // Single species fetch: returns genus + non-default form slots + evolution chain URL
@@ -180,10 +217,7 @@ export async function fetchSpeciesData(id: number): Promise<{
   flavorText: string | null;
   eggGroups: string[];
 }> {
-  try {
-    const res = await fetch(`${BASE_URL}/pokemon-species/${id}`, { next: { revalidate: 86400 } });
-    if (!res.ok) return { genus: null, altFormSlots: [], evolutionChainUrl: null, flavorText: null, eggGroups: [] };
-    const data = await res.json();
+  const species = await fetchWithRetry(`${BASE_URL}/pokemon-species/${id}`, `species:${id}`, (data) => {
     const entry = (data.genera as { genus: string; language: { name: string } }[])
       .find((g) => g.language.name === "en");
     const alts = (data.varieties as Array<{ is_default: boolean; pokemon: { name: string; url: string } }>)
@@ -192,7 +226,7 @@ export async function fetchSpeciesData(id: number): Promise<{
     const eggGroups = (data.egg_groups as { name: string }[] ?? []).map((g) => g.name);
     const flavorEntry = (data.flavor_text_entries as { flavor_text: string; language: { name: string } }[])
       .find((f) => f.language.name === "en");
-    const flavorText = flavorEntry ? flavorEntry.flavor_text.replace(/[\n\f\r]+/g, " ").trim() : null;
+    const flavorText = flavorEntry ? cleanFlavorText(flavorEntry.flavor_text) : null;
     return {
       genus: entry?.genus ?? null,
       altFormSlots: alts,
@@ -200,13 +234,43 @@ export async function fetchSpeciesData(id: number): Promise<{
       flavorText,
       eggGroups,
     };
-  } catch { return { genus: null, altFormSlots: [], evolutionChainUrl: null, flavorText: null, eggGroups: [] }; }
+  });
+  return species ?? { genus: null, altFormSlots: [], evolutionChainUrl: null, flavorText: null, eggGroups: [] };
+}
+
+type Named = { name: string } | null;
+export interface EvolutionDetail {
+  is_default?: boolean;
+  trigger: Named;
+  min_level?: number | null;
+  item?: Named;
+  held_item?: Named;
+  known_move?: Named;
+  known_move_type?: Named;
+  used_move?: Named;
+  min_move_count?: number | null;
+  location?: Named;
+  min_happiness?: number | null;
+  min_affection?: number | null;
+  min_beauty?: number | null;
+  min_steps?: number | null;
+  time_of_day?: string;
+  gender?: number | null;
+  relative_physical_stats?: number | null;
+  party_species?: Named;
+  party_type?: Named;
+  trade_species?: Named;
+  needs_overworld_rain?: boolean;
+  turn_upside_down?: boolean;
+  region?: Named;
+  required_pokemon_form?: Named;
+  evolved_pokemon_form?: Named;
 }
 
 interface EvolutionNode {
   species: { name: string; url: string };
   evolves_to: EvolutionNode[];
-  evolution_details: { min_level: number | null; trigger: { name: string } | null; item: { name: string } | null }[];
+  evolution_details: EvolutionDetail[];
 }
 
 function extractChainIds(node: EvolutionNode): number[] {
@@ -217,45 +281,105 @@ function extractChainIds(node: EvolutionNode): number[] {
 
 // Fetch all dex IDs in an evolution chain (including branching, e.g. Eevee)
 export async function fetchEvolutionChainIds(url: string): Promise<number[]> {
-  try {
-    const res = await fetch(url, { next: { revalidate: 86400 } });
-    if (!res.ok) return [];
-    const data = await res.json();
-    return extractChainIds(data.chain as EvolutionNode);
-  } catch { return []; }
+  return await fetchWithRetry(url, `chain:${url}`, (data) => extractChainIds(data.chain as EvolutionNode)) ?? [];
 }
 
 export interface EvolutionStep {
   id: number;
   name: string;
-  minLevel: number | null;
-  trigger: string | null;
-  item: string | null;
+  // Who it evolves from; null for the first stage.
+  fromId: number | null;
+  // How, in words ("Level up with high friendship"); null for the first stage.
+  method: string | null;
 }
 
-// Flattened evolution steps (branches like Eevee's are listed side by side, not grouped) — each
-// entry after the first (baby/basic stage) carries the trigger that evolves it FROM its parent.
-function extractChainDetails(node: EvolutionNode, details: EvolutionNode["evolution_details"][number] | null): EvolutionStep[] {
-  const parts = node.species.url.split("/").filter(Boolean);
-  const id = parseInt(parts[parts.length - 1] ?? "0");
-  const step: EvolutionStep = {
-    id,
-    name: node.species.name,
-    minLevel: details?.min_level ?? null,
-    trigger: details?.trigger?.name ?? null,
-    item: details?.item?.name ?? null,
-  };
-  return [step, ...node.evolves_to.flatMap((child) => extractChainDetails(child, child.evolution_details[0] ?? null))];
+const REGIONAL_FORM_RE = /-(alola|galar|hisui|paldea)\b|-white-striped$/;
+const REGIONAL_FORM_NAMES: Record<string, string> = {
+  alola: "Alolan", galar: "Galarian", hisui: "Hisuian", paldea: "Paldean",
+};
+// Triggers whose PokeAPI slug doesn't explain itself.
+const TRIGGER_TEXT: Record<string, string> = {
+  "three-critical-hits": "Land three critical hits in one battle",
+  shed: "Evolve Nincada at level 20 with an empty party slot and a spare Poké Ball",
+  spin: "Spin around while it holds a Sweet",
+  "tower-of-darkness": "Train at the Tower of Darkness",
+  "tower-of-waters": "Train at the Tower of Waters",
+  "three-defeated-bisharp": "Defeat three Bisharp that hold a Leader's Crest",
+  "gimmighoul-coins": "Level up with 999 Gimmighoul Coins",
+  "meltan-candies": "Use 400 Meltan Candy in Pokémon GO",
+};
+
+function describeEvolutionDetail(d: EvolutionDetail): string {
+  const trigger = d.trigger?.name ?? "";
+  let text: string;
+  if (trigger === "level-up") text = d.min_level ? `Level ${d.min_level}` : "Level up";
+  else if (trigger === "in-battle-level-up") text = `Level ${d.min_level ?? 25} during a battle`;
+  else if (trigger === "use-item" && d.item) text = `Use ${formatTerm(d.item.name)}`;
+  else if (trigger === "trade") text = "Trade";
+  else if (d.used_move) text = `Use ${formatTerm(d.used_move.name)} ${d.min_move_count ?? 20} times`;
+  else if (trigger === "recoil-damage") text = "Lose 294 HP to recoil without fainting";
+  else if (trigger === "take-damage") text = "Take 49 or more damage, then visit the stone arch in Dusty Bowl";
+  else text = TRIGGER_TEXT[trigger] ?? formatTerm(trigger);
+
+  if (d.held_item && trigger !== "spin") text += ` holding ${formatTerm(d.held_item.name)}`;
+  if (d.trade_species) text += ` for ${formatName(d.trade_species.name)}`;
+  if (d.known_move) text += ` knowing ${formatTerm(d.known_move.name)}`;
+  if (d.known_move_type) text += ` knowing a ${formatTerm(d.known_move_type.name)}-type move`;
+  if (d.min_happiness || d.min_affection) text += `${d.known_move_type ? "," : ""} with high friendship`;
+  if (d.min_beauty) text += " with high Beauty";
+  if (d.min_steps) text += ` after walking ${d.min_steps.toLocaleString("en-US")} steps together`;
+  if (d.party_species) text += ` with ${formatName(d.party_species.name)} in the party`;
+  if (d.party_type) text += ` with a ${formatTerm(d.party_type.name)}-type Pokémon in the party`;
+  if (d.relative_physical_stats === 1) text += " with Attack higher than Defense";
+  if (d.relative_physical_stats === -1) text += " with Defense higher than Attack";
+  if (d.relative_physical_stats === 0) text += " with Attack equal to Defense";
+  if (d.location && trigger !== "take-damage") text += ` at ${formatTerm(d.location.name)}`;
+  if (d.needs_overworld_rain) text += " while it's raining";
+  if (d.turn_upside_down) text += " with the console upside down";
+  // Alcremie's time of day only picks its flavor, not whether it evolves.
+  if (trigger === "spin") return text;
+  if (d.time_of_day === "day") text += " during the day";
+  else if (d.time_of_day === "night") text += " at night";
+  else if (d.time_of_day === "dusk") text += " at dusk";
+  else if (d.time_of_day === "full-moon") text += " under a full moon";
+  if (d.gender) text += d.gender === 1 ? " (female)" : " (male)";
+  return text;
+}
+
+// PokeAPI lists one entry per game and per form. Keeps the current method (is_default), and
+// leaves out regional forms' own methods unless that's the only way to get this Pokémon.
+export function describeEvolution(details: EvolutionDetail[]): string | null {
+  const regionalForm = (d: EvolutionDetail) =>
+    [d.required_pokemon_form?.name, d.evolved_pokemon_form?.name].find((n) => n && REGIONAL_FORM_RE.test(n));
+  const isRegional = (d: EvolutionDetail) => !!d.region || !!regionalForm(d);
+  const current = details.some((d) => d.is_default) ? details.filter((d) => d.is_default) : details;
+  const standard = current.filter((d) => !isRegional(d));
+  const texts = (standard.length ? standard : current).map((d) => {
+    const text = describeEvolutionDetail(d);
+    const form = d.required_pokemon_form?.name.match(REGIONAL_FORM_RE);
+    if (!form) return text;
+    return `${text} (${form[1] ? REGIONAL_FORM_NAMES[form[1]] : "White-Striped"} form only)`;
+  });
+  // "Level 25 (male), or Level 25 (female)" just means either gender works.
+  const either = texts.map((t) => {
+    const other = t.includes("(male)") ? t.replace("(male)", "(female)") : t.replace("(female)", "(male)");
+    return other !== t && texts.includes(other) ? t.replace(/ \((fe)?male\)/, "") : t;
+  });
+  return [...new Set(either)].join(", or ") || null;
+}
+
+// Flattened evolution steps, depth first; fromId says which earlier step each one evolves from.
+function extractChainDetails(node: EvolutionNode, fromId: number | null = null): EvolutionStep[] {
+  const id = Number(node.species.url.split("/").filter(Boolean).pop() ?? 0);
+  return [
+    { id, name: node.species.name, fromId, method: fromId === null ? null : describeEvolution(node.evolution_details) ?? "Linked by breeding, not evolution" },
+    ...node.evolves_to.flatMap((child) => extractChainDetails(child, id)),
+  ];
 }
 
 // Fetch the evolution chain with per-step trigger/level/item detail (for the Evolution tab).
 export async function fetchEvolutionChainDetails(url: string): Promise<EvolutionStep[]> {
-  try {
-    const res = await fetch(url, { next: { revalidate: 86400 } });
-    if (!res.ok) return [];
-    const data = await res.json();
-    return extractChainDetails(data.chain as EvolutionNode, null);
-  } catch { return []; }
+  return await fetchWithRetry(url, `chain:${url}`, (data) => extractChainDetails(data.chain as EvolutionNode)) ?? [];
 }
 
 // Keep for any callers that only need the genus string
@@ -320,7 +444,7 @@ function parseFormSlug(slug: string, rawBaseName: string): { displayName: string
   const cap = (s: string) => s.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
   const base = FORM_BASE_NAME_OVERRIDES[baseName] ?? cap(baseName);
 
-  if (suffix === "mega")   return { displayName: `Mega ${base}`,    category: "mega" };
+  if (suffix === "mega" || suffix === "male-mega") return { displayName: `Mega ${base}`,    category: "mega" };
   if (suffix === "mega-x") return { displayName: `Mega ${base} X`,  category: "mega" };
   if (suffix === "mega-y") return { displayName: `Mega ${base} Y`,  category: "mega" };
   if (suffix === "alola")  return { displayName: `Alolan ${base}`,  category: "regional" };
@@ -450,11 +574,8 @@ export async function fetchAltForms(
 ): Promise<AltForm[]> {
   if (!slots.length) return [];
   const forms = await Promise.all(
-    slots.map(async ({ name: slug, url }) => {
-      try {
-        const res = await fetch(url, { next: { revalidate: 86400 } });
-        if (!res.ok) return null;
-        const p = await res.json();
+    slots.map(({ name: slug, url }) =>
+      fetchWithRetry(url, `form:${slug}`, (p) => {
         const { displayName, category } = parseFormSlug(slug, baseName);
         return {
           slug,
@@ -468,9 +589,12 @@ export async function fetchAltForms(
           category,
           displayCategory: deriveDisplayCategory(category, displayName),
           tcgUrl: null,
+          ...extractDetails(p),
+          // Temporary battle forms share the species' moves; PokeAPI's copies are from older games.
+          ...(["mega", "primal", "gmax"].includes(category) && { levelUpMoves: undefined, movesGame: undefined }),
         } as AltForm;
-      } catch { return null; }
-    })
+      })
+    )
   );
   // Exclude "other" category — totem, starter, hat variants, etc. are not meaningful alt forms
   return forms.filter((f): f is AltForm => f !== null && f.category !== "other");
@@ -478,37 +602,46 @@ export async function fetchAltForms(
 
 // Fetches the short English effect text for a single ability.
 export async function fetchAbilityEffect(name: string): Promise<string | null> {
-  try {
-    const res = await fetch(`${BASE_URL}/ability/${name}`, { next: { revalidate: 86400 } });
-    if (!res.ok) return null;
-    const data = await res.json();
+  return fetchWithRetry(`${BASE_URL}/ability/${name}`, `ability:${name}`, (data) => {
     const entry = (data.effect_entries as { short_effect: string; language: { name: string } }[])
       .find((e) => e.language.name === "en");
     return entry?.short_effect ?? null;
-  } catch { return null; }
+  });
 }
 
-// Builds a name → effect map for every unique ability across the given Pokémon list — far fewer
+// Builds a name → effect map for every unique ability in the given list — far fewer
 // network calls than fetching per-Pokémon, since abilities repeat heavily across species.
-export async function fetchAllAbilityEffects(pokemon: Pokemon[]): Promise<Map<string, string | null>> {
-  const uniqueNames = [...new Set(pokemon.flatMap((p) => p.abilities.map((a) => a.ability.name)))];
+export async function fetchAllAbilityEffects(names: string[]): Promise<Map<string, string | null>> {
+  const uniqueNames = [...new Set(names)];
   const effects = await mapWithConcurrency(uniqueNames, 20, fetchAbilityEffect);
   return new Map(uniqueNames.map((name, i) => [name, effects[i]]));
 }
 
-// Level-up moves, one entry per move — when a move has level-up data across multiple version
-// groups (games), the last one wins (PokeAPI orders version_group_details chronologically, so
-// this favors the most recent game's learnset over older ones).
-function extractLevelUpMoves(p: Pokemon): { name: string; level: number }[] {
-  const byName = new Map<string, number>();
+// Side games with their own learnsets; only used when a Pokémon has no moves from a main game.
+const SIDE_GAME_RE = /^(legends-|lets-go-|colosseum|xd)|-japan$/;
+
+// Level-up moves from the newest game this Pokémon has any in. Taking all moves from one game
+// matters: merging games lists moves that no longer exist and levels that don't belong together.
+export function extractLevelUpMoves(p: Pokemon): { moves: { name: string; level: number }[]; game?: string } {
+  const byGame = new Map<string, { order: number; moves: { name: string; level: number }[] }>();
   for (const m of p.moves) {
     for (const d of m.version_group_details) {
-      if (d.move_learn_method.name === "level-up") byName.set(m.move.name, d.level_learned_at);
+      if (d.move_learn_method.name !== "level-up") continue;
+      const order = Number(d.version_group.url.split("/").filter(Boolean).pop());
+      const game = byGame.get(d.version_group.name) ?? { order, moves: [] };
+      game.moves.push({ name: m.move.name, level: d.level_learned_at });
+      byGame.set(d.version_group.name, game);
     }
   }
-  return [...byName.entries()]
-    .map(([name, level]) => ({ name, level }))
-    .sort((a, b) => a.level - b.level);
+  const [best] = [...byGame.entries()].sort(([a, x], [b, y]) =>
+    Number(SIDE_GAME_RE.test(a)) - Number(SIDE_GAME_RE.test(b)) || y.order - x.order);
+  if (!best) return { moves: [] };
+  // A move can be listed twice (on evolving and at level 1); keep the earliest.
+  const seen = new Set<string>();
+  const moves = best[1].moves
+    .sort((a, b) => a.level - b.level)
+    .filter((m) => !seen.has(m.name) && seen.add(m.name));
+  return { moves, game: best[0] };
 }
 
 const STAT_LABELS: Record<string, string> = {
@@ -519,6 +652,33 @@ const STAT_LABELS: Record<string, string> = {
   "special-defense": "Sp. Def",
   speed: "Speed",
 };
+
+// PokeAPI's stand-in for Gigantamax forms' unknown ("????") weight, in hectograms.
+const UNKNOWN_WEIGHT = 10000;
+
+export function extractDetails(p: Pokemon, abilityEffects: Map<string, string | null> = new Map()): PokemonDetails {
+  const { moves, game } = extractLevelUpMoves(p);
+  return {
+    // PokeAPI reports height in decimeters, weight in hectograms.
+    heightM: p.height ? p.height / 10 : undefined,
+    weightKg: p.weight && p.weight !== UNKNOWN_WEIGHT ? p.weight / 10 : undefined,
+    abilities: p.abilities.map((a) => ({
+      name: a.ability.name,
+      isHidden: a.is_hidden,
+      effect: abilityEffects.get(a.ability.name) ?? null,
+    })),
+    stats: p.stats.map((s) => ({
+      name: STAT_LABELS[s.stat.name] ?? s.stat.name,
+      value: s.base_stat,
+    })),
+    levelUpMoves: moves,
+    movesGame: game,
+  };
+}
+
+export function pickDetails({ heightM, weightKg, abilities, stats, levelUpMoves, movesGame }: PokemonDetails): PokemonDetails {
+  return { heightM, weightKg, abilities, stats, levelUpMoves, movesGame };
+}
 
 export function toPokemonSummary(
   p: Pokemon,
@@ -559,20 +719,8 @@ export function toPokemonSummary(
     familyOrder: family?.familyOrder ?? 0,
     cardRank,
     flavorText,
-    // PokeAPI reports height in decimeters, weight in hectograms.
-    heightM: p.height / 10,
-    weightKg: p.weight / 10,
-    abilities: p.abilities.map((a) => ({
-      name: a.ability.name,
-      isHidden: a.is_hidden,
-      effect: abilityEffects.get(a.ability.name) ?? null,
-    })),
-    stats: p.stats.map((s) => ({
-      name: STAT_LABELS[s.stat.name] ?? s.stat.name,
-      value: s.base_stat,
-    })),
+    ...extractDetails(p, abilityEffects),
     eggGroups,
-    levelUpMoves: extractLevelUpMoves(p),
     evolutionSteps,
   };
 }

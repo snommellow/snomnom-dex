@@ -2,6 +2,7 @@
 
 
 import { buildChainSets } from "./chains";
+import { recordLookupFailure } from "./lookupFailures";
 
 const PTCGIO_BASE = "https://api.pokemontcg.io/v2";
 
@@ -125,6 +126,15 @@ const SWSH_EARLY_SETS = new Set(["swsh1", "swsh2", "swsh3", "swsh35", "swsh4", "
 const MISMATCHED_FULL_ART_BLACKLIST = new Set(["swsh9-159", "swsh10-169", "sm10-193", "xy5-153", "sm4-102", "bw5-107", "xy4-122", "xy3-107", "swsh1-53", "swsh10tg-TG16", "swsh10tg-TG19", "swsh10tg-TG20", "sm2-136", "sm1-138", "sm2-141", "sm4-103", "sm4-106", "swsh5-149", "sm7-159", "swsh7-178", "swsh7-176", "me2-100", "sv10-201", "sm5-145", "sm5-143", "swsh11-172", "swsh7-194", "sv10-192", "swsh7-218"]);
 
 // Shiny vault cards use SV-prefixed numbers (SV086, SV1/SV94, etc.); newer sets use "Shiny*" rarities.
+// Whether a previously saved card has since been ruled out here, so a refresh shouldn't keep it.
+export function isRejectedCard(cardId: string | null, fullBleed: boolean): boolean {
+  if (!cardId) return false;
+  const [setId, number] = cardId.split("-");
+  if (!fullBleed) return isGenOneEraSet(setId);
+  return MISMATCHED_FULL_ART_BLACKLIST.has(cardId) || TRAINER_CARD_BLACKLIST.has(cardId)
+    || (setId === "swshp" && PROMO_BLACKLIST.has(number));
+}
+
 function isShinyCard(c: PtcgCard): boolean {
   return (c.rarity ?? "").startsWith("Shiny") || /^SV\d/i.test(c.number);
 }
@@ -299,7 +309,8 @@ async function fetchAllPages(q: string, noCache = false): Promise<PtcgCard[]> {
         if (res.status === 429 && attempt < 4) continue;
         if (!res.ok) throw new Error(`pokemontcg.io ${res.status} for ${q}`);
         const json = await res.json();
-        data = json.data ?? [];
+        if (!Array.isArray(json.data)) throw new Error(`malformed body for ${q}`);
+        data = json.data;
         if (typeof json.totalCount === "number") totalCount = json.totalCount;
         break;
       } catch {
@@ -328,6 +339,10 @@ async function fetchAllPages(q: string, noCache = false): Promise<PtcgCard[]> {
       break;
     }
     page++;
+  }
+  // Every non-name query is a bulk index known to match cards, so an empty one is a failure too.
+  if (totalCount === null || results.length < totalCount || (!results.length && !q.startsWith("name:"))) {
+    recordLookupFailure(`tcg:${q}`);
   }
   return results;
 }

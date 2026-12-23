@@ -44,3 +44,14 @@ body {
   box-shadow: 0 0 3px 1px rgba(255,255,255,0.95), 0 0 7px 3px rgba(255,255,220,0.65);
   animation: sparkle 1.1s ease-in-out forwards;
 }
+
+/* A Pokédex card that hasn't been drawn yet (components/CardSlot.tsx). Same height as a real card
+   so the page doesn't move as cards appear. */
+.pokedex-slot {
+  min-height: 213px;
+  border: 4px solid;
+  background: rgb(255 255 255 / 0.15);
+  padding: 26px 10px;
+  font-size: 14px;
+  font-weight: 900;
+}

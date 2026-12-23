@@ -7,8 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test lib/*.test.ts",
     "generate": "tsx scripts/generate-pokemon-data.ts",
-    "generate:trainers": "tsx scripts/generate-trainer-data.ts"
+    "generate:trainers": "tsx scripts/generate-trainer-data.ts",
+    "generate:images": "tsx scripts/generate-card-image-sets.ts"
   },
   "dependencies": {
     "lucide-react": "^1.21.0",

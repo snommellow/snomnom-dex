@@ -4015,7 +4015,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
     "genus": "Mouse Pokémon",
     "bgCandidates": [
-      "https://images.scrydex.com/pokemon/me2pt5-276/large"
+      "https://images.scrydex.com/pokemon/me55-150/large"
     ],
     "altForms": [
       {
@@ -4993,7 +4993,7 @@
         ],
         "movesGame": "scarlet-violet",
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 2
       }
     ],
     "familyId": 27,
@@ -5287,6 +5287,7 @@
     "altForms": [],
     "familyId": 29,
     "familyOrder": 1,
+    "cardRank": 2,
     "flavorText": "The female's horn develops slowly. Prefers physical attacks such as clawing and biting.",
     "heightM": 0.8,
     "weightKg": 20,
@@ -5410,8 +5411,7 @@
         "fromId": 30,
         "method": "Use Moon Stone"
       }
-    ],
-    "cardRank": 2
+    ]
   },
   {
     "id": 31,
@@ -10759,7 +10759,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/60.png",
     "genus": "Tadpole Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ex10/67_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ecard3/87_hires.png",
     "altForms": [],
     "familyId": 60,
     "familyOrder": 0,
@@ -17165,7 +17165,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 0
+        "cardRank": 6
       }
     ],
     "familyId": 92,
@@ -17945,7 +17945,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 0
+        "cardRank": 6
       }
     ],
     "familyId": 98,
@@ -19501,7 +19501,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/106.png",
     "genus": "Kicking Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ecard1/81_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex10/25_hires.png",
     "altForms": [],
     "familyId": 106,
     "familyOrder": 1,
@@ -21354,7 +21354,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/117.png",
     "genus": "Dragon Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ex7/48_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex13/52_hires.png",
     "altForms": [],
     "familyId": 116,
     "familyOrder": 1,
@@ -22268,7 +22268,7 @@
           }
         ],
         "movesGame": "sword-shield",
-        "regularCardUrl": "https://images.pokemontcg.io/swsh2/37_hires.png"
+        "regularCardUrl": "https://images.pokemontcg.io/swsh12pt5/30_hires.png"
       }
     ],
     "familyId": 122,
@@ -26124,7 +26124,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 0
+        "cardRank": 6
       }
     ],
     "familyId": 143,
@@ -30780,7 +30780,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/170.png",
     "genus": "Angler Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ecard2/71_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ecard2/70_hires.png",
     "altForms": [],
     "familyId": 170,
     "familyOrder": 0,
@@ -31570,7 +31570,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/176.png",
     "genus": "Happiness Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ecard2/H27_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex7/14_hires.png",
     "altForms": [],
     "familyId": 175,
     "familyOrder": 1,
@@ -33403,7 +33403,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/188.png",
     "genus": "Cottonweed Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ecard2/60_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex7/49_hires.png",
     "altForms": [],
     "familyId": 187,
     "familyOrder": 1,
@@ -38190,7 +38190,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/216.png",
     "genus": "Little Bear Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ecard3/109_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex10/77_hires.png",
     "altForms": [],
     "familyId": 216,
     "familyOrder": 0,
@@ -38492,7 +38492,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/218.png",
     "genus": "Lava Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ecard3/98_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex8/74_hires.png",
     "altForms": [],
     "familyId": 218,
     "familyOrder": 0,
@@ -39312,7 +39312,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/223.png",
     "genus": "Jet Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ex10/71_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ecard2/105_hires.png",
     "altForms": [],
     "familyId": 223,
     "familyOrder": 0,
@@ -39686,7 +39686,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/226.png",
     "genus": "Kite Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ecard3/77_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex7/45_hires.png",
     "altForms": [],
     "familyId": 226,
     "familyOrder": 1,
@@ -41440,7 +41440,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/238.png",
     "genus": "Kiss Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/hsp/HGSS13_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex10/31_hires.png",
     "altForms": [],
     "familyId": 124,
     "familyOrder": 0,
@@ -46181,7 +46181,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/268.png",
     "genus": "Cocoon Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ex1/26_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex12/30_hires.png",
     "altForms": [],
     "familyId": 265,
     "familyOrder": 3,
@@ -46585,7 +46585,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/271.png",
     "genus": "Jolly Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ex2/45_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex8/33_hires.png",
     "altForms": [],
     "familyId": 270,
     "familyOrder": 1,
@@ -46844,7 +46844,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/273.png",
     "genus": "Acorn Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ex12/61_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex8/71_hires.png",
     "altForms": [],
     "familyId": 273,
     "familyOrder": 0,
@@ -46985,7 +46985,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/274.png",
     "genus": "Wily Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ex16/36_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex8/43_hires.png",
     "altForms": [],
     "familyId": 273,
     "familyOrder": 1,
@@ -49276,7 +49276,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/290.png",
     "genus": "Trainee Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/pl3/117_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex8/67_hires.png",
     "altForms": [],
     "familyId": 290,
     "familyOrder": 0,
@@ -49711,7 +49711,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/293.png",
     "genus": "Whisper Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ex5/82_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex9/73_hires.png",
     "altForms": [],
     "familyId": 293,
     "familyOrder": 0,
@@ -50568,7 +50568,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/299.png",
     "genus": "Compass Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ex8/42_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex9/17_hires.png",
     "altForms": [],
     "familyId": 299,
     "familyOrder": 0,
@@ -50713,7 +50713,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/300.png",
     "genus": "Kitten Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ex16/62_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex2/79_hires.png",
     "altForms": [],
     "familyId": 300,
     "familyOrder": 0,
@@ -51409,7 +51409,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/304.png",
     "genus": "Iron Armor Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ex1/25_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex16/42_hires.png",
     "altForms": [],
     "familyId": 304,
     "familyOrder": 0,
@@ -55131,7 +55131,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/328.png",
     "genus": "Ant Pit Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/ex16/68_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/ex3/78_hires.png",
     "altForms": [],
     "familyId": 328,
     "familyOrder": 0,
@@ -69235,7 +69235,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/420.png",
     "genus": "Cherry Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/pop6/13_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/pl4/60_hires.png",
     "altForms": [],
     "familyId": 420,
     "familyOrder": 0,
@@ -72525,7 +72525,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/444.png",
     "genus": "Cave Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/bw6/89_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/pl3/59_hires.png",
     "altForms": [],
     "familyId": 443,
     "familyOrder": 1,
@@ -107502,7 +107502,7 @@
         ],
         "movesGame": "scarlet-violet",
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 2
       },
       {
         "slug": "greninja-mega",
@@ -107853,7 +107853,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/660.png",
     "genus": "Digging Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/xy1/112_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/xy4/88_hires.png",
     "altForms": [],
     "familyId": 659,
     "familyOrder": 1,
@@ -113634,7 +113634,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/698.png",
     "genus": "Tundra Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/sm6/27_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/xy3/25_hires.png",
     "altForms": [],
     "familyId": 698,
     "familyOrder": 0,
@@ -116864,7 +116864,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/713.png",
     "genus": "Iceberg Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/xy2/31_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/sm6/30_hires.png",
     "altForms": [
       {
         "slug": "avalugg-hisui",
@@ -134241,7 +134241,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 0
       }
     ],
     "familyId": 821,
@@ -135588,7 +135588,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/833.png",
     "genus": "Snapping Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/swsh8/80_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/sv7/43_hires.png",
     "altForms": [],
     "familyId": 833,
     "familyOrder": 0,
@@ -135768,7 +135768,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 0
+        "cardRank": 6
       }
     ],
     "familyId": 833,
@@ -136487,7 +136487,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 0
+        "cardRank": 6
       }
     ],
     "familyId": 837,
@@ -137641,7 +137641,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/846.png",
     "genus": "Rush Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/swsh4/41_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/swshp/SWSH093_hires.png",
     "altForms": [],
     "familyId": 846,
     "familyOrder": 0,
@@ -139765,7 +139765,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/859.png",
     "genus": "Wily Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/sv9/71_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/swsh8/176_hires.png",
     "altForms": [],
     "familyId": 859,
     "familyOrder": 0,
@@ -139906,7 +139906,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/860.png",
     "genus": "Devious Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/sv9/72_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/swsh2/124_hires.png",
     "altForms": [],
     "familyId": 859,
     "familyOrder": 1,
@@ -140112,7 +140112,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 0
+        "cardRank": 6
       }
     ],
     "familyId": 859,
@@ -143817,7 +143817,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 0
       }
     ],
     "familyId": 884,
@@ -147709,7 +147709,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/904.png",
     "genus": "Pin Cluster Pokémon",
     "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/swsh10/91_hires.png",
+    "regularCardUrl": "https://images.pokemontcg.io/swsh10/90_hires.png",
     "altForms": [],
     "familyId": 211,
     "familyOrder": 1,
@@ -165844,7 +165844,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1021.png",
     "genus": "Paradox Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/sv5/208_hires.png"
+      "https://images.pokemontcg.io/sv8pt5/166_hires.png"
     ],
     "altForms": [],
     "familyId": 1021,

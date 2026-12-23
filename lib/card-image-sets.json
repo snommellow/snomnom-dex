@@ -1,14 +1,6 @@
 {
-  "bw10": {
-    "path": "bw/bw10",
-    "digits": 1
-  },
   "bw11": {
     "path": "bw/bw11",
-    "digits": 1
-  },
-  "bw3": {
-    "path": "bw/bw3",
     "digits": 1
   },
   "bw4": {

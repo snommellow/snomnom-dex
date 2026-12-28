@@ -983,7 +983,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 0
+        "cardRank": 6
       }
     ],
     "familyId": 4,
@@ -4993,7 +4993,7 @@
         ],
         "movesGame": "scarlet-violet",
         "regularCardUrl": null,
-        "cardRank": 2
+        "cardRank": 6
       }
     ],
     "familyId": 27,
@@ -15373,7 +15373,6 @@
     "altForms": [],
     "familyId": 84,
     "familyOrder": 0,
-    "cardRank": 4,
     "flavorText": "A bird that makes up for its poor flying with its fast foot speed. Leaves giant footprints.",
     "heightM": 1.4,
     "weightKg": 39.2,
@@ -17165,7 +17164,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 0
       }
     ],
     "familyId": 92,
@@ -17945,7 +17944,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 0
       }
     ],
     "familyId": 98,
@@ -26124,7 +26123,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 0
       }
     ],
     "familyId": 143,
@@ -27686,7 +27685,7 @@
     ],
     "familyId": 150,
     "familyOrder": 0,
-    "cardRank": 0,
+    "cardRank": 1,
     "flavorText": "It was created by a scientist after years of horrific gene splicing and DNA engineering experiments.",
     "heightM": 2,
     "weightKg": 122,
@@ -63887,7 +63886,7 @@
     "altForms": [],
     "familyId": 385,
     "familyOrder": 0,
-    "cardRank": 0,
+    "cardRank": 1,
     "flavorText": "A legend states that Jirachi will make true any wish that is written on notes attached to its head when it awakens. If this Pokémon senses danger, it will fight without awakening.",
     "heightM": 0.3,
     "weightKg": 1.1,
@@ -92718,11 +92717,13 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/566.png",
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/566.png",
     "genus": "First Bird Pokémon",
-    "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/rsv10pt5/131_hires.png",
+    "bgCandidates": [
+      "https://assets.tcgdex.net/en/sv/sv10.5w/131/high.webp"
+    ],
     "altForms": [],
     "familyId": 566,
     "familyOrder": 0,
+    "cardRank": 0,
     "flavorText": "Said to be an ancestor of bird Pokémon, they were unable to fly and moved about by hopping from one branch to another.",
     "heightM": 0.5,
     "weightKg": 9.5,
@@ -107502,7 +107503,7 @@
         ],
         "movesGame": "scarlet-violet",
         "regularCardUrl": null,
-        "cardRank": 2
+        "cardRank": 6
       },
       {
         "slug": "greninja-mega",
@@ -107558,7 +107559,7 @@
     ],
     "familyId": 656,
     "familyOrder": 2,
-    "cardRank": 0,
+    "cardRank": 1,
     "flavorText": "It creates throwing stars out of compressed water. When it spins them and throws them at high speed, these stars can split metal in two.",
     "heightM": 1.5,
     "weightKg": 40,
@@ -130580,7 +130581,7 @@
         ],
         "movesGame": "scarlet-violet",
         "regularCardUrl": null,
-        "cardRank": 2
+        "cardRank": 6
       },
       {
         "slug": "necrozma-dawn",
@@ -132596,7 +132597,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 0
+        "cardRank": 6
       }
     ],
     "familyId": 810,
@@ -136487,7 +136488,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 0
       }
     ],
     "familyId": 837,
@@ -136801,7 +136802,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 0
+        "cardRank": 6
       }
     ],
     "familyId": 840,
@@ -140112,7 +140113,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 6
+        "cardRank": 0
       }
     ],
     "familyId": 859,
@@ -141424,7 +141425,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 0
+        "cardRank": 6
       }
     ],
     "familyId": 868,
@@ -143102,7 +143103,7 @@
           }
         ],
         "regularCardUrl": null,
-        "cardRank": 0
+        "cardRank": 6
       }
     ],
     "familyId": 878,

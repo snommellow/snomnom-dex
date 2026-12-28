@@ -1661,8 +1661,8 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://images.pokemontcg.io/bw4/86_hires.png",
-    "isFullArt": false
+    "imageUrl": "https://images.pokemontcg.io/swsh8/258_hires.png",
+    "isFullArt": true
   },
   {
     "name": "Chili",

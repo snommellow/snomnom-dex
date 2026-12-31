@@ -1,0 +1,19 @@
+/* The marks of how rare a card is, cut like metal, with a thick edge that shows on anything. */
+.marks { --s: 1.2em; display: inline-flex; align-items: center; gap: calc(var(--s) * .1); }
+.marks > span { position: relative; display: block; width: var(--s); height: var(--s); color: #ffcf2e; }
+.marks > span[data-metal="ink"] { --edge: #fffdf6; color: #2b2547; } .marks > span[data-metal="silver"] { color: #d9e3f1; } .marks > span[data-metal="pink"] { color: #ff8fc0; } .marks > span[data-metal="magenta"] { color: #f0288f; }
+.marks > span[data-metal="green"] { color: #4fc987; } .marks > span[data-metal="purple"] { color: #9a55d6; }
+.mark { display: block; width: 100%; height: 100%; overflow: visible; }
+.edge { fill: var(--edge, #1a1630); stroke: var(--edge, #1a1630); stroke-width: 4.4; stroke-linejoin: round; }
+.body { fill: currentColor; stroke: currentColor; stroke-width: .8; stroke-linejoin: round; }
+
+/* It spins up out of nothing, a little too large, and sits. A ring of its colour opens round it. */
+.marks[data-lands] .mark { animation: land .4s var(--late) backwards, glint .5s ease-in-out var(--shine); }
+.marks[data-lands][data-big] .mark { animation-duration: .56s, .6s; }
+@keyframes land { 0% { opacity: 0; transform: scale(.1) rotate(-150deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 25% { opacity: 1; } 55% { transform: scale(1.42) rotate(10deg); filter: brightness(1.9); animation-timing-function: cubic-bezier(.5, 0, .4, 1); } 78% { transform: scale(.9) rotate(-3deg); filter: none; } 100% { transform: none; } }
+@keyframes glint { 45% { filter: brightness(1.55); transform: scale(1.09); } }
+.marks[data-lands] > span::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid currentColor; opacity: 0; pointer-events: none; animation: open .5s ease-out calc(var(--late) + 190ms); }
+.marks[data-lands] > span[data-metal="ink"]::after { border-color: #fffdf6; }
+.marks[data-lands][data-big] > span::after { animation-duration: .62s; animation-delay: calc(var(--late) + 280ms); }
+@keyframes open { from { opacity: .95; transform: scale(.7); } to { opacity: 0; transform: scale(2); border-width: 1px; } }
+@media (prefers-reduced-motion: reduce) { .marks .mark, .marks > span::after { animation: none !important; } }

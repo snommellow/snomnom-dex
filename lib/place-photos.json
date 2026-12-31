@@ -1,0 +1,1059 @@
+{
+ "places": {
+  "Pallet Town, Kanto": {
+   "file": "b/b6/PO01_-_Bourg_Palette.png"
+  },
+  "Viridian Forest, Kanto": {
+   "file": "2/26/For%C3%AAt_de_Jade_LGPE.png"
+  },
+  "Route 1, Kanto": {
+   "file": "6/61/Route_1_%28Kanto%29_LGPE.png"
+  },
+  "Sea Route 21, Kanto": {
+   "file": "a/a6/Chenal_21_%28Kanto%29_LGPE.png"
+  },
+  "Route 22, Kanto": {
+   "file": "1/1e/Route_22_%28Kanto%29_LGPE.png"
+  },
+  "Route 9, Kanto": {
+   "file": "d/de/Route_9_%28Kanto%29_LGPE.png"
+  },
+  "Route 23, Kanto": {
+   "file": "2/28/Route_23_%28Kanto%29_LGPE.png"
+  },
+  "Power Plant, Kanto": {
+   "file": "thumb/9/97/LV040_-_Centrale_abandonn%C3%A9e.png/960px-LV040_-_Centrale_abandonn%C3%A9e.png"
+  },
+  "Mt. Moon, Kanto": {
+   "file": "7/7b/AG134_-_Mont_S%C3%A9l%C3%A9nite.png"
+  },
+  "Route 8, Kanto": {
+   "file": "e/e4/Route_8_%28Kanto%29_LGPE.png"
+  },
+  "Route 3, Kanto": {
+   "file": "e/e2/Route_3_%28Kanto%29_LGPE.png"
+  },
+  "Seafoam Islands, Kanto": {
+   "file": "thumb/2/23/LV102_-_%C3%8Eles_%C3%89cume.png/960px-LV102_-_%C3%8Eles_%C3%89cume.png"
+  },
+  "Route 24, Kanto": {
+   "file": "d/df/Route_24_%28Kanto%29_LGPE.png"
+  },
+  "Route 12, Kanto": {
+   "file": "8/82/Route_12_%28Kanto%29_LGPE.png"
+  },
+  "Route 14, Kanto": {
+   "file": "c/c4/Route_14_%28Kanto%29_LGPE.png"
+  },
+  "Diglett's Cave, Kanto": {
+   "file": "3/38/Grotte_Taupiqueur_LGPE.png"
+  },
+  "Route 5, Kanto": {
+   "file": "0/0d/Route_5_%28Kanto%29_LGPE.png"
+  },
+  "Cerulean City, Kanto": {
+   "file": "thumb/7/72/PE08_-_Azuria.png/960px-PE08_-_Azuria.png"
+  },
+  "Route 6, Kanto": {
+   "file": "2/23/Route_6_%28Kanto%29_LGPE.png"
+  },
+  "Viridian City, Kanto": {
+   "file": "8/83/PO01_-_Jadielle.png"
+  },
+  "Rock Tunnel, Kanto": {
+   "file": "9/90/LV051_-_Grotte_Sombre.png"
+  },
+  "Sea Route 20, Kanto": {
+   "file": "7/7f/Chenal_20_%28Kanto%29_LGPE.png"
+  },
+  "Celadon City, Kanto": {
+   "file": "f/fb/Celadopole_anime.png"
+  },
+  "Route 10, Kanto": {
+   "file": "9/93/Route_10_%28Kanto%29_LGPE.png"
+  },
+  "Route 16, Kanto": {
+   "file": "b/b5/Route_16_%28Kanto%29_LGPE.png"
+  },
+  "Route 17, Kanto": {
+   "file": "d/dc/Route_17_%28Kanto%29_LGPE.png"
+  },
+  "Vermilion City, Kanto": {
+   "file": "c/c4/LV002_-_Carmin_sur_Mer.png"
+  },
+  "Pokémon Tower, Kanto": {
+   "file": "c/cc/PO02_-_Tour_Pok%C3%A9mon.png"
+  },
+  "Route 11, Kanto": {
+   "file": "3/30/Route_11_%28Kanto%29_LGPE.png"
+  },
+  "Route 25, Kanto": {
+   "file": "4/42/Route_25_%28Kanto%29_LGPE.png"
+  },
+  "Saffron City, Kanto": {
+   "file": "c/cf/PO03_-_Safrania.png"
+  },
+  "Route 13, Kanto": {
+   "file": "e/ee/Route_13_%28Kanto%29_LGPE.png"
+  },
+  "Fuchsia City, Kanto": {
+   "file": "8/80/Parmanie_LGPE.png"
+  },
+  "Route 2, Kanto": {
+   "file": "4/4c/Route_2_%28Kanto%29_LGPE.png"
+  },
+  "Cinnabar Island, Kanto": {
+   "file": "e/eb/Cramois%27%C3%8Ele_LGPE.png"
+  },
+  "Faraway Island, Hoenn": {
+   "file": "thumb/d/da/LV133_-_%C3%8Ele_Lointaine.png/960px-LV133_-_%C3%8Ele_Lointaine.png"
+  },
+  "New Bark Town, Johto": {
+   "file": "3/31/Bourg_Geon_anim%C3%A9.png"
+  },
+  "Violet City, Johto": {
+   "file": "4/47/Mauvilleanime.jpg"
+  },
+  "Ruins of Alph, Johto": {
+   "file": "c/c2/Ruines_d%27Alpha_anime.png"
+  },
+  "Pewter City, Kanto": {
+   "file": "5/56/Argenta_LGPE.png"
+  },
+  "Route 7, Kanto": {
+   "file": "6/6a/Route_7_%28Kanto%29_LGPE.png"
+  },
+  "Azalea Town, Johto": {
+   "file": "1/15/LV032_-_%C3%89corcia.png"
+  },
+  "Ice Path, Johto": {
+   "file": "4/48/Route_de_glace_anim%C3%A9.png"
+  },
+  "Bell Tower, Johto": {
+   "file": "f/f4/PG06_-_Tour_Carillon.png"
+  },
+  "Whirl Islands, Johto": {
+   "file": "thumb/7/71/LH077_-_Tourb%27%C3%8Eles.png/960px-LH077_-_Tourb%27%C3%8Eles.png"
+  },
+  "Ilex Forest, Johto": {
+   "file": "5/5a/Bois_aux_Ch%C3%AAnes_anim%C3%A9.png"
+  },
+  "Petalburg Woods, Hoenn": {
+   "file": "thumb/b/b1/BA_ROSA_-_Bois_Cl%C3%A9menti.png/960px-BA_ROSA_-_Bois_Cl%C3%A9menti.png"
+  },
+  "Slateport City, Hoenn": {
+   "file": "a/af/LV031_-_Poivressel.png"
+  },
+  "Granite Cave, Hoenn": {
+   "file": "6/6c/Grotte_Granite_anim%C3%A9.png"
+  },
+  "Mossdeep City, Hoenn": {
+   "file": "5/51/PG08_-_Algatia.png"
+  },
+  "Fiery Path, Hoenn": {
+   "file": "8/88/Chemin_Ardent_anim%C3%A9.png"
+  },
+  "Rustboro City, Hoenn": {
+   "file": "thumb/1/11/M%C3%A9rouville.png/960px-M%C3%A9rouville.png"
+  },
+  "Cave of Origin, Hoenn": {
+   "file": "thumb/5/59/Grotte_Origine_6_SaA.png/960px-Grotte_Origine_6_SaA.png"
+  },
+  "Fuego Ironworks, Sinnoh": {
+   "file": "0/00/Forge_Fuego_anim%C3%A9.png"
+  },
+  "Oreburgh City, Sinnoh": {
+   "file": "0/0e/Charbourg_anim%C3%A9.png"
+  },
+  "Valley Windworks, Sinnoh": {
+   "file": "1/19/Eoliennes_anime.png"
+  },
+  "Canalave City, Sinnoh": {
+   "file": "e/e6/Joliberges_anim%C3%A9.png"
+  },
+  "Mt. Coronet, Sinnoh": {
+   "file": "thumb/a/a9/LV071_-_Mont_Couronn%C3%A9.png/960px-LV071_-_Mont_Couronn%C3%A9.png"
+  },
+  "Great Marsh, Sinnoh": {
+   "file": "f/fd/Grand_Marais_anim%C3%A9.png"
+  },
+  "Sunyshore City, Sinnoh": {
+   "file": "b/b7/Rivamar_anim%C3%A9.png"
+  },
+  "Old Chateau, Sinnoh": {
+   "file": "thumb/9/9b/PG10_-_Vieux_Ch%C3%A2teau.png/960px-PG10_-_Vieux_Ch%C3%A2teau.png"
+  },
+  "Lake Acuity, Sinnoh": {
+   "file": "thumb/e/e7/PE05_-_Lac_Savoir.png/960px-PE05_-_Lac_Savoir.png"
+  },
+  "Lake Valor, Sinnoh": {
+   "file": "e/ef/Lac_Courage_anime.png"
+  },
+  "Spear Pillar, Sinnoh": {
+   "file": "f/f9/PG11_-_Colonnes_Lances.png"
+  },
+  "Snowpoint Temple, Sinnoh": {
+   "file": "7/7a/Temple_Frimapic_anim%C3%A9.png"
+  },
+  "Distortion World, Sinnoh": {
+   "file": "5/53/PG11_-_Monde_Distorsion.png"
+  },
+  "Nuvema Town, Unova": {
+   "file": "c/c3/Renouet_anim%C3%A9.png"
+  },
+  "Floccesy Ranch, Unova": {
+   "file": "2/24/Ranch_d%27Amaillide_anim%C3%A9.png"
+  },
+  "Cold Storage, Unova": {
+   "file": "thumb/8/81/Hangar_Frigorifique_anim%C3%A9.png/960px-Hangar_Frigorifique_anim%C3%A9.png"
+  },
+  "Pinwheel Forest, Unova": {
+   "file": "f/f1/For%C3%AAt_d%27Empoigne_anim%C3%A9.png"
+  },
+  "Dreamyard, Unova": {
+   "file": "f/f0/Vestiges_du_R%C3%AAve_anim%C3%A9.png"
+  },
+  "Wellspring Cave, Unova": {
+   "file": "thumb/9/9f/Veine_Souterraine_anim%C3%A9.png/960px-Veine_Souterraine_anim%C3%A9.png"
+  },
+  "Icirrus City, Unova": {
+   "file": "thumb/9/94/Flocombe_anim%C3%A9.png/960px-Flocombe_anim%C3%A9.png"
+  },
+  "Striaton City, Unova": {
+   "file": "thumb/c/cb/Ogoesse_anim%C3%A9.png/960px-Ogoesse_anim%C3%A9.png"
+  },
+  "Desert Resort, Unova": {
+   "file": "0/03/LV014_-_D%C3%A9sert_D%C3%A9lassant.png"
+  },
+  "Nacrene City, Unova": {
+   "file": "b/b8/Maillard_anim%C3%A9.png"
+  },
+  "Castelia City, Unova": {
+   "file": "3/3c/Volucit%C3%A9_anim%C3%A9.png"
+  },
+  "Driftveil Drawbridge, Unova": {
+   "file": "f/f7/Pont_Yoneuve_anim%C3%A9.png"
+  },
+  "Dragonspiral Tower, Unova": {
+   "file": "e/e5/Tour_Dragospire_anim%C3%A9.png"
+  },
+  "Giant Chasm, Unova": {
+   "file": "0/02/PG15_-_Grotte_Cyclop%C3%A9enne.png"
+  },
+  "P2 Laboratory, Unova": {
+   "file": "7/76/Labo_P2_anim%C3%A9.png"
+  },
+  "Celestial Tower, Unova": {
+   "file": "b/b2/Tour_des_Cieux_anim%C3%A9.png"
+  },
+  "Team Flare Secret HQ, Kalos": {
+   "file": "thumb/7/77/PE03_-_Repaire_Team_Flare.png/960px-PE03_-_Repaire_Team_Flare.png"
+  },
+  "N's Castle, Unova": {
+   "file": "thumb/a/ad/PE04_-_Palais_de_N.png/960px-PE04_-_Palais_de_N.png"
+  },
+  "Ambrette Town, Kalos": {
+   "file": "thumb/e/e7/Roche-sur-Gliffe_anim%C3%A9.png/960px-Roche-sur-Gliffe_anim%C3%A9.png"
+  },
+  "Terminus Cave, Kalos": {
+   "file": "d/df/Grotte_Coda_anim%C3%A9.png"
+  },
+  "Iki Town, Alola": {
+   "file": "8/88/Lili%27i_anim%C3%A9.png"
+  },
+  "Ten Carat Hill, Alola": {
+   "file": "thumb/7/76/Colline_Dicarat_anim%C3%A9.png/960px-Colline_Dicarat_anim%C3%A9.png"
+  },
+  "Brooklet Hill, Alola": {
+   "file": "thumb/c/c4/Colline_Clapotis_anim%C3%A9.png/960px-Colline_Clapotis_anim%C3%A9.png"
+  },
+  "Malie Garden, Alola": {
+   "file": "c/cb/Parc_de_Mali%C3%A9_anim%C3%A9.png"
+  },
+  "Wela Volcano Park, Alola": {
+   "file": "thumb/1/17/Parc_Volcanique_anim%C3%A9.png/960px-Parc_Volcanique_anim%C3%A9.png"
+  },
+  "Aether Paradise, Alola": {
+   "file": "c/c7/Paradis_%C3%86ther_anim%C3%A9.png"
+  },
+  "Royal Avenue, Alola": {
+   "file": "3/3d/Rue_du_D%C3%B4me_Royal.png"
+  },
+  "Mount Lanakila, Alola": {
+   "file": "thumb/e/e0/LV080_-_Mont_Lanakila.png/960px-LV080_-_Mont_Lanakila.png"
+  },
+  "Seafolk Village, Alola": {
+   "file": "6/60/Village_Flottant_anim%C3%A9.png"
+  },
+  "Ruins of Conflict, Alola": {
+   "file": "d/d5/Ruines_du_Conflit_anim%C3%A9.png"
+  },
+  "Ruins of Life, Alola": {
+   "file": "b/bf/Ruines_de_l%27%C3%89veil_anim%C3%A9.png"
+  },
+  "Ruins of Hope, Alola": {
+   "file": "4/44/Ruines_de_l%27Au-Del%C3%A0_anim%C3%A9.png"
+  },
+  "Altar of the Sunne, Alola": {
+   "file": "3/3f/Autel_du_Soleil_anim%C3%A9.png"
+  },
+  "Verdant Cavern, Alola": {
+   "file": "thumb/8/81/Grotte_Verdoyante_anim%C3%A9.png/960px-Grotte_Verdoyante_anim%C3%A9.png"
+  },
+  "Postwick, Galar": {
+   "file": "thumb/c/ce/Paddoxton_EB.png/960px-Paddoxton_EB.png"
+  },
+  "Slumbering Weald, Galar": {
+   "file": "thumb/c/c7/LV044_-_Autel_de_la_For%C3%AAt_de_Sleepwood.png/960px-LV044_-_Autel_de_la_For%C3%AAt_de_Sleepwood.png"
+  },
+  "Motostoke Riverbank, Galar": {
+   "file": "thumb/1/1b/LV100_-_Berges_de_Motorby.png/960px-LV100_-_Berges_de_Motorby.png"
+  },
+  "Route 3, Galar": {
+   "file": "thumb/c/c9/LH021_-_Route_3_%28Galar%29.png/960px-LH021_-_Route_3_%28Galar%29.png"
+  },
+  "Route 5, Galar": {
+   "file": "thumb/8/8e/Route_5_Plume_EB.png/960px-Route_5_Plume_EB.png"
+  },
+  "Route 1, Galar": {
+   "file": "thumb/9/90/Route_1_EB.png/960px-Route_1_EB.png"
+  },
+  "Route 2, Galar": {
+   "file": "thumb/5/56/Route_2_%28Lac%29_EB.png/960px-Route_2_%28Lac%29_EB.png"
+  },
+  "Mine, Galar": {
+   "file": "thumb/f/ff/LH022_-_Int%C3%A9rieur_de_la_Mine_de_Galar.png/960px-LH022_-_Int%C3%A9rieur_de_la_Mine_de_Galar.png"
+  },
+  "Glimwood Tangle, Galar": {
+   "file": "thumb/3/33/LV055_-_For%C3%AAt_de_Lumirinth.png/960px-LV055_-_For%C3%AAt_de_Lumirinth.png"
+  },
+  "Split-Decision Ruins, Galar": {
+   "file": "thumb/a/a7/LV113_-_Ruines_du_Choix.png/960px-LV113_-_Ruines_du_Choix.png"
+  },
+  "Crown Tundra, Galar": {
+   "file": "thumb/5/58/Couronneige_EB.png/960px-Couronneige_EB.png"
+  },
+  "Isle of Armor, Galar": {
+   "file": "thumb/1/1b/Isolarmure_EB.png/960px-Isolarmure_EB.png"
+  },
+  "Crown Shrine, Galar": {
+   "file": "thumb/6/6a/Temple_Couronne_EB.png/960px-Temple_Couronne_EB.png"
+  },
+  "Lake Verity, Sinnoh": {
+   "file": "thumb/5/5e/PE05_-_Lac_V%C3%A9rit%C3%A9.png/960px-PE05_-_Lac_V%C3%A9rit%C3%A9.png",
+   "left": true
+  },
+  "Vast Poni Canyon, Alola": {
+   "file": "5/5e/Grand_Canyon_de_Poni_anim%C3%A9.png",
+   "left": true
+  },
+  "Relic Castle, Unova": {
+   "file": "3/3a/PG01_-_Ch%C3%A2teau_Enfoui.png",
+   "left": true
+  },
+  "Hau'oli City, Alola": {
+   "file": "thumb/3/3d/Ekaeka_SL.png/960px-Ekaeka_SL.png",
+   "left": true
+  },
+  "Mount Hokulani, Alola": {
+   "file": "4/40/Mont_Hokulani_anim%C3%A9.png",
+   "left": true
+  },
+  "Route 7, Kalos": {
+   "file": "thumb/4/44/PE03_-_Route_7_%28Kalos%29.png/960px-PE03_-_Route_7_%28Kalos%29.png",
+   "left": true
+  },
+  "Route 7, Galar": {
+   "file": "thumb/6/6d/Route_7_EB.png/960px-Route_7_EB.png",
+   "left": true
+  },
+  "Giant's Cap, Galar": {
+   "file": "thumb/5/53/Coiffe_du_G%C3%A9ant_EB.png/960px-Coiffe_du_G%C3%A9ant_EB.png",
+   "left": true
+  },
+  "Bridge Field, Galar": {
+   "file": "thumb/8/8f/Prairie_Entre-Ponts_EB.png/960px-Prairie_Entre-Ponts_EB.png",
+   "left": true
+  },
+  "Fields of Honor, Galar": {
+   "file": "thumb/4/4f/Plaine_Salutation_EB.png/960px-Plaine_Salutation_EB.png",
+   "left": true
+  },
+  "Dusty Bowl, Galar": {
+   "file": "thumb/2/28/Fosse_des_Sables_EB.png/960px-Fosse_des_Sables_EB.png",
+   "left": true
+  },
+  "Stepping-Stone Sea, Galar": {
+   "file": "thumb/5/50/Mer_Align%27%C3%8Elots_Objet_Cach%C3%A9_14_EB.png/960px-Mer_Align%27%C3%8Elots_Objet_Cach%C3%A9_14_EB.png",
+   "left": true
+  },
+  "Forest of Focus, Galar": {
+   "file": "thumb/2/25/For%C3%AAt_Flexion_Carapace_Mue_EB.png/960px-For%C3%AAt_Flexion_Carapace_Mue_EB.png",
+   "left": true
+  },
+  "Route 8, Galar": {
+   "file": "thumb/d/d7/Route_8_%28Ruines%29_EB.png/960px-Route_8_%28Ruines%29_EB.png",
+   "left": true
+  },
+  "East Lake Axewell, Galar": {
+   "file": "thumb/1/17/Lac_Coupenotte_Est_EB.png/960px-Lac_Coupenotte_Est_EB.png",
+   "left": true
+  },
+  "Giant's Foot, Galar": {
+   "file": "thumb/6/62/Empreinte_du_G%C3%A9ant_EB.png/960px-Empreinte_du_G%C3%A9ant_EB.png",
+   "left": true
+  },
+  "Loop Lagoon, Galar": {
+   "file": "thumb/3/3e/Lagune_Circulaire_EB.png/960px-Lagune_Circulaire_EB.png",
+   "left": true
+  },
+  "Old Cemetery, Galar": {
+   "file": "thumb/c/c6/Cimeti%C3%A8re_Ancien_EB.png/960px-Cimeti%C3%A8re_Ancien_EB.png",
+   "left": true
+  },
+  "Motostoke Outskirts, Galar": {
+   "file": "thumb/b/b9/Abords_de_Motorby.jpg/960px-Abords_de_Motorby.jpg",
+   "left": true
+  },
+  "Lake of Outrage, Galar": {
+   "file": "thumb/e/e5/Lac_Ouragan_EB.png/960px-Lac_Ouragan_EB.png",
+   "left": true
+  },
+  "Watchtower Ruins, Galar": {
+   "file": "thumb/9/96/Tour_en_ruines_EB.png/960px-Tour_en_ruines_EB.png",
+   "left": true
+  },
+  "North Lake Miloch, Galar": {
+   "file": "thumb/b/b2/Lac_Milobellus_Nord_EB.png/960px-Lac_Milobellus_Nord_EB.png",
+   "left": true
+  },
+  "Stony Wilderness, Galar": {
+   "file": "thumb/e/e1/Plaine_Rocheuse_Objet_Cach%C3%A9_10_EB.png/960px-Plaine_Rocheuse_Objet_Cach%C3%A9_10_EB.png",
+   "left": true
+  },
+  "South Lake Miloch, Galar": {
+   "file": "thumb/3/35/Lac_Milobellus_Sud_EB.png/960px-Lac_Milobellus_Sud_EB.png",
+   "left": true
+  },
+  "Route 4, Galar": {
+   "file": "thumb/d/d0/Route_4_Racin%C3%A9nergie_EB.png/960px-Route_4_Racin%C3%A9nergie_EB.png",
+   "left": true
+  },
+  "Courageous Cavern, Galar": {
+   "file": "thumb/4/46/Caverne_Pugnacit%C3%A9_Objet_Cach%C3%A9_10_EB.png/960px-Caverne_Pugnacit%C3%A9_Objet_Cach%C3%A9_10_EB.png",
+   "left": true
+  },
+  "Path to the Peak, Galar": {
+   "file": "thumb/5/5a/Sentier_Blanche-Cime_EB.png/960px-Sentier_Blanche-Cime_EB.png",
+   "left": true
+  },
+  "Route 10, Galar": {
+   "file": "thumb/7/72/Route_10_%28Route_principale%29_EB.png/960px-Route_10_%28Route_principale%29_EB.png",
+   "left": true
+  },
+  "Challenge Beach, Galar": {
+   "file": "thumb/7/7f/Plage_de_l%27%C3%89preuve_Objet_Cach%C3%A9_11_EB.png/960px-Plage_de_l%27%C3%89preuve_Objet_Cach%C3%A9_11_EB.png",
+   "left": true
+  },
+  "Route 6, Galar": {
+   "file": "thumb/e/e3/Route_6_EB.png/960px-Route_6_EB.png",
+   "left": true
+  },
+  "Giant's Mirror, Galar": {
+   "file": "thumb/1/1e/Miroir_du_G%C3%A9ant_Objet_Cach%C3%A9_5_EB.png/960px-Miroir_du_G%C3%A9ant_Objet_Cach%C3%A9_5_EB.png",
+   "left": true
+  },
+  "Snowslide Slope, Galar": {
+   "file": "thumb/f/f6/Pente_Enneig%C3%A9e_EB.png/960px-Pente_Enneig%C3%A9e_EB.png",
+   "left": true
+  },
+  "Mine No. 2, Galar": {
+   "file": "thumb/d/d0/Mine_de_Galar_n%C2%B0_2_EB.jpg/960px-Mine_de_Galar_n%C2%B0_2_EB.jpg",
+   "left": true
+  },
+  "Route 4, Alola": {
+   "file": "e/e4/Akala.png"
+  },
+  "Route 5, Alola": {
+   "file": "e/e4/Akala.png"
+  },
+  "Route 7, Alola": {
+   "file": "e/e4/Akala.png"
+  },
+  "Route 8, Alola": {
+   "file": "e/e4/Akala.png"
+  },
+  "Heahea Beach, Alola": {
+   "file": "e/e4/Akala.png"
+  },
+  "Hano Beach, Alola": {
+   "file": "e/e4/Akala.png"
+  },
+  "Akala Outskirts, Alola": {
+   "file": "e/e4/Akala.png"
+  },
+  "Route 6, Alola": {
+   "file": "e/e4/Akala.png"
+  },
+  "Melemele Sea, Alola": {
+   "file": "8/8d/Mele-Mele.png"
+  },
+  "Route 1, Alola": {
+   "file": "8/8d/Mele-Mele.png"
+  },
+  "Route 2, Alola": {
+   "file": "8/8d/Mele-Mele.png"
+  },
+  "Route 3, Alola": {
+   "file": "8/8d/Mele-Mele.png"
+  },
+  "Alola": {
+   "file": "8/8d/Mele-Mele.png"
+  },
+  "Poni Grove, Alola": {
+   "file": "1/11/Poni.png"
+  },
+  "Poni Wilds, Alola": {
+   "file": "1/11/Poni.png"
+  },
+  "Poni Plains, Alola": {
+   "file": "1/11/Poni.png"
+  },
+  "Exeggutor Island, Alola": {
+   "file": "1/11/Poni.png"
+  },
+  "Ultra Space, Alola": {
+   "file": "thumb/c/ca/Ultra-Abysses_anim%C3%A9.png/960px-Ultra-Abysses_anim%C3%A9.png"
+  },
+  "Galar Wild Areas, Galar": {
+   "file": "thumb/1/1d/LH019_-_Terres_Sauvages.png/960px-LH019_-_Terres_Sauvages.png"
+  },
+  "Galar": {
+   "file": "thumb/6/6b/LH027_-_Terres_Sauvages.png/960px-LH027_-_Terres_Sauvages.png"
+  },
+  "Master Dojo, Galar": {
+   "file": "thumb/1/1b/Isolarmure_EB.png/960px-Isolarmure_EB.png"
+  },
+  "Cerulean Cave, Kanto": {
+   "file": "thumb/3/3e/PE08_-_Caverne_Azur%C3%A9e.png/960px-PE08_-_Caverne_Azur%C3%A9e.png"
+  },
+  "Twist Mountain, Unova": {
+   "file": "thumb/0/09/Mont_For%C3%A9_anim%C3%A9.png/960px-Mont_For%C3%A9_anim%C3%A9.png"
+  },
+  "Chargestone Cave, Unova": {
+   "file": "thumb/5/55/LH116_-_Caverne_%C3%89lectrolithe.png/960px-LH116_-_Caverne_%C3%89lectrolithe.png"
+  },
+  "Stark Mountain, Sinnoh": {
+   "file": "8/80/PG12_-_Mont_Abrupt.png"
+  },
+  "Newmoon Island, Sinnoh": {
+   "file": "thumb/f/f4/LV074_-_%C3%8Ele_Nouvellune.png/960px-LV074_-_%C3%8Ele_Nouvellune.png"
+  },
+  "Pokémon Mansion, Kanto": {
+   "file": "thumb/4/4c/Manoir_Pok%C3%A9mon_CT21_LGPE.png/960px-Manoir_Pok%C3%A9mon_CT21_LGPE.png",
+   "left": true
+  },
+  "Energy Plant, Galar": {
+   "file": "thumb/3/38/LV042_-_Kickenham.png/960px-LV042_-_Kickenham.png"
+  },
+  "Glittering Cave, Kalos": {
+   "file": "0/05/Peinture_La_Grotte_%C3%89tincelante_LPZA.png"
+  },
+  "Sinnoh": {
+   "file": "f/f8/Sinnoh_anim%C3%A9.png"
+  },
+  "Unova": {
+   "file": "e/e1/PG15_-_Unys.png"
+  },
+  "Johto": {
+   "file": "0/03/PG06_-_Tour_Cendr%C3%A9e.png"
+  },
+  "Kalos": {
+   "file": "thumb/6/62/PE03_-_Cromlac%27h.png/960px-PE03_-_Cromlac%27h.png"
+  },
+  "Altar of the Moone, Alola": {
+   "file": "3/3f/Autel_du_Soleil_anim%C3%A9.png"
+  },
+  "Victory Road, Kanto": {
+   "file": "5/58/PO04_-_Plateau_Indigo.png",
+   "near": true
+  },
+  "Safari Zone, Kanto": {
+   "file": "8/80/Parmanie_LGPE.png",
+   "near": true
+  },
+  "Route 29, Johto": {
+   "file": "0/02/Ville_Griotte_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 46, Johto": {
+   "file": "3/31/Bourg_Geon_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 34, Johto": {
+   "file": "5/56/EP158_-_Doublonville.png",
+   "near": true
+  },
+  "Route 35, Johto": {
+   "file": "b/b5/Parc_Naturel_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 36, Johto": {
+   "file": "b/b5/Parc_Naturel_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 32, Johto": {
+   "file": "4/47/Mauvilleanime.jpg",
+   "near": true
+  },
+  "Route 45, Johto": {
+   "file": "1/18/Acajou_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 44, Johto": {
+   "file": "1/18/Acajou_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 43, Johto": {
+   "file": "6/68/Lac_Col%C3%A8re_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 42, Johto": {
+   "file": "thumb/8/86/PE07_-_Rosalia.png/960px-PE07_-_Rosalia.png",
+   "near": true
+  },
+  "Mt. Mortar, Johto": {
+   "file": "d/d7/PG06_-_Rosalia.png",
+   "near": true
+  },
+  "Route 38, Johto": {
+   "file": "7/78/LV009_-_Rosalia.png",
+   "near": true
+  },
+  "Sea Route 41, Johto": {
+   "file": "f/f7/EP208_-_Oliville.png",
+   "near": true
+  },
+  "Route 102, Hoenn": {
+   "file": "b/b2/Bois_Cl%C3%A9menti_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 104, Hoenn": {
+   "file": "b/b2/Bois_Cl%C3%A9menti_anim%C3%A9.png",
+   "near": true
+  },
+  "Petalburg City, Hoenn": {
+   "file": "b/b2/Bois_Cl%C3%A9menti_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 103, Hoenn": {
+   "file": "4/42/LV036_-_Lavandia.png",
+   "near": true
+  },
+  "Route 110, Hoenn": {
+   "file": "4/42/LV036_-_Lavandia.png",
+   "near": true
+  },
+  "Route 118, Hoenn": {
+   "file": "4/42/LV036_-_Lavandia.png",
+   "near": true
+  },
+  "Route 116, Hoenn": {
+   "file": "a/a7/Vergazon_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 117, Hoenn": {
+   "file": "a/a7/Vergazon_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 119, Hoenn": {
+   "file": "c/c0/Cimetronelle_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 120, Hoenn": {
+   "file": "c/c0/Cimetronelle_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 112, Hoenn": {
+   "file": "5/57/LV064_-_Mont_Chimn%C3%A9e.png",
+   "near": true
+  },
+  "Jagged Pass, Hoenn": {
+   "file": "5/57/LV064_-_Mont_Chimn%C3%A9e.png",
+   "near": true
+  },
+  "Route 124, Hoenn": {
+   "file": "6/6e/Algatia_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 129, Hoenn": {
+   "file": "thumb/4/46/PE06_-_Pacifiville.png/960px-PE06_-_Pacifiville.png",
+   "near": true
+  },
+  "Route 202, Sinnoh": {
+   "file": "b/bc/Littorella_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 221, Sinnoh": {
+   "file": "b/bc/Littorella_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 204, Sinnoh": {
+   "file": "7/73/Floraville_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 206, Sinnoh": {
+   "file": "0/03/Vestigion_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 213, Sinnoh": {
+   "file": "c/ce/Verchamps_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 209, Sinnoh": {
+   "file": "a/a1/Ruines_Bonville_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 218, Sinnoh": {
+   "file": "thumb/9/93/LV074_-_F%C3%A9li-Cit%C3%A9.png/960px-LV074_-_F%C3%A9li-Cit%C3%A9.png",
+   "near": true
+  },
+  "Route 222, Sinnoh": {
+   "file": "b/b7/Rivamar_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 216, Sinnoh": {
+   "file": "b/b8/Frimapic_anime.png",
+   "near": true
+  },
+  "Trophy Garden, Sinnoh": {
+   "file": "a/ae/Unionpolis_anim%C3%A9.png",
+   "near": true
+  },
+  "Iron Island, Sinnoh": {
+   "file": "e/e6/Joliberges_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 1, Unova": {
+   "file": "thumb/7/76/Arabelle_anim%C3%A9.png/960px-Arabelle_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 3, Unova": {
+   "file": "b/b8/Maillard_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 4, Unova": {
+   "file": "4/48/D%C3%A9sert_D%C3%A9lassant_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 5, Unova": {
+   "file": "f/f7/Pont_Yoneuve_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 6, Unova": {
+   "file": "thumb/2/21/LV072_-_Port_Yoneuve.png/960px-LV072_-_Port_Yoneuve.png",
+   "near": true
+  },
+  "Route 7, Unova": {
+   "file": "f/f9/Parsemille_anim%C3%A9.png",
+   "left": true,
+   "near": true
+  },
+  "Route 9, Unova": {
+   "file": "thumb/e/e5/LV065_-_Janusia.png/960px-LV065_-_Janusia.png",
+   "near": true
+  },
+  "Route 10, Unova": {
+   "file": "thumb/e/e5/LV065_-_Janusia.png/960px-LV065_-_Janusia.png",
+   "near": true
+  },
+  "Route 11, Unova": {
+   "file": "thumb/e/e5/LV065_-_Janusia.png/960px-LV065_-_Janusia.png",
+   "near": true
+  },
+  "Victory Road, Unova": {
+   "file": "c/c9/PG13_-_Ligue_Pok%C3%A9mon_%28Unys%29.png",
+   "near": true
+  },
+  "Route 14, Unova": {
+   "file": "thumb/e/e0/Vaguelone_anim%C3%A9.png/960px-Vaguelone_anim%C3%A9.png",
+   "near": true
+  },
+  "Seaside Cave, Unova": {
+   "file": "thumb/e/e0/Vaguelone_anim%C3%A9.png/960px-Vaguelone_anim%C3%A9.png",
+   "near": true
+  },
+  "Reversal Mountain, Unova": {
+   "file": "thumb/e/e0/Vaguelone_anim%C3%A9.png/960px-Vaguelone_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 19, Unova": {
+   "file": "thumb/a/a0/Rotombourg_anim%C3%A9.png/960px-Rotombourg_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 20, Unova": {
+   "file": "2/24/Ranch_d%27Amaillide_anim%C3%A9.png",
+   "near": true
+  },
+  "Liberty Garden, Unova": {
+   "file": "thumb/8/88/Volucit%C3%A9.png/960px-Volucit%C3%A9.png",
+   "near": true
+  },
+  "Route 2, Kalos": {
+   "file": "1/1b/Bourg_Croquis_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 4, Kalos": {
+   "file": "d/df/Illumis_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 5, Kalos": {
+   "file": "d/df/Illumis_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 6, Kalos": {
+   "file": "4/48/Palais_Chaydeuvre_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 8, Kalos": {
+   "file": "a/a6/Relifac-le-Haut_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 9, Kalos": {
+   "file": "thumb/e/e7/Roche-sur-Gliffe_anim%C3%A9.png/960px-Roche-sur-Gliffe_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 10, Kalos": {
+   "file": "7/7a/Cromlac%27h_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 11, Kalos": {
+   "file": "7/7a/Cromlac%27h_anim%C3%A9.png",
+   "near": true
+  },
+  "Reflection Cave, Kalos": {
+   "file": "6/6d/LV084_-_Tour_Ma%C3%AEtrise.png",
+   "near": true
+  },
+  "Route 14, Kalos": {
+   "file": "9/98/Romant-sous-Bois_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 15, Kalos": {
+   "file": "f/fc/La_Frescale_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 16, Kalos": {
+   "file": "f/fc/La_Frescale_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 19, Kalos": {
+   "file": "d/db/Mozheim_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 20, Kalos": {
+   "file": "thumb/8/8f/PE03_-_Auffrac-les-Cong%C3%A8res.png/960px-PE03_-_Auffrac-les-Cong%C3%A8res.png",
+   "near": true
+  },
+  "Lush Jungle, Alola": {
+   "file": "e/e4/Akala.png",
+   "near": true
+  },
+  "Diglett’s Tunnel, Alola": {
+   "file": "e/e4/Akala.png",
+   "near": true
+  },
+  "Berry Fields, Alola": {
+   "file": "8/8d/Mele-Mele.png",
+   "near": true
+  },
+  "Route 11, Alola": {
+   "file": "c/cb/Parc_de_Mali%C3%A9_anim%C3%A9.png",
+   "near": true
+  },
+  "National Park, Johto": {
+   "file": "b/b5/Parc_Naturel_anim%C3%A9.png"
+  },
+  "Slowpoke Well, Johto": {
+   "file": "6/61/Puits_Ramoloss_anim%C3%A9.png"
+  },
+  "Turnback Cave, Sinnoh": {
+   "file": "thumb/d/d3/Grotte_du_Retour_LPA.png/960px-Grotte_du_Retour_LPA.png"
+  },
+  "Goldenrod City, Johto": {
+   "file": "5/56/EP158_-_Doublonville.png"
+  },
+  "Route 30, Johto": {
+   "file": "0/02/Ville_Griotte_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 37, Johto": {
+   "file": "7/78/LV009_-_Rosalia.png",
+   "near": true
+  },
+  "Union Cave, Johto": {
+   "file": "c/c2/Ruines_d%27Alpha_anime.png",
+   "near": true
+  },
+  "Eterna Forest, Sinnoh": {
+   "file": "0/03/Vestigion_anim%C3%A9.png",
+   "near": true
+  },
+  "Acuity Lakefront, Sinnoh": {
+   "file": "thumb/e/e7/PE05_-_Lac_Savoir.png/960px-PE05_-_Lac_Savoir.png",
+   "near": true
+  },
+  "Route 217, Sinnoh": {
+   "file": "thumb/e/e7/PE05_-_Lac_Savoir.png/960px-PE05_-_Lac_Savoir.png",
+   "near": true
+  },
+  "Route 203, Sinnoh": {
+   "file": "0/0e/Charbourg_anim%C3%A9.png",
+   "near": true
+  },
+  "Route 207, Sinnoh": {
+   "file": "0/0e/Charbourg_anim%C3%A9.png",
+   "near": true
+  },
+  "Sky Pillar, Hoenn": {
+   "file": "thumb/4/46/PE06_-_Pacifiville.png/960px-PE06_-_Pacifiville.png",
+   "near": true
+  }
+ },
+ "regions": {
+  "Paldea": {
+   "grass": [
+    "thumb/0/03/VP01_-_Zone_Sud_n%C2%B0_1.png/960px-VP01_-_Zone_Sud_n%C2%B0_1.png",
+    "thumb/d/d6/VP04_-_Grandes_Oliveraies.png/960px-VP04_-_Grandes_Oliveraies.png",
+    "thumb/4/4e/LH047_-_Sevaro_et_ses_alentours.png/960px-LH047_-_Sevaro_et_ses_alentours.png"
+   ],
+   "bug": [
+    "thumb/0/03/VP01_-_Zone_Sud_n%C2%B0_1.png/960px-VP01_-_Zone_Sud_n%C2%B0_1.png",
+    "thumb/4/4e/LH047_-_Sevaro_et_ses_alentours.png/960px-LH047_-_Sevaro_et_ses_alentours.png",
+    "thumb/d/d6/VP04_-_Grandes_Oliveraies.png/960px-VP04_-_Grandes_Oliveraies.png"
+   ],
+   "normal": [
+    "thumb/4/4e/LH047_-_Sevaro_et_ses_alentours.png/960px-LH047_-_Sevaro_et_ses_alentours.png",
+    "thumb/8/84/VP04_-_Zone_Ouest_n%C2%B0_1.png/960px-VP04_-_Zone_Ouest_n%C2%B0_1.png",
+    "thumb/0/0e/LH060_-_Mont_Napp%C3%A9.png/960px-LH060_-_Mont_Napp%C3%A9.png"
+   ],
+   "flying": [
+    "thumb/8/84/VP04_-_Zone_Ouest_n%C2%B0_1.png/960px-VP04_-_Zone_Ouest_n%C2%B0_1.png",
+    "thumb/0/0e/LH060_-_Mont_Napp%C3%A9.png/960px-LH060_-_Mont_Napp%C3%A9.png",
+    "thumb/7/76/VP01_-_Zone_Nord_n%C2%B0_3.png/960px-VP01_-_Zone_Nord_n%C2%B0_3.png"
+   ],
+   "fighting": [
+    "thumb/0/0e/LH060_-_Mont_Napp%C3%A9.png/960px-LH060_-_Mont_Napp%C3%A9.png",
+    "thumb/8/84/VP04_-_Zone_Ouest_n%C2%B0_1.png/960px-VP04_-_Zone_Ouest_n%C2%B0_1.png"
+   ],
+   "ground": [
+    "thumb/9/96/VP04_-_D%C3%A9sert_R%C3%B4tissable.png/960px-VP04_-_D%C3%A9sert_R%C3%B4tissable.png",
+    "thumb/2/2e/VP04_-_Rocs_Onaissance.png/960px-VP04_-_Rocs_Onaissance.png"
+   ],
+   "rock": [
+    "thumb/9/96/VP04_-_D%C3%A9sert_R%C3%B4tissable.png/960px-VP04_-_D%C3%A9sert_R%C3%B4tissable.png",
+    "thumb/2/2e/VP04_-_Rocs_Onaissance.png/960px-VP04_-_Rocs_Onaissance.png",
+    "thumb/1/1d/VP01_-_Crat%C3%A8re_de_Paldea.png/960px-VP01_-_Crat%C3%A8re_de_Paldea.png"
+   ],
+   "fire": [
+    "thumb/a/a0/VP04_-_Grotte_aux_Colonnes.png/960px-VP04_-_Grotte_aux_Colonnes.png",
+    "thumb/d/da/VP04_-_Alforneira.png/960px-VP04_-_Alforneira.png"
+   ],
+   "ice": [
+    "thumb/3/35/LH065_-_Toit_de_Paldea.png/960px-LH065_-_Toit_de_Paldea.png",
+    "thumb/9/95/VP04_-_Toit_de_Paldea.png/960px-VP04_-_Toit_de_Paldea.png",
+    "thumb/7/7d/VP01_-_Mont_Napp%C3%A9.png/960px-VP01_-_Mont_Napp%C3%A9.png"
+   ],
+   "steel": [
+    "thumb/9/95/VP04_-_Toit_de_Paldea.png/960px-VP04_-_Toit_de_Paldea.png",
+    "thumb/1/1d/VP01_-_Crat%C3%A8re_de_Paldea.png/960px-VP01_-_Crat%C3%A8re_de_Paldea.png"
+   ],
+   "water": [
+    "thumb/5/54/VP04_-_Plage_Secr%C3%A8te.png/960px-VP04_-_Plage_Secr%C3%A8te.png",
+    "thumb/1/10/VP04_-_Cascade_Asrol.png/960px-VP04_-_Cascade_Asrol.png"
+   ],
+   "fairy": [
+    "thumb/7/76/VP01_-_Zone_Nord_n%C2%B0_3.png/960px-VP01_-_Zone_Nord_n%C2%B0_3.png",
+    "thumb/d/d0/LH010_-_Cuencia.png/960px-LH010_-_Cuencia.png"
+   ],
+   "dragon": [
+    "thumb/1/1d/VP01_-_Crat%C3%A8re_de_Paldea.png/960px-VP01_-_Crat%C3%A8re_de_Paldea.png",
+    "thumb/7/76/VP01_-_Zone_Nord_n%C2%B0_3.png/960px-VP01_-_Zone_Nord_n%C2%B0_3.png"
+   ],
+   "poison": [
+    "thumb/1/18/VP04_-_Tour_de_Piscine.png/960px-VP04_-_Tour_de_Piscine.png",
+    "thumb/1/1d/VP01_-_Crat%C3%A8re_de_Paldea.png/960px-VP01_-_Crat%C3%A8re_de_Paldea.png"
+   ],
+   "ghost": [
+    "thumb/2/2e/VP04_-_Rocs_Onaissance.png/960px-VP04_-_Rocs_Onaissance.png",
+    "thumb/0/07/VP04_-_Cascade_Furie.png/960px-VP04_-_Cascade_Furie.png"
+   ],
+   "dark": [
+    "thumb/0/07/VP04_-_Cascade_Furie.png/960px-VP04_-_Cascade_Furie.png",
+    "thumb/1/18/VP04_-_Tour_de_Piscine.png/960px-VP04_-_Tour_de_Piscine.png"
+   ],
+   "psychic": [
+    "thumb/d/da/VP04_-_Alforneira.png/960px-VP04_-_Alforneira.png",
+    "thumb/2/2e/VP04_-_Rocs_Onaissance.png/960px-VP04_-_Rocs_Onaissance.png"
+   ],
+   "electric": [
+    "thumb/2/28/VP04_-_Vue_Nocturne_du_Tonnerre.png/960px-VP04_-_Vue_Nocturne_du_Tonnerre.png",
+    "thumb/3/30/LH015_-_Levalendura.png/960px-LH015_-_Levalendura.png"
+   ],
+   "zero": [
+    "thumb/0/0a/LH080_-_Zone_Z%C3%A9ro.png/960px-LH080_-_Zone_Z%C3%A9ro.png",
+    "thumb/f/f6/LH081_-_Zone_Z%C3%A9ro.png/960px-LH081_-_Zone_Z%C3%A9ro.png"
+   ]
+  },
+  "Hisui": {
+   "*": [
+    "thumb/4/49/Plaines_Obsidiennes_LPA.png/960px-Plaines_Obsidiennes_LPA.png",
+    "thumb/1/16/Marais_Carmin_LPA.png/960px-Marais_Carmin_LPA.png"
+   ],
+   "fighting": [
+    "thumb/a/aa/Contrefort_Couronn%C3%A9_LPA.png/960px-Contrefort_Couronn%C3%A9_LPA.png"
+   ],
+   "rock": [
+    "thumb/a/aa/Contrefort_Couronn%C3%A9_LPA.png/960px-Contrefort_Couronn%C3%A9_LPA.png"
+   ],
+   "ground": [
+    "thumb/1/16/Marais_Carmin_LPA.png/960px-Marais_Carmin_LPA.png"
+   ],
+   "poison": [
+    "thumb/1/16/Marais_Carmin_LPA.png/960px-Marais_Carmin_LPA.png"
+   ],
+   "water": [
+    "thumb/5/57/C%C3%B4te_Lazuli_LPA.png/960px-C%C3%B4te_Lazuli_LPA.png"
+   ],
+   "fire": [
+    "thumb/9/9d/Hameau_Oubli%C3%A9_LPA.png/960px-Hameau_Oubli%C3%A9_LPA.png"
+   ],
+   "steel": [
+    "thumb/a/aa/Contrefort_Couronn%C3%A9_LPA.png/960px-Contrefort_Couronn%C3%A9_LPA.png"
+   ],
+   "ghost": [
+    "thumb/a/aa/Contrefort_Couronn%C3%A9_LPA.png/960px-Contrefort_Couronn%C3%A9_LPA.png"
+   ],
+   "ice": [
+    "thumb/a/aa/Contrefort_Couronn%C3%A9_LPA.png/960px-Contrefort_Couronn%C3%A9_LPA.png"
+   ],
+   "dark": [
+    "thumb/5/57/C%C3%B4te_Lazuli_LPA.png/960px-C%C3%B4te_Lazuli_LPA.png"
+   ]
+  },
+  "Kitakami": {
+   "*": [
+    "thumb/4/4c/LH073_-_Mont_Strueux.png/960px-LH073_-_Mont_Strueux.png",
+    "thumb/c/c0/LH069_-_Jaderaude.png/960px-LH069_-_Jaderaude.png",
+    "thumb/9/94/LH070_-_Val_Infernal.png/960px-LH070_-_Val_Infernal.png"
+   ],
+   "ghost": [
+    "thumb/4/48/LH071_-_Mont_Strueux.png/960px-LH071_-_Mont_Strueux.png"
+   ],
+   "grass": [
+    "thumb/c/c0/LH069_-_Jaderaude.png/960px-LH069_-_Jaderaude.png",
+    "thumb/4/4c/LH073_-_Mont_Strueux.png/960px-LH073_-_Mont_Strueux.png"
+   ]
+  }
+ }
+}

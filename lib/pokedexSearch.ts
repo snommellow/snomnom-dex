@@ -28,13 +28,13 @@ const baseText = (p: PokemonSummary) =>
   searchText([formatName(p.name), p.name, baseFormLabel(p.name) ?? ""], p.types);
 const formText = (f: AltForm) => searchText([f.displayName, f.category === "gmax" ? "gmax" : ""], f.types);
 
-export function searchPokedex(pokemon: PokemonSummary[], query: string, type: string | null): PokedexEntry[] {
+export function searchPokedex(pokemon: PokemonSummary[], query: string, type: string | null, numbers?: Map<number, number> | null): PokedexEntry[] {
   const dexNumber = query.trim().match(/^#?0*(\d+)$/)?.[1];
   const words = normalize(query).split(" ").filter(Boolean);
   if (!words.length && !type) return pokemon.map((p) => ({ pokemon: p, showBase: true }));
 
   return pokemon.flatMap((p) => {
-    const numberMatches = dexNumber !== undefined && p.id === Number(dexNumber);
+    const numberMatches = dexNumber !== undefined && (numbers?.get(p.id) ?? p.id) === Number(dexNumber);
     const matches = (text: () => string, types: string[]) => {
       if (type && !types.includes(type)) return false;
       if (numberMatches || !words.length) return true;

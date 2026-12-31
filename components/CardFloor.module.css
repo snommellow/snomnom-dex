@@ -1,0 +1,23 @@
+/* Seen from the table only its far edge; looking down (data-down on what is around it) all of it. */
+.floor { position: fixed; inset: auto 0 0; z-index: 0; height: 66dvh; perspective: 1100px; perspective-origin: 50% -20%; translate: 0 calc(100% - 46px); transition: translate .55s cubic-bezier(.3, .05, .15, 1), visibility 0s; }
+:global([data-down]) > .floor { translate: 0 0; }
+.floor[data-gone], :global([data-down]) > .floor[data-gone] { translate: 0 104%; visibility: hidden; transition: translate .4s cubic-bezier(.5, 0, .8, .5), visibility 0s .4s; }
+.floor ul { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; transform: rotateX(54deg); transform-origin: 50% 100%; transform-style: preserve-3d; }
+.floor li { position: absolute; width: clamp(92px, 11.5vw, 172px); aspect-ratio: .716; transform: translate(-50%, -50%) translateZ(calc(var(--i) * .5px)) rotate(var(--turn)); transition: transform .22s cubic-bezier(.2, .9, .3, 1.2); }
+.floor li:hover { transform: translate(-50%, -50%) translateZ(calc(var(--i) * .5px + 34px)) rotate(var(--turn)); }
+.floor img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 4.5% / 3.2%; box-shadow: 0 1px 5px rgb(5 2 18 / .5); }
+.floor li button { position: absolute; inset: 0; cursor: pointer; }
+/* Two arrows at the very bottom: down to the pile, and up again. They ride on its far edge, with room of their own. */
+.look { position: absolute; z-index: 3; left: 50%; top: 0; display: grid; place-items: center; width: 96px; height: 46px; margin-left: -48px; color: #fff; cursor: pointer; filter: drop-shadow(0 2px 3px rgb(10 5 30 / .9)) drop-shadow(0 0 9px rgb(10 5 30 / .7)); transition: color .15s; animation: here .25s ease-out; }
+.look:hover { color: #ffd21f; } .look svg { transition: rotate .4s cubic-bezier(.3, .05, .15, 1); }
+:global([data-down]) .look svg { rotate: 180deg; }
+@keyframes here { from { opacity: 0; } }
+.falling { position: fixed; z-index: 6; pointer-events: none; will-change: transform; }
+@media (max-width: 760px) { .floor { height: 58dvh; translate: 0 calc(100% - 46px); } }
+@media (prefers-reduced-motion: reduce) { .floor, .floor li { transition: none; } }
+/* As it was when it was taken: nothing of it starts again. */
+.falling span, .falling div, .falling img { animation: none !important; transition: none !important; }
+/* In the old games it is an arrow of a few dots. */
+:global([data-dots]) .look svg { display: none; }
+:global([data-dots]) .look::after { content: ""; width: 28px; height: 16px; background: currentColor; clip-path: polygon(0 100%, 0 75%, 14.3% 75%, 14.3% 50%, 28.6% 50%, 28.6% 25%, 42.9% 25%, 42.9% 0, 57.1% 0, 57.1% 25%, 71.4% 25%, 71.4% 50%, 85.7% 50%, 85.7% 75%, 100% 75%, 100% 100%); transition: rotate .2s; }
+:global([data-dots]):global([data-down]) .look::after, :global([data-dots]) :global([data-down]) .look::after { rotate: 180deg; }

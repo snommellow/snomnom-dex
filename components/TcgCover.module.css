@@ -1,0 +1,45 @@
+/* The cover of a set's binder. */
+.ground { position: absolute; inset: 20px 0 0; z-index: 1; overflow: hidden; container-type: size; pointer-events: none; background: linear-gradient(152deg, transparent 46%, rgb(255 255 255 / .16) 46.3% 72%, transparent 72.3%), color-mix(in srgb, var(--c) 82%, #fff); }
+/* A cover gets wider with the window but no taller: the pack has to stay clear of its top. */
+.ground:not(.shop) > :nth-last-child(2) { --pw: min(50cqw, (100cqh - 36px) / 1.8); position: absolute; left: calc(50% - var(--pw) / 2); bottom: 23px; }
+/* The place it is from. */
+.view { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; opacity: 0; transition: opacity .35s; }
+.view[data-ready] { opacity: 1; }
+/* A card out of focus. It is drawn small and made larger, which is as soft and much less work. */
+.blur { position: absolute; inset: -8%; overflow: hidden; animation: faded .35s; }
+.blur img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; filter: blur(5px) saturate(1.25); }
+@keyframes faded { from { opacity: 0; } }
+.card { position: absolute; bottom: 30px; left: 7%; width: 47%; aspect-ratio: .716; rotate: -11deg; border-radius: 4.5% / 3.2%; overflow: hidden; box-shadow: 0 2px 5px rgb(10 5 30 / .5); }
+.card + .card { left: auto; right: 7%; rotate: 11deg; }
+.card img { width: 100%; height: 100%; object-fit: cover; }
+.title { position: absolute; inset: 4px 5px auto; height: 36px; display: grid; place-items: center; }
+.title img { width: 100%; height: 36px; object-fit: contain; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px rgb(10 5 30 / .6)); }
+.title b { color: #fff; font: 800 13px/1.1 var(--font-game); text-align: center; text-shadow: 0 1px 2px rgb(10 5 30 / .6); }
+.pill { flex: 1; padding: 3px 4px; border-radius: 9px; background: #1a1630; color: #fff; text-align: center; white-space: nowrap; font: 800 8px/1.2 var(--font-game); }
+/* On a binder of one's own: the card in front of the two. */
+.ground > .top { position: absolute; left: 25%; bottom: 27px; width: 50%; aspect-ratio: .716; border-radius: 4.5% / 3.2%; overflow: hidden; box-shadow: 0 3px 8px rgb(10 5 30 / .55); }
+.top img { width: 100%; height: 100%; object-fit: fill; }
+
+/* The front of a set: laid out as the books of the Pokédex are. */
+.art { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; clip-path: inset(20px 0 0); }
+.art img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: top; transform: scale(1.09) translateY(4%); transform-origin: top center; }
+/* The cards of the app have a broad frame round their art. */
+.art[data-framed][data-whole] img { transform: scale(1.13) translateY(2.5%); }
+/* With a frame, only the art of it. */
+.art:not([data-whole]) img { inset: 0 auto auto 50%; height: auto; transform: translateX(-50%) translateY(6%) scale(1.75); }
+/* As tall as the books of the Pokédex, whatever is on it. */
+.tall { display: block; height: 164px; }
+.over { position: absolute; inset: 20px 0 0; z-index: 2; pointer-events: none; }
+/* With a pack: that and its two cards are the picture, and over them only its name. */
+.head { position: absolute; z-index: 3; inset: 5px 6px auto; display: grid; gap: 2px; color: var(--c); -webkit-text-stroke: 3px #fff; paint-order: stroke fill; }
+.head b { font: 800 14px/1.05 var(--font-game); text-wrap: balance; } .head b[data-long] { font-size: 11.5px; }
+.head small { display: flex; align-items: center; gap: 5px; color: #374151; font: 800 8px/1 var(--font-game); letter-spacing: .04em; -webkit-text-stroke-width: 2px; }
+.price { padding: 2px 5px; border-radius: 99px; background: var(--c); color: #fff; letter-spacing: 0; -webkit-text-stroke-width: 0; box-shadow: 0 0 0 1px #fff; }
+.shop > :last-child { position: absolute; --pw: min(56cqw, (100cqh - 58px) / 1.8); left: calc(50% - var(--pw) / 2); bottom: 5px; transition: transform .35s cubic-bezier(.2, .9, .3, 1.3); }
+.shop .card { bottom: 24px; left: 3%; width: 50%; transform-origin: 50% 100%; transition: transform .35s cubic-bezier(.2, .9, .3, 1.3); }
+.shop .card + .card { left: auto; right: 3%; }
+/* Picked up, the cards come out from behind it. */
+[data-live] .shop > :last-child { transform: translateY(-2px) scale(1.04); }
+[data-live] .shop .card { transform: translate(-5%, -4%) rotate(-4deg); }
+[data-live] .shop .card + .card { transform: translate(5%, -4%) rotate(4deg); }
+@media (prefers-reduced-motion: reduce) { .shop > :last-child, .shop .card { transition: none; } }

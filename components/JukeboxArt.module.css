@@ -1,0 +1,12 @@
+.art { display: block; height: 100%; width: auto; max-width: 100%; overflow: visible; }
+.wheel { transform-origin: 268.5px 712px; animation: turn 6s linear infinite; }
+.light { animation: run 1.6s linear infinite; }
+.lamp { animation: blink 1.25s ease-in-out infinite alternate; } .lamp + .lamp { animation-delay: -1.25s; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes run { to { stroke-dashoffset: -120; } }
+@keyframes blink { to { fill: #fff9dc; } }
+/* It holds still where it is when the music stops. */
+.art { --run: paused; }
+[data-playing] .art { --run: running; }
+.art :is(.wheel, .light, .lamp) { animation-play-state: var(--run); }
+@media (prefers-reduced-motion: reduce) { .art :is(.wheel, .light, .lamp) { animation: none; } }

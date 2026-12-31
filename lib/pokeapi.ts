@@ -1,5 +1,6 @@
 import { recordLookupFailure } from "./lookupFailures";
 import { formatName, formatTerm } from "./pokemonNames";
+import { LANDS, LAND_FIRST, landOf } from "./lands";
 
 const BASE_URL = "https://pokeapi.co/api/v2";
 
@@ -58,13 +59,12 @@ export type FormCategory = "mega" | "regional" | "gmax" | "primal" | "forme" | "
 // forms, Ogerpon's masks, Ash-Greninja, etc.), regardless of whether it's a real-world region.
 // DisplayCategory is the correct, separate classification for UI filtering/grouping purposes.
 export type DisplayCategory = "regional" | "mega" | "gmax" | "forme" | "other";
-const REGIONAL_DISPLAY_RE = /^(Alolan|Galarian|Hisuian|Paldean)\s/;
 export function deriveDisplayCategory(category: FormCategory, displayName: string): DisplayCategory {
   if (category === "mega" || category === "primal") return "mega";
   if (category === "gmax") return "gmax";
   if (category === "forme") return "forme";
   if (category === "regional") {
-    if (REGIONAL_DISPLAY_RE.test(displayName)) return "regional";
+    if (LAND_FIRST.test(displayName)) return "regional";
     // Origin Forme (Dialga/Palkia/Giratina) groups with Mega/Primal per user request; every
     // other "regional"-tagged form here is really just a same-species forme with no distinct
     // real-world region (Kyurem colors, Calyrex Riders, Crowned Zacian/Zamazenta, etc.).
@@ -96,8 +96,13 @@ export interface AltForm extends PokemonDetails {
   displayCategory: DisplayCategory;
   tcgUrl: string | null;
   regularCardUrl?: string | null;
+  // Only where it isn't the same as the standard form's. See PokemonSummary.home.
+  home?: string;
   formSpriteUrl?: string | null;
   homeSpriteUrl: string | null;
+  // Metres and kilograms, on the shelf page only and where they aren't the standard form's. Nobody
+  // knows what a Gigantamax one weighs: null.
+  size?: [number, number | null];
   // Priority-tier rank of tcgUrl (lower = better), using the same tier order as the base
   // Pokémon's own card. Undefined when tcgUrl is null or came from a manual/random pick not
   // ranked against the shared tiers. Lets the alt-forms filter show this card on the base
@@ -157,8 +162,17 @@ export async function mapWithConcurrency<T, R>(items: T[], limit: number, fn: (i
   return results;
 }
 
+// Everyone there is. The list of Pokémon goes on with their forms, so the species say where to stop.
+export async function countSpecies(): Promise<number> {
+  const count = await fetchWithRetry(`${BASE_URL}/pokemon-species?limit=1`, "species", (data) => {
+    if (!(data.count >= 1025)) throw new Error(`only ${data.count} species`);
+    return data.count as number;
+  });
+  return count ?? 1025;
+}
+
 export async function fetchFirst151(): Promise<Pokemon[]> {
-  const list = await fetchPokemonList(1025);
+  const list = await fetchPokemonList(await countSpecies());
   // The list's own URL is keyed by dex number. The by-name URL can keep serving a junk 200
   // (seen with /pokemon/seadra while /pokemon/117 was fine), so it's only the fallback.
   const results = await mapWithConcurrency(list, 20, async (p) => {
@@ -181,6 +195,8 @@ export interface PokemonSummary extends PokemonDetails {
   // Regular TCG card used as artwork-only fallback (cropped to art area in UI)
   regularCardUrl?: string;
   altForms: AltForm[];
+  // Where it lives, for a cover without a card (homeOf in lib/places.ts). Only in the grid.
+  home?: string;
   // Evolution family grouping for the "family view" sort. familyId is the lowest dex number
   // among all members of this Pokémon's evolution chain (used to position the family group
   // relative to others); familyOrder is this Pokémon's index within the chain's evolution
@@ -293,10 +309,7 @@ export interface EvolutionStep {
   method: string | null;
 }
 
-const REGIONAL_FORM_RE = /-(alola|galar|hisui|paldea)\b|-white-striped$/;
-const REGIONAL_FORM_NAMES: Record<string, string> = {
-  alola: "Alolan", galar: "Galarian", hisui: "Hisuian", paldea: "Paldean",
-};
+const WHITE_STRIPED = /-white-striped$/;
 // Triggers whose PokeAPI slug doesn't explain itself.
 const TRIGGER_TEXT: Record<string, string> = {
   "three-critical-hits": "Land three critical hits in one battle",
@@ -350,15 +363,15 @@ function describeEvolutionDetail(d: EvolutionDetail): string {
 // leaves out regional forms' own methods unless that's the only way to get this Pokémon.
 export function describeEvolution(details: EvolutionDetail[]): string | null {
   const regionalForm = (d: EvolutionDetail) =>
-    [d.required_pokemon_form?.name, d.evolved_pokemon_form?.name].find((n) => n && REGIONAL_FORM_RE.test(n));
+    [d.required_pokemon_form?.name, d.evolved_pokemon_form?.name].find((n) => n && (landOf(n) || WHITE_STRIPED.test(n)));
   const isRegional = (d: EvolutionDetail) => !!d.region || !!regionalForm(d);
   const current = details.some((d) => d.is_default) ? details.filter((d) => d.is_default) : details;
   const standard = current.filter((d) => !isRegional(d));
   const texts = (standard.length ? standard : current).map((d) => {
     const text = describeEvolutionDetail(d);
-    const form = d.required_pokemon_form?.name.match(REGIONAL_FORM_RE);
+    const form = d.required_pokemon_form?.name, land = landOf(form);
     if (!form) return text;
-    return `${text} (${form[1] ? REGIONAL_FORM_NAMES[form[1]] : "White-Striped"} form only)`;
+    return `${text} (${land ? LANDS[land][0] : "White-Striped"} form only)`;
   });
   // "Level 25 (male), or Level 25 (female)" just means either gender works.
   const either = texts.map((t) => {
@@ -447,10 +460,7 @@ function parseFormSlug(slug: string, rawBaseName: string): { displayName: string
   if (suffix === "mega" || suffix === "male-mega") return { displayName: `Mega ${base}`,    category: "mega" };
   if (suffix === "mega-x") return { displayName: `Mega ${base} X`,  category: "mega" };
   if (suffix === "mega-y") return { displayName: `Mega ${base} Y`,  category: "mega" };
-  if (suffix === "alola")  return { displayName: `Alolan ${base}`,  category: "regional" };
-  if (suffix === "galar")  return { displayName: `Galarian ${base}`,category: "regional" };
-  if (suffix === "hisui")  return { displayName: `Hisuian ${base}`, category: "regional" };
-  if (suffix === "paldea") return { displayName: `Paldean ${base}`, category: "regional" };
+  if (LANDS[suffix]) return { displayName: `${LANDS[suffix][0]} ${base}`, category: "regional" };
   if (suffix === "gmax")   return { displayName: `Gigantamax ${base}`, category: "gmax" };
   if (suffix === "primal") return { displayName: `Primal ${base}`, category: "primal" };
   if (suffix === "attack")  return { displayName: `Attack Forme ${base}`,  category: "forme" };

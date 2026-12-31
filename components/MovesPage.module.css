@@ -1,0 +1,58 @@
+/* Every way it learns them, and the moves below, in the bars they have in the games. */
+.learned { height: 100%; display: flex; flex-direction: column; }
+.ways { flex: none; display: flex; gap: 3px; margin-bottom: 9px; border: 3px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--line); }
+.ways button { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 40px; padding: 0 7px 0 3px; background: #fff; color: var(--line); font: 700 14.5px/1 var(--font-book); white-space: nowrap; }
+.ways button:hover { background: color-mix(in srgb, var(--bright) 45%, #fff); }
+.ways [aria-pressed="true"], .ways [aria-pressed="true"]:hover { background: var(--deep); color: #fff; }
+.ways img { width: 28px; height: 28px; margin: -2px; }
+.learned > p { flex: none; margin-bottom: 8px; font: 500 15.5px/1.25 var(--font-book); }
+/* Room around the bars for the frame of the chosen one. */
+.learned ul { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; align-content: start; overflow-y: auto; overscroll-behavior: contain; margin: 0 -9px -16px -5px; padding: 5px 9px 16px 5px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.learned li { min-width: 0; animation: deal .3s cubic-bezier(.2, .9, .3, 1) backwards; animation-delay: calc(var(--i) * 14ms); }
+@keyframes deal { from { opacity: 0; transform: translateX(-26px); } }
+.learned li > button { display: block; width: 100%; border-radius: 8px; }
+.learned li > button:hover > span { filter: brightness(1.13); }
+.learned li > button[aria-pressed="true"] { box-shadow: 0 0 0 4px #ffd21f; }
+
+/* The chosen one. */
+.card { height: 100%; min-height: max-content; display: flex; flex-direction: column; border: 4px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; animation: pop .32s cubic-bezier(.25, 1.35, .5, 1); }
+@keyframes pop { from { opacity: 0; transform: translateX(-18px) scale(.97); } }
+.card header { flex: 1 0 96px; max-height: 150px; display: grid; grid-template-columns: 92px 1fr; align-items: center; background: linear-gradient(90deg, var(--type) 92px, var(--type-deep) 92.5px); color: #fff; }
+.card header > img { width: 58px; height: 58px; justify-self: center; animation: spin .5s cubic-bezier(.2, 1.2, .4, 1); }
+@keyframes spin { from { rotate: -140deg; scale: .3; } }
+.card header > div { padding: 0 16px; }
+.card h3 { font: 800 min(32px, calc(118cqw / var(--len)))/1.1 var(--font-book); white-space: nowrap; }
+.card header p { display: flex; align-items: center; gap: 16px; margin-top: 6px; font: 700 17px/1 var(--font-book); }
+.card header p span { display: flex; align-items: center; gap: 7px; }
+.card dl { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-block: 4px solid var(--line); background: var(--line); gap: 3px; }
+.card dl div { padding: 8px 6px 9px; background: #fff; text-align: center; }
+.card dt { font: 500 14px/1.2 var(--font-book); }
+.card dd { font: 800 26px/1.1 var(--font-book); }
+.about { flex: 1 0 auto; display: grid; gap: 12px; align-content: start; padding: 14px 18px 17px; }
+header + .about { border-top: 4px solid var(--line); }
+.says { font: 500 18px/1.38 var(--font-book); text-wrap: pretty; }
+.says small { display: block; margin-top: 3px; font: 500 14px/1.2 var(--font-book); }
+.boost { padding: 8px 12px 9px; border-radius: 8px; background: color-mix(in srgb, var(--type) 20%, #fff); font: 500 15.5px/1.3 var(--font-book); }
+.boost b { font-weight: 800; font-size: 18px; }
+.about section { display: grid; grid-template-columns: 126px 1fr; align-items: center; gap: 8px; }
+.about h4 { font: 700 15px/1.2 var(--font-book); }
+.about section p { display: flex; flex-wrap: wrap; gap: 5px; }
+
+@media (min-width: 1041px) and (max-height: 760px) {
+  .ways button { min-height: 34px; font-size: 13px; }
+  .ways img { width: 24px; height: 24px; }
+  .ways, .learned > p { margin-bottom: 5px; }
+  .learned ul { gap: 7px; }
+  .card { --block: 29px; }
+  .card header { flex-basis: 72px; }
+  .about { gap: 7px; padding: 9px 14px 11px; }
+  .says { font-size: 15px; line-height: 1.3; }
+  .card dl div { padding: 4px; }
+  .card dd { font-size: 21px; }
+}
+@media (max-width: 1040px) {
+  .learned, .card { height: auto; }
+  .learned ul { display: flex; flex-direction: column; overflow: visible; margin: 0; padding: 0; }
+  .ways button { flex-direction: column; gap: 1px; min-height: 56px; padding: 3px 4px 7px; font-size: 14px; }
+  .unfolded { margin-bottom: 8px; }
+}

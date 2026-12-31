@@ -1,0 +1,2 @@
+.wallet > span { display: inline; }
+@media (max-width: 900px) { a.wallet { width: auto; padding: 0 11px; } .wallet > span { display: inline !important; } .wallet > svg { display: none; } }

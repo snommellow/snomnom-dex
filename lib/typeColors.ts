@@ -1,5 +1,7 @@
 // Exact hex values from the Pokémon Home / Unbound reference
 export const TYPE_COLOR: Record<string, string> = {
+  // Curse, before it became a Ghost move: "???" in the games.
+  unknown: "#68a090",
   normal:   "#828282",
   fire:     "#e4613e",
   water:    "#3a9de2",
@@ -65,6 +67,9 @@ export const TYPE_DOT: Record<string, string> = {
 };
 
 // SVG icon URL from partywhale/pokemon-type-icons (same source as reference)
+const UNKNOWN = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M160 180a96 96 0 1 1 140 85c-30 16-44 34-44 71" fill="none" stroke="#fff" stroke-width="56" stroke-linecap="round"/><circle cx="256" cy="425" r="36" fill="#fff"/></svg>')}`;
+
 export function typeIconUrl(type: string): string {
+  if (type === "unknown") return UNKNOWN;
   return `https://raw.githubusercontent.com/partywhale/pokemon-type-icons/main/icons/${type}.svg`;
 }

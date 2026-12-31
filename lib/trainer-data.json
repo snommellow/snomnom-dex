@@ -44,7 +44,8 @@
     "slug": "koga",
     "region": "Kanto",
     "roles": [
-      "Gym Leader"
+      "Gym Leader",
+      "Elite Four"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm10/211_hires.png",
     "isFullArt": true
@@ -54,7 +55,8 @@
     "slug": "sabrina",
     "region": "Kanto",
     "roles": [
-      "Gym Leader"
+      "Gym Leader",
+      "Actress"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm9/181_hires.png",
     "isFullArt": true
@@ -74,9 +76,45 @@
     "slug": "giovanni",
     "region": "Kanto",
     "roles": [
-      "Gym Leader"
+      "Gym Leader",
+      "Boss of Team Rocket",
+      "Boss of Team Rainbow Rocket"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv3pt5/204_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Blue",
+    "slug": "blue",
+    "region": "Kanto",
+    "roles": [
+      "Rival",
+      "Champion",
+      "Gym Leader",
+      "Battle Legend"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sm11/231_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Janine",
+    "slug": "janine",
+    "region": "Kanto",
+    "roles": [
+      "Gym Leader"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv8pt5/173_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Koichi",
+    "slug": "koichi",
+    "region": "Kanto",
+    "roles": [
+      "Karate Master of the Fighting Dojo",
+      "Karate King"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/7/7a/Sprite_Karat%C3%A9ka_LGPE.png",
     "isFullArt": true
   },
   {
@@ -125,19 +163,20 @@
     "slug": "trace",
     "region": "Kanto",
     "roles": [
-      "Champion",
-      "Rival"
+      "Rival",
+      "Champion"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/trace.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/a/a2/Trace-LGPE.png",
+    "isFullArt": true
   },
   {
     "name": "Red",
     "slug": "red",
     "region": "Kanto",
     "roles": [
-      "Protagonist"
+      "Player",
+      "Champion of the past",
+      "Battle Legend"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm10/213_hires.png",
     "isFullArt": true
@@ -147,7 +186,7 @@
     "slug": "leaf",
     "region": "Kanto",
     "roles": [
-      "Protagonist"
+      "Player"
     ],
     "imageUrl": "https://assets.tcgdex.net/en/tcgp/A1a/082/high.webp",
     "isFullArt": true
@@ -157,31 +196,19 @@
     "slug": "chase",
     "region": "Kanto",
     "roles": [
-      "Protagonist"
+      "Player"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/chase.png",
-    "isFullArt": true,
-    "imageCredit": "Brumirage"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/b/bb/Chase-LGPE.png/400px-Chase-LGPE.png",
+    "isFullArt": true
   },
   {
     "name": "Elaine",
     "slug": "elaine",
     "region": "Kanto",
     "roles": [
-      "Protagonist"
+      "Player"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/elaine.png",
-    "isFullArt": true,
-    "imageCredit": "Brumirage"
-  },
-  {
-    "name": "Blue",
-    "slug": "blue",
-    "region": "Kanto",
-    "roles": [
-      "Rival"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sm11/231_hires.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/4/47/Elaine-LGPE.png/400px-Elaine-LGPE.png",
     "isFullArt": true
   },
   {
@@ -189,7 +216,7 @@
     "slug": "green",
     "region": "Kanto",
     "roles": [
-      "Rival"
+      "Challenger"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm10/209_hires.png",
     "isFullArt": true
@@ -199,7 +226,7 @@
     "slug": "professor-oak",
     "region": "Kanto",
     "roles": [
-      "Professor"
+      "Pokémon Professor"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm12/233_hires.png",
     "isFullArt": true
@@ -209,7 +236,7 @@
     "slug": "bill",
     "region": "Kanto",
     "roles": [
-      "Trainer"
+      "Inventor of the PC Storage System"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv3pt5/194_hires.png",
     "isFullArt": true
@@ -219,17 +246,17 @@
     "slug": "mr-fuji",
     "region": "Kanto",
     "roles": [
-      "Trainer"
+      "Caretaker of the Pokémon House"
     ],
     "imageUrl": "https://images.pokemontcg.io/base3/58_hires.png",
     "isFullArt": false
   },
   {
-    "name": "Daisy",
-    "slug": "daisy",
+    "name": "Daisy Oak",
+    "slug": "daisy-oak",
     "region": "Kanto",
     "roles": [
-      "Trainer"
+      "Blue's older sister"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv3pt5/195_hires.png",
     "isFullArt": true
@@ -239,19 +266,9 @@
     "slug": "copycat",
     "region": "Kanto",
     "roles": [
-      "Trainer"
+      "Mimic"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm7/163_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Janine",
-    "slug": "janine",
-    "region": "Kanto",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv8pt5/173_hires.png",
     "isFullArt": true
   },
   {
@@ -259,7 +276,7 @@
     "slug": "jessie",
     "region": "Kanto",
     "roles": [
-      "Trainer"
+      "Team Rocket agent"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm115/68_hires.png",
     "isFullArt": true
@@ -269,7 +286,7 @@
     "slug": "james",
     "region": "Kanto",
     "roles": [
-      "Trainer"
+      "Team Rocket agent"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm115/68_hires.png",
     "isFullArt": true
@@ -279,7 +296,7 @@
     "slug": "domino",
     "region": "Kanto",
     "roles": [
-      "Team Admin"
+      "Team Rocket agent"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/2/2e/Domino.png",
     "isFullArt": true
@@ -289,19 +306,9 @@
     "slug": "professor-ivy",
     "region": "Kanto",
     "roles": [
-      "Professor"
+      "Pokémon Professor"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/d/d6/Professor_Ivy.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Koichi",
-    "slug": "koichi",
-    "region": "Kanto",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/c/cd/Karate_Master_JN.png",
     "isFullArt": true
   },
   {
@@ -309,7 +316,7 @@
     "slug": "gideon",
     "region": "Kanto",
     "roles": [
-      "Trainer"
+      "Team Rocket scientist"
     ],
     "imageUrl": null,
     "isFullArt": false
@@ -319,7 +326,7 @@
     "slug": "selphy",
     "region": "Kanto",
     "roles": [
-      "Trainer"
+      "Lady"
     ],
     "imageUrl": null,
     "isFullArt": false
@@ -329,10 +336,50 @@
     "slug": "celio",
     "region": "Kanto",
     "roles": [
-      "Trainer"
+      "Engineer of the Pokémon Network Machine"
     ],
     "imageUrl": "https://images.pokemontcg.io/ex14/73_hires.png",
     "isFullArt": false
+  },
+  {
+    "name": "Officer Jenny",
+    "slug": "officer-jenny",
+    "region": "Kanto",
+    "roles": [
+      "Police officer"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/e/e6/Agent_JennyXY.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Nurse Joy",
+    "slug": "nurse-joy",
+    "region": "Kanto",
+    "roles": [
+      "Pokémon Center nurse"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/2/2a/Infirmi%C3%A8re_Jo%C3%ABlle_-_Kalos.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Baoba",
+    "slug": "baoba",
+    "region": "Kanto",
+    "roles": [
+      "Safari Zone warden"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/a/aa/Overworld_Thibault_Souryre_LGPE.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Primo",
+    "slug": "primo",
+    "region": "Kanto",
+    "roles": [
+      "TV host"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/4/44/Castor.png",
+    "isFullArt": true
   },
   {
     "name": "Falkner",
@@ -351,7 +398,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/bugsy.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/7/7b/Hector-HGSS.png/400px-Hector-HGSS.png",
     "isFullArt": true
   },
   {
@@ -381,7 +428,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/chuck.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/f/f3/Chuck-HGSS.png/400px-Chuck-HGSS.png",
     "isFullArt": true
   },
   {
@@ -401,7 +448,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/pryce.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/5/51/Fr%C3%A9do-HGSS.png/400px-Fr%C3%A9do-HGSS.png",
     "isFullArt": true
   },
   {
@@ -411,7 +458,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/clair.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/0/0e/Sandra-HGSS.png/400px-Sandra-HGSS.png",
     "isFullArt": true
   },
   {
@@ -439,7 +486,8 @@
     "slug": "ethan",
     "region": "Johto",
     "roles": [
-      "Protagonist"
+      "Player",
+      "Friend"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv10/236_hires.png",
     "isFullArt": true
@@ -449,7 +497,8 @@
     "slug": "lyra",
     "region": "Johto",
     "roles": [
-      "Protagonist"
+      "Player",
+      "Friend"
     ],
     "imageUrl": "https://assets.tcgdex.net/en/tcgp/A4/197/high.webp",
     "isFullArt": true
@@ -459,11 +508,10 @@
     "slug": "kris",
     "region": "Johto",
     "roles": [
-      "Protagonist"
+      "Player"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/kris.png",
-    "isFullArt": true,
-    "imageCredit": "Selena"
+    "imageUrl": "https://www.pokepedia.fr/images/4/4a/Christy-C.png",
+    "isFullArt": true
   },
   {
     "name": "Silver",
@@ -480,7 +528,7 @@
     "slug": "professor-elm",
     "region": "Johto",
     "roles": [
-      "Professor"
+      "Pokémon Professor"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm8/213_hires.png",
     "isFullArt": true
@@ -490,7 +538,7 @@
     "slug": "ariana",
     "region": "Johto",
     "roles": [
-      "Team Admin"
+      "Team Rocket Executive"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv10/237_hires.png",
     "isFullArt": true
@@ -500,7 +548,7 @@
     "slug": "proton",
     "region": "Johto",
     "roles": [
-      "Team Admin"
+      "Team Rocket Executive"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv10/227_hires.png",
     "isFullArt": true
@@ -510,7 +558,7 @@
     "slug": "petrel",
     "region": "Johto",
     "roles": [
-      "Team Admin"
+      "Team Rocket Executive"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv10/226_hires.png",
     "isFullArt": true
@@ -520,7 +568,7 @@
     "slug": "archer",
     "region": "Johto",
     "roles": [
-      "Team Admin"
+      "Team Rocket Executive"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv10/223_hires.png",
     "isFullArt": true
@@ -530,9 +578,9 @@
     "slug": "eusine",
     "region": "Johto",
     "roles": [
-      "Trainer"
+      "Suicune researcher"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/eusine.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/e/e2/Eusine-HGSS.png/400px-Eusine-HGSS.png",
     "isFullArt": true
   },
   {
@@ -540,30 +588,19 @@
     "slug": "mr-pokemon",
     "region": "Johto",
     "roles": [
-      "Trainer"
+      "Collector and researcher"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://www.pokepedia.fr/images/0/05/M._Pok%C3%A9mon_HGSS.png",
+    "isFullArt": true
   },
   {
     "name": "Kurt",
     "slug": "kurt",
     "region": "Johto",
     "roles": [
-      "Trainer"
+      "Poké Ball maker"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/kurt.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
-  },
-  {
-    "name": "Kiyo",
-    "slug": "kiyo",
-    "region": "Johto",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/7/77/Kiyo_anime.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/e/e0/Fargas-HGSS.png/400px-Fargas-HGSS.png",
     "isFullArt": true
   },
   {
@@ -571,7 +608,7 @@
     "slug": "li",
     "region": "Johto",
     "roles": [
-      "Trainer"
+      "Elder of Sprout Tower"
     ],
     "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/li.png",
     "isFullArt": true
@@ -583,8 +620,8 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://www.pokepedia.fr/images/8/8f/Sprite_Topdresseur_%E2%99%82_HGSS.png",
+    "isFullArt": true
   },
   {
     "name": "Carrie",
@@ -593,7 +630,17 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/1/16/CarriePS2.png",
+    "imageUrl": "https://www.pokepedia.fr/images/1/16/Cindy_St2.png",
+    "isFullArt": true
+  },
+  {
+    "name": "DJ Mary",
+    "slug": "dj-mary",
+    "region": "Johto",
+    "roles": [
+      "Radio host"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/7/7d/Lula-JCC_OA.png/400px-Lula-JCC_OA.png",
     "isFullArt": true
   },
   {
@@ -623,7 +670,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/wattson.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/4/41/Volt%C3%A8re-ROSA.png/400px-Volt%C3%A8re-ROSA.png",
     "isFullArt": true
   },
   {
@@ -694,7 +741,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/juan.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/8/85/Juan-E.png/400px-Juan-E.png",
     "isFullArt": true
   },
   {
@@ -742,7 +789,8 @@
     "slug": "steven",
     "region": "Hoenn",
     "roles": [
-      "Champion"
+      "Champion",
+      "Stone collector"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm7/165_hires.png",
     "isFullArt": true
@@ -752,8 +800,8 @@
     "slug": "may",
     "region": "Hoenn",
     "roles": [
-      "Rival",
-      "Protagonist"
+      "Player",
+      "Rival"
     ],
     "imageUrl": "https://assets.tcgdex.net/en/tcgp/B1/268/high.webp",
     "isFullArt": true
@@ -763,19 +811,18 @@
     "slug": "brendan",
     "region": "Hoenn",
     "roles": [
-      "Rival",
-      "Protagonist"
+      "Player",
+      "Rival"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/brendan.png",
-    "isFullArt": true,
-    "imageCredit": "hyo-oppa"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/f/fb/Brice-ROSA.png/400px-Brice-ROSA.png",
+    "isFullArt": true
   },
   {
     "name": "Professor Birch",
     "slug": "professor-birch",
     "region": "Hoenn",
     "roles": [
-      "Professor"
+      "Pokémon Professor"
     ],
     "imageUrl": "https://images.pokemontcg.io/xy5/159_hires.png",
     "isFullArt": true
@@ -785,7 +832,8 @@
     "slug": "archie",
     "region": "Hoenn",
     "roles": [
-      "Team Leader"
+      "Leader of Team Aqua",
+      "Team Rainbow Rocket boss"
     ],
     "imageUrl": "https://images.pokemontcg.io/xy5/157_hires.png",
     "isFullArt": true
@@ -795,7 +843,8 @@
     "slug": "maxie",
     "region": "Hoenn",
     "roles": [
-      "Team Leader"
+      "Leader of Team Magma",
+      "Team Rainbow Rocket boss"
     ],
     "imageUrl": "https://images.pokemontcg.io/xy5/158_hires.png",
     "isFullArt": true
@@ -805,51 +854,48 @@
     "slug": "matt",
     "region": "Hoenn",
     "roles": [
-      "Team Admin"
+      "Team Aqua Admin"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/matt.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/0/0a/Matthieu-ROSA.png",
+    "isFullArt": true
   },
   {
     "name": "Shelly",
     "slug": "shelly",
     "region": "Hoenn",
     "roles": [
-      "Team Admin"
+      "Team Aqua Admin"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/shelly.png",
-    "isFullArt": true,
-    "imageCredit": "Gnomowladny"
+    "imageUrl": "https://www.pokepedia.fr/images/3/37/Sarah-ROSA.png",
+    "isFullArt": true
   },
   {
     "name": "Tabitha",
     "slug": "tabitha",
     "region": "Hoenn",
     "roles": [
-      "Team Admin"
+      "Team Magma Admin"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/tabitha.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/a/a1/Kelvin-ROSA.png",
+    "isFullArt": true
   },
   {
     "name": "Courtney",
     "slug": "courtney",
     "region": "Hoenn",
     "roles": [
-      "Team Admin"
+      "Team Magma Admin"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/courtney.png",
-    "isFullArt": true,
-    "imageCredit": "ZacWeavile"
+    "imageUrl": "https://www.pokepedia.fr/images/e/e0/Courtney-ROSA.png",
+    "isFullArt": true
   },
   {
     "name": "Wally",
     "slug": "wally",
     "region": "Hoenn",
     "roles": [
-      "Rival"
+      "Rival",
+      "Trainer"
     ],
     "imageUrl": "https://images.pokemontcg.io/me1/186_hires.png",
     "isFullArt": true
@@ -859,7 +905,7 @@
     "slug": "mr-briney",
     "region": "Hoenn",
     "roles": [
-      "Trainer"
+      "Retired sailor"
     ],
     "imageUrl": "https://images.pokemontcg.io/ex3/87_hires.png",
     "isFullArt": false
@@ -869,7 +915,7 @@
     "slug": "mr-stone",
     "region": "Hoenn",
     "roles": [
-      "Trainer"
+      "President of the Devon Corporation"
     ],
     "imageUrl": "https://images.pokemontcg.io/ex9/79_hires.png",
     "isFullArt": false
@@ -879,7 +925,7 @@
     "slug": "zinnia",
     "region": "Hoenn",
     "roles": [
-      "Team Admin"
+      "Lorekeeper of the Draconid people"
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me6-140/large",
     "isFullArt": true
@@ -889,7 +935,7 @@
     "slug": "lisia",
     "region": "Hoenn",
     "roles": [
-      "Trainer"
+      "Contest star"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv8/246_hires.png",
     "isFullArt": true
@@ -899,7 +945,7 @@
     "slug": "lanette",
     "region": "Hoenn",
     "roles": [
-      "Trainer"
+      "Developer of Hoenn's Storage System"
     ],
     "imageUrl": "https://images.pokemontcg.io/ex9/77_hires.png",
     "isFullArt": false
@@ -909,7 +955,7 @@
     "slug": "professor-cozmo",
     "region": "Hoenn",
     "roles": [
-      "Professor"
+      "Meteorite researcher"
     ],
     "imageUrl": "https://images.pokemontcg.io/ex8/90_hires.png",
     "isFullArt": false
@@ -919,7 +965,7 @@
     "slug": "scott",
     "region": "Hoenn",
     "roles": [
-      "Frontier Brain"
+      "Owner of the Battle Frontier"
     ],
     "imageUrl": "https://images.pokemontcg.io/ex9/84_hires.png",
     "isFullArt": false
@@ -929,73 +975,68 @@
     "slug": "anabel",
     "region": "Hoenn",
     "roles": [
-      "Frontier Brain"
+      "Salon Maiden, Frontier Brain",
+      "International Police chief"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/anabel.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/6/6b/Cathy-SL.png",
+    "isFullArt": true
   },
   {
     "name": "Noland",
     "slug": "noland",
     "region": "Hoenn",
     "roles": [
-      "Frontier Brain"
+      "Factory Head, Frontier Brain"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/noland.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/c/c0/Sam-E.png",
+    "isFullArt": true
   },
   {
     "name": "Greta",
     "slug": "greta",
     "region": "Hoenn",
     "roles": [
-      "Frontier Brain"
+      "Arena Tycoon, Frontier Brain"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/greta.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/6/63/Carole-E.png/400px-Carole-E.png",
+    "isFullArt": true
   },
   {
     "name": "Tucker",
     "slug": "tucker",
     "region": "Hoenn",
     "roles": [
-      "Frontier Brain"
+      "Dome Ace, Frontier Brain"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/tucker.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/6/6a/Takim-E.png/400px-Takim-E.png",
+    "isFullArt": true
   },
   {
     "name": "Lucy",
     "slug": "lucy",
     "region": "Hoenn",
     "roles": [
-      "Frontier Brain"
+      "Pike Queen, Frontier Brain"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/lucy.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/c/c7/Charline-E.png",
+    "isFullArt": true
   },
   {
     "name": "Spenser",
     "slug": "spenser",
     "region": "Hoenn",
     "roles": [
-      "Frontier Brain"
+      "Palace Maven, Frontier Brain"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/spenser.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/d/df/Esteban-E.png",
+    "isFullArt": true
   },
   {
     "name": "Brandon",
     "slug": "brandon",
     "region": "Hoenn",
     "roles": [
-      "Frontier Brain"
+      "Pyramid King, Frontier Brain"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh12/188_hires.png",
     "isFullArt": true
@@ -1005,7 +1046,7 @@
     "slug": "gabby-and-ty",
     "region": "Hoenn",
     "roles": [
-      "Trainer"
+      "TV interviewers"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/0/00/ORAS_Interviewers.png",
     "isFullArt": true
@@ -1015,7 +1056,7 @@
     "slug": "aarune",
     "region": "Hoenn",
     "roles": [
-      "Trainer"
+      "Secret Base expert"
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me6-139/large",
     "isFullArt": true
@@ -1025,10 +1066,40 @@
     "slug": "winstrate-family",
     "region": "Hoenn",
     "roles": [
-      "Trainer Class"
+      "Family of Trainers"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/0/06/Winstrate_family_anime.png",
     "isFullArt": true
+  },
+  {
+    "name": "Rydel",
+    "slug": "rydel",
+    "region": "Hoenn",
+    "roles": [
+      "Bike shop owner"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/3/3c/Rodolphe_PMS.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Wanda",
+    "slug": "wanda",
+    "region": "Hoenn",
+    "roles": [
+      "Wally's cousin"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/3/3a/Sylvie-PMS.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Brigette",
+    "slug": "brigette",
+    "region": "Hoenn",
+    "roles": [
+      "Developer of Pokémon Box and Pokémon Bank"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/xy8/161_hires.png",
+    "isFullArt": false
   },
   {
     "name": "Roark",
@@ -1057,7 +1128,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/maylene.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/6/6a/M%C3%A9lina-DEPS.png/400px-M%C3%A9lina-DEPS.png",
     "isFullArt": true
   },
   {
@@ -1087,7 +1158,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/byron.png",
+    "imageUrl": "https://www.pokepedia.fr/images/5/50/Charles-DEPS.png",
     "isFullArt": true
   },
   {
@@ -1155,7 +1226,8 @@
     "slug": "cynthia",
     "region": "Sinnoh",
     "roles": [
-      "Champion"
+      "Champion",
+      "Trainer"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm5/148_hires.png",
     "isFullArt": true
@@ -1165,7 +1237,8 @@
     "slug": "dawn",
     "region": "Sinnoh",
     "roles": [
-      "Protagonist"
+      "Player",
+      "Professor Rowan's assistant"
     ],
     "imageUrl": "https://images.pokemontcg.io/me2/129_hires.png",
     "isFullArt": true
@@ -1175,9 +1248,10 @@
     "slug": "lucas",
     "region": "Sinnoh",
     "roles": [
-      "Protagonist"
+      "Player",
+      "Professor Rowan's assistant"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/lucas.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/b/b9/Louka-DEPS.png/400px-Louka-DEPS.png",
     "isFullArt": true
   },
   {
@@ -1195,7 +1269,7 @@
     "slug": "professor-rowan",
     "region": "Sinnoh",
     "roles": [
-      "Professor"
+      "Pokémon Professor"
     ],
     "imageUrl": "https://images.pokemontcg.io/dp1/112_hires.png",
     "isFullArt": false
@@ -1205,7 +1279,8 @@
     "slug": "cyrus",
     "region": "Sinnoh",
     "roles": [
-      "Team Leader"
+      "Leader of Team Galactic",
+      "Team Rainbow Rocket boss"
     ],
     "imageUrl": "https://images.pokemontcg.io/pl1/105_hires.png",
     "isFullArt": false
@@ -1215,7 +1290,7 @@
     "slug": "mars",
     "region": "Sinnoh",
     "roles": [
-      "Team Admin"
+      "Team Galactic Commander"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm5/154_hires.png",
     "isFullArt": true
@@ -1225,9 +1300,9 @@
     "slug": "jupiter",
     "region": "Sinnoh",
     "roles": [
-      "Team Admin"
+      "Team Galactic Commander"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/jupiter.png",
+    "imageUrl": "https://www.pokepedia.fr/images/d/d7/Jupiter-DEPS.png",
     "isFullArt": true
   },
   {
@@ -1235,9 +1310,9 @@
     "slug": "saturn",
     "region": "Sinnoh",
     "roles": [
-      "Team Admin"
+      "Team Galactic Commander"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/saturn.png",
+    "imageUrl": "https://www.pokepedia.fr/images/d/d9/Saturne-DEPS.png",
     "isFullArt": true
   },
   {
@@ -1245,7 +1320,7 @@
     "slug": "charon",
     "region": "Sinnoh",
     "roles": [
-      "Team Admin"
+      "Team Galactic Commander and scientist"
     ],
     "imageUrl": "https://images.pokemontcg.io/pl2/RT6_hires.png",
     "isFullArt": false
@@ -1255,7 +1330,7 @@
     "slug": "looker",
     "region": "Sinnoh",
     "roles": [
-      "Trainer"
+      "International Police officer"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm5/152_hires.png",
     "isFullArt": true
@@ -1265,7 +1340,7 @@
     "slug": "cheryl",
     "region": "Sinnoh",
     "roles": [
-      "Trainer"
+      "Partner Trainer"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh5/159_hires.png",
     "isFullArt": true
@@ -1275,7 +1350,7 @@
     "slug": "buck",
     "region": "Sinnoh",
     "roles": [
-      "Trainer"
+      "Partner Trainer"
     ],
     "imageUrl": "https://images.pokemontcg.io/dp6/130_hires.png",
     "isFullArt": false
@@ -1285,7 +1360,7 @@
     "slug": "marley",
     "region": "Sinnoh",
     "roles": [
-      "Trainer"
+      "Partner Trainer"
     ],
     "imageUrl": "https://images.pokemontcg.io/dp7/87_hires.png",
     "isFullArt": false
@@ -1295,7 +1370,7 @@
     "slug": "riley",
     "region": "Sinnoh",
     "roles": [
-      "Trainer"
+      "Partner Trainer"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh11/166_hires.png",
     "isFullArt": false
@@ -1305,7 +1380,7 @@
     "slug": "felicity",
     "region": "Sinnoh",
     "roles": [
-      "Trainer"
+      "Lottery clerk"
     ],
     "imageUrl": "https://images.pokemontcg.io/dp4/98_hires.png",
     "isFullArt": false
@@ -1315,9 +1390,9 @@
     "slug": "mira",
     "region": "Sinnoh",
     "roles": [
-      "Trainer"
+      "Partner Trainer"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/mira.png",
+    "imageUrl": "https://www.pokepedia.fr/images/6/65/Ma%C3%AFt%C3%A9-DP.png",
     "isFullArt": true
   },
   {
@@ -1325,7 +1400,7 @@
     "slug": "roseanne",
     "region": "Sinnoh",
     "roles": [
-      "Trainer"
+      "Professor Rowan's assistant"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh9/172_hires.png",
     "isFullArt": true
@@ -1335,7 +1410,7 @@
     "slug": "bebe",
     "region": "Sinnoh",
     "roles": [
-      "Trainer"
+      "Sinnoh's Storage System administrator"
     ],
     "imageUrl": "https://images.pokemontcg.io/dp2/109_hires.png",
     "isFullArt": false
@@ -1345,7 +1420,7 @@
     "slug": "palmer",
     "region": "Sinnoh",
     "roles": [
-      "Frontier Brain"
+      "Tower Tycoon, Frontier Brain"
     ],
     "imageUrl": "https://images.pokemontcg.io/pl3/139_hires.png",
     "isFullArt": false
@@ -1355,9 +1430,9 @@
     "slug": "argenta",
     "region": "Sinnoh",
     "roles": [
-      "Frontier Brain"
+      "Hall Matron, Frontier Brain"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/argenta.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/4/4f/C%C3%A9losia-Pt.png/400px-C%C3%A9losia-Pt.png",
     "isFullArt": true
   },
   {
@@ -1365,9 +1440,9 @@
     "slug": "dahlia",
     "region": "Sinnoh",
     "roles": [
-      "Frontier Brain"
+      "Arcade Star, Frontier Brain"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/dahlia.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/9/9f/Dahlia-Pt.png/400px-Dahlia-Pt.png",
     "isFullArt": true
   },
   {
@@ -1375,9 +1450,9 @@
     "slug": "darach",
     "region": "Sinnoh",
     "roles": [
-      "Frontier Brain"
+      "Castle Valet, Frontier Brain"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/darach.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/f/fa/Parsley-Pt.png/400px-Parsley-Pt.png",
     "isFullArt": true
   },
   {
@@ -1385,7 +1460,7 @@
     "slug": "thorton",
     "region": "Sinnoh",
     "roles": [
-      "Frontier Brain"
+      "Factory Head, Frontier Brain"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh11/195_hires.png",
     "isFullArt": true
@@ -1395,29 +1470,29 @@
     "slug": "akari",
     "region": "Hisui",
     "roles": [
-      "Protagonist"
+      "Player",
+      "Survey Corps member"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/akari.png",
-    "isFullArt": true,
-    "imageCredit": "Brumirage"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/c/c1/Lucia-LPA.png/400px-Lucia-LPA.png",
+    "isFullArt": true
   },
   {
     "name": "Rei",
     "slug": "rei",
     "region": "Hisui",
     "roles": [
-      "Protagonist"
+      "Player",
+      "Survey Corps member"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/rei.png",
-    "isFullArt": true,
-    "imageCredit": "Brumirage"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/1/16/Aurel-LPA.png/400px-Aurel-LPA.png",
+    "isFullArt": true
   },
   {
     "name": "Zisu",
     "slug": "zisu",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Captain of the Security Corps"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh10/189_hires.png",
     "isFullArt": true
@@ -1427,7 +1502,7 @@
     "slug": "iscan",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Warden of Basculegion"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh11/192_hires.png",
     "isFullArt": true
@@ -1437,7 +1512,7 @@
     "slug": "arezu",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Warden of Lilligant"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh11/189_hires.png",
     "isFullArt": true
@@ -1447,7 +1522,7 @@
     "slug": "professor-laventon",
     "region": "Hisui",
     "roles": [
-      "Professor"
+      "Pokémon Professor"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh12/162_hires.png",
     "isFullArt": false
@@ -1457,7 +1532,7 @@
     "slug": "cyllene",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Captain of the Survey Corps"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh10/183_hires.png",
     "isFullArt": true
@@ -1467,7 +1542,7 @@
     "slug": "adaman",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Leader of the Diamond Clan"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh12pt5gg/GG57_hires.png",
     "isFullArt": true
@@ -1477,7 +1552,7 @@
     "slug": "irida",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Leader of the Pearl Clan"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh10/186_hires.png",
     "isFullArt": true
@@ -1487,7 +1562,7 @@
     "slug": "volo",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Ginkgo Guild merchant"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh11/196_hires.png",
     "isFullArt": true
@@ -1497,18 +1572,17 @@
     "slug": "cogita",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Keeper of the old legends"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/cogita.png",
-    "isFullArt": true,
-    "imageCredit": "Brumirage"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/3/31/Pens%C3%A9a-LPA.png/400px-Pens%C3%A9a-LPA.png",
+    "isFullArt": true
   },
   {
     "name": "Kamado",
     "slug": "kamado",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Commander of the Galaxy Team"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh10/187_hires.png",
     "isFullArt": true
@@ -1518,7 +1592,7 @@
     "slug": "choy",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Clothier"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh10/182_hires.png",
     "isFullArt": true
@@ -1528,95 +1602,87 @@
     "slug": "mai",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Warden of Wyrdeer"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/mai.png",
-    "isFullArt": true,
-    "imageCredit": "Brumirage"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/5/56/Ryza-LPA.png/400px-Ryza-LPA.png",
+    "isFullArt": true
   },
   {
     "name": "Lian",
     "slug": "lian",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Warden of Kleavor"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/lian.png",
-    "isFullArt": true,
-    "imageCredit": "Brumirage"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/d/da/%C3%89lian-LPA.png/400px-%C3%89lian-LPA.png",
+    "isFullArt": true
   },
   {
     "name": "Palina",
     "slug": "palina",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Warden of Arcanine"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/palina.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/3/36/Garana-LPA.png",
+    "isFullArt": true
   },
   {
     "name": "Gaeric",
     "slug": "gaeric",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Warden of Avalugg"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/gaeric.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/c/cd/Garrett-LPA.png/400px-Garrett-LPA.png",
+    "isFullArt": true
   },
   {
     "name": "Melli",
     "slug": "melli",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Warden of Electrode"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/melli.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/f/fc/Camille-LPA.png/400px-Camille-LPA.png",
+    "isFullArt": true
   },
   {
     "name": "Calaba",
     "slug": "calaba",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Warden of Ursaluna"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/calaba.png",
-    "isFullArt": true,
-    "imageCredit": "Brumirage"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/8/87/Lag%C3%A9na-LPA.png/400px-Lag%C3%A9na-LPA.png",
+    "isFullArt": true
   },
   {
     "name": "Sabi",
     "slug": "sabi",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Warden of Braviary"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/sabi.png",
-    "isFullArt": true,
-    "imageCredit": "Brumirage"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/0/09/Sabi-LPA.png/400px-Sabi-LPA.png",
+    "isFullArt": true
   },
   {
     "name": "Beni",
     "slug": "beni",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Chef of the Wallflower"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/beni.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/7/77/Sprite_Lardi_LPA.png/400px-Sprite_Lardi_LPA.png",
+    "isFullArt": true
   },
   {
     "name": "Ress",
     "slug": "ress",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Galaxy Team member"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/1/14/VSSecurity_Corps_M.png",
     "isFullArt": true
@@ -1626,40 +1692,98 @@
     "slug": "charm",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Miss Fortune sister, bandit"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/charm.png",
-    "isFullArt": true,
-    "imageCredit": "ZacWeavile"
+    "imageUrl": "https://www.pokepedia.fr/images/f/fe/Constance-JCC_EB.png",
+    "isFullArt": true
   },
   {
     "name": "Clover",
     "slug": "clover",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Miss Fortune sister, bandit"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/clover.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/d/d3/Garance-JCC_EB.png",
+    "isFullArt": true
   },
   {
     "name": "Coin",
     "slug": "coin",
     "region": "Hisui",
     "roles": [
-      "Trainer"
+      "Miss Fortune sister, bandit"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/coin.png",
-    "isFullArt": true,
-    "imageCredit": "ZacWeavile"
+    "imageUrl": "https://www.pokepedia.fr/images/e/ea/Hermance-JCC_EB.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Ginter",
+    "slug": "ginter",
+    "region": "Hisui",
+    "roles": [
+      "Head of the Ginkgo Guild"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/3/30/Gino-LPA.png/400px-Gino-LPA.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Pesselle",
+    "slug": "pesselle",
+    "region": "Hisui",
+    "roles": [
+      "Leader of the Medical Corps"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/2/2b/Hygia-LPA.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Sanqua",
+    "slug": "sanqua",
+    "region": "Hisui",
+    "roles": [
+      "Leader of the Construction Corps"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/8/8f/M%C3%A9lie-LPA.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Tao Hua",
+    "slug": "tao-hua",
+    "region": "Hisui",
+    "roles": [
+      "Captain of the Supply Corps"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/9/97/Nectarin-LPA.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Colza",
+    "slug": "colza",
+    "region": "Hisui",
+    "roles": [
+      "Leader of the Agriculture Corps"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/3/38/Noham-LPA.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Rye",
+    "slug": "rye",
+    "region": "Hisui",
+    "roles": [
+      "Agriculture Corps member"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/b/b1/Alben_LPA.png/400px-Alben_LPA.png",
+    "isFullArt": true
   },
   {
     "name": "Cilan",
     "slug": "cilan",
     "region": "Unova",
     "roles": [
-      "Gym Leader"
+      "Gym Leader",
+      "Restaurant owner"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh8/258_hires.png",
     "isFullArt": true
@@ -1669,7 +1793,8 @@
     "slug": "chili",
     "region": "Unova",
     "roles": [
-      "Gym Leader"
+      "Gym Leader",
+      "Restaurant owner"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh8/258_hires.png",
     "isFullArt": true
@@ -1679,7 +1804,8 @@
     "slug": "cress",
     "region": "Unova",
     "roles": [
-      "Gym Leader"
+      "Gym Leader",
+      "Restaurant owner"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh8/258_hires.png",
     "isFullArt": true
@@ -1689,9 +1815,10 @@
     "slug": "lenora",
     "region": "Unova",
     "roles": [
-      "Gym Leader"
+      "Gym Leader",
+      "Museum director"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/lenora.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/9/9f/Alo%C3%A9-NB.png/400px-Alo%C3%A9-NB.png",
     "isFullArt": true
   },
   {
@@ -1701,7 +1828,7 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/burgh.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/4/4b/Artie-NB.png/400px-Artie-NB.png",
     "isFullArt": true
   },
   {
@@ -1709,7 +1836,8 @@
     "slug": "elesa",
     "region": "Unova",
     "roles": [
-      "Gym Leader"
+      "Gym Leader",
+      "Model"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh12pt5/147_hires.png",
     "isFullArt": true
@@ -1739,7 +1867,8 @@
     "slug": "brycen",
     "region": "Unova",
     "roles": [
-      "Gym Leader"
+      "Gym Leader",
+      "Actor"
     ],
     "imageUrl": "https://images.pokemontcg.io/smp/SM246_hires.png",
     "isFullArt": false
@@ -1749,7 +1878,8 @@
     "slug": "drayden",
     "region": "Unova",
     "roles": [
-      "Gym Leader"
+      "Gym Leader",
+      "Mayor"
     ],
     "imageUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4/B4_191_EN_SM.webp",
     "isFullArt": true
@@ -1775,6 +1905,28 @@
     "isFullArt": true
   },
   {
+    "name": "Iris",
+    "slug": "iris",
+    "region": "Unova",
+    "roles": [
+      "Gym Leader",
+      "Champion"
+    ],
+    "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-292/large",
+    "isFullArt": true
+  },
+  {
+    "name": "Cheren",
+    "slug": "cheren",
+    "region": "Unova",
+    "roles": [
+      "Rival",
+      "Gym Leader"
+    ],
+    "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-258/large",
+    "isFullArt": true
+  },
+  {
     "name": "Shauntal",
     "slug": "shauntal",
     "region": "Unova",
@@ -1791,7 +1943,7 @@
     "roles": [
       "Elite Four"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/marshal.png",
+    "imageUrl": "https://www.pokepedia.fr/images/2/26/Kunz-NB.png",
     "isFullArt": true
   },
   {
@@ -1799,7 +1951,8 @@
     "slug": "grimsley",
     "region": "Unova",
     "roles": [
-      "Elite Four"
+      "Elite Four",
+      "Traveler"
     ],
     "imageUrl": "https://images.pokemontcg.io/me2/120_hires.png",
     "isFullArt": true
@@ -1809,6 +1962,7 @@
     "slug": "caitlin",
     "region": "Unova",
     "roles": [
+      "Lady of the Battle Castle",
       "Elite Four"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh6/189_hires.png",
@@ -1819,19 +1973,10 @@
     "slug": "alder",
     "region": "Unova",
     "roles": [
-      "Champion"
+      "Champion",
+      "Teacher"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/alder.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Iris",
-    "slug": "iris",
-    "region": "Unova",
-    "roles": [
-      "Champion"
-    ],
-    "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-292/large",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/f/f6/Goyah-NB.png/400px-Goyah-NB.png",
     "isFullArt": true
   },
   {
@@ -1839,7 +1984,7 @@
     "slug": "rosa",
     "region": "Unova",
     "roles": [
-      "Protagonist"
+      "Player"
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me3-123/large",
     "isFullArt": true
@@ -1849,9 +1994,9 @@
     "slug": "nate",
     "region": "Unova",
     "roles": [
-      "Protagonist"
+      "Player"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/nate.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/0/0a/M%C3%A9lis-N2B2.png/400px-M%C3%A9lis-N2B2.png",
     "isFullArt": true
   },
   {
@@ -1859,7 +2004,7 @@
     "slug": "hilda",
     "region": "Unova",
     "roles": [
-      "Protagonist"
+      "Player"
     ],
     "imageUrl": "https://images.pokemontcg.io/rsv10pt5/171_hires.png",
     "isFullArt": true
@@ -1869,19 +2014,9 @@
     "slug": "hilbert",
     "region": "Unova",
     "roles": [
-      "Protagonist"
+      "Player"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/hilbert.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Cheren",
-    "slug": "cheren",
-    "region": "Unova",
-    "roles": [
-      "Rival"
-    ],
-    "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-258/large",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/2/23/Ludwig-NB.png/400px-Ludwig-NB.png",
     "isFullArt": true
   },
   {
@@ -1889,7 +2024,8 @@
     "slug": "bianca",
     "region": "Unova",
     "roles": [
-      "Rival"
+      "Rival",
+      "Professor Juniper's assistant"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv5/209_hires.png",
     "isFullArt": true
@@ -1901,7 +2037,7 @@
     "roles": [
       "Trainer"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/benga.png",
+    "imageUrl": "https://www.pokepedia.fr/images/7/7c/Guajava-N2B2.png",
     "isFullArt": true
   },
   {
@@ -1919,7 +2055,7 @@
     "slug": "emmet",
     "region": "Unova",
     "roles": [
-      "Trainer"
+      "Subway Boss"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm9/176_hires.png",
     "isFullArt": true
@@ -1929,7 +2065,8 @@
     "slug": "ingo",
     "region": "Unova",
     "roles": [
-      "Trainer"
+      "Subway Boss",
+      "Warden of Sneasler"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm9/176_hires.png",
     "isFullArt": true
@@ -1939,7 +2076,7 @@
     "slug": "professor-juniper",
     "region": "Unova",
     "roles": [
-      "Professor"
+      "Pokémon Professor"
     ],
     "imageUrl": "https://images.pokemontcg.io/bw9/116_hires.png",
     "isFullArt": true
@@ -1949,7 +2086,8 @@
     "slug": "ghetsis",
     "region": "Unova",
     "roles": [
-      "Team Leader"
+      "Leader of Team Plasma",
+      "Team Rainbow Rocket boss"
     ],
     "imageUrl": "https://images.pokemontcg.io/bw9/115_hires.png",
     "isFullArt": true
@@ -1959,7 +2097,8 @@
     "slug": "n",
     "region": "Unova",
     "roles": [
-      "Team Admin"
+      "King of Team Plasma",
+      "Trainer"
     ],
     "imageUrl": "https://images.pokemontcg.io/zsv10pt5/170_hires.png",
     "isFullArt": true
@@ -1969,7 +2108,8 @@
     "slug": "colress",
     "region": "Unova",
     "roles": [
-      "Team Admin"
+      "Team Plasma scientist and boss",
+      "Researcher"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv6pt5/87_hires.png",
     "isFullArt": true
@@ -1979,7 +2119,7 @@
     "slug": "anthea",
     "region": "Unova",
     "roles": [
-      "Trainer"
+      "N's foster sister, Team Plasma"
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-254/large",
     "isFullArt": true
@@ -1989,7 +2129,7 @@
     "slug": "concordia",
     "region": "Unova",
     "roles": [
-      "Trainer"
+      "N's foster sister, Team Plasma"
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-254/large",
     "isFullArt": true
@@ -1999,9 +2139,9 @@
     "slug": "zinzolin",
     "region": "Unova",
     "roles": [
-      "Team Admin"
+      "Team Plasma Sage"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/zinzolin.png",
+    "imageUrl": "https://www.pokepedia.fr/images/f/f5/Lilien-N2B2.png",
     "isFullArt": true
   },
   {
@@ -2009,7 +2149,7 @@
     "slug": "rood",
     "region": "Unova",
     "roles": [
-      "Team Admin"
+      "Team Plasma Sage"
     ],
     "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/rood.png",
     "isFullArt": true
@@ -2019,7 +2159,7 @@
     "slug": "gorm",
     "region": "Unova",
     "roles": [
-      "Team Admin"
+      "Team Plasma Sage"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/7/7e/Gorm_Adventures.png",
     "isFullArt": true
@@ -2029,7 +2169,7 @@
     "slug": "bronius",
     "region": "Unova",
     "roles": [
-      "Team Admin"
+      "Team Plasma Sage"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/1/16/Bronius_Adventures.png",
     "isFullArt": true
@@ -2039,7 +2179,7 @@
     "slug": "ryoku",
     "region": "Unova",
     "roles": [
-      "Team Admin"
+      "Team Plasma Sage"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/3/34/Ryoku_Adventures.png",
     "isFullArt": true
@@ -2049,7 +2189,7 @@
     "slug": "giallo",
     "region": "Unova",
     "roles": [
-      "Team Admin"
+      "Team Plasma Sage"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/0/00/Giallo_Adventures.png",
     "isFullArt": true
@@ -2059,27 +2199,17 @@
     "slug": "shadow-triad",
     "region": "Unova",
     "roles": [
-      "Trainer"
+      "Ghetsis's ninja, Team Plasma"
     ],
     "imageUrl": "https://images.pokemontcg.io/bw9/102_hires.png",
     "isFullArt": false
-  },
-  {
-    "name": "Harlequin",
-    "slug": "harlequin",
-    "region": "Unova",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/rsv10pt5/163_hires.png",
-    "isFullArt": true
   },
   {
     "name": "Cedric Juniper",
     "slug": "cedric-juniper",
     "region": "Unova",
     "roles": [
-      "Professor"
+      "Pokémon Professor"
     ],
     "imageUrl": "https://images.pokemontcg.io/bw11/110_hires.png",
     "isFullArt": false
@@ -2089,7 +2219,7 @@
     "slug": "fennel",
     "region": "Unova",
     "roles": [
-      "Trainer"
+      "Dream World scientist"
     ],
     "imageUrl": "https://images.pokemontcg.io/zsv10pt5/162_hires.png",
     "isFullArt": true
@@ -2099,9 +2229,39 @@
     "slug": "charles",
     "region": "Unova",
     "roles": [
-      "Trainer"
+      "Motorcyclist"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/3/35/Charles_anime.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Amanita",
+    "slug": "amanita",
+    "region": "Unova",
+    "roles": [
+      "Developer of Unova's Storage System"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/c/c3/Boletta-PMS.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Yancy",
+    "slug": "yancy",
+    "region": "Unova",
+    "roles": [
+      "Singer and actress"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/e/e3/Vokit_Brenda_N2B2.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Curtis",
+    "slug": "curtis",
+    "region": "Unova",
+    "roles": [
+      "Singer and actor"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/a/a7/Vokit_Julien_N2B2.png",
     "isFullArt": true
   },
   {
@@ -2109,11 +2269,11 @@
     "slug": "viola",
     "region": "Kalos",
     "roles": [
-      "Gym Leader"
+      "Gym Leader",
+      "Photographer"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/viola.png",
-    "isFullArt": true,
-    "imageCredit": "Gnomowladny"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/0/0a/Violette-XY.png/400px-Violette-XY.png",
+    "isFullArt": true
   },
   {
     "name": "Grant",
@@ -2130,7 +2290,8 @@
     "slug": "korrina",
     "region": "Kalos",
     "roles": [
-      "Gym Leader"
+      "Gym Leader",
+      "Mega Evolution Successor"
     ],
     "imageUrl": "https://images.pokemontcg.io/xy3/111_hires.png",
     "isFullArt": true
@@ -2142,9 +2303,8 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/ramos.png",
-    "isFullArt": true,
-    "imageCredit": "Gnomowladny"
+    "imageUrl": "https://www.pokepedia.fr/images/7/70/Amaro-XY.png",
+    "isFullArt": true
   },
   {
     "name": "Clemont",
@@ -2163,9 +2323,8 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/valerie.png",
-    "isFullArt": true,
-    "imageCredit": "Gnomowladny"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/0/0a/Val%C3%A9riane-XY.png/400px-Val%C3%A9riane-XY.png",
+    "isFullArt": true
   },
   {
     "name": "Olympia",
@@ -2184,27 +2343,27 @@
     "roles": [
       "Gym Leader"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/wulfric.png",
-    "isFullArt": true,
-    "imageCredit": "Gnomowladny"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/6/6f/Urup-XY.png/400px-Urup-XY.png",
+    "isFullArt": true
   },
   {
     "name": "Malva",
     "slug": "malva",
     "region": "Kalos",
     "roles": [
-      "Elite Four"
+      "Elite Four",
+      "Newscaster, secretly Team Flare"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/malva.png",
-    "isFullArt": true,
-    "imageCredit": "Gnomowladny"
+    "imageUrl": "https://www.pokepedia.fr/images/f/fb/Malva-XY.png",
+    "isFullArt": true
   },
   {
     "name": "Siebold",
     "slug": "siebold",
     "region": "Kalos",
     "roles": [
-      "Elite Four"
+      "Elite Four",
+      "Chef"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh6/198_hires.png",
     "isFullArt": true
@@ -2216,9 +2375,8 @@
     "roles": [
       "Elite Four"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/wikstrom.png",
-    "isFullArt": true,
-    "imageCredit": "Gnomowladny"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/4/49/Thym%C3%A9o-XY.png/400px-Thym%C3%A9o-XY.png",
+    "isFullArt": true
   },
   {
     "name": "Drasna",
@@ -2235,7 +2393,8 @@
     "slug": "diantha",
     "region": "Kalos",
     "roles": [
-      "Champion"
+      "Champion",
+      "Actress"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm6/130_hires.png",
     "isFullArt": true
@@ -2245,8 +2404,8 @@
     "slug": "serena",
     "region": "Kalos",
     "roles": [
-      "Rival",
-      "Protagonist"
+      "Player",
+      "Rival"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh12/193_hires.png",
     "isFullArt": true
@@ -2256,10 +2415,30 @@
     "slug": "calem",
     "region": "Kalos",
     "roles": [
-      "Rival",
-      "Protagonist"
+      "Player",
+      "Rival"
     ],
     "imageUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B2b/B2b_082_EN_SM.webp",
+    "isFullArt": true
+  },
+  {
+    "name": "Harmony",
+    "slug": "harmony",
+    "region": "Kalos",
+    "roles": [
+      "Player"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/6/63/Harmony-LPZA.png/400px-Harmony-LPZA.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Paxton",
+    "slug": "paxton",
+    "region": "Kalos",
+    "roles": [
+      "Player"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/0/03/Paxton-LPZA.png/400px-Paxton-LPZA.png",
     "isFullArt": true
   },
   {
@@ -2267,7 +2446,7 @@
     "slug": "shauna",
     "region": "Kalos",
     "roles": [
-      "Rival"
+      "Friend and rival"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh8/263_hires.png",
     "isFullArt": true
@@ -2277,7 +2456,7 @@
     "slug": "tierno",
     "region": "Kalos",
     "roles": [
-      "Rival"
+      "Friend and rival"
     ],
     "imageUrl": "https://images.pokemontcg.io/xy4/107_hires.png",
     "isFullArt": false
@@ -2287,7 +2466,7 @@
     "slug": "trevor",
     "region": "Kalos",
     "roles": [
-      "Rival"
+      "Friend and rival"
     ],
     "imageUrl": "https://images.pokemontcg.io/xyp/XY33_hires.png",
     "isFullArt": false
@@ -2297,7 +2476,7 @@
     "slug": "professor-sycamore",
     "region": "Kalos",
     "roles": [
-      "Professor"
+      "Pokémon Professor"
     ],
     "imageUrl": "https://images.pokemontcg.io/xy11/114_hires.png",
     "isFullArt": true
@@ -2307,7 +2486,8 @@
     "slug": "lysandre",
     "region": "Kalos",
     "roles": [
-      "Team Leader"
+      "Leader of Team Flare",
+      "Team Rainbow Rocket boss"
     ],
     "imageUrl": "https://images.pokemontcg.io/xy2/104_hires.png",
     "isFullArt": true
@@ -2317,7 +2497,7 @@
     "slug": "xerosic",
     "region": "Kalos",
     "roles": [
-      "Team Admin"
+      "Team Flare head scientist"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv6pt5/89_hires.png",
     "isFullArt": true
@@ -2327,9 +2507,9 @@
     "slug": "aliana",
     "region": "Kalos",
     "roles": [
-      "Team Admin"
+      "Team Flare scientist"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/b/b0/XY_Aliana.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/1/13/Ancolie-XY.png/400px-Ancolie-XY.png",
     "isFullArt": true
   },
   {
@@ -2337,9 +2517,9 @@
     "slug": "celosia",
     "region": "Kalos",
     "roles": [
-      "Team Admin"
+      "Team Flare scientist"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/4/4a/XY_Celosia.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/1/13/Cyane-XY.png/400px-Cyane-XY.png",
     "isFullArt": true
   },
   {
@@ -2347,29 +2527,29 @@
     "slug": "bryony",
     "region": "Kalos",
     "roles": [
-      "Team Admin"
+      "Team Flare scientist"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/bryony.png",
-    "isFullArt": true,
-    "imageCredit": "Gnomowladny"
+    "imageUrl": "https://www.pokepedia.fr/images/f/fe/Bras%C3%A9nie-XY.png",
+    "isFullArt": true
   },
   {
     "name": "Mable",
     "slug": "mable",
     "region": "Kalos",
     "roles": [
-      "Team Admin"
+      "Team Flare scientist",
+      "Runs the Pokémon Research Lab"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/mable.png",
-    "isFullArt": true,
-    "imageCredit": "Horo"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/d/d2/Myosotis-LPZA.png/400px-Myosotis-LPZA.png",
+    "isFullArt": true
   },
   {
     "name": "AZ",
     "slug": "az",
     "region": "Kalos",
     "roles": [
-      "Trainer"
+      "King of ancient Kalos",
+      "Owner of Hotel Z"
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me4-120/large",
     "isFullArt": true
@@ -2379,7 +2559,7 @@
     "slug": "bonnie",
     "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Clemont's little sister"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm6/128_hires.png",
     "isFullArt": true
@@ -2389,7 +2569,7 @@
     "slug": "dana",
     "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Battle Chatelaine"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm9/173_hires.png",
     "isFullArt": true
@@ -2399,7 +2579,7 @@
     "slug": "nita",
     "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Battle Chatelaine"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm9/180_hires.png",
     "isFullArt": true
@@ -2409,7 +2589,7 @@
     "slug": "morgan",
     "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Battle Chatelaine"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm9/178_hires.png",
     "isFullArt": true
@@ -2419,7 +2599,7 @@
     "slug": "evelyn",
     "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Battle Chatelaine"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm9/175_hires.png",
     "isFullArt": true
@@ -2429,7 +2609,7 @@
     "slug": "cassius",
     "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Kalos's Storage System administrator"
     ],
     "imageUrl": "https://images.pokemontcg.io/xy1/115_hires.png",
     "isFullArt": false
@@ -2439,7 +2619,8 @@
     "slug": "emma",
     "region": "Kalos",
     "roles": [
-      "Team Admin"
+      "Looker's assistant",
+      "Detective"
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me4-107/large",
     "isFullArt": true
@@ -2449,29 +2630,27 @@
     "slug": "sina",
     "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Professor Sycamore's assistant"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/sina.png",
-    "isFullArt": true,
-    "imageCredit": "Beliot419"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/e/ee/Sina-SL.png/400px-Sina-SL.png",
+    "isFullArt": true
   },
   {
     "name": "Dexio",
     "slug": "dexio",
     "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Professor Sycamore's assistant"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/dexio.png",
-    "isFullArt": true,
-    "imageCredit": "Beliot419"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/3/3b/Dexio-SL.png/400px-Dexio-SL.png",
+    "isFullArt": true
   },
   {
     "name": "Chalmers",
     "slug": "chalmers",
     "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Servant"
     ],
     "imageUrl": null,
     "isFullArt": false
@@ -2481,39 +2660,17 @@
     "slug": "inver",
     "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Trainer of Inverse Battles"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/5/52/XY_Psychic.png",
     "isFullArt": true
   },
   {
-    "name": "Harmony",
-    "slug": "harmony",
-    "region": "Lumiose",
-    "roles": [
-      "Protagonist"
-    ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/harmony.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
-  },
-  {
-    "name": "Paxton",
-    "slug": "paxton",
-    "region": "Lumiose",
-    "roles": [
-      "Protagonist"
-    ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/paxton.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
-  },
-  {
     "name": "Gwynn",
     "slug": "gwynn",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Fist of Justice member"
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me5-119/large",
     "isFullArt": true
@@ -2521,9 +2678,9 @@
   {
     "name": "Naveen",
     "slug": "naveen",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Team MZ member"
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me3-112/large",
     "isFullArt": true
@@ -2531,9 +2688,9 @@
   {
     "name": "Tarragon",
     "slug": "tarragon",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "DYN4MO founding member"
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me3-116/large",
     "isFullArt": true
@@ -2541,9 +2698,9 @@
   {
     "name": "Jacinthe",
     "slug": "jacinthe",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Leader of the Society of Battle Connoisseurs"
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me3-122/large",
     "isFullArt": true
@@ -2551,9 +2708,9 @@
   {
     "name": "Urbain",
     "slug": "urbain",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Rival"
+      "Rival, Team MZ"
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-214/large",
     "isFullArt": false
@@ -2561,9 +2718,9 @@
   {
     "name": "Canari",
     "slug": "canari",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Leader of DYN4MO, streamer"
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me2pt5-291/large",
     "isFullArt": true
@@ -2571,9 +2728,9 @@
   {
     "name": "Philippe",
     "slug": "philippe",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Second of the Rust Syndicate"
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me4-110/large",
     "isFullArt": true
@@ -2581,9 +2738,9 @@
   {
     "name": "Jett",
     "slug": "jett",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "President of Quasartico Inc."
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me5-79/large",
     "isFullArt": false
@@ -2591,74 +2748,69 @@
   {
     "name": "Taunie",
     "slug": "taunie",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Rival"
+      "Rival, Team MZ"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/taunie.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/c/c5/Cety-LPZA.png/400px-Cety-LPZA.png",
+    "isFullArt": true
   },
   {
     "name": "Lida",
     "slug": "lida",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Team MZ member"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/lida.png",
-    "isFullArt": true,
-    "imageCredit": "Horo"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/7/71/Rudi-LPZA.png/400px-Rudi-LPZA.png",
+    "isFullArt": true
   },
   {
     "name": "Ansha",
     "slug": "ansha",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Hoopa's companion"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/ansha.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/4/4b/Anya-LPZA.png/400px-Anya-LPZA.png",
+    "isFullArt": true
   },
   {
     "name": "Vinnie",
     "slug": "vinnie",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Jett's secretary, Quasartico Inc."
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/b/b6/Musquat-LPZA.png/400px-Musquat-LPZA.png",
+    "isFullArt": true
   },
   {
     "name": "Corbeau",
     "slug": "corbeau",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Team Leader"
+      "Boss of the Rust Syndicate"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/corbeau.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/2/26/Corvault-LPZA.png/400px-Corvault-LPZA.png",
+    "isFullArt": true
   },
   {
     "name": "Ivor",
     "slug": "ivor",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Leader of the Fist of Justice"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/ivor.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/f/f5/Nivis-LPZA.png/400px-Nivis-LPZA.png",
+    "isFullArt": true
   },
   {
     "name": "Josée",
     "slug": "josee",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Fist of Justice member"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/6/62/Infinite_Z-A_Royale_Profile_Jos%C3%A9e.png",
     "isFullArt": true
@@ -2666,20 +2818,19 @@
   {
     "name": "Lebanne",
     "slug": "lebanne",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Second of the Society of Battle Connoisseurs"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/lebanne.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/9/9b/Delphie-LPZA.png/400px-Delphie-LPZA.png",
+    "isFullArt": true
   },
   {
     "name": "Grisham",
     "slug": "grisham",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Team Leader"
+      "Boss of Team Flare Nouveau"
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me6-93/large",
     "isFullArt": false
@@ -2687,19 +2838,19 @@
   {
     "name": "Griselle",
     "slug": "griselle",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Team Flare Nouveau member"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/2/22/ZA_Griselle.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/e/e9/Cendrie-LPZA.png/400px-Cendrie-LPZA.png",
     "isFullArt": true
   },
   {
     "name": "Mani",
     "slug": "mani",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "DYN4MO member"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/e/ee/Infinite_Z-A_Royale_Profile_Mani.png",
     "isFullArt": true
@@ -2707,7 +2858,7 @@
   {
     "name": "Asami",
     "slug": "asami",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
       "Trainer"
     ],
@@ -2717,9 +2868,9 @@
   {
     "name": "Zach",
     "slug": "zach",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Taxi driver"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/d/db/Z-A_Royale_Profile_Zach.png",
     "isFullArt": true
@@ -2727,9 +2878,9 @@
   {
     "name": "Xavi",
     "slug": "xavi",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Grade-schooler"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/a/a0/Z-A_Royale_Profile_Xavi.png",
     "isFullArt": true
@@ -2737,9 +2888,9 @@
   {
     "name": "Yvon",
     "slug": "yvon",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Office worker"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/2/2f/Z-A_Royale_Profile_Yvon.png",
     "isFullArt": true
@@ -2747,9 +2898,9 @@
   {
     "name": "Rintaro",
     "slug": "rintaro",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Waiter"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/2/21/Z-A_Royale_Profile_Rintaro.png",
     "isFullArt": true
@@ -2757,32 +2908,106 @@
   {
     "name": "Andi",
     "slug": "andi",
-    "region": "Lumiose",
+    "region": "Kalos",
     "roles": [
-      "Trainer"
+      "Hiker"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/d/d4/Infinite_Z-A_Royale_Profile_Andi.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/e/e5/Henriette_%28Photo_pour_le_Royale_Z-A_%E2%88%9E%29_LPZA.png/400px-Henriette_%28Photo_pour_le_Royale_Z-A_%E2%88%9E%29_LPZA.png",
     "isFullArt": true
   },
   {
-    "name": "Furfrou League",
-    "slug": "furfrou-league",
-    "region": "Lumiose",
+    "name": "Alexa",
+    "slug": "alexa",
+    "region": "Kalos",
     "roles": [
-      "Trainer Class"
+      "Journalist"
     ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/7/74/Alexia-XY.png/400px-Alexia-XY.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Gurkinn",
+    "slug": "gurkinn",
+    "region": "Kalos",
+    "roles": [
+      "Mega Evolution guru"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/8/83/Corn%C3%A9lius_anim%C3%A9.png/400px-Corn%C3%A9lius_anim%C3%A9.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Phil the Photo Guy",
+    "slug": "phil-the-photo-guy",
+    "region": "Kalos",
+    "roles": [
+      "Photographer"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/4/49/Overworld_Otto_Focus_XY.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Mr. Bonding",
+    "slug": "mr-bonding",
+    "region": "Kalos",
+    "roles": [
+      "O-Power expert"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/3/39/Pierce_Hanlov-XY.png",
+    "isFullArt": true
   },
   {
     "name": "Molayne",
     "slug": "molayne",
     "region": "Alola",
     "roles": [
+      "Elite Four",
+      "Head of the observatory"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sm10/212_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Acerola",
+    "slug": "acerola",
+    "region": "Alola",
+    "roles": [
       "Trial Captain",
       "Elite Four"
     ],
-    "imageUrl": "https://images.pokemontcg.io/sm10/212_hires.png",
+    "imageUrl": "https://images.pokemontcg.io/me1/183_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Hala",
+    "slug": "hala",
+    "region": "Alola",
+    "roles": [
+      "Island Kahuna",
+      "Elite Four"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sm2/143_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Olivia",
+    "slug": "olivia",
+    "region": "Alola",
+    "roles": [
+      "Island Kahuna",
+      "Elite Four"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sm4/111_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Kahili",
+    "slug": "kahili",
+    "region": "Alola",
+    "roles": [
+      "Elite Four",
+      "Golfer"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sm8/210_hires.png",
     "isFullArt": true
   },
   {
@@ -2790,22 +3015,20 @@
     "slug": "elio",
     "region": "Alola",
     "roles": [
-      "Protagonist"
+      "Player"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/elio.png",
-    "isFullArt": true,
-    "imageCredit": "Beliot419"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/b/b4/Elio-USUL.png/400px-Elio-USUL.png",
+    "isFullArt": true
   },
   {
     "name": "Selene",
     "slug": "selene",
     "region": "Alola",
     "roles": [
-      "Protagonist"
+      "Player"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/selene.png",
-    "isFullArt": true,
-    "imageCredit": "Beliot419"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/4/47/Selene-USUL.png/400px-Selene-USUL.png",
+    "isFullArt": true
   },
   {
     "name": "Ilima",
@@ -2858,43 +3081,14 @@
     "isFullArt": true
   },
   {
-    "name": "Acerola",
-    "slug": "acerola",
-    "region": "Alola",
-    "roles": [
-      "Trial Captain"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/me1/183_hires.png",
-    "isFullArt": true
-  },
-  {
     "name": "Mina",
     "slug": "mina",
     "region": "Alola",
     "roles": [
-      "Trial Captain"
+      "Trial Captain",
+      "Painter"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm8/211_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Hala",
-    "slug": "hala",
-    "region": "Alola",
-    "roles": [
-      "Kahuna"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sm2/143_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Olivia",
-    "slug": "olivia",
-    "region": "Alola",
-    "roles": [
-      "Kahuna"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sm4/111_hires.png",
     "isFullArt": true
   },
   {
@@ -2902,7 +3096,7 @@
     "slug": "nanu",
     "region": "Alola",
     "roles": [
-      "Kahuna"
+      "Island Kahuna"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm9/179_hires.png",
     "isFullArt": true
@@ -2912,7 +3106,7 @@
     "slug": "hapu",
     "region": "Alola",
     "roles": [
-      "Kahuna"
+      "Island Kahuna"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm11/200_hires.png",
     "isFullArt": false
@@ -2922,7 +3116,9 @@
     "slug": "professor-kukui",
     "region": "Alola",
     "roles": [
-      "Professor"
+      "Pokémon Professor",
+      "Champion's challenger",
+      "The Masked Royal"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm1/148_hires.png",
     "isFullArt": true
@@ -2932,7 +3128,7 @@
     "slug": "professor-burnet",
     "region": "Alola",
     "roles": [
-      "Professor"
+      "Dimensional Research Lab professor"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh12tg/TG26_hires.png",
     "isFullArt": true
@@ -2952,7 +3148,7 @@
     "slug": "guzma",
     "region": "Alola",
     "roles": [
-      "Team Leader"
+      "Boss of Team Skull"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm3/143_hires.png",
     "isFullArt": true
@@ -2962,7 +3158,7 @@
     "slug": "plumeria",
     "region": "Alola",
     "roles": [
-      "Team Admin"
+      "Team Skull Admin"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm3/145_hires.png",
     "isFullArt": true
@@ -2972,7 +3168,7 @@
     "slug": "lusamine",
     "region": "Alola",
     "roles": [
-      "Team Admin"
+      "President of the Aether Foundation"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm5/153_hires.png",
     "isFullArt": true
@@ -2982,7 +3178,9 @@
     "slug": "gladion",
     "region": "Alola",
     "roles": [
-      "Trainer"
+      "Rival",
+      "Team Skull enforcer",
+      "Aether Foundation president"
     ],
     "imageUrl": "https://images.scrydex.com/pokemon/me5-118/large",
     "isFullArt": true
@@ -2992,6 +3190,7 @@
     "slug": "lillie",
     "region": "Alola",
     "roles": [
+      "Professor Kukui's assistant",
       "Trainer"
     ],
     "imageUrl": "https://images.pokemontcg.io/me1/184_hires.png",
@@ -3002,20 +3201,9 @@
     "slug": "mohn",
     "region": "Alola",
     "roles": [
-      "Trainer"
+      "Caretaker of Poké Pelago"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/mohn.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
-  },
-  {
-    "name": "Kahili",
-    "slug": "kahili",
-    "region": "Alola",
-    "roles": [
-      "Trial Captain"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sm8/210_hires.png",
+    "imageUrl": "https://www.pokepedia.fr/images/1/14/Mohn_Pok%C3%A9_Loisir_USUL.png",
     "isFullArt": true
   },
   {
@@ -3023,27 +3211,17 @@
     "slug": "samson-oak",
     "region": "Alola",
     "roles": [
-      "Professor"
+      "Regional form researcher"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm10/185_hires.png",
     "isFullArt": false
-  },
-  {
-    "name": "Welder",
-    "slug": "welder",
-    "region": "Alola",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sm10/214_hires.png",
-    "isFullArt": true
   },
   {
     "name": "Faba",
     "slug": "faba",
     "region": "Alola",
     "roles": [
-      "Team Admin"
+      "Aether Foundation branch chief"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm8/208_hires.png",
     "isFullArt": true
@@ -3053,7 +3231,7 @@
     "slug": "wicke",
     "region": "Alola",
     "roles": [
-      "Team Admin"
+      "Aether Foundation assistant branch chief"
     ],
     "imageUrl": "https://images.pokemontcg.io/sm3/147_hires.png",
     "isFullArt": true
@@ -3063,18 +3241,17 @@
     "slug": "ryuki",
     "region": "Alola",
     "roles": [
-      "Trainer"
+      "Trainer and rock star"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/ryuki.png",
-    "isFullArt": true,
-    "imageCredit": "Beliot419"
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/b/b2/Solane-SL.png/400px-Solane-SL.png",
+    "isFullArt": true
   },
   {
     "name": "Harper and Sarah",
     "slug": "harper-and-sarah",
     "region": "Alola",
     "roles": [
-      "Trainer"
+      "Lana's little sisters"
     ],
     "imageUrl": "https://archives.bulbagarden.net/media/upload/1/15/Harper_and_Sarah.png",
     "isFullArt": true
@@ -3084,54 +3261,40 @@
     "slug": "dulse",
     "region": "Alola",
     "roles": [
-      "Trainer"
+      "Ultra Recon Squad member"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/dulse.png",
-    "isFullArt": true,
-    "imageCredit": "ZacWeavile"
+    "imageUrl": "https://www.pokepedia.fr/images/a/af/Rhody-USUL.png",
+    "isFullArt": true
   },
   {
     "name": "Zossie",
     "slug": "zossie",
     "region": "Alola",
     "roles": [
-      "Trainer"
+      "Ultra Recon Squad member"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/zossie.png",
-    "isFullArt": true,
-    "imageCredit": "ZacWeavile"
+    "imageUrl": "https://www.pokepedia.fr/images/5/5a/Zo%C3%A9-USUL.png",
+    "isFullArt": true
   },
   {
     "name": "Soliera",
     "slug": "soliera",
     "region": "Alola",
     "roles": [
-      "Trainer"
+      "Ultra Recon Squad member"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/soliera.png",
-    "isFullArt": true,
-    "imageCredit": "ZacWeavile"
+    "imageUrl": "https://www.pokepedia.fr/images/c/cb/Solie-USUL.png",
+    "isFullArt": true
   },
   {
     "name": "Phyco",
     "slug": "phyco",
     "region": "Alola",
     "roles": [
-      "Trainer"
+      "Ultra Recon Squad captain"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/phyco.png",
-    "isFullArt": true,
-    "imageCredit": "ZacWeavile"
-  },
-  {
-    "name": "Eevee Users",
-    "slug": "eevee-users",
-    "region": "Alola",
-    "roles": [
-      "Trainer Class"
-    ],
-    "imageUrl": null,
-    "isFullArt": false
+    "imageUrl": "https://www.pokepedia.fr/images/4/49/Cym-USUL.png",
+    "isFullArt": true
   },
   {
     "name": "Milo",
@@ -3234,52 +3397,12 @@
     "isFullArt": true
   },
   {
-    "name": "Leon",
-    "slug": "leon",
-    "region": "Galar",
-    "roles": [
-      "Champion"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/swsh4/182_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Gloria",
-    "slug": "gloria",
-    "region": "Galar",
-    "roles": [
-      "Protagonist"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/swsh9tg/TG26_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Victor",
-    "slug": "victor",
-    "region": "Galar",
-    "roles": [
-      "Protagonist"
-    ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/victor.png",
-    "isFullArt": true,
-    "imageCredit": "Brumirage"
-  },
-  {
-    "name": "Hop",
-    "slug": "hop",
-    "region": "Galar",
-    "roles": [
-      "Rival"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/swsh35/73_hires.png",
-    "isFullArt": true
-  },
-  {
     "name": "Marnie",
     "slug": "marnie",
     "region": "Galar",
     "roles": [
-      "Rival"
+      "Rival",
+      "Gym Leader"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh1/200_hires.png",
     "isFullArt": true
@@ -3289,9 +3412,74 @@
     "slug": "bede",
     "region": "Galar",
     "roles": [
-      "Rival"
+      "Rival",
+      "Gym Leader"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh1/199_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Leon",
+    "slug": "leon",
+    "region": "Galar",
+    "roles": [
+      "Champion",
+      "Owner of the Battle Tower"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/swsh4/182_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Peony",
+    "slug": "peony",
+    "region": "Galar",
+    "roles": [
+      "Expedition leader",
+      "Former Champion and Gym Leader"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/swsh6/197_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Mustard",
+    "slug": "mustard",
+    "region": "Galar",
+    "roles": [
+      "Master of the dojo",
+      "Former Champion"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/swsh9tg/TG27_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Gloria",
+    "slug": "gloria",
+    "region": "Galar",
+    "roles": [
+      "Player"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/swsh9tg/TG26_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Victor",
+    "slug": "victor",
+    "region": "Galar",
+    "roles": [
+      "Player"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/3/39/Victor-EB.png/400px-Victor-EB.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Hop",
+    "slug": "hop",
+    "region": "Galar",
+    "roles": [
+      "Rival",
+      "Sonia's assistant"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/swsh35/73_hires.png",
     "isFullArt": true
   },
   {
@@ -3299,7 +3487,7 @@
     "slug": "professor-magnolia",
     "region": "Galar",
     "roles": [
-      "Professor"
+      "Pokémon Professor"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh1/201_hires.png",
     "isFullArt": true
@@ -3309,7 +3497,8 @@
     "slug": "sonia",
     "region": "Galar",
     "roles": [
-      "Trainer"
+      "Professor Magnolia's assistant",
+      "Pokémon Professor"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh2/192_hires.png",
     "isFullArt": true
@@ -3319,7 +3508,8 @@
     "slug": "rose",
     "region": "Galar",
     "roles": [
-      "Team Leader"
+      "Chairman of the Galar League",
+      "President of Macro Cosmos"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh3/189_hires.png",
     "isFullArt": true
@@ -3329,19 +3519,9 @@
     "slug": "oleana",
     "region": "Galar",
     "roles": [
-      "Team Admin"
+      "Vice president of Macro Cosmos"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh2/191_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Peony",
-    "slug": "peony",
-    "region": "Galar",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/swsh6/197_hires.png",
     "isFullArt": true
   },
   {
@@ -3349,7 +3529,7 @@
     "slug": "peonia",
     "region": "Galar",
     "roles": [
-      "Trainer"
+      "Peony's daughter"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh6/196_hires.png",
     "isFullArt": true
@@ -3359,7 +3539,7 @@
     "slug": "klara",
     "region": "Galar",
     "roles": [
-      "Trainer"
+      "Rival"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh6/194_hires.png",
     "isFullArt": true
@@ -3369,7 +3549,7 @@
     "slug": "avery",
     "region": "Galar",
     "roles": [
-      "Trainer"
+      "Rival"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh6/187_hires.png",
     "isFullArt": true
@@ -3379,7 +3559,7 @@
     "slug": "sordward",
     "region": "Galar",
     "roles": [
-      "Team Admin"
+      "Self-proclaimed king"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh12tg/TG28_hires.png",
     "isFullArt": true
@@ -3389,39 +3569,19 @@
     "slug": "shielbert",
     "region": "Galar",
     "roles": [
-      "Team Admin"
+      "Self-proclaimed king"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh12tg/TG28_hires.png",
     "isFullArt": true
-  },
-  {
-    "name": "The Masked Royal",
-    "slug": "the-masked-royal",
-    "region": "Galar",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sm7/139_hires.png",
-    "isFullArt": false
   },
   {
     "name": "Honey",
     "slug": "honey",
     "region": "Galar",
     "roles": [
-      "Trainer"
+      "Matron of the dojo"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh6/192_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Mustard",
-    "slug": "mustard",
-    "region": "Galar",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/swsh9tg/TG27_hires.png",
     "isFullArt": true
   },
   {
@@ -3429,9 +3589,39 @@
     "slug": "cara-liss",
     "region": "Galar",
     "roles": [
-      "Trainer"
+      "Fossil scientist"
     ],
     "imageUrl": "https://images.pokemontcg.io/swsh45/67_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Ball Guy",
+    "slug": "ball-guy",
+    "region": "Galar",
+    "roles": [
+      "League mascot"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/swsh45/65_hires.png",
+    "isFullArt": false
+  },
+  {
+    "name": "Hyde",
+    "slug": "hyde",
+    "region": "Galar",
+    "roles": [
+      "Inventor"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/4/47/Hortensio-EB.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Jack",
+    "slug": "jack",
+    "region": "Galar",
+    "roles": [
+      "Pokémon Center staff"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/0/0d/Comm-Y_Barista_EB.png",
     "isFullArt": true
   },
   {
@@ -3459,7 +3649,8 @@
     "slug": "iono",
     "region": "Paldea",
     "roles": [
-      "Gym Leader"
+      "Gym Leader",
+      "Streamer"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv2/269_hires.png",
     "isFullArt": true
@@ -3469,7 +3660,8 @@
     "slug": "kofu",
     "region": "Paldea",
     "roles": [
-      "Gym Leader"
+      "Gym Leader",
+      "Chef"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv7/165_hires.png",
     "isFullArt": true
@@ -3479,7 +3671,8 @@
     "slug": "larry",
     "region": "Paldea",
     "roles": [
-      "Gym Leader"
+      "Gym Leader",
+      "Elite Four"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv4/235_hires.png",
     "isFullArt": true
@@ -3489,7 +3682,8 @@
     "slug": "ryme",
     "region": "Paldea",
     "roles": [
-      "Gym Leader"
+      "Gym Leader",
+      "Rapper"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv3/221_hires.png",
     "isFullArt": true
@@ -3499,7 +3693,8 @@
     "slug": "tulip",
     "region": "Paldea",
     "roles": [
-      "Gym Leader"
+      "Gym Leader",
+      "Make-up artist"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv4/259_hires.png",
     "isFullArt": true
@@ -3519,7 +3714,8 @@
     "slug": "tyme",
     "region": "Paldea",
     "roles": [
-      "Gym Leader"
+      "Math teacher",
+      "Former Gym Leader"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv8pt5/143_hires.png",
     "isFullArt": true
@@ -3549,110 +3745,10 @@
     "slug": "hassel",
     "region": "Paldea",
     "roles": [
-      "Elite Four"
+      "Elite Four",
+      "Art teacher"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv6/205_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Geeta",
-    "slug": "geeta",
-    "region": "Paldea",
-    "roles": [
-      "Champion"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv3/226_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Florian",
-    "slug": "florian",
-    "region": "Paldea",
-    "roles": [
-      "Protagonist"
-    ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/florian-s.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
-  },
-  {
-    "name": "Juliana",
-    "slug": "juliana",
-    "region": "Paldea",
-    "roles": [
-      "Protagonist"
-    ],
-    "imageUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3a/B3a_086_EN_SM.webp",
-    "isFullArt": true
-  },
-  {
-    "name": "Nemona",
-    "slug": "nemona",
-    "region": "Paldea",
-    "roles": [
-      "Rival"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv4pt5/238_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Clive",
-    "slug": "clive",
-    "region": "Paldea",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv4pt5/236_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "O'Nare",
-    "slug": "o-nare",
-    "region": "Paldea",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv9/142_hires.png",
-    "isFullArt": false
-  },
-  {
-    "name": "Arven",
-    "slug": "arven",
-    "region": "Paldea",
-    "roles": [
-      "Rival"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv4pt5/235_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Penny",
-    "slug": "penny",
-    "region": "Paldea",
-    "roles": [
-      "Team Admin"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv4pt5/239_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Clavell",
-    "slug": "clavell",
-    "region": "Paldea",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv2/249_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Jacq",
-    "slug": "jacq",
-    "region": "Paldea",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv1/250_hires.png",
     "isFullArt": true
   },
   {
@@ -3660,99 +3756,9 @@
     "slug": "amarys",
     "region": "Paldea",
     "roles": [
-      "Trainer"
+      "Blueberry Academy Elite Four"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv8pt5/170_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Giacomo",
-    "slug": "giacomo",
-    "region": "Paldea",
-    "roles": [
-      "Team Leader"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv2/267_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Mela",
-    "slug": "mela",
-    "region": "Paldea",
-    "roles": [
-      "Team Leader"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv4/254_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Atticus",
-    "slug": "atticus",
-    "region": "Paldea",
-    "roles": [
-      "Team Leader"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv8pt5/134_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Ortega",
-    "slug": "ortega",
-    "region": "Paldea",
-    "roles": [
-      "Team Leader"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv3/219_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Eri",
-    "slug": "eri",
-    "region": "Paldea",
-    "roles": [
-      "Team Leader"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv5/210_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Kieran",
-    "slug": "kieran",
-    "region": "Paldea",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv6/218_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Carmine",
-    "slug": "carmine",
-    "region": "Paldea",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv6/217_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Perrin",
-    "slug": "perrin",
-    "region": "Paldea",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv6/220_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Briar",
-    "slug": "briar",
-    "region": "Paldea",
-    "roles": [
-      "Trainer"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv7/171_hires.png",
     "isFullArt": true
   },
   {
@@ -3760,7 +3766,7 @@
     "slug": "crispin",
     "region": "Paldea",
     "roles": [
-      "Trainer"
+      "Blueberry Academy Elite Four"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv8pt5/171_hires.png",
     "isFullArt": true
@@ -3770,7 +3776,7 @@
     "slug": "lacey",
     "region": "Paldea",
     "roles": [
-      "Trainer"
+      "Blueberry Academy Elite Four"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv8pt5/175_hires.png",
     "isFullArt": true
@@ -3780,9 +3786,194 @@
     "slug": "drayton",
     "region": "Paldea",
     "roles": [
-      "Trainer"
+      "Blueberry Academy Elite Four"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv8pt5/172_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Geeta",
+    "slug": "geeta",
+    "region": "Paldea",
+    "roles": [
+      "Top Champion",
+      "Chairwoman of the Pokémon League"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv3/226_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Florian",
+    "slug": "florian",
+    "region": "Paldea",
+    "roles": [
+      "Player"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/f/f8/Florian_%28%C3%89carlate%29-EV.png/400px-Florian_%28%C3%89carlate%29-EV.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Juliana",
+    "slug": "juliana",
+    "region": "Paldea",
+    "roles": [
+      "Player"
+    ],
+    "imageUrl": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3a/B3a_086_EN_SM.webp",
+    "isFullArt": true
+  },
+  {
+    "name": "Nemona",
+    "slug": "nemona",
+    "region": "Paldea",
+    "roles": [
+      "Rival",
+      "Champion-rank student"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv4pt5/238_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "O'Nare",
+    "slug": "o-nare",
+    "region": "Paldea",
+    "roles": [
+      "Influencer"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv9/142_hires.png",
+    "isFullArt": false
+  },
+  {
+    "name": "Arven",
+    "slug": "arven",
+    "region": "Paldea",
+    "roles": [
+      "Student and rival"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv4pt5/235_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Penny",
+    "slug": "penny",
+    "region": "Paldea",
+    "roles": [
+      "Student",
+      "Big boss of Team Star, as Cassiopeia"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv4pt5/239_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Clavell",
+    "slug": "clavell",
+    "region": "Paldea",
+    "roles": [
+      "Director of the academy",
+      "Student in disguise, as Clive"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv2/249_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Jacq",
+    "slug": "jacq",
+    "region": "Paldea",
+    "roles": [
+      "Biology teacher"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv1/250_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Giacomo",
+    "slug": "giacomo",
+    "region": "Paldea",
+    "roles": [
+      "Boss of Team Star's Dark crew"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv2/267_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Mela",
+    "slug": "mela",
+    "region": "Paldea",
+    "roles": [
+      "Boss of Team Star's Fire crew"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv4/254_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Atticus",
+    "slug": "atticus",
+    "region": "Paldea",
+    "roles": [
+      "Boss of Team Star's Poison crew"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv8pt5/134_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Ortega",
+    "slug": "ortega",
+    "region": "Paldea",
+    "roles": [
+      "Boss of Team Star's Fairy crew"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv3/219_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Eri",
+    "slug": "eri",
+    "region": "Paldea",
+    "roles": [
+      "Boss of Team Star's Fighting crew"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv5/210_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Kieran",
+    "slug": "kieran",
+    "region": "Paldea",
+    "roles": [
+      "Rival",
+      "Blueberry Academy League Champion"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv6/218_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Carmine",
+    "slug": "carmine",
+    "region": "Paldea",
+    "roles": [
+      "Rival"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv6/217_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Perrin",
+    "slug": "perrin",
+    "region": "Paldea",
+    "roles": [
+      "Photographer"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv6/220_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Briar",
+    "slug": "briar",
+    "region": "Paldea",
+    "roles": [
+      "Teacher"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sv7/171_hires.png",
     "isFullArt": true
   },
   {
@@ -3790,7 +3981,7 @@
     "slug": "dendra",
     "region": "Paldea",
     "roles": [
-      "Trainer"
+      "Battle studies teacher"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv2/266_hires.png",
     "isFullArt": true
@@ -3800,7 +3991,7 @@
     "slug": "miriam",
     "region": "Paldea",
     "roles": [
-      "Trainer"
+      "School nurse"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv1/251_hires.png",
     "isFullArt": true
@@ -3810,7 +4001,7 @@
     "slug": "raifort",
     "region": "Paldea",
     "roles": [
-      "Trainer"
+      "History teacher"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv8pt5/142_hires.png",
     "isFullArt": true
@@ -3820,7 +4011,7 @@
     "slug": "saguaro",
     "region": "Paldea",
     "roles": [
-      "Trainer"
+      "Home economics teacher"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv2/270_hires.png",
     "isFullArt": true
@@ -3830,7 +4021,7 @@
     "slug": "salvatore",
     "region": "Paldea",
     "roles": [
-      "Trainer"
+      "Languages teacher"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv5/212_hires.png",
     "isFullArt": true
@@ -3840,7 +4031,7 @@
     "slug": "professor-sada",
     "region": "Paldea",
     "roles": [
-      "Professor"
+      "Pokémon Professor"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv4/256_hires.png",
     "isFullArt": true
@@ -3850,19 +4041,9 @@
     "slug": "professor-turo",
     "region": "Paldea",
     "roles": [
-      "Professor"
+      "Pokémon Professor"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv4/257_hires.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Cassiopeia",
-    "slug": "cassiopeia",
-    "region": "Paldea",
-    "roles": [
-      "Team Admin"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/sv6pt5/94_hires.png",
     "isFullArt": true
   },
   {
@@ -3870,7 +4051,7 @@
     "slug": "billy",
     "region": "Paldea",
     "roles": [
-      "Trainer"
+      "Influencer"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv9/142_hires.png",
     "isFullArt": false
@@ -3880,7 +4061,7 @@
     "slug": "yukito-and-hideko",
     "region": "Paldea",
     "roles": [
-      "Trainer"
+      "Kieran and Carmine's grandparents"
     ],
     "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/yukito-hideko.png",
     "isFullArt": true,
@@ -3891,9 +4072,10 @@
     "slug": "harrington",
     "region": "Paldea",
     "roles": [
-      "Trainer"
+      "Ortega's piano teacher",
+      "Former director of the academy"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/d/d4/VSHarrington_SV.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/6/6c/Sprite_Harrington_EV.png/400px-Sprite_Harrington_EV.png",
     "isFullArt": true
   },
   {
@@ -3901,9 +4083,9 @@
     "slug": "carmen",
     "region": "Paldea",
     "roles": [
-      "Trainer"
+      "Team Star Grunt"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/8/8f/Carmen_PPW.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/5/55/Sprite_Rose_de_la_Team_Star_%28Violet%29_EV.png/400px-Sprite_Rose_de_la_Team_Star_%28Violet%29_EV.png",
     "isFullArt": true
   },
   {
@@ -3911,9 +4093,9 @@
     "slug": "youssef",
     "region": "Paldea",
     "roles": [
-      "Trainer"
+      "Student and Atticus's friend"
     ],
-    "imageUrl": "https://archives.bulbagarden.net/media/upload/d/db/VSYoussef_V.png",
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/6/62/Sprite_Chester_le_Dresseur_%28Violet%29_EV.png/400px-Sprite_Chester_le_Dresseur_%28Violet%29_EV.png",
     "isFullArt": true
   },
   {
@@ -3921,9 +4103,29 @@
     "slug": "cyrano",
     "region": "Paldea",
     "roles": [
-      "Trainer"
+      "Director"
     ],
     "imageUrl": "https://images.pokemontcg.io/sv8/230_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Snacksworth",
+    "slug": "snacksworth",
+    "region": "Paldea",
+    "roles": [
+      "Herba Mystica collector"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/5/5b/Jeffry_Andise_EV.png",
+    "isFullArt": true
+  },
+  {
+    "name": "MC Sledge",
+    "slug": "mc-sledge",
+    "region": "Paldea",
+    "roles": [
+      "Host of the Gym"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/2/22/Sprite_MC_Kilpatron_le_Dresseur_d%27Ar%C3%A8ne_EV.png/400px-Sprite_MC_Kilpatron_le_Dresseur_d%27Ar%C3%A8ne_EV.png",
     "isFullArt": true
   },
   {
@@ -3931,7 +4133,7 @@
     "slug": "blanche",
     "region": "Pokémon GO",
     "roles": [
-      "Team Leader"
+      "Leader of Team Mystic"
     ],
     "imageUrl": "https://images.pokemontcg.io/pgo/64_hires.png",
     "isFullArt": false
@@ -3941,7 +4143,7 @@
     "slug": "candela",
     "region": "Pokémon GO",
     "roles": [
-      "Team Leader"
+      "Leader of Team Valor"
     ],
     "imageUrl": "https://images.pokemontcg.io/pgo/65_hires.png",
     "isFullArt": false
@@ -3951,7 +4153,7 @@
     "slug": "spark",
     "region": "Pokémon GO",
     "roles": [
-      "Team Leader"
+      "Leader of Team Instinct"
     ],
     "imageUrl": "https://images.pokemontcg.io/pgo/70_hires.png",
     "isFullArt": false
@@ -3961,11 +4163,80 @@
     "slug": "professor-willow",
     "region": "Pokémon GO",
     "roles": [
-      "Professor"
+      "Pokémon Professor"
     ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/willow.png",
-    "isFullArt": true,
-    "imageCredit": "kyledove"
+    "imageUrl": "https://www.pokepedia.fr/images/7/79/Professeur_Willow-GO.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Arlo",
+    "slug": "arlo",
+    "region": "Pokémon GO",
+    "roles": [
+      "Team GO Rocket Leader"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/b/be/Arlo_%28Pok%C3%A9mon_GO%29.png/400px-Arlo_%28Pok%C3%A9mon_GO%29.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Cliff",
+    "slug": "cliff",
+    "region": "Pokémon GO",
+    "roles": [
+      "Team GO Rocket Leader"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/e/e8/Cliff_%28Pok%C3%A9mon_GO%29.png/400px-Cliff_%28Pok%C3%A9mon_GO%29.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Sierra",
+    "slug": "sierra",
+    "region": "Pokémon GO",
+    "roles": [
+      "Team GO Rocket Leader"
+    ],
+    "imageUrl": "https://www.pokepedia.fr/images/thumb/c/c2/Sierra_%28Pok%C3%A9mon_GO%29.png/400px-Sierra_%28Pok%C3%A9mon_GO%29.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Harlequin",
+    "slug": "harlequin",
+    "region": "Universal",
+    "roles": [
+      "Trainer Class"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/rsv10pt5/163_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Furfrou League",
+    "slug": "furfrou-league",
+    "region": "Universal",
+    "roles": [
+      "Trainer Class"
+    ],
+    "imageUrl": null,
+    "isFullArt": false
+  },
+  {
+    "name": "Welder",
+    "slug": "welder",
+    "region": "Universal",
+    "roles": [
+      "Trainer Class"
+    ],
+    "imageUrl": "https://images.pokemontcg.io/sm10/214_hires.png",
+    "isFullArt": true
+  },
+  {
+    "name": "Eevee Users",
+    "slug": "eevee-users",
+    "region": "Universal",
+    "roles": [
+      "Trainer Class"
+    ],
+    "imageUrl": null,
+    "isFullArt": false
   },
   {
     "name": "Team Rocket Grunt",
@@ -4035,16 +4306,6 @@
       "Trainer Class"
     ],
     "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/jrtrainerf-gen1.png",
-    "isFullArt": true
-  },
-  {
-    "name": "Pokémaniac",
-    "slug": "pokemaniac",
-    "region": "Universal",
-    "roles": [
-      "Trainer Class"
-    ],
-    "imageUrl": "https://play.pokemonshowdown.com/sprites/trainers/pokemaniac.png",
     "isFullArt": true
   },
   {
@@ -4198,8 +4459,8 @@
     "isFullArt": true
   },
   {
-    "name": "Blackbelt",
-    "slug": "blackbelt",
+    "name": "Black Belt",
+    "slug": "black-belt",
     "region": "Universal",
     "roles": [
       "Trainer Class"
@@ -4228,18 +4489,8 @@
     "isFullArt": true
   },
   {
-    "name": "Cooltrainer♂",
-    "slug": "cooltrainer-m",
-    "region": "Universal",
-    "roles": [
-      "Trainer Class"
-    ],
-    "imageUrl": "https://images.pokemontcg.io/xy7/69_hires.png",
-    "isFullArt": false
-  },
-  {
-    "name": "Cooltrainer♀",
-    "slug": "cooltrainer-f",
+    "name": "Ace Trainer",
+    "slug": "ace-trainer",
     "region": "Universal",
     "roles": [
       "Trainer Class"

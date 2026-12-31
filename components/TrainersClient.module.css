@@ -1,0 +1,17 @@
+/* Heads on the region tabs, and whole people on the banners. */
+.face { object-fit: cover !important; object-position: 50% 0; width: 40px !important; height: 50px !important; margin: 4px 7px 0 2px !important; align-self: flex-end; border-radius: 6px 6px 0 0; }
+.ball { width: 30px; height: 30px; margin: 0 8px 0 4px; opacity: .8; }
+.hosts { bottom: 0; }
+.hosts button { width: auto; margin-left: clamp(-34px, -1.6vw, -6px); }
+.hosts img { width: auto; height: clamp(172px, 19.6vw, 300px); }
+.kinds { grid-template-columns: repeat(2, 1fr) !important; }
+.kinds button { justify-content: center; text-transform: none !important; }
+.game :global(button) { max-width: 100%; }
+.clear { height: 44px; border-radius: 8px; background: #ffd21f; font: 700 16px/1 var(--font-game); }
+.clear:hover { background: #ffe470; }
+@media (max-width: 760px) {
+  .face { width: 32px !important; height: 42px !important; }
+  .hosts button { margin-left: -30px; }
+  .hosts img { height: 150px; }
+}
+@media (min-width: 761px) { .face, .ball { margin-left: 0 !important; margin-right: 5px !important; } }

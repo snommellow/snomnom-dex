@@ -1,0 +1,46 @@
+/* One's own binders: on the shelf, and lying open as a book. */
+.title b.name, .name { font-size: 15px !important; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.name[data-long] { font-size: 12.5px !important; }
+/* The place for a new one. */
+.fresh { display: grid; place-content: center; justify-items: center; gap: 10px; width: 100%; height: 100%; min-height: 200px; border: 4px dashed rgb(255 255 255 / .7); border-radius: 10px; background: rgb(18 10 40 / .5); color: #fff; font: 800 18px/1 var(--font-game); transition: background .18s, color .18s, border-color .18s; }
+.fresh:hover { border-color: #ffd21f; background: rgb(18 10 40 / .7); color: #ffd21f; }
+
+/* Over the book: looking for a card in it. */
+.find { position: absolute; z-index: 30; top: 15px; left: 50%; translate: -50% 0; width: min(420px, 100vw - 560px); opacity: 0; transition: opacity .3s; }
+[data-open] > .find { opacity: 1; }
+.find input { height: 46px; border: 3px solid var(--line); border-radius: 8px; }
+.find > button { height: 46px; }
+.told { position: absolute; z-index: 31; top: 15px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 150px); min-height: 46px; padding: 5px 6px 5px 16px; border-radius: 9px; background: var(--line); color: #fff; font: 600 16px/1.2 var(--font-game); animation: told .26s cubic-bezier(.2, .8, .3, 1); }
+.told button { flex: none; min-height: 36px; padding: 0 13px; border-radius: 7px; background: #ffd21f; color: var(--line); font: 700 15.5px/1 var(--font-game); }
+@keyframes told { from { opacity: 0; transform: translateY(-14px); } }
+.near { width: auto; max-width: 160px; padding: 0 12px 0 8px; } .near[data-side="right"] { padding: 0 8px 0 12px; }
+.near span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.tools button, .tools select { gap: 7px; }
+.tools select { animation: hang .35s cubic-bezier(.2, .9, .3, 1) backwards; flex: none; height: 48px; padding: 0 30px 0 13px; border: 3px solid var(--line); border-top: 0; border-radius: 0 0 9px 9px; appearance: none; background: color-mix(in srgb, var(--bright) 45%, #fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1630' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 9px center / 17px no-repeat; color: var(--line); font: 700 16px/1 var(--font-game); cursor: pointer; }
+:not([data-ready]) > .tools select { animation: none; opacity: 0; }
+@keyframes hang { from { opacity: 0; transform: translateY(-110%); } 1% { opacity: 1; } }
+@keyframes unhang { 99% { opacity: 1; } to { opacity: 0; transform: translateY(-110%); } }
+[data-shutting] .tools select { animation: unhang .13s cubic-bezier(.4, 0, .8, .6) both; }
+.empty { justify-items: center; } .empty img { width: 120px; height: 120px; margin-top: -84px; object-fit: contain; }
+.empty a { display: flex; align-items: center; height: 46px; padding: 0 18px; border-radius: 9px; background: #ffd21f; font: 700 17px/1 var(--font-game); }
+.empty h2 { color: var(--line); font: 800 23px/1.1 var(--font-game); -webkit-text-stroke: 0; text-shadow: none; } .empty p { font: 500 16px/1.35 var(--font-game); }
+
+@media (max-width: 1040px) {
+  /* Next to the arrows, which stand over the left end of the page. */
+  .find { left: calc(50% - min(100vw - 28px, (100dvh - 186px) * .8) / 2 + 102px); right: 70px; width: auto; translate: none; }
+  .tools button { min-width: 44px; justify-content: center; } .tools button > span { display: none; }
+  .tools select { font-size: 14px; padding: 0 24px 0 9px; background-position: right 6px center; }
+  .near { width: 86px; padding: 0 6px; }
+  .told { top: 70px; max-width: calc(100vw - 24px); width: max-content; font-size: 15px; }
+}
+@media (min-width: 761px) and (max-width: 1040px) { .find { right: 246px; } }
+@media (max-width: 760px) { .near { display: none; } .find { top: 8px; } .find input, .find > button { height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .told { animation: none; } }
+
+/* A card that is taken out of its pocket, and the pocket it would go into. */
+.carried { position: fixed; z-index: 80; border-radius: 4.5% / 3.2%; pointer-events: none; will-change: transform; filter: drop-shadow(0 16px 16px rgb(5 2 20 / .55)); transition: transform .06s linear; }
+.carried img { width: 100%; height: 100%; object-fit: fill; border-radius: inherit; }
+.bind button[data-carry] { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.bind button[data-held] { visibility: hidden; }
+.bind.bind li[data-over] { background: rgb(255 210 31 / .28); box-shadow: 0 0 0 4px #ffd21f; }
+@media (max-width: 760px) { .tools select { max-width: 104px; } }

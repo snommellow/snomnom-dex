@@ -1,0 +1,21 @@
+.row::before { content: none !important; }
+.main { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; max-width: 1380px; margin: 0 auto; padding: clamp(28px, 9vh, 92px) 24px 40px; font-family: var(--font-game); color: var(--line); }
+.main > button { display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; border: 5px solid var(--line); border-radius: 18px; background: #fff; text-align: left; transition: translate .2s; }
+.main > button:hover { translate: 0 -5px; }
+.main > button[aria-checked="true"] { box-shadow: 0 0 0 6px var(--sun), 0 0 0 11px var(--line); }
+.main > button:focus-visible { outline: 5px solid #fff; outline-offset: 12px; }
+.phone { display: block; padding: 7.5em 1.8em 3.6em; font-size: min(11px, .82vw); }
+.phone > div { height: 21em; }
+.main > button:nth-child(1) .phone { background: #c9d8f5; } .main > button:nth-child(2) .phone { background: #6ea9cc; } .main > button:nth-child(3) .phone { background: #7fcfc8; }
+.apps { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; gap: .8em; height: 100%; padding: 1em; }
+.apps i { display: grid; place-items: center; min-height: 0; border: .25em solid #1a1630; border-radius: 1em; }
+.apps img { width: 5em; height: 5em; object-fit: contain; }
+.name { position: relative; display: block; padding: 15px 18px 18px; border-top: 5px solid var(--line); }
+.name b { display: block; font: 800 27px/1.05 var(--font-game); }
+.name small { display: block; margin-top: 5px; font: 500 17px/1.2 var(--font-game); }
+.name em { position: absolute; right: 14px; top: 14px; display: flex; align-items: center; gap: 5px; height: 32px; padding: 0 11px 0 8px; border-radius: 7px; background: var(--sun); font: 700 15px/1 var(--font-game); }
+@media (max-width: 860px) {
+  .main { grid-template-columns: minmax(0, 480px); justify-content: center; gap: 22px; padding: 22px 18px 34px; }
+  .phone { font-size: min(11px, 2.35vw); }
+}
+@media (prefers-reduced-motion: reduce) { .main > button { transition: none; } }

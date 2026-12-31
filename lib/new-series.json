@@ -1,0 +1,24 @@
+{
+ "lands": {
+  "alola": [
+   "Alolan",
+   "d'Alola"
+  ],
+  "galar": [
+   "Galarian",
+   "de Galar"
+  ],
+  "hisui": [
+   "Hisuian",
+   "de Hisui"
+  ],
+  "paldea": [
+   "Paldean",
+   "de Paldea"
+  ]
+ },
+ "last": 1025,
+ "regions": [],
+ "games": [],
+ "more": {}
+}

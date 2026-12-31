@@ -1,0 +1,23 @@
+.trade { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.trade button { flex: 1 1 0; display: grid; align-content: center; justify-items: center; gap: 3px; min-width: 0; min-height: 50px; padding: 5px 8px; border-radius: 10px; background: #efedf5; color: #1a1630; font-family: var(--font-game); white-space: nowrap; transition: background .15s; }
+.trade button:hover:not(:disabled) { background: #fff3bd; }
+.trade button[data-sure] { background: #ffd21f; }
+.trade button:disabled b { opacity: .5; }
+.trade small { font: 500 14px/1 var(--font-game); }
+.trade b { font: 800 18px/1 var(--font-game); font-variant-numeric: tabular-nums; }
+.trade p { flex: 1 0 100%; font: 500 14px/1.25 var(--font-game); text-wrap: pretty; }
+.trade .now { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 18px; font: 600 15px/1.2 var(--font-game); }
+.mood { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.mood i { font: 800 13px/1 var(--font-game); }
+.mood[data-mood="low"] i { color: #1f7fc4; } .mood[data-mood="high"] i { color: #d8482b; }
+/* How much of the 75% it brings. */
+.rate { flex: 1 0 100%; display: grid; gap: 6px; }
+.rate i { display: block; height: 7px; border-radius: 4px; background: #e3e0ec; overflow: hidden; }
+.rate i::before { content: ""; display: block; height: 100%; border-radius: 4px; background: #2b9a5b; transform-origin: 0 50%; transform: scaleX(var(--full)); transition: transform .4s cubic-bezier(.2, .8, .3, 1); }
+.course { display: grid; gap: 8px; padding-bottom: 14px; }
+.course p { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; font: 600 16px/1.2 var(--font-game); } .course b { font: 800 26px/1 var(--font-game); font-variant-numeric: tabular-nums; }
+.course svg { display: block; width: 100%; overflow: visible; }
+.course line { stroke: #1a1630; stroke-opacity: .3; stroke-width: 2; stroke-dasharray: 3 4; }
+.course path { fill: none; stroke: #1a1630; stroke-width: 2.5; stroke-linejoin: round; }
+.course circle { fill: #ffd21f; stroke: #1a1630; stroke-width: 2.5; }
+@media (prefers-reduced-motion: reduce) { .rate i::before { transition: none; } }

@@ -4,6 +4,7 @@
 import { buildChainSets } from "./chains";
 import { recordLookupFailure } from "./lookupFailures";
 import { fetchBackupCards } from "./tcgdexCards";
+import { LAND_FIRST } from "./lands";
 
 const PTCGIO_BASE = "https://api.pokemontcg.io/v2";
 
@@ -47,7 +48,7 @@ export const VGX_RARITIES = new Set([
 // Trainer Gallery card number pattern — TG01, TG08, TG19, etc.
 const TG_RE = /^TG\d+$/;
 
-const REGIONAL_RE = /^(alolan|galarian|hisuian|paldean)\s/i;
+const REGIONAL_RE = LAND_FIRST;
 const TRAINER_OWNED_RE = /['']\s*s\s+/i;
 const MAIN_GIMMICK_RE = /\b(VMAX|VSTAR|V-UNION)\b/i;
 

@@ -1,0 +1,15 @@
+/* Stands up from behind the top of the book, like the tab of the games on its other side. */
+.wrap { position: absolute; left: calc(50% + 14px); bottom: calc(100% + 9px); transform: translateZ(-1px); clip-path: inset(-12px -12px 0); }
+.pair { display: flex; height: 40px; border: 3px solid var(--line); border-bottom: 0; border-radius: 9px 9px 0 0; overflow: hidden; background: #fff; animation: come .56s .14s cubic-bezier(.4, 0, .2, 1) backwards; }
+.pair button { flex: 1; min-width: 78px; padding: 0 14px; background: #fff; color: var(--line); font: 700 16px/1 var(--font-book); }
+.pair button + button { border-left: 3px solid var(--line); }
+.pair button:hover { background: #fff3bd; }
+.pair [aria-pressed="true"], .pair [aria-pressed="true"]:hover { background: #ffd21f; }
+.pair button:focus-visible { outline: 3px solid var(--line); outline-offset: -7px; }
+.wrap[data-leaving] .pair { animation: go .13s cubic-bezier(.4, 0, .8, .6) both; }
+@keyframes come { from { transform: translateY(110%); } }
+@keyframes go { 99% { opacity: 1; } to { opacity: 0; transform: translateY(110%); } }
+
+.wrap[data-in-page] { position: relative; left: 0; bottom: 0; transform: none; clip-path: none; margin: 14px 18px 0; }
+.wrap[data-in-page] .pair { height: 46px; border-bottom: 3px solid var(--line); border-radius: 9px; animation: none; }
+@media (prefers-reduced-motion: reduce) { .pair { animation: none !important; } .wrap[data-leaving] .pair { opacity: 0; } }

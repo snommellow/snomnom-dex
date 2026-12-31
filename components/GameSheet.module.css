@@ -1,0 +1,80 @@
+/* Keys, windows and letters as in one of the games: for what opens out of the shop, and for the stops of a journey. All of it goes by the look of what they are in
+   (GameLook.module.css), so what is opened somewhere else stays as it is. */
+[data-look] .sheet { --w-back: var(--k-flat, var(--k-back)); font-family: var(--k-font); font-size-adjust: var(--fit, none); }
+/* Dots are as large as those of the letters they stand in for. */
+[data-dots]:is([data-dots="gb"], [data-dots="gbc"]) .sheet { --fit: .4; } [data-dots]:is([data-dots="gba"], [data-dots="ds"]) .sheet { --fit: .5; }
+[data-look] .sheet * { font-family: inherit; font-size-adjust: inherit; }
+[data-dots] .sheet * { font-weight: 400; }
+[data-dots]:is([data-dots="gb"], [data-dots="gbc"]) .sheet.big h3 { font-size: clamp(28px, 3.6vw, 48px); line-height: 1.25; }
+[data-dots]:is([data-dots="gb"], [data-dots="gbc"]) .sheet.big li b { font-size: 34px; }
+[data-look="SV"] .sheet, [data-look="ZA"] .sheet { --w-back: #1e2e3e; } [data-look="ZA"] .sheet { --w-back: #46588a; } [data-look="SM"] .sheet, [data-look="TCGP"] .sheet { --w-back: #fff; }
+
+/* One of its keys. */
+[data-look] .key { position: relative; border: var(--k-edge); border-radius: var(--k-round); background: var(--k-back) padding-box; border-image: var(--k-frame); box-shadow: var(--k-in); color: var(--k-ink); text-shadow: var(--k-shade); transition: filter .16s, transform var(--k-back-up); }
+[data-look] .key:is(:hover, :focus-visible) { background: var(--k-lit) padding-box; color: var(--k-lit-ink, var(--k-ink)); filter: var(--k-over); } [data-look] .key:active { transform: var(--k-press); filter: var(--k-hit); transition-duration: .05s; }
+[data-look] .key.words { min-height: 48px; padding: 0 var(--k-pad, 17px); font-weight: var(--k-bold); }
+[data-look="SWSH"] .key.words { margin-left: 16px; }
+/* The arrow comes to where one points. */
+[data-look]:not([data-look="XY"], [data-look="TCGP"]) .key.words::before { content: ""; position: absolute; z-index: 2; left: var(--k-tip-at, 8px); top: 50%; width: var(--k-tip-w, 8px); height: var(--k-tip-h, 14px); translate: 0 -50%; background: var(--k-tip) center / 100% 100% no-repeat; opacity: 0; pointer-events: none; animation: point var(--k-beat) var(--k-pace) infinite; }
+[data-look="XY"] .key.words::before { content: ""; position: absolute; z-index: 2; inset: -9px; border: 24px solid transparent; border-image: var(--k-corners); opacity: 0; pointer-events: none; }
+[data-look] .key.words:is(:hover, :focus-visible)::before { opacity: 1; }
+@keyframes point { 50% { transform: translateX(var(--k-go)); } }
+
+[data-look] .key:disabled { opacity: .45; } [data-look] .key:disabled::before { display: none; }
+[data-look] .key.words[aria-pressed="true"] { box-shadow: var(--k-ring); }
+/* One of its windows, with something to read in it. */
+[data-look] .window { border: var(--k-edge); border-radius: min(var(--k-round), 16px); background: var(--w-back) padding-box; border-image: var(--k-frame); box-shadow: var(--k-in); color: var(--k-ink); text-shadow: var(--k-shade); }
+[data-look] .window dd { color: inherit; } [data-look] .window dl > div + div, [data-look] .window > div + div { border-color: color-mix(in srgb, currentColor 28%, transparent); }
+[data-dots] .window > div + div { border-left-width: 2px; }
+/* What counts most, like the key to go on with. */
+[data-look] .label { border: var(--k-edge); border-width: var(--k-main-edge, var(--k-wide)); border-color: var(--k-main-line, var(--k-line)); border-radius: var(--k-round); background: var(--k-main) padding-box; border-image: var(--k-main-frame, var(--k-frame)); box-shadow: var(--k-main-in, var(--k-in)); color: var(--k-main-ink); text-shadow: var(--k-main-shade, var(--k-shade)); font-weight: var(--k-bold); }
+[data-look="SWSH"] .label { padding-right: 44px; } [data-look="XY"] .label, [data-look="TCGP"] .label, [data-look="SM"] .label { padding-inline: 20px; }
+
+/* Its pages. In the old games they are words in one window, and the one that is open has the mark of the game. */
+[data-look] .bar { gap: 0; padding: 0; border: var(--k-edge); border-radius: var(--k-round); background: var(--k-back) padding-box; border-image: var(--k-frame); box-shadow: var(--k-in); }
+[data-look] .bar button, [data-look] .bar button:hover { position: relative; z-index: 0; min-height: 42px; padding: var(--k-seg, 0 17px); border-radius: var(--k-mark-round, 0); background: none; color: var(--k-ink); text-shadow: var(--k-shade); font-weight: var(--k-bold); transition: none; }
+[data-look] .bar button:is([aria-current], [aria-pressed="true"]), [data-look] .bar button:is([aria-current], [aria-pressed="true"]):hover { background: var(--k-mark); box-shadow: var(--k-mark-in, none); color: var(--k-mark-ink); text-shadow: var(--k-mark-shade, var(--k-shade)); }
+[data-look][data-look="GS"] .bar button:is(button, :hover) { padding: 0 11px 0 18px; }
+/* From HeartGold on each is a key by itself. */
+:is([data-look="HGSS"], [data-look="BW"], [data-look="B2W2"], [data-look="XY"], [data-look="SM"], [data-look="SV"], [data-look="ZA"]) .bar { gap: var(--b-gap, 8px); border: 0; border-image: none; background: none; box-shadow: none; }
+:is([data-look="HGSS"], [data-look="BW"], [data-look="B2W2"], [data-look="XY"], [data-look="SM"], [data-look="SV"], [data-look="ZA"]) .bar button:is(button, :hover) { border: var(--b-edge, var(--k-edge)); border-radius: var(--k-round); background: var(--b-off, var(--k-back)) padding-box; border-image: var(--k-frame); box-shadow: var(--b-off-in, var(--k-in)); color: var(--b-off-ink, var(--k-ink)); }
+[data-look="HGSS"] .bar button:is([aria-current], [aria-pressed="true"]):is(button, :hover) { box-shadow: inset 0 0 0 3px #f82020; }
+/* The colour of the open one comes and goes over it. */
+[data-look]:not([data-dots]) .bar button::after, :is([data-look="BW"], [data-look="B2W2"]) .bar button::after { content: ""; position: absolute; z-index: -1; inset: var(--b-out, 0); border: var(--b-edge, var(--k-edge)); border-color: var(--b-line, var(--k-line)); border-radius: inherit; background: var(--b-on) padding-box; box-shadow: var(--b-on-in, none); opacity: 0; transition: opacity .18s; }
+[data-look]:not([data-dots]) .bar button:is([aria-current], [aria-pressed="true"])::after, :is([data-look="BW"], [data-look="B2W2"]) .bar button:is([aria-current], [aria-pressed="true"])::after { opacity: 1; }
+[data-look]:not([data-dots]) .bar button:is([aria-current], [aria-pressed="true"]):is(button, :hover), :is([data-look="BW"], [data-look="B2W2"]) .bar button:is([aria-current], [aria-pressed="true"]):is(button, :hover) { color: var(--b-ink); text-shadow: var(--b-shade, none); }
+:is([data-look="BW"], [data-look="B2W2"]) .bar button:is(button, :hover) { padding: 0 13px 0 17px; }
+:is([data-look="BW"], [data-look="B2W2"]) .bar { --b-out: -3px; --b-on: linear-gradient(#a4a4ac, #84848c 52%, #74747c 52%); --b-line: #e4e6ee; --b-ink: #fff; --b-shade: 2px 2px #3c3c44; }
+[data-look="XY"] .bar { --b-gap: 12px; --b-edge: 0 solid transparent; --b-off: linear-gradient(#5c5c62, #26262a 48%, #0c0c0e 52%, #2c2c30); --b-off-in: 0 0 0 2px #06060a; --b-off-ink: #fff; --b-on: linear-gradient(#a4a4a8, #d4d4d6 60%, #bcbcc0); --b-on-in: inset 0 0 0 3px #d02830; --b-ink: #1c1c20; } [data-look="XY"] .bar button::after { inset: 0; }
+[data-look="SM"] .bar { --b-out: -3px; --b-gap: 14px; --b-on: linear-gradient(#fff 40%, #fff0b4); --b-on-in: inset 0 0 0 3px #f4b820; --b-ink: #20243c; }
+[data-look="SV"] .bar { --b-on: #ffd21f; --b-ink: #14141a; }
+[data-look="ZA"] .bar { --b-on: #fff; --b-ink: #14203c; --b-gap: 10px; }
+:is([data-look="SWSH"], [data-look="TCGP"]) .bar { padding: 5px; } :is([data-look="SWSH"], [data-look="TCGP"]) .bar button:is(button, :hover) { min-height: 40px; border-radius: 99px; background: none; box-shadow: none; }
+[data-look="SWSH"] .bar { --b-on: #101014; --b-ink: #fff; } [data-look="TCGP"] .bar { --b-on: linear-gradient(#64748c, #54647c); --b-ink: #fff; }
+/* Pointed at, only the arrow of the game goes there. */
+[data-look]:not([data-look="XY"], [data-look="TCGP"]) .bar button::before { content: ""; position: absolute; z-index: 2; left: 5px; top: 50%; width: 8px; height: 14px; translate: 0 -50%; background: var(--k-tip) center / 100% 100% no-repeat; opacity: 0; pointer-events: none; }
+[data-look][data-look]:is([data-look="SM"], [data-look="SV"], [data-look="ZA"], [data-look="SWSH"]) .bar button::before { left: calc(var(--k-tip-at) * .7); width: calc(var(--k-tip-w) * .8); height: calc(var(--k-tip-h) * .8); } [data-look][data-look][data-look="SWSH"] .bar button::before { left: 0; width: 13px; height: 15px; }
+[data-look="XY"] .bar button::before { content: ""; position: absolute; z-index: 2; inset: -8px; border: 22px solid transparent; border-image: var(--k-corners); opacity: 0; pointer-events: none; }
+[data-look][data-look]:is([data-look="Pt"], [data-look="HGSS"]) .bar button::before { inset: 0; width: auto; height: auto; translate: none; border-radius: var(--k-mark-round, 0); background: none; box-shadow: inset 0 0 0 3px #ff8c8c; }
+@media (hover: hover) { [data-look] .bar button:hover:not(:is([aria-current], [aria-pressed="true"]))::before { opacity: 1; animation: point var(--k-beat) var(--k-pace) infinite; } [data-look="XY"] .bar button:hover::before { animation: none; } }
+
+/* A name under somebody: a small window of the game. Pointed at or open, it has the colour that game marks with. */
+[data-look] .plate { border: min(var(--k-wide), 3px) solid var(--k-line); border-radius: min(var(--k-round), 14px); background: var(--w-back, var(--k-back)) padding-box; color: var(--k-ink); text-shadow: none; font-weight: var(--k-bold); }
+[data-dots] .plate { border: 4px solid transparent; border-image: var(--k-frame); border-image-width: 4px; } :is([data-look="BW"], [data-look="B2W2"]) .plate { border: 2px solid #a8acb8; border-image: none; }
+[data-look] :is(button:hover, button[aria-expanded="true"]) > .plate { box-shadow: var(--k-ring); } :is([data-look="XY"], [data-look="RB"], [data-look="RS"], [data-look="DP"]) :is(button:hover, button[aria-expanded="true"]) > .plate { box-shadow: 0 0 0 3px var(--g, #ffd21f); }
+
+/* Small things that lie on a card: a number, a cross. */
+[data-look] .mini { border-width: min(var(--k-wide), 3px); border-style: solid; border-color: var(--k-line); border-radius: min(var(--k-round), 9px); background: var(--k-tag, var(--k-flat, var(--k-back))) padding-box; color: var(--k-tag-ink, var(--k-ink)); font-family: var(--k-font); font-weight: var(--k-bold); box-shadow: none; }
+[data-dots] .mini { border: 4px solid transparent; border-image: var(--k-frame); border-image-width: 4px; } :is([data-look="BW"], [data-look="B2W2"]) .mini { border: 2px solid #a8acb8; border-image: none; }
+:is([data-look="SWSH"], [data-look="TCGP"]) .mini { box-shadow: 0 2px 6px rgb(10 14 34 / .5); border-radius: 99px; }
+[data-dots]:is([data-dots="gb"], [data-dots="gbc"]) .mini { font-size: 13px; } [data-dots]:is([data-dots="gba"], [data-dots="ds"]) .mini { font-size: 25px; }
+[data-look] :hover > .mini.press { background: var(--k-tag, var(--k-flat, var(--k-back))) padding-box; filter: var(--k-over); } [data-look] :active > .mini.press { transform: var(--k-press); filter: var(--k-hit); }
+/* The card that is pointed at has the line of the game round it, as in the pull. */
+@media (hover: hover) { [data-look] .ringed::after { content: ""; position: absolute; inset: 0; border-radius: 4px; box-shadow: var(--k-ring); opacity: 0; pointer-events: none; transition: opacity .12s; } [data-look] .ringed:hover::after { opacity: 1; } [data-dots] .ringed::after { border-radius: 0; transition: none; } }
+
+@media (max-width: 860px) {
+  [data-look] .bar button:is(button, :hover) { padding-inline: 6px; } [data-look] .bar { --b-gap: 5px; }
+  :is([data-look="GS"], [data-look="RB"]) .bar { flex-wrap: wrap; } :is([data-look="GS"], [data-look="RB"], [data-look="RS"], [data-look="FRLG"], [data-look="DP"]) .bar button:is(button, :hover) { padding-left: 16px; }
+}
+@media (max-width: 860px) { [data-look][data-look][data-look="GS"] .bar button:is(button, :hover) { padding: 0 4px 0 15px; } }
+@media (prefers-reduced-motion: reduce) { [data-look] .key::before, [data-look] .bar button::before { animation: none !important; } }

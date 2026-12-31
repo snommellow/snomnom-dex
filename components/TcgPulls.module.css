@@ -1,0 +1,74 @@
+/* One's own pulls: one page at a time, each in a scene that fills the room. */
+.dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: transparent; }
+.dialog::backdrop { background: none; }
+.dialog[open] { overflow: hidden; }
+.room { position: fixed; z-index: 90; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: #1a1630; color: #fff; font: 500 18px/1.35 var(--font-game); isolation: isolate; animation: up .34s cubic-bezier(.2, .9, .3, 1); }
+@keyframes up { from { opacity: 0; transform: translateY(34px); } }
+@keyframes lit { from { opacity: 0; } }
+.light { position: absolute; z-index: -1; inset: -90px; background: center 25% / cover; filter: blur(44px) saturate(1.15); animation: lit .5s ease-out; }
+/* The Pokémon stands on the right, and what there is to say on the left, where the picture goes dark. */
+.scene { position: absolute; z-index: -1; inset: 0; overflow: hidden; }
+.scene img { position: absolute; left: 0; top: 0; width: 126%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 30%; transform-origin: 62% 45%; animation: drift 16s ease-in-out infinite alternate; }
+.scene img { opacity: 0; } .scene img[data-here] { opacity: 1; transition: opacity .5s; }
+.scene img[data-new] { animation: lit .55s ease-out, drift 16s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: scale(1.045); } }
+.scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(26 22 48 / .95) 0 26%, rgb(26 22 48 / .82) 38%, rgb(26 22 48 / 0) 60%), linear-gradient(rgb(26 22 48 / .55), transparent 120px); }
+.room button:focus-visible { outline: 4px solid #ffd21f; outline-offset: 3px; }
+.room > header { flex: none; display: flex; align-items: center; gap: 28px; padding: 18px 24px 10px 48px; }
+.room h2 { font: 800 27px/1.1 var(--font-game); white-space: nowrap; text-shadow: 0 2px 8px rgb(10 5 30 / .6); }
+.room nav { display: flex; gap: 4px; padding: 5px; border-radius: 12px; background: rgb(26 22 48 / .82); }
+.room nav button { min-height: 44px; padding: 0 17px; border-radius: 9px; color: #fff; font: 700 17px/1 var(--font-game); cursor: pointer; transition: background .18s, color .18s; }
+.room nav button:hover { background: rgb(255 255 255 / .16); } .room nav button[aria-current] { background: #ffd21f; color: #1a1630; }
+.close { display: grid; place-items: center; width: 48px; height: 48px; margin-left: auto; border-radius: 10px; background: #fff; color: #1a1630; transition: background .15s; } .close:hover { background: #ffd21f; }
+.view { flex: 1; display: flex; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+.words { width: min(47%, 640px); margin: auto 0; padding: 16px 0 44px 48px; }
+.room h3 { font: 800 clamp(40px, 4.7vw, 66px)/1.02 var(--font-game); text-wrap: balance; }
+.lead { margin-top: 12px; font-size: 22px; font-weight: 600; }
+.balls { display: flex; gap: 6px; margin: 20px 0 0 -3px; }
+.balls img { width: 38px; height: 38px; object-fit: contain; filter: grayscale(1) brightness(.55); opacity: .5; }
+.balls img[data-on] { filter: none; opacity: 1; animation: caught .36s calc(.25s + var(--i) * 75ms) cubic-bezier(.2, .9, .3, 1.5) backwards; }
+@keyframes caught { from { opacity: .4; filter: grayscale(1) brightness(.5); transform: scale(.55) rotate(-60deg); } }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 34px; margin-top: 38px; }
+.stats li { display: grid; align-content: start; } .stats b { font: 800 36px/1.05 var(--font-game); color: #ffd21f; font-variant-numeric: tabular-nums; } .stats span { max-width: 210px; font-size: 18px; line-height: 1.25; }
+.stats .often { grid-template-columns: 58px 1fr; column-gap: 15px; grid-column: 1 / -1; } .often i { grid-row: span 2; rotate: -4deg; } .often b { align-self: end; }
+.room img[data-card] { display: block; width: 100%; height: 100%; border-radius: 4.5% / 3.2%; }
+.fan { display: flex; margin: 40px 0 26px 14px; }
+.fan li { --k: calc(var(--i) - (var(--n) - 1) / 2); flex: none; width: min(118px, 21%); aspect-ratio: .716; margin-right: -14px; transform-origin: 50% 160%; transform: rotate(calc(var(--k) * 4deg)); filter: drop-shadow(0 6px 8px rgb(6 2 20 / .5)); transition: transform .28s cubic-bezier(.2, .9, .3, 1.2); }
+.fan li:hover { transform: rotate(calc(var(--k) * 4deg)) translateY(-12px); }
+.rares { margin-top: 30px; max-width: 470px; }
+.rares li { display: grid; grid-template-columns: 88px 1fr auto; align-items: center; min-height: 40px; font-size: 18px; font-weight: 600; } .rares b { font: 800 23px/1 var(--font-game); font-variant-numeric: tabular-nums; }
+.more, .reset button { min-height: 44px; padding: 0 17px; border-radius: 10px; background: rgb(255 255 255 / .16); color: #fff; font: 700 16px/1 var(--font-game); cursor: pointer; transition: background .15s, color .15s; } .more { margin-top: 14px; } .more:hover, .reset button:hover { background: #ffd21f; color: #1a1630; }
+.loved { display: flex; gap: 26px; margin-top: 38px; }
+.loved li { --pw: 86px; display: grid; align-content: start; justify-items: center; width: 116px; text-align: center; font-size: 16px; font-weight: 600; line-height: 1.2; } .loved b { margin-top: 10px; font: 800 26px/1.1 var(--font-game); color: #ffd21f; }
+.reset { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 30px; font-size: 16px; }
+
+/* The luckiest, on a stage of its own. */
+.whole { margin: auto; padding: 6px 40px 34px; }
+.stage { --h: min(56dvh, 560px); width: min(1000px, 100vw - 80px); }
+.stage figure { display: grid; grid-template-columns: calc(var(--h) * .716) minmax(0, 1fr); gap: 52px; align-items: center; width: fit-content; max-width: 100%; margin: 0 auto; }
+.big { height: var(--h); } .big > div, .big > div > div { width: 100%; height: 100%; }
+.stage figcaption { display: grid; justify-items: start; gap: 9px; max-width: 460px; font-size: 20px; font-weight: 600; text-shadow: 0 2px 9px rgb(10 5 30 / .6); animation: told .34s .2s cubic-bezier(.2, .9, .3, 1) backwards; }
+@keyframes told { from { opacity: 0; transform: translateX(-14px); } }
+.stage figcaption small { font-size: 20px; } .stage figcaption h3 { font-size: clamp(36px, 4.2vw, 58px); }
+.stage figcaption strong { margin: 8px 0 4px; padding: 10px 16px 11px; border-radius: 10px; background: #ffd21f; color: #1a1630; font: 800 27px/1 var(--font-game); text-shadow: none; white-space: nowrap; }
+.marks { font-size: 30px; }
+.stage ol { display: flex; justify-content: center; gap: 12px; margin-top: 34px; }
+.stage li { flex: 0 1 74px; min-width: 0; aspect-ratio: .716; border-radius: 5px; animation: laid .4s calc(.12s + var(--i) * 35ms) cubic-bezier(.2, .9, .3, 1.1) backwards; }
+@keyframes laid { from { opacity: 0; transform: translateY(30px) rotate(5deg); } }
+.stage li button { display: block; width: 100%; height: 100%; cursor: pointer; transition: translate .2s cubic-bezier(.2, .9, .3, 1.3); filter: drop-shadow(0 4px 6px rgb(6 2 20 / .5)); }
+.stage li button:hover:not(:disabled) { translate: 0 -9px; }
+.stage li[data-up] { box-shadow: inset 0 0 0 2px rgb(255 255 255 / .35); } .stage li[data-up] img { visibility: hidden; }
+
+@media (max-width: 860px) {
+  .room > header { flex-wrap: wrap; gap: 10px 12px; padding: 12px 14px 8px; } .room h2 { font-size: 24px; } .close { order: 1; width: 44px; height: 44px; }
+  .room nav { order: 2; width: 100%; gap: 0; } .room nav button { flex: 1 1 auto; padding: 0 6px; font-size: 15px; }
+  /* The scene is on top, and the words come out of it. */
+  .scene img { top: 108px; width: 100%; height: 40dvh; object-position: 50% 30%; transform-origin: 50% 50%; }
+  .scene::after { background: linear-gradient(#1a1630 107px, rgb(26 22 48 / 0) 150px calc(108px + 40dvh - 130px), #1a1630 calc(107px + 40dvh)); }
+  .words { width: 100%; margin: 0; padding: calc(40dvh - 62px) 20px 34px; } .room h3 { font-size: 38px; text-shadow: 0 2px 10px rgb(10 5 30 / .8); }
+  .lead { font-size: 19px; } .balls { gap: 4px; margin-top: 14px; } .balls img { width: 31px; height: 31px; }
+  .stats { gap: 20px 18px; margin-top: 26px; } .stats b { font-size: 30px; } .stats span { font-size: 16.5px; } .loved { gap: 10px; justify-content: space-between; } .loved li { width: 104px; }
+  .whole { margin: 0 auto; padding: 8px 16px 28px; } .stage { --h: 262px; width: 100%; } .stage figure { gap: 18px; } .stage figcaption { gap: 6px; font-size: 16px; } .stage figcaption small { font-size: 16px; } .stage figcaption h3 { font-size: 27px; } .stage figcaption strong { padding: 8px 10px 9px; font-size: 18px; }
+  .stage ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .room, .room * { animation: none !important; } }

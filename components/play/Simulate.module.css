@@ -1,0 +1,11 @@
+.layer { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.layer > * { touch-action: none; }
+.shade { position: absolute; left: 0; top: 0; z-index: 1; height: 13px; border-radius: 50%; background: rgb(12 8 30 / .34); pointer-events: none; }
+.prop { position: absolute; left: 0; top: 0; z-index: 5; cursor: grab; user-select: none; -webkit-user-select: none; will-change: transform; }
+.prop img { position: absolute; max-width: none; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 4px 2px rgb(20 8 0 / .35)); }
+.prop[data-kind="spring"] { transform-origin: 50% 100%; }
+.prop[data-kind="voltorb"] img { inset: 0; width: 100%; height: 100%; object-fit: contain; max-width: none; }
+.prop[data-hot="1"] img { animation: hot .5s infinite; }
+.prop[data-hot="2"] img { animation: hot .16s infinite; }
+@keyframes hot { 50% { filter: brightness(1.7) saturate(1.6); scale: 1.1; } }
+.layer[data-paused="yes"] * { animation-play-state: paused !important; }

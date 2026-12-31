@@ -1,0 +1,20 @@
+/* Same frame as the front: the colour of the book all round, its name in the top edge. The pages show beside it. */
+.rear { position: absolute; inset: -9px calc(var(--m) * -1) -9px 0; transform: translateZ(-3px) rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; border-radius: 10px 3px 3px 10px; background: var(--grain, none) 0 0 / var(--grain-page, auto), var(--c); background-blend-mode: soft-light; color: #fff; container-type: inline-size; pointer-events: none; box-shadow: -8px 4px 0 -2px #f6f2e4; }
+.rear > * { margin-inline: 12px; }
+.top { display: flex; justify-content: space-between; align-items: center; height: 15.5cqw; padding: 0 6.5cqw; font: 900 5cqw/1 Arial, Helvetica, sans-serif; letter-spacing: .06em; }
+.top b { font-style: italic; }
+/* Where it comes from, all the way down, and what the Pokédex says in the games' own kind of text box. */
+.panel { position: relative; flex: 1; min-height: 0; margin-bottom: 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 4.5cqw; background: var(--deep); }
+.panel > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 60%; }
+.panel > img[data-left] { object-position: 0 60%; }
+.ball { position: absolute; width: 96cqw; right: -34cqw; bottom: -24cqw; color: var(--c); opacity: .5; rotate: -18deg; }
+.panel h3 { position: relative; z-index: 1; align-self: flex-start; max-width: 92%; margin: 0 0 -2.6cqw 3cqw; padding: 1.3cqw 4cqw 1.5cqw; border: 4px solid var(--line); border-radius: 99px; background: var(--c); font: 900 clamp(20px, 6.2cqw, 32px)/1.1 var(--font-game); text-wrap: balance; }
+.box { position: relative; padding: 5.5cqw 5cqw 4.5cqw; border: 4px solid var(--line); border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--c) 34%, #fff); color: var(--line); }
+.text { font: 600 clamp(16px, 4.7cqw, 23px)/1.36 var(--font-book); text-wrap: pretty; }
+.text[data-long] { font-size: clamp(15px, 4.1cqw, 20px); }
+.foot { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 700 17px/1.25 var(--font-book); }
+.text + .foot { margin-top: 2.5cqw; }
+.side { position: absolute; top: -9px; bottom: -9px; visibility: hidden; pointer-events: none; }
+.side[data-edge="spine"] { right: 100%; transform-origin: 100% 50%; }
+.side[data-edge="spine"] > * { border-radius: 2px; }
+.side[data-edge="pages"] { top: -5px; bottom: -5px; left: calc(100% + var(--m) - 3px); transform-origin: 0 50%; background: linear-gradient(90deg, rgb(60 40 10 / .2), #0000 12% 88%, rgb(60 40 10 / .2)), repeating-linear-gradient(90deg, #f6f2e4 0 2px, #d9d1ba 2px 3px); }

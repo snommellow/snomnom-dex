@@ -1,0 +1,61 @@
+/* A region's map across the open book, with a pin on every place the Pokémon lives in. */
+.half { position: absolute; inset: 0; overflow: hidden; background: var(--deep); container-type: size; }
+.half[data-side="right"] { position: relative; inset: auto; flex: 1; min-height: 0; }
+.window { position: absolute; inset: 0; overflow: hidden; }
+/* Each page shows its half of the same picture. */
+.spread { position: absolute; top: 0; left: 0; width: 200%; height: 100%; container-type: size; }
+[data-part="right"] > .spread { left: -100%; }
+[data-part="one"] > .spread { width: 100%; }
+/* As large as covers the spread, moved so the picked place comes as near the middle of its page as the edges allow. */
+.map {
+  --w: calc(max(100cqw, 100cqh * var(--ratio)) * var(--zoom)); --h: calc(max(100cqh, 100cqw / var(--ratio)) * var(--zoom));
+  position: absolute; left: 0; top: 0; width: max(100cqw, 100cqh * var(--ratio)); height: max(100cqh, 100cqw / var(--ratio)); transform-origin: 0 0;
+  transform: translate(clamp(100cqw - var(--w), 100cqw * var(--to) - var(--w) * var(--x), 0px), clamp(100cqh - var(--h), 50cqh - var(--h) * var(--y), 0px)) scale(var(--zoom));
+  transition: transform .7s cubic-bezier(.3, .1, .2, 1);
+}
+.map > img { display: block; width: 100%; height: 100%; max-width: none; }
+
+/* Stays the same size however near the map is. The button never moves; only what is drawn in it does. */
+.pin { position: absolute; width: 34px; height: 34px; margin: -17px; scale: calc(1 / var(--zoom)); transition: scale .7s cubic-bezier(.3, .1, .2, 1); }
+.pin > i { position: absolute; inset: 7px; border: 4px solid var(--line); border-radius: 50%; background: #ffd21f; box-shadow: 0 0 0 2px #fff; animation: drop .4s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(min(var(--i), 24) * 18ms); }
+.pin:hover > i { background: #fff; }
+.pin[data-on] { z-index: 2; }
+.pin:hover { z-index: 3; }
+@keyframes drop { from { opacity: 0; transform: translateY(-26px); } }
+.pin > b { position: absolute; left: -26px; bottom: 38px; width: 86px; height: 86px; border: 4px solid var(--line); border-radius: 50%; background: #fff; pointer-events: none; }
+.pin > b::before { content: ""; position: absolute; left: 50%; bottom: -10px; width: 18px; height: 18px; margin-left: -9px; rotate: 45deg; background: #fff; border: solid var(--line); border-width: 0 4px 4px 0; }
+.pin b img { position: absolute; inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); max-width: none; object-fit: contain; }
+.pin[data-below] > b { bottom: auto; top: 38px; }
+.pin[data-below] > b::before { bottom: auto; top: -10px; border-width: 4px 0 0 4px; }
+.pin > span { position: absolute; left: 50%; top: 34px; translate: -50% 0; padding: 4px 9px 5px; border-radius: 6px; background: var(--line); color: #fff; font: 700 14px/1.15 var(--font-book); white-space: nowrap; pointer-events: none; opacity: 0; }
+.pin[data-below] > span { top: auto; bottom: 34px; }
+.pin:hover > span { opacity: 1; }
+
+.regions { position: absolute; z-index: 4; left: 16px; right: 16px; top: 16px; display: flex; flex-wrap: wrap; gap: 5px; }
+.regions button { min-height: 36px; padding: 0 10px; border: 3px solid var(--line); border-radius: 8px; background: #fff; font: 700 14px/1 var(--font-book); white-space: nowrap; }
+.regions button:hover { background: #fff3bd; }
+.regions button[aria-pressed="true"] { background: #ffd21f; }
+
+.plate { position: absolute; z-index: 4; left: 16px; right: 16px; bottom: 16px; display: flex; flex-direction: column; max-height: 36%; padding: 12px 14px 0; border: 4px solid var(--line); border-radius: 10px; background: #fff; }
+.plate header { display: flex; align-items: center; gap: 10px; min-height: 40px; padding-bottom: 8px; }
+.plate h3 { font: 800 25px/1.08 var(--font-book); }
+.plate p { font: 500 16px/1.25 var(--font-book); }
+.plate > p { padding-bottom: 14px; }
+.plate header button { display: flex; align-items: center; gap: 6px; min-height: 40px; margin-left: auto; padding: 0 12px 0 9px; border: 3px solid var(--line); border-radius: 8px; background: #ffd21f; font: 700 15px/1 var(--font-book); }
+.plate header button:hover { background: #fff3bd; }
+.plate ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 -4px; padding: 2px 4px 14px; overflow-y: auto; scrollbar-width: thin; }
+.plate li > * { display: block; padding: 8px 11px 9px; border-radius: 7px; background: color-mix(in srgb, var(--type, #8a8a8a) 16%, #fff); font: 500 15px/1.15 var(--font-book); }
+.plate li > span { background: none; box-shadow: inset 0 0 0 2px rgb(26 22 48 / .16); }
+.plate li button:hover { background: #fff3bd; }
+.plate li button[aria-pressed="true"] { background: #ffd21f; }
+.plate li [data-home] { font-weight: 800; box-shadow: inset 0 0 0 2.5px var(--line); }
+
+@container (max-height: 520px) { .half .plate { max-height: 40%; padding: 8px 12px 0; } .half .plate header { min-height: 34px; padding-bottom: 5px; } .half .plate h3 { font-size: 20px; } .half .regions { gap: 4px; } .half .regions button { min-height: 32px; padding: 0 9px; border-width: 2px; font-size: 13.5px; } }
+
+.stack { display: grid; gap: 12px; }
+.stack .regions { touch-action: pan-x; position: relative; inset: auto; flex-wrap: nowrap; margin: 0 -4px; padding: 0 4px 2px; overflow-x: auto; scrollbar-width: none; }
+.stack .regions button { flex: none; min-height: 44px; }
+.stack .window { position: relative; inset: auto; height: min(104cqw, 46vh); border: 4px solid var(--line); border-radius: 10px; }
+.stack .plate { position: relative; inset: auto; max-height: none; }
+.stack .plate li > * { padding: 11px 13px 12px; }
+@media (prefers-reduced-motion: reduce) { .map, .pin { transition: none; } .pin > i { animation: none; } }

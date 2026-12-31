@@ -1,0 +1,638 @@
+{
+ "RB": [
+  {
+   "src": "b/b6/Bourg_Palette_RBJ.png",
+   "w": 320,
+   "h": 288,
+   "tint": "#b08ad8"
+  },
+  {
+   "src": "a/a0/Jadielle_RBJ.png",
+   "w": 640,
+   "h": 576,
+   "tint": "#5fbf4a"
+  },
+  {
+   "src": "1/12/Argenta_RBJ.png",
+   "w": 640,
+   "h": 576,
+   "tint": "#9aa0a8"
+  },
+  {
+   "src": "e/e2/Carmin_sur_Mer_RBJ.png",
+   "w": 640,
+   "h": 576,
+   "tint": "#ee8a30"
+  },
+  {
+   "src": "5/58/Azuria_RBJ.png",
+   "w": 640,
+   "h": 576,
+   "tint": "#4a8ee0"
+  },
+  {
+   "src": "a/ac/C%C3%A9ladopole_RBJ.png",
+   "w": 800,
+   "h": 576,
+   "tint": "#46b878"
+  },
+  {
+   "src": "6/60/Lavanville_RBJ.png",
+   "w": 320,
+   "h": 288,
+   "tint": "#a070d0"
+  },
+  {
+   "src": "9/95/Parmanie_RBJ.png",
+   "w": 640,
+   "h": 576,
+   "tint": "#e87ab0"
+  },
+  {
+   "src": "8/82/Cramois%27%C3%8Ele_RBJ.png",
+   "w": 320,
+   "h": 288,
+   "tint": "#e05040"
+  },
+  {
+   "src": "0/09/Safrania_RBJ.png",
+   "w": 640,
+   "h": 576,
+   "tint": "#e0b020"
+  },
+  {
+   "src": "d/d5/Route_7_%28Kanto%29_RBJ.png",
+   "w": 320,
+   "h": 288,
+   "tint": "#5fbf4a"
+  },
+  {
+   "src": "8/81/Route_22_%28Kanto%29_RBJ.png",
+   "w": 640,
+   "h": 288,
+   "tint": "#5fbf4a"
+  },
+  {
+   "src": "b/bf/Route_16_%28Kanto%29_RBJ.png",
+   "w": 640,
+   "h": 288,
+   "tint": "#5fbf4a"
+  }
+ ],
+ "GS": [
+  {
+   "src": "a/a8/Bourg_Geon_OAC.png",
+   "w": 352,
+   "h": 320
+  },
+  {
+   "src": "8/81/Mauville_OAC.png",
+   "w": 640,
+   "h": 576
+  },
+  {
+   "src": "7/7b/Route_31_OAC.png",
+   "w": 640,
+   "h": 288
+  },
+  {
+   "src": "7/77/%C3%89corcia_OAC.png",
+   "w": 640,
+   "h": 320
+  },
+  {
+   "src": "8/8b/Doublonville_OAC.png",
+   "w": 640,
+   "h": 672
+  },
+  {
+   "src": "5/58/Oliville_OAC.png",
+   "w": 640,
+   "h": 544
+  },
+  {
+   "src": "4/4b/Rosalia_OAC.png",
+   "w": 640,
+   "h": 576
+  },
+  {
+   "src": "f/f1/Acajou_OAC.png",
+   "w": 320,
+   "h": 272
+  },
+  {
+   "src": "3/3c/%C3%89b%C3%A8nelle_OAC.png",
+   "w": 640,
+   "h": 576
+  },
+  {
+   "src": "9/9a/Ville_Griotte_OAC.png",
+   "w": 688,
+   "h": 320
+  },
+  {
+   "src": "7/7f/Tour_Cendr%C3%A9e_OA.png",
+   "w": 608,
+   "h": 288
+  }
+ ],
+ "RS": [
+  {
+   "src": "7/77/Bourg-en-Vol_E.png",
+   "w": 320,
+   "h": 320
+  },
+  {
+   "src": "a/aa/Atalanopolis_E.png",
+   "w": 960,
+   "h": 960
+  },
+  {
+   "src": "d/d1/Cl%C3%A9menti-Ville_E.png",
+   "w": 480,
+   "h": 480
+  },
+  {
+   "src": "b/b4/Cimetronelle_E.png",
+   "w": 640,
+   "h": 320
+  },
+  {
+   "src": "7/71/Aut%C3%A9quia_E.png",
+   "w": 320,
+   "h": 320
+  },
+  {
+   "src": "b/b7/%C3%8Ele_Aurore_E.png",
+   "w": 480,
+   "h": 480
+  },
+  {
+   "src": "9/9f/Lavandia_E.png",
+   "w": 640,
+   "h": 320
+  },
+  {
+   "src": "8/86/Grotte_M%C3%A9tamo_E.png",
+   "w": 512,
+   "h": 400
+  },
+  {
+   "src": "3/30/Route_101_E.png",
+   "w": 320,
+   "h": 320
+  },
+  {
+   "src": "c/cc/Route_Victoire_%28Hoenn%29_E.png",
+   "w": 340,
+   "h": 384
+  },
+  {
+   "src": "3/3a/Vermilava_E.png",
+   "w": 320,
+   "h": 320
+  },
+  {
+   "src": "3/31/Vergazon_E.png",
+   "w": 320,
+   "h": 320
+  },
+  {
+   "src": "9/99/Rosy%C3%A8res_E.png",
+   "w": 320,
+   "h": 320
+  }
+ ],
+ "FRLG": [
+  {
+   "src": "1/10/Bourg_Palette_RFVF.png",
+   "w": 384,
+   "h": 320
+  },
+  {
+   "src": "8/84/Jadielle_RFVF.png",
+   "w": 768,
+   "h": 640
+  },
+  {
+   "src": "4/42/Argenta_RFVF.png",
+   "w": 768,
+   "h": 640
+  },
+  {
+   "src": "b/be/Carmin_sur_Mer_RFVF.png",
+   "w": 768,
+   "h": 640
+  },
+  {
+   "src": "d/d7/Azuria_RFVF.png",
+   "w": 768,
+   "h": 640
+  },
+  {
+   "src": "c/c7/C%C3%A9ladopole_RFVF.png",
+   "w": 800,
+   "h": 533
+  },
+  {
+   "src": "b/b7/Lavanville_RFVF.png",
+   "w": 384,
+   "h": 320
+  },
+  {
+   "src": "d/d5/Parmanie_RFVF.png",
+   "w": 768,
+   "h": 640
+  },
+  {
+   "src": "0/04/Cramois%27%C3%8Ele_RFVF.png",
+   "w": 384,
+   "h": 320
+  },
+  {
+   "src": "5/5f/Safrania_RFVF.png",
+   "w": 768,
+   "h": 640
+  },
+  {
+   "src": "4/4a/Route_5_%28Kanto%29_RFVF.png",
+   "w": 768,
+   "h": 640
+  },
+  {
+   "src": "6/66/Route_7_%28Kanto%29_RFVF.png",
+   "w": 384,
+   "h": 320
+  },
+  {
+   "src": "5/5c/Route_22_%28Kanto%29_RFVF.png",
+   "w": 816,
+   "h": 392
+  },
+  {
+   "src": "b/b4/Route_16_%28Kanto%29_RFVF.png",
+   "w": 768,
+   "h": 320
+  }
+ ],
+ "DP": [
+  {
+   "src": "3/3a/Bonaugure_DP.png",
+   "w": 510,
+   "h": 475
+  },
+  {
+   "src": "7/7a/F%C3%A9li-Cit%C3%A9_DP.png",
+   "w": 1024,
+   "h": 772
+  },
+  {
+   "src": "f/f9/Floraville_DP.png",
+   "w": 585,
+   "h": 427
+  },
+  {
+   "src": "2/2b/Bonville_DP.png",
+   "w": 976,
+   "h": 414
+  },
+  {
+   "src": "8/80/Grand_Marais_DP.png",
+   "w": 1024,
+   "h": 1200
+  },
+  {
+   "src": "f/f2/C%C3%A9lestia_DP.png",
+   "w": 498,
+   "h": 468
+  },
+  {
+   "src": "4/4f/Aire_de_Survie_DP.png",
+   "w": 576,
+   "h": 592
+  },
+  {
+   "src": "4/48/Aire_de_Combat_DP.png",
+   "w": 864,
+   "h": 376
+  },
+  {
+   "src": "1/1e/Aire_de_D%C3%A9tente_DP.png",
+   "w": 650,
+   "h": 414
+  },
+  {
+   "src": "8/82/%C3%8Ele_Nouvellune_DP.png",
+   "w": 448,
+   "h": 348
+  },
+  {
+   "src": "f/f9/%C3%8Ele_de_Fer_DP.png",
+   "w": 477,
+   "h": 501
+  },
+  {
+   "src": "d/df/H%C3%B4tel_Grand_Lac_DP.png",
+   "w": 704,
+   "h": 636
+  },
+  {
+   "src": "9/97/Littorella_DP.png",
+   "w": 560,
+   "h": 368
+  },
+  {
+   "src": "b/b3/Lac_V%C3%A9rit%C3%A9_DP.png",
+   "w": 863,
+   "h": 795
+  },
+  {
+   "src": "8/82/Rivamar_DP.png",
+   "w": 848,
+   "h": 813
+  },
+  {
+   "src": "4/4e/Paradis_Fleuri_DP.png",
+   "w": 480,
+   "h": 382
+  },
+  {
+   "src": "3/3b/Route_202_DP.png",
+   "w": 592,
+   "h": 416
+  },
+  {
+   "src": "d/d6/%C3%8Ele_Pleine_Lune_DP.png",
+   "w": 384,
+   "h": 324
+  },
+  {
+   "src": "d/d3/Lac_Savoir_DP.png",
+   "w": 752,
+   "h": 611
+  },
+  {
+   "src": "9/9e/Mont_Abrupt_DP.png",
+   "w": 512,
+   "h": 468
+  },
+  {
+   "src": "4/4e/Vestigion_DP.png",
+   "w": 704,
+   "h": 600
+  },
+  {
+   "src": "9/9b/Unionpolis_DP.png",
+   "w": 976,
+   "h": 665
+  },
+  {
+   "src": "3/33/Voilaroc_DP.png",
+   "w": 912,
+   "h": 810
+  },
+  {
+   "src": "f/f6/Verchamps_DP.png",
+   "w": 933,
+   "h": 736
+  },
+  {
+   "src": "e/ec/Square_Paisible_DP.png",
+   "w": 1023,
+   "h": 822
+  }
+ ],
+ "Pt": [
+  {
+   "src": "6/6d/Bonaugure_Pt.png",
+   "w": 496,
+   "h": 377
+  },
+  {
+   "src": "7/71/F%C3%A9li-Cit%C3%A9_Pt.png",
+   "w": 1056,
+   "h": 798
+  },
+  {
+   "src": "3/37/Grand_Marais_Pt.png",
+   "w": 1088,
+   "h": 1200
+  },
+  {
+   "src": "8/86/C%C3%A9lestia_Pt.png",
+   "w": 679,
+   "h": 677
+  },
+  {
+   "src": "6/68/Aire_de_Survie_Pt.png",
+   "w": 592,
+   "h": 476
+  },
+  {
+   "src": "f/fd/Aire_de_D%C3%A9tente_Pt.png",
+   "w": 668,
+   "h": 482
+  },
+  {
+   "src": "4/4a/%C3%8Ele_Nouvellune_Pt.png",
+   "w": 448,
+   "h": 348
+  },
+  {
+   "src": "a/a4/%C3%8Ele_de_Fer_Pt.png",
+   "w": 520,
+   "h": 404
+  },
+  {
+   "src": "7/74/H%C3%B4tel_Grand_Lac_Pt.png",
+   "w": 704,
+   "h": 636
+  },
+  {
+   "src": "e/ee/Littorella_Pt.png",
+   "w": 496,
+   "h": 402
+  },
+  {
+   "src": "b/bb/Lac_V%C3%A9rit%C3%A9_Pt.png",
+   "w": 864,
+   "h": 648
+  },
+  {
+   "src": "0/08/Rivamar_Pt.png",
+   "w": 1024,
+   "h": 828
+  },
+  {
+   "src": "6/67/Paradis_Fleuri_Pt.png",
+   "w": 512,
+   "h": 372
+  },
+  {
+   "src": "7/75/Route_202_Pt.png",
+   "w": 610,
+   "h": 452
+  },
+  {
+   "src": "9/97/%C3%8Ele_Pleine_Lune_Pt.png",
+   "w": 384,
+   "h": 324
+  },
+  {
+   "src": "2/29/Lac_Savoir_Pt.png",
+   "w": 752,
+   "h": 612
+  },
+  {
+   "src": "4/4d/Mont_Abrupt_Pt.png",
+   "w": 512,
+   "h": 418
+  },
+  {
+   "src": "3/30/Vestigion_Pt.png",
+   "w": 1024,
+   "h": 820
+  },
+  {
+   "src": "6/66/Unionpolis_Pt.png",
+   "w": 1031,
+   "h": 788
+  },
+  {
+   "src": "4/44/Verchamps_Pt.png",
+   "w": 1024,
+   "h": 840
+  },
+  {
+   "src": "f/f0/Route_213_Pt.png",
+   "w": 800,
+   "h": 455
+  },
+  {
+   "src": "7/71/Square_Paisible_Pt.png",
+   "w": 1006,
+   "h": 774
+  }
+ ],
+ "HGSS": [
+  {
+   "src": "7/72/Bourg_Geon_HGSS.png",
+   "w": 493,
+   "h": 397
+  },
+  {
+   "src": "d/d0/Mauville_HGSS.png",
+   "w": 1024,
+   "h": 1152
+  },
+  {
+   "src": "8/83/Route_33_HGSS.png",
+   "w": 528,
+   "h": 463
+  },
+  {
+   "src": "3/3b/%C3%89corcia_HGSS.png",
+   "w": 932,
+   "h": 508
+  },
+  {
+   "src": "2/2e/Bois_aux_ch%C3%AAnes_HGSS.png",
+   "w": 836,
+   "h": 968
+  },
+  {
+   "src": "9/90/Oliville_HGSS.png",
+   "w": 1035,
+   "h": 858
+  },
+  {
+   "src": "e/ef/Route_37_HGSS.png",
+   "w": 553,
+   "h": 454
+  },
+  {
+   "src": "0/0e/Rosalia_HGSS.png",
+   "w": 1032,
+   "h": 785
+  },
+  {
+   "src": "8/8e/Irisia_HGSS.png",
+   "w": 550,
+   "h": 671
+  },
+  {
+   "src": "d/d7/Acajou_HGSS.png",
+   "w": 567,
+   "h": 412
+  },
+  {
+   "src": "9/9d/%C3%89b%C3%A8nelle_HGSS.png",
+   "w": 887,
+   "h": 792
+  },
+  {
+   "src": "7/70/Mont_Argent%C3%A9_HGSS.png",
+   "w": 512,
+   "h": 448
+  },
+  {
+   "src": "6/63/Route_38_HGSS.png",
+   "w": 1077,
+   "h": 513
+  },
+  {
+   "src": "d/d1/Tour_Carillon_HGSS.png",
+   "w": 640,
+   "h": 320
+  },
+  {
+   "src": "2/2e/Ruines_Sinjoh_HGSS.png",
+   "w": 464,
+   "h": 546
+  },
+  {
+   "src": "e/e4/Route_48_HGSS.png",
+   "w": 767,
+   "h": 542
+  }
+ ],
+ "BW": [
+  {
+   "src": "d/d9/Arabelle_NB.png",
+   "w": 700,
+   "h": 620
+  },
+  {
+   "src": "d/da/Entrelasque_NB.png",
+   "w": 428,
+   "h": 394
+  },
+  {
+   "src": "9/98/Renouet_NB.png",
+   "w": 448,
+   "h": 544
+  },
+  {
+   "src": "4/44/Pont_du_Hameau_NB.png",
+   "w": 624,
+   "h": 288
+  }
+ ],
+ "B2W2": [
+  {
+   "src": "d/d9/Arabelle_NB.png",
+   "w": 700,
+   "h": 620
+  },
+  {
+   "src": "1/1e/Entrelasque_N2B2.png",
+   "w": 593,
+   "h": 561
+  },
+  {
+   "src": "6/68/Arpenti%C3%A8res_N2B2.png",
+   "w": 635,
+   "h": 599
+  }
+ ]
+}

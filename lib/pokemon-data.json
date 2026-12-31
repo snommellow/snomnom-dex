@@ -24512,7 +24512,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/134.png",
     "genus": "Bubble Jet Pokémon",
     "bgCandidates": [
-      "https://assets.tcgdex.net/en/tcgp/A3b/072/high.webp"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3/B3_196_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 133,
@@ -28706,7 +28706,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/157.png",
     "genus": "Volcano Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/sv10/190_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4/B4_195_EN_SM.webp"
     ],
     "altForms": [
       {
@@ -28843,7 +28843,7 @@
     ],
     "familyId": 155,
     "familyOrder": 2,
-    "cardRank": 3,
+    "cardRank": 1,
     "flavorText": "If its rage peaks, it becomes so hot that anything that touches it will instantly go up in flames.",
     "heightM": 1.7,
     "weightKg": 79.5,
@@ -67910,11 +67910,10 @@
         "slug": "burmy-sandy",
         "displayName": "Sandy Cloak Burmy",
         "types": [
-          "bug",
-          "ground"
+          "bug"
         ],
-        "artworkUrl": null,
-        "homeSpriteUrl": null,
+        "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/412-sandy.png",
+        "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/412-sandy.png",
         "category": "forme",
         "displayCategory": "forme",
         "tcgUrl": null,
@@ -67924,11 +67923,10 @@
         "slug": "burmy-trash",
         "displayName": "Trash Cloak Burmy",
         "types": [
-          "bug",
-          "steel"
+          "bug"
         ],
-        "artworkUrl": null,
-        "homeSpriteUrl": null,
+        "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/412-trash.png",
+        "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/412-trash.png",
         "category": "forme",
         "displayCategory": "forme",
         "tcgUrl": null,
@@ -68662,12 +68660,12 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/416.png",
     "genus": "Beehive Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/xy7/11_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B4/B4_194_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 415,
     "familyOrder": 1,
-    "cardRank": 5,
+    "cardRank": 1,
     "flavorText": "Its abdomen is a honeycomb for grubs. It raises its grubs on honey collected by Combee.",
     "heightM": 1.2,
     "weightKg": 38.5,
@@ -75275,12 +75273,12 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/462.png",
     "genus": "Magnet Area Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/swsh12pt5gg/GG18_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3/B3_197_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 81,
     "familyOrder": 2,
-    "cardRank": 6,
+    "cardRank": 1,
     "flavorText": "It evolved from exposure to a special magnetic field. Three units generate magnetism.",
     "heightM": 1.2,
     "weightKg": 180,
@@ -127342,7 +127340,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png",
     "genus": "Disguise Pokémon",
     "bgCandidates": [
-      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C1/C1_143_EN_SM.webp"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B2/B2_199_EN_SM.webp"
     ],
     "altForms": [
       {
@@ -134181,7 +134179,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/823.png",
     "genus": "Raven Pokémon",
     "bgCandidates": [
-      "https://assets.tcgdex.net/en/tcgp/B1/246/high.webp"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3/B3_200_EN_SM.webp"
     ],
     "altForms": [
       {
@@ -140445,12 +140443,12 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/863.png",
     "genus": "Viking Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/swsh11/184_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/C2/C2_113_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 52,
     "familyOrder": 2,
-    "cardRank": 6,
+    "cardRank": 1,
     "flavorText": "What appears to be an iron helmet is actually hardened hair. This Pokémon lives for the thrill of battle.",
     "heightM": 0.8,
     "weightKg": 28,
@@ -144395,7 +144393,7 @@
         ],
         "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/888.png",
         "formSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/888.png",
-        "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/888.png",
+        "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/888.png",
         "category": "regional",
         "displayCategory": "forme",
         "tcgUrl": "https://images.pokemontcg.io/sv9/186_hires.png",
@@ -144629,7 +144627,7 @@
         ],
         "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/889.png",
         "formSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/889.png",
-        "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/889.png",
+        "homeSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/889.png",
         "category": "regional",
         "displayCategory": "forme",
         "tcgUrl": "https://images.pokemontcg.io/swsh10tg/TG22_hires.png",
@@ -159680,8 +159678,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/980.png",
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/980.png",
     "genus": "Spiny Fish Pokémon",
-    "bgCandidates": [],
-    "regularCardUrl": "https://images.pokemontcg.io/sv3/128_hires.png",
+    "bgCandidates": [
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/A2b/A2b_093_EN_SM.webp"
+    ],
     "altForms": [],
     "familyId": 194,
     "familyOrder": 2,
@@ -159809,7 +159808,8 @@
         "fromId": 194,
         "method": "Level 20 (Paldean form only)"
       }
-    ]
+    ],
+    "cardRank": 1
   },
   {
     "id": 981,
@@ -160807,12 +160807,12 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/987.png",
     "genus": "Paradox Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/svp/97_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3a/B3a_091_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 987,
     "familyOrder": 0,
-    "cardRank": 2,
+    "cardRank": 1,
     "flavorText": "This Pokémon has characteristics similar to those of Flutter Mane, a creature mentioned in a certain book.",
     "heightM": 1.4,
     "weightKg": 4,
@@ -161343,12 +161343,12 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/991.png",
     "genus": "Paradox Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/svp/66_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3a/B3a_089_EN_SM.webp"
     ],
     "altForms": [],
     "familyId": 991,
     "familyOrder": 0,
-    "cardRank": 2,
+    "cardRank": 1,
     "flavorText": "Its shape is similar to a robot featured in a paranormal magazine article. The robot was said to have been created by an ancient civilization.",
     "heightM": 0.6,
     "weightKg": 11,
@@ -166252,7 +166252,7 @@
     "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1024.png",
     "genus": "Tera Pokémon",
     "bgCandidates": [
-      "https://images.pokemontcg.io/sv7/170_hires.png"
+      "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/B3a/B3a_093_EN_SM.webp"
     ],
     "altForms": [
       {
@@ -166460,7 +166460,7 @@
     ],
     "familyId": 1024,
     "familyOrder": 0,
-    "cardRank": 7,
+    "cardRank": 1,
     "flavorText": "Terapagos protects itself using its power to transform energy into hard crystals. This Pokémon is the source of the Terastal phenomenon.",
     "heightM": 0.2,
     "weightKg": 6.5,

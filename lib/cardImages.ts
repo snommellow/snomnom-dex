@@ -9,6 +9,8 @@ export interface CardImageSet {
   digits: number;
   // Cards we show whose picture TCGdex doesn't have.
   missing?: string[];
+  // Gold cards with their art pressed into them. TCGdex and pokemontcg.io show those as flat yellow.
+  pressed?: string[];
 }
 
 export function parseCardUrl(url: string): { set: string; number: string } | null {
@@ -22,10 +24,16 @@ export function tcgdexImageUrl(set: CardImageSet, number: string): string {
   return `https://assets.tcgdex.net/en/${set.path}/${localId}/high.webp`;
 }
 
-// The smaller picture, or the same URL when there isn't one.
+/** The rarity of the gold cards whose art is pressed into them. */
+export const PRESSED = "Mega Hyper Rare";
+/** The one picture on which that can be seen. */
+export const pressedUrl = (set: string, number: string, size: "small" | "large") => `https://images.scrydex.com/pokemon/${set}-${number.replace(/^0+(?=\d)/, "")}/${size}`;
+
+// The smaller picture, or the same URL when there isn't one. A gold card gets the one that shows what is pressed into it.
 export function smallCardUrl(url: string, sets: Record<string, CardImageSet> = cardImageSets): string {
   const card = parseCardUrl(url);
   const set = card && sets[card.set];
+  if (set?.pressed?.includes(card!.number)) return pressedUrl(card!.set, card!.number, "large");
   if (!set || set.missing?.includes(card.number)) return url;
   return tcgdexImageUrl(set, card.number);
 }

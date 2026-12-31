@@ -3,6 +3,7 @@
 
 
 import { recordLookupFailure } from "./lookupFailures";
+import { LAND_FIRST } from "./lands";
 
 const TCGDEX_BASE = "https://api.tcgdex.net/v2/en";
 
@@ -71,7 +72,7 @@ export const POKEAPI_TO_TCG_TYPE: Record<string, string[]> = {
 };
 
 function isExcluded(cardName: string): boolean {
-  return /^(mega |m |alolan |galarian |hisuian |paldean )/i.test(cardName);
+  return /^(mega|m) /i.test(cardName) || LAND_FIRST.test(cardName);
 }
 
 async function fetchStarCards(name: string, rarity: string): Promise<TcgdexCard[]> {

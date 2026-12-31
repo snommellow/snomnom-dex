@@ -1,0 +1,14 @@
+/* The tag on a card: how rare it is, on dark, and beside that what it goes for. */
+/* Counts more than what each page says of its tags. */
+.tag.tag.tag.tag { gap: 0; padding: 0; overflow: hidden; background: #1a1630; }
+.tag.tag.tag.tag[data-priced] { background: #ffd21f; }
+.tag.tag.tag.tag[data-priced] { padding-right: .34em; }
+.marks { display: flex; align-items: center; height: 100%; padding: 0 .3em; background: #1a1630; }
+.tag[data-priced] > .marks { margin-right: .34em; }
+.marks > span { --s: .9em; gap: .03em; }
+/* Four in a row stand closer together. */
+.marks[data-many] > span { --s: .78em; gap: 0; }
+
+/* A long price, and how it is said where there is little room. */
+.short { display: none; }
+@media (max-width: 1040px) { .long { display: none; } .short { display: inline; } }

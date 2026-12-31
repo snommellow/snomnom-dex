@@ -1,0 +1,73 @@
+.both { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+
+/* The television: the picture, what is on, the other episodes, and the channels. */
+.tv { height: 100%; display: flex; flex-direction: column; border: 4px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--line); }
+.stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #0c0818; }
+.picture, .picture img, .ground, .ground img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.picture { animation: on .34s cubic-bezier(.2, .9, .3, 1); }
+/* Switched on: a bright line that opens up. */
+@keyframes on { from { clip-path: inset(49% 0); filter: brightness(3.4); } 45% { clip-path: inset(0); filter: brightness(1.7); } }
+.picture img[data-tall] { object-fit: contain; }
+.picture .behind { filter: blur(14px) brightness(.6); scale: 1.15; }
+.star { position: absolute; left: 10px; top: 10px; padding: 6px 10px 7px; border-radius: 6px; background: #ffd21f; color: var(--line); font: 800 13.5px/1 var(--font-book); }
+.none { position: absolute; left: 16px; right: 16px; bottom: 16px; margin: 0; padding: 12px 14px; border: 3px solid var(--line); border-radius: 8px; background: #fff; font: 700 16px/1.25 var(--font-book); }
+.caption { flex: none; display: grid; align-content: center; gap: 3px; min-height: 58px; margin: 0; padding: 7px 12px 8px; border-top: 4px solid var(--line); background: #fff; color: var(--line); }
+.caption b { font: 800 17px/1.15 var(--font-book); }
+.caption span { font: 500 14px/1.15 var(--font-book); }
+.reel { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin: 3px 0 0; padding: 0; list-style: none; }
+.reel button { position: relative; display: block; width: 100%; height: 66px; overflow: hidden; background: var(--deep); }
+.reel img, .partners img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: scale .25s; }
+.reel button:hover img, .partners button:hover img { scale: 1.08; }
+.reel button[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; border: 4px solid #ffd21f; }
+.channels { flex: none; display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+.channels button { flex: 1 1 18%; min-height: 40px; background: #fff; color: var(--line); font: 700 14.5px/1 var(--font-book); }
+.channels button:hover { background: color-mix(in srgb, var(--bright) 45%, #fff); }
+.channels button[aria-pressed="true"], .channels button[aria-pressed="true"]:hover { background: #ffd21f; }
+.tv button:focus-visible, .partners button:focus-visible { outline: 3px solid #ffd21f; outline-offset: -3px; }
+
+.company { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.company h4 { margin: 0 0 8px; color: var(--line); font: 800 18px/1.15 var(--font-book); }
+.company ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.partners { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+.partners[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.partners[data-n="1"] { grid-template-columns: minmax(0, 1fr); }
+.partners[data-n="1"] span { aspect-ratio: 2 / 1; }
+.partners button { display: block; width: 100%; border: 3px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; color: var(--line); text-align: center; }
+.partners span { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 3px solid var(--line); background: var(--deep); }
+.partners b { display: block; padding: 6px 4px 7px; font: 700 15px/1.05 var(--font-book); }
+.partners button:hover { background: color-mix(in srgb, var(--bright) 45%, #fff); }
+.partners button[aria-pressed="true"] { background: #ffd21f; }
+
+.trainers { grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); }
+.trainers li { min-width: 0; border: 3px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; color: var(--line); }
+.trainers li > a { display: flex; align-items: center; gap: 6px; height: 100%; min-height: 68px; padding: 2px 8px 0 4px; }
+.trainers li > a:hover b { text-decoration: underline; }
+.trainers li[data-ace] { background: linear-gradient(105deg, #ffd21f 68px, #fff 68.5px); }
+.trainers img { flex: none; align-self: end; width: 66px; height: 66px; object-fit: contain; object-position: 50% 100%; }
+.trainers img[data-sprite] { image-rendering: pixelated; }
+.trainers p { min-width: 0; margin: 0; padding-left: 4px; display: grid; gap: 3px; }
+.trainers b { font: 800 15.5px/1.05 var(--font-book); overflow-wrap: anywhere; }
+.trainers span { display: flex; align-items: center; gap: 7px; font: 700 14px/1 var(--font-book); }
+.trainers em { padding: 3px 6px; border-radius: 4px; background: var(--line); color: #ffd21f; font: 700 12.5px/1 var(--font-book); }
+.trainers small { font: 500 12.5px/1.1 var(--font-book); }
+/* Only a few: they get the room. */
+.trainers[data-big] { grid-template-columns: minmax(0, 1fr); }
+.trainers[data-big] li > a { min-height: 106px; gap: 16px; }
+.trainers[data-big] li[data-ace] { background: linear-gradient(105deg, #ffd21f 118px, #fff 118.5px); }
+.trainers[data-big] img { width: 104px; height: 104px; }
+.trainers[data-big] p { gap: 6px; }
+.trainers[data-big] b { font-size: 20px; }
+.trainers[data-big] span { font-size: 16px; }
+.nobody { margin: 0; padding: 12px 14px; border: 3px solid var(--line); border-radius: 8px; background: #fff; color: var(--line); font: 500 15px/1.3 var(--font-book); }
+
+@media (max-width: 1040px) {
+  .tv { height: auto; }
+  .stage { flex: none; aspect-ratio: 16 / 10; }
+}
+@media (max-width: 480px) {
+  .channels button { min-height: 44px; font-size: 13px; }
+  .partners:not([data-n="1"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trainers { grid-template-columns: minmax(0, 1fr); }
+  .reel button { height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .picture { animation: none; } .reel img, .partners img { transition: none; } }

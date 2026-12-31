@@ -1,0 +1,110 @@
+/* The TCG Dex: a list of every set, each with its booster pack and its five best cards. */
+.room { min-height: 100dvh; font-family: var(--font-game); color: var(--line); }
+.row h1 { white-space: nowrap; }
+.rail button { padding: 0 16px; }
+.room :is(a, button):focus-visible { outline: 4px solid var(--sun); outline-offset: 2px; }
+
+.shelves { max-width: 1560px; margin: 0 auto; padding: 10px 24px 50px; }
+.shelves section { scroll-margin-top: 118px; padding-top: 18px; }
+/* All of them run the whole width, each under its banner. */
+.shelves[data-all] { max-width: none; padding: 0 0 50px; }
+.shelves[data-all] section { scroll-margin-top: var(--bar); padding-top: 0; }
+.shelves[data-all] .sets { max-width: 1560px; margin: 0 auto; padding: 18px 24px 40px; }
+.shelves > section > h2 { display: flex; align-items: center; gap: 12px; width: fit-content; margin-bottom: 18px; padding: 8px 18px 9px; border: 4px solid var(--line); border-radius: 12px; background: var(--c, var(--line)); color: #fff; font: 800 25px/1.1 var(--font-game); }
+.shelves > section > h2 small { font: 500 17px/1 var(--font-game); }
+.sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 8px 22px; }
+/* Everything in a row grows with it. The pack stands out at the top. */
+.sets > li { container-type: inline-size; min-width: 0; padding: 20px 0 12px; }
+.line { position: relative; border: 4px solid var(--line); border-radius: 16px; background: linear-gradient(104deg, transparent 58%, rgb(255 255 255 / .13) 58.2% 78%, transparent 78.2%) var(--k, var(--c, #2b62c9)); color: #fff; }
+.set { width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 7.6cqw; padding: 1.4cqw 2.6cqw 0 25cqw; }
+/* Its logo stands out at the top, like the pack. */
+.set .logo { flex: 0 1 auto; align-self: flex-end; min-width: 0; max-width: 46cqw; height: 11cqw; margin-bottom: -.3cqw; object-position: 0 100%; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 2px 3px rgb(10 5 30 / .55)); }
+.set::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.set b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 800 clamp(16px, 3.4cqw, 22px)/1.25 var(--font-game); }
+.set small { flex: none; font: 600 clamp(13px, 2.5cqw, 16px)/1.2 var(--font-game); font-variant-numeric: tabular-nums; }
+.set .pack { --pw: 21.6cqw; position: absolute; z-index: 7; left: 2cqw; bottom: 2cqw; }
+
+/* Every pack as big as the next: each is cut out of its photo. */
+/* The one in front, and the others behind it, each a little further out. */
+.stack { --out: calc(var(--pw) * .21 * var(--tight)); position: relative; flex: none; display: block; width: calc(var(--pw) + var(--out) * var(--sides) * 2); height: calc(var(--pw) * 1.8); }
+.stack > span { --at: calc(var(--k) * var(--tight)); position: absolute; left: calc(50% - var(--pw) / 2); bottom: 0; transform-origin: 50% 100%; transform: translateX(calc(var(--out) * var(--k) * var(--way))) translateY(calc(var(--pw) * -.03 * var(--at))) rotate(calc(var(--at) * var(--way) * 3.6deg)) scale(calc(1 - var(--at) * .04)); transition: transform .3s cubic-bezier(.2, .9, .3, 1.25); }
+.stack:hover > span { transform: translateX(calc(var(--out) * var(--k) * var(--way) * 1.1)) translateY(calc(var(--pw) * -.045 * var(--at))) rotate(calc(var(--at) * var(--way) * 4.3deg)) scale(calc(1 - var(--at) * .035)); }
+.pack { flex: none; display: grid; place-items: end center; width: var(--pw); height: calc(var(--pw) * 1.8); filter: drop-shadow(0 4px 5px rgb(10 5 30 / .5)); }
+.pack > span { position: relative; grid-area: 1 / 1; width: 100%; height: 100%; transform-origin: 50% 100%; transition: transform .28s cubic-bezier(.2, .9, .3, 1.25); }
+.pack > span[data-wide] { width: 106%; height: auto; aspect-ratio: var(--wide); }
+.pack > span[data-none] { height: auto; aspect-ratio: .716; border-radius: 5%; overflow: hidden; }
+.pack img { position: absolute; max-width: none; opacity: 0; } .pack img[data-here] { opacity: 1; transition: opacity .16s; }
+.soon { position: absolute; inset: 2% 3%; border-radius: 3px; background: rgb(255 255 255 / .16); opacity: .55; }
+.pack[data-count="2"] > span, .pack[data-count="3"] > span { width: 92%; height: 92%; }
+.pack[data-count="2"] > :nth-child(1), .pack[data-count="3"] > :nth-child(1) { z-index: 2; transform: rotate(-3deg); }
+.pack[data-count="3"] > :nth-child(2) { z-index: 1; }
+.pack > :nth-child(2) { transform: translateY(-3%) rotate(5deg); }
+.pack > :nth-child(3) { transform: translateY(-5%) rotate(12deg); }
+
+/* Each lies a little under the one before it. */
+.best { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 1.6cqw 2.6cqw 2.4cqw 23cqw; }
+.best li { position: relative; z-index: calc(6 - var(--i)); min-width: 0; }
+.best button { position: relative; display: block; width: calc(100% + 3.4cqw); margin-left: -3.4cqw; aspect-ratio: .716; border-radius: 1cqw; background: #3d3759; box-shadow: 2px 2px 6px rgb(10 5 30 / .45); transition: transform .22s cubic-bezier(.2, .9, .3, 1.2); }
+.best img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+/* A price sticker, as in a shop. */
+.best em { position: absolute; right: .7cqw; bottom: .8cqw; display: flex; align-items: center; height: clamp(15px, 3cqw, 18px); padding: 0 clamp(4px, 1.1cqw, 6px); border-radius: 4px; background: var(--sun); color: var(--line); box-shadow: 0 1px 3px rgb(10 5 30 / .5); font: 800 clamp(11px, 2.1cqw, 12.5px)/1 var(--font-game); font-variant-numeric: tabular-nums; }
+@media (hover: hover) {
+  .set:hover .pack > :nth-child(1) { transform: translateY(-5%) rotate(-5deg); }
+  .best li:hover { z-index: 8; }
+  .best button:hover { transform: translateY(-7%) scale(1.09); }
+}
+/* They come out of the pack when the row comes in sight, the furthest first. */
+.best li { transition: transform .5s cubic-bezier(.2, .85, .3, 1) calc((4 - var(--i)) * 35ms); }
+.line[data-shut] .best li { transition: none; transform: translateX(calc((var(--i) + .7) * -14.8cqw)); }
+.thanks { max-width: 900px; margin: 46px auto 0; padding: 9px 16px; border-radius: 10px; background: var(--line); color: #fff; font: 500 15px/1.4 var(--font-game); }
+.thanks a { text-decoration: underline; }
+
+.logo { max-width: 100%; object-fit: contain; }
+
+/* What was looked for, in a binder of its own. */
+.found { --c: #2b62c9; }
+.which { display: flex; width: fit-content; border: 4px solid var(--line); border-radius: 12px; overflow: hidden; }
+.which button { height: 42px; padding: 0 16px; background: #fff; font: 700 17px/1 var(--font-game); }
+.which button + button { border-left: 3px solid var(--line); }
+.which button:hover { background: #fff3bd; }
+.which button[aria-pressed="true"] { background: var(--sun); }
+.found { display: grid; grid-template-columns: 1fr auto; align-items: start; }
+.shelves .found h2 { margin: 0; background: var(--line); }
+.found > div:last-child { grid-column: 1 / -1; }
+.room .binder { --hole: 30px; background: var(--c); box-shadow: inset 0 0 0 4px #6d97e6, 0 20px 40px rgb(10 5 30 / .5); }
+
+.note { width: fit-content; margin: 40px auto; padding: 14px 20px; border: 4px solid var(--line); border-radius: 12px; background: #fff; font: 700 18px/1.3 var(--font-game); }
+.note button { height: 46px; padding: 0 18px; border-radius: 9px; background: var(--sun); color: var(--line); font: 700 17px/1 var(--font-game); }
+.note button { margin-left: 8px; }
+
+.rail button:only-child { flex: none; }
+/* Which sets there are to be. */
+.filter footer { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.filter footer button:disabled { opacity: .3; }
+.filter footer button:not(:disabled):hover { background: var(--sun); color: var(--line); }
+.filter footer p { font: 800 17px/1 var(--font-game); }
+.filter footer button { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 7px; background: var(--line); color: #fff; font: 700 15px/1 var(--font-game); }
+
+@media (max-width: 760px) {
+    .row h1 { font-size: 22px; }
+  .room .row .search { min-width: 0; }
+  /* The filter goes with the search, so there is room for the name. */
+  .room .row > div + div > [class] { order: 6; } .room .row .search { order: 5; }
+  .room .row:has([data-wallet]) h1 { position: static; clip-path: none; }
+  .row h1 { margin-right: auto; }
+  .shelves { padding: 4px 12px 40px; }
+  .shelves > section > h2 { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) { .stack > span, .pack > span, .best li, .best button{ transition: none; } }
+@media (prefers-reduced-motion: reduce) { .line[data-shut] .best li { transform: none; } }
+.set:has([data-count="2"], [data-count="3"]) :is(.logo, b) { margin-left: 3.4cqw; }
+
+/* What was found stands under a line of its own, so its binder is that much lower. */
+@media (min-width: 761px) { .room :has(> .binder) { --h: min(100dvh - 262px, 900px, (100vw - 90px) * .69); } }
+.filter.prices { gap: 0; }
+.filter.prices > p { margin-top: 16px; font: 500 15px/1.35 var(--font-game); text-wrap: pretty; }
+.when { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .28s cubic-bezier(.3, .8, .3, 1), opacity .2s; }
+.when > div { display: grid; gap: 16px; min-height: 0; overflow: hidden; }
+.when section:first-child { margin-top: 16px; }
+.when[data-shut] { grid-template-rows: 0fr; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .when { transition: none; } }

@@ -3,7 +3,7 @@
 // Run after the other two generators: npm run generate:images
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
-import { parseCardUrl, tcgdexImageUrl, type CardImageSet } from "../lib/cardImages";
+import { parseCardUrl, PRESSED, tcgdexImageUrl, type CardImageSet } from "../lib/cardImages";
 import { mapWithConcurrency, type PokemonSummary } from "../lib/pokeapi";
 import type { TrainerEntry } from "../lib/trainerapi";
 
@@ -65,6 +65,9 @@ async function main() {
     if (card) numbersBySet.set(card.set, (numbersBySet.get(card.set) ?? new Set()).add(card.number));
   }
 
+  const prices = readJson<{ sets: Record<string, { rare?: Record<string, string> }> }>("tcg-prices.json").sets;
+  const pressedIn = (set: string) => Object.entries(prices[tcgdexSetId(set)]?.rare ?? {}).filter(([, rare]) => rare === PRESSED).map(([number]) => number.replace(/^0+(?=\d)/, "")).sort();
+
   const found = await mapWithConcurrency([...numbersBySet].sort(([a], [b]) => a.localeCompare(b)), 8, async ([setId, used]): Promise<[string, CardImageSet][]> => {
     const cards = await withRetries(async () => {
       const res = await fetch(`${TCGDEX_BASE}/sets/${tcgdexSetId(setId)}`);
@@ -78,7 +81,7 @@ async function main() {
     const path = withImage[0].image!.split("/en/")[1].split("/").slice(0, 2).join("/");
     if (!CLEAN_SERIES.has(path.split("/")[0])) return [];
     const digits = Math.min(...cards.filter((c) => /^\d+$/.test(c.localId)).map((c) => c.localId.length), 3);
-    const set: CardImageSet = { path, digits };
+    const pressed = pressedIn(setId), set: CardImageSet = { path, digits, ...(pressed.length ? { pressed } : {}) };
     // TCGdex can list a picture that isn't there, so ask for each one we'd use.
     const listed = new Set(withImage.map((c) => `${c.image}/high.webp`));
     const checked = await mapWithConcurrency([...used].sort(), 4, async (number) => {

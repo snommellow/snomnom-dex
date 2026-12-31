@@ -1,0 +1,25 @@
+.apps { margin-right: auto; }
+.apps ul { display: flex; gap: 6px; list-style: none; }
+.apps :is(a, button) { position: relative; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 13px; border-radius: 9px; color: #fff; font: 700 17px/1 var(--font-game); white-space: nowrap; }
+.apps :is(a, button):hover { background: rgb(255 255 255 / .16); }
+.apps [aria-current] { background: var(--sun); color: var(--line); }
+.apps [aria-current]:hover { background: var(--sun); }
+.apps svg { width: 22px; height: 22px; stroke-width: 2.4; }
+.apps small { font: 600 15px/1 var(--font-game); font-variant-numeric: tabular-nums; opacity: .8; }
+/* Something waits there. */
+.apps i { position: absolute; left: 27px; top: 7px; width: 12px; height: 12px; border: 2px solid var(--line); border-radius: 50%; background: #ff4b3e; }
+/* An open book lies over the page: the apps make way for it, and are back as it shuts. */
+.apps { transition: opacity .24s, visibility .24s; }
+body:has([data-desk][data-open]) .apps { opacity: 0; visibility: hidden; }
+@media (max-width: 1040px) and (min-width: 761px) { .apps ul { gap: 0; } .apps :is(a, button) { gap: 6px; padding: 0 10px; font-size: 16px; } .apps i { left: 23px; } }
+/* Where it is narrow the words are enough. */
+@media (max-width: 850px) and (min-width: 761px) { .apps svg { display: none; } .apps i { left: auto; right: 0; top: 4px; } }
+@media (max-width: 760px) {
+  .apps { position: fixed; z-index: 21; inset: auto 0 0; padding-bottom: env(safe-area-inset-bottom); border-top: 2px solid rgb(255 255 255 / .14); background: var(--bar-color, var(--line)); }
+  .apps { margin: 0; }
+  .apps ul { justify-content: space-around; gap: 2px; padding: 5px 6px; }
+  .apps li { flex: 1; min-width: 0; }
+  .apps :is(a, button) { flex-direction: column; justify-content: center; gap: 4px; width: 100%; height: 52px; padding: 0; font-size: 13px; }
+  .apps small { display: none; }
+  .apps i { left: calc(50% + 5px); top: 3px; }
+}

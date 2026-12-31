@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   // GitHub Pages only serves static files — no server for SSR or on-demand image optimization.
   output: "export",
   basePath,
+  // The round N in the corner while developing.
+  devIndicators: false,
   // For fetch(), which unlike <Link> doesn't add basePath by itself.
   env: { NEXT_PUBLIC_BASE_PATH: basePath ?? "" },
   images: {

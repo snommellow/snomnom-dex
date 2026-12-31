@@ -55,3 +55,44 @@ body {
   font-size: 14px;
   font-weight: 900;
 }
+
+
+/* One bookcase rolls out, the next one in (components/slideShelf.ts). The bar above stays, and the wall behind changes by itself. */
+html[data-shelving] main { view-transition-name: bookcase; animation: none !important; }
+html[data-shelving] header:has(+ main) { view-transition-name: shelf-bar; }
+html[data-shelving] { --way: 1; }
+html[data-shelving="back"] { --way: -1; }
+html[data-shelving]::view-transition { pointer-events: none; }
+html[data-shelving]::view-transition-old(root) { display: none; }
+html[data-shelving]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-shelving]::view-transition-old(shelf-bar), html[data-shelving]::view-transition-new(shelf-bar) { height: auto; mix-blend-mode: normal; }
+html[data-shelving]::view-transition-old(shelf-bar) { animation: fold-away .4s cubic-bezier(.4, 0, .2, 1) both; }
+html[data-shelving]::view-transition-new(shelf-bar) { animation: fold-out .4s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes fold-away { from { clip-path: inset(0); } to { clip-path: inset(0 0 var(--fold-away, 0px) 0); } }
+@keyframes fold-out { from { clip-path: inset(0 0 var(--fold-out, 0px) 0); } to { clip-path: inset(0); } }
+html[data-shelving]::view-transition-group(shelf-bar) { animation: none; z-index: 2; }
+html[data-shelving]::view-transition-group(bookcase) { animation: none; }
+html[data-shelving]::view-transition-old(bookcase), html[data-shelving]::view-transition-new(bookcase) { height: auto; mix-blend-mode: normal; }
+html[data-shelving]::view-transition-old(bookcase) { top: var(--left-at, 0px); animation: roll-out .72s cubic-bezier(.6, 0, .15, 1) both; }
+html[data-shelving]::view-transition-new(bookcase) { animation: roll-in .72s cubic-bezier(.6, 0, .15, 1) both; }
+@keyframes roll-out { to { transform: translateX(calc(var(--way) * -106%)); } }
+@keyframes roll-in { from { transform: translateX(calc(var(--way) * 106%)); } }
+
+/* A picture that isn't there (lib/lostPictures.ts). */
+img[data-lost] { visibility: hidden; }
+
+/* What came loose has left its place, and the board under it stays. */
+[data-gone] > * { visibility: hidden; }
+[data-gone] > article { visibility: visible; }
+[data-gone] > article > * { visibility: hidden; }
+[data-gone="whole"] { visibility: hidden; }
+/* Out for a walk, in alive mode: where its picture was there is only the bare white paper, in its shape, until it is back. */
+[data-shelf] :is([data-figure] img, img[data-figure]), button[data-shelf] img:first-child { transition: filter .3s; }
+[data-out] :is([data-figure] img, img[data-figure]), button[data-out] img:first-child { filter: brightness(0) invert(1) drop-shadow(0 0 1px rgb(26 22 48 / .55)) !important; }
+
+/* Every list to choose from looks like the rest of the Pokédex, and so does what drops out of it (components/OwnMenus.tsx). */
+select { appearance: none; cursor: pointer; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1630' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; background-size: 16px; }
+
+/* See components/KeyFocus.tsx. */
+html:not([data-keys]) :is(a, button, summary, dialog, [tabindex], [role]):not(input, textarea, select):focus-visible { outline: none !important; }
+html:not([data-keys]) :focus-visible::after { outline: none !important; }

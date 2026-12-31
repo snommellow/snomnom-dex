@@ -1,0 +1,35 @@
+/* The phone the menu is on, in one of three cases. */
+.phone { --line: #1a1630; position: relative; --case: #d8232f; --case2: #a9121f; --screen: #ece9f4; --ink: #1a1630; --tile: #fff; color: var(--ink); }
+.phone[data-theme="snom"] { --case: #b8edfc; --case2: #7ccbe6; --screen: #e4f6fd; }
+.phone[data-theme="rotom"] { --case: #ed6c4e; --case2: #b14c38; --screen: #2f3338; --ink: #fff; --tile: #fff; }
+.case { position: relative; display: flex; height: 100%; padding: .95em .95em 1.3em 3.9em; border: .28em solid var(--line); border-radius: 2.6em; background: var(--case); box-shadow: inset 0 -.55em 0 var(--case2), inset .4em .4em 0 rgb(255 255 255 / .34), 0 1.1em 0 -.1em rgb(18 10 44 / .28); }
+/* Ice over most of it, and the soft white of Snom itself. */
+.phone[data-theme="snom"] .case { background: linear-gradient(100deg, var(--case) 71%, #7ccbe6 71.1% 71.6%, #f6f7fd 71.7%); }
+.screen { flex: 1; min-width: 0; min-height: 0; overflow: hidden; border: .32em solid var(--line); border-radius: 1.5em; background: var(--screen); }
+
+/* What is on the end of it: the Pokédex's lens and lights, or the phone's camera and speaker. */
+.ear { position: absolute; left: 0; top: 0; bottom: .55em; width: 3.9em; display: flex; flex-direction: column; align-items: center; gap: .55em; padding-top: 1.5em; }
+.ear i { width: .8em; height: .8em; border: .17em solid var(--line); border-radius: 50%; background: #ff5a5a; }
+.ear i:first-child { width: 2.3em; height: 2.3em; margin-bottom: .35em; background: radial-gradient(circle at 34% 30%, #fff 0 14%, #7ed4ff 15% 40%, #1c86e0 41%); box-shadow: 0 0 0 .22em #fff, 0 0 0 .39em var(--line); }
+.ear i:nth-child(3) { background: #ffd21f; } .ear i:nth-child(4) { background: #4ecb63; }
+.phone:not([data-theme="default"]) .ear { justify-content: center; padding-top: 0; gap: .7em; }
+.phone:not([data-theme="default"]) .ear i { width: .5em; height: 2.7em; border: 0; border-radius: .3em; background: var(--line); }
+.phone:not([data-theme="default"]) .ear i:first-child { order: 1; width: .9em; height: .9em; margin: 0; border-radius: 50%; box-shadow: none; }
+.phone:not([data-theme="default"]) .ear i:nth-child(2) { order: 0; } .phone:not([data-theme="default"]) .ear i:nth-child(3) { order: 2; }
+.phone:not([data-theme="default"]) .ear i:nth-child(4) { display: none; }
+
+.bolt, .tail, .spikes { position: absolute; overflow: visible; fill: var(--case); stroke: var(--line); stroke-linejoin: round; stroke-linecap: round; }
+.shine { fill: none; stroke: rgb(255 255 255 / .75); }
+.bolt { left: 44%; bottom: calc(100% - .4em); width: 5.2em; stroke-width: 9; }
+.bolt .shine { stroke-width: 8; }
+.tail { left: 45.6%; top: calc(100% - .35em); width: 2.7em; stroke-width: 9; fill: var(--case2); }
+.poke { position: absolute; left: 43%; bottom: 100%; width: 7em; height: 8em; }
+.spikes { left: 2.6em; width: 17em; bottom: calc(100% - .4em); stroke-width: 7; height: auto; }
+.spikes .shine { stroke-width: 7; }
+/* The render has empty space around it: this is where its feet are. */
+.snom { position: absolute; right: 4%; bottom: calc(100% - .5em); width: 11em; height: 5.9em; }
+.snom img { position: absolute; left: 0; bottom: -.2em; height: auto; width: 100%; max-width: none; filter: drop-shadow(0 .22em 0 rgb(18 10 44 / .22)); }
+button.snom:hover img { animation: wiggle .5s ease-in-out; }
+@keyframes wiggle { 30% { transform: translateX(-.35em) scale(1.05, .96); } 65% { transform: translateX(.25em) scale(.97, 1.03); } }
+.snom:focus-visible, .poke:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: .8em; }
+@media (prefers-reduced-motion: reduce) { button.snom:hover img { animation: none; } }

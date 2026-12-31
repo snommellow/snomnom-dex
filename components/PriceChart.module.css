@@ -1,0 +1,15 @@
+.chart { position: relative; min-width: 0; }
+.chart svg { display: block; touch-action: pan-y; cursor: crosshair; outline-offset: 2px; }
+.chart text { fill: #57526e; font: 500 13.5px/1 var(--font-game); font-variant-numeric: tabular-nums; }
+.grid { stroke: #e2dfeb; stroke-width: 1; }
+.line { fill: none; stroke: var(--deep, #2b62c9); stroke-width: 2.5; stroke-dasharray: 1; animation: draw .7s cubic-bezier(.4, 0, .2, 1); stroke-linejoin: round; stroke-linecap: round; }
+.under { fill: var(--c, #2b62c9); opacity: .2; animation: seep .4s .4s backwards; }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes seep { from { opacity: 0; } }
+.here { stroke: #1a1630; stroke-width: 1; }
+.dot { fill: var(--deep, #2b62c9); stroke: #fff; stroke-width: 2; }
+.tip { position: absolute; left: var(--x); bottom: calc(100% - 8px); translate: -50% 0; display: grid; justify-items: center; gap: 2px; padding: 6px 12px 7px; border-radius: 8px; background: #1a1630; color: #fff; font: 500 14px/1.1 var(--font-game); white-space: nowrap; pointer-events: none; }
+.tip b { font: 800 18px/1.1 var(--font-game); }
+/* For those who hear the page. In a box of its own: a table is never less tall than its rows, and one could scroll down to them. */
+.told { left: 0; top: 0; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .line, .under { animation: none; } }

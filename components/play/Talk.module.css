@@ -1,0 +1,60 @@
+/* The talking boxes of Mystery Dungeon: a face, and one thing said at a time. */
+.face { flex: none; display: block; width: 92px; height: 92px; border: 4px solid #1a1630; border-radius: 12px; background: #e6e3ee; overflow: hidden; }
+.face img { display: block; width: 100%; height: 100%; max-width: none; image-rendering: pixelated; }
+.face[data-icon] img { object-fit: contain; padding: 4px; image-rendering: auto; }
+.face[data-small] { width: 56px; height: 56px; border-width: 3px; border-radius: 9px; }
+
+.line { display: flex; align-items: center; gap: 13px; }
+.line p { font: 700 18px/1.25 var(--font-game); text-wrap: pretty; }
+
+.talk { display: grid; gap: 11px; color: #1a1630; font-family: var(--font-game); }
+.talk > header { display: flex; align-items: center; gap: 14px; }
+.talk > header > div { flex: 1; min-width: 0; align-self: start; padding-top: 3px; }
+.talk h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; padding-right: 34px; font: 800 20px/1.1 var(--font-game); }
+.talk h2 span { padding: 3px 8px 4px; border-radius: 6px; background: #ffe88a; font: 700 13px/1 var(--font-game); }
+/* Two lines of room, so that nothing jumps when it does something else. */
+.talk header p { min-height: 46px; margin-top: 7px; font: 600 17px/23px var(--font-game); text-wrap: pretty; }
+.talk em { font-style: normal; font-weight: 500; color: #5f5b75; }
+.close { align-self: flex-start; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px 0 -44px; border-radius: 9px; }
+.close:hover { background: #efedf5; }
+.talk footer, .part { display: flex; flex-wrap: wrap; gap: 6px; }
+.talk footer > *, .part > button { flex: 1 1 auto; display: grid; place-items: center; min-height: 44px; padding: 0 14px; border-radius: 9px; background: #efedf5; font: 700 15px/1 var(--font-game); white-space: nowrap; }
+.talk footer > *:hover, .part > button:hover { background: #fff3bd; }
+.talk footer > [aria-expanded="true"], .talk footer > [aria-pressed="true"] { background: #7fb2f5; }
+.talk footer > [data-main] { background: #ffd21f; }
+.talk footer > [data-main]:hover { background: #ffe06a; }
+.part { animation: open .2s cubic-bezier(.2, .9, .3, 1); }
+@keyframes open { from { opacity: 0; translate: 0 6px; } }
+.about { display: grid; gap: 10px; width: 100%; }
+.about q { quotes: none; font: 500 16px/1.4 var(--font-game); color: #3c3854; }
+.about dl { display: grid; gap: 3px; }
+.about dl > div { display: grid; grid-template-columns: 108px 1fr; align-items: center; min-height: 26px; font: 600 15px/1.25 var(--font-game); }
+.about dt { color: #5f5b75; font-weight: 500; }
+.about dd { display: flex; align-items: center; }
+.about dd img { width: 26px; height: 26px; margin: -3px 4px -3px -5px; }
+.about small { font: 500 13px/1.35 var(--font-game); color: #5f5b75; }
+.about a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.talk :is(button, a):focus-visible { outline: 3px solid #1f66c8; outline-offset: 1px; }
+
+/* On the buttons of a mode there is less room. */
+.talk[data-docked] { gap: 8px; }
+.talk[data-docked] > header { gap: 11px; }
+.talk[data-docked] .face { width: 66px; height: 66px; border-width: 3px; border-radius: 10px; }
+.talk[data-docked] h2 { font-size: 18px; }
+.talk[data-docked] header p { min-height: 38px; margin-top: 4px; font-size: 15px; line-height: 19px; }
+.talk[data-docked] :is(footer > *, .part > button) { padding: 0 8px; font-size: 14px; }
+.talk[data-docked] footer, .talk[data-docked] .part { gap: 5px; }
+.talk[data-docked] .about { gap: 7px; }
+.line .face { width: 44px; height: 44px; }
+.line { gap: 10px; }
+.line p { font-size: 16px; }
+
+@media (max-width: 760px) {
+  .face:not([data-small]) { width: 76px; height: 76px; }
+  .face[data-small] { width: 48px; height: 48px; }
+  .line p { font-size: 16px; }
+  .talk h2 { font-size: 18px; }
+  .talk header p { min-height: 42px; margin-top: 5px; font-size: 16px; line-height: 21px; }
+  .talk footer > *, .part > button { padding: 0 9px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .part { animation: none; } }

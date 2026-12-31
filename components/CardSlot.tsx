@@ -22,6 +22,17 @@ function whenNearScreen(el: Element, show: () => void): () => void {
   return () => observer?.unobserve(el);
 }
 
+/** Whether to draw it yet: once it has come near the screen, or right away. */
+export function useNear(eager: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(eager);
+  useEffect(() => {
+    if (shown || !ref.current) return;
+    return whenNearScreen(ref.current, () => setShown(true));
+  }, [shown]);
+  return [shown, ref] as const;
+}
+
 interface Props {
   pokemon: PokemonSummary;
   form?: AltForm;
@@ -33,13 +44,7 @@ interface Props {
 // Holds a card's place in the grid and draws the real card (a few dozen elements and a large
 // image) once it's near the screen. The name keeps the browser's find-in-page working.
 export default memo(function CardSlot({ pokemon, form, eager, onSelect }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(eager);
-
-  useEffect(() => {
-    if (shown || !ref.current) return;
-    return whenNearScreen(ref.current, () => setShown(true));
-  }, [shown]);
+  const [shown, ref] = useNear(eager);
 
   if (shown) {
     return form

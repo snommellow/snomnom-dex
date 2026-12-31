@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 import { shouldKeepOldTrainerArt } from "../lib/preserve";
+import { isCardPicture, pictureUrl, type TrainerFacts } from "../lib/trainerBooks";
 import { fetchTrainerEntries, isRejectedTrainerCard, type TrainerEntry } from "../lib/trainerapi";
 
 const OUT_PATH = join(import.meta.dirname, "../lib/trainer-data.json");
@@ -22,6 +23,12 @@ async function main() {
     t.isFullArt = old.isFullArt;
     t.imageCredit = old.imageCredit;
     kept.push(t.name);
+  }
+  // Official artwork before a fan's drawing or a picture that its site won't show elsewhere. Cards stay.
+  const facts = JSON.parse(readFileSync(join(import.meta.dirname, "../lib/trainer-facts.json"), "utf-8")) as Record<string, TrainerFacts>;
+  for (const t of trainers) {
+    const art = facts[t.name]?.art;
+    if (art && !isCardPicture(t.imageUrl)) Object.assign(t, { imageUrl: pictureUrl(art, 400), isFullArt: true, imageCredit: undefined });
   }
   if (incomplete.size) console.warn(`${incomplete.size} trainers had a failed art lookup this run.`);
   if (kept.length) console.warn(`Kept ${kept.length} existing images: ${kept.join(", ")}`);

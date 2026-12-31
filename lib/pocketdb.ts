@@ -2,6 +2,7 @@
 // https://github.com/flibustier/pokemon-tcg-pocket-database (MIT). Images come from Limitless.
 // Used where TCGdex has no Pocket card. Set names aren't listed anywhere, so new sets just work.
 import { recordLookupFailure } from "./lookupFailures";
+import { LAND_FIRST } from "./lands";
 import { POKEAPI_TO_TCG_TYPE } from "./pocketapi";
 import { formatName, normalizeCardName as normalize } from "./pokemonNames";
 
@@ -24,14 +25,22 @@ export function pocketDbImageUrl(card: Pick<PocketDbCard, "set" | "number">): st
   return `${IMAGE_BASE}/${set}/${set}_${String(card.number).padStart(3, "0")}_EN_SM.webp`;
 }
 
-// One-star ("AR") illustrations of the plain Pokémon, newest first (the database is in release order).
-// Matching the energy type as well keeps out regional forms listed under the plain name.
-export function pocketDbPokemonCards(cards: PocketDbCard[], slug: string, gameTypes: string[]): PocketDbCard[] {
-  const name = normalize(formatName(slug));
+const newestFirst = (cards: PocketDbCard[], rarities: string[]) =>
+  cards.filter((c) => (c.type ?? "pokemon") === "pokemon" && rarities.includes(c.rarity)).reverse().sort((a, b) => rarities.indexOf(a.rarity) - rarities.indexOf(b.rarity));
+
+// The illustrations of the plain Pokémon: its ex with a scene from edge to edge first (three stars, or two with a rainbow
+// border), then the others, newest first (the database is in release order). A two-star without a scene (SR) isn't used.
+// Matching the energy type as well keeps out regional forms listed under the plain name. A Pokémon that only exists in one
+// region is listed with it: "Galarian Perrserker ex".
+const POKEMON_RARITIES = ["IM", "SAR", "AR"];
+const isSpecial = (c: PocketDbCard) => ["IM", "SAR"].includes(c.rarity) && / ex$/.test(c.name);
+export function pocketDbPokemonCards(cards: PocketDbCard[], slug: string, gameTypes: string[], forms?: string[]): PocketDbCard[] {
+  const name = normalize(formatName(slug)), others = new Set(forms?.map(normalize));
   const energies = new Set(gameTypes.flatMap((t) => POKEAPI_TO_TCG_TYPE[t] ?? []).map((t) => t.toLowerCase()));
-  return cards
-    .filter((c) => c.type === "pokemon" && c.rarity === "AR" && normalize(c.name) === name && energies.has(c.element ?? ""))
-    .reverse();
+  return newestFirst(cards, POKEMON_RARITIES).filter((c) => {
+    const called = c.name.replace(/ ex$/, ""), bare = called.replace(LAND_FIRST, "");
+    return (c.type ?? "pokemon") === "pokemon" && normalize(bare) === name && (bare === called || (!!forms && !others.has(normalize(called)))) && (energies.has(c.element ?? "") || (!c.element && isSpecial(c)));
+  }).sort((a, b) => Number(isSpecial(b)) - Number(isSpecial(a)) || (isSpecial(a) ? 0 : cards.indexOf(b) - cards.indexOf(a)));
 }
 
 // Best first: three-star, two-star special illustration, two-star full art, one-star.
@@ -40,10 +49,7 @@ const FORM_RARITIES = ["IM", "SAR", "SR", "AR"];
 // Full-art cards of a named form, e.g. "Mega Sceptile" → "Mega Sceptile ex". Best rarity, then newest.
 export function pocketDbFormCards(cards: PocketDbCard[], displayName: string): PocketDbCard[] {
   const name = normalize(displayName);
-  return cards
-    .filter((c) => (c.type ?? "pokemon") === "pokemon" && FORM_RARITIES.includes(c.rarity) && [name, `${name} ex`].includes(normalize(c.name)))
-    .reverse()
-    .sort((a, b) => FORM_RARITIES.indexOf(a.rarity) - FORM_RARITIES.indexOf(b.rarity));
+  return newestFirst(cards, FORM_RARITIES).filter((c) => [name, `${name} ex`].includes(normalize(c.name)));
 }
 
 // Full-art ("SR") Supporter cards, newest first.
@@ -98,18 +104,28 @@ export async function firstAvailableImage(cards: PocketDbCard[]): Promise<{ url:
   return { url: null, complete };
 }
 
-async function fetchImage(name: string, find: (cards: PocketDbCard[]) => PocketDbCard[]): Promise<string | null> {
+const keyOf = (url: string) => url.match(/\/pocket\/([^/]+)\/\1_(\d+)_|\/tcgp\/([^/]+)\/(\d+)\//)?.slice(1).filter(Boolean).map((x, i) => (i ? Number(x) : x)).join("-");
+
+/** What would do better than the Pocket card already found: only a special one, when that isn't special itself. */
+export function betterThan(current: string | null, all: PocketDbCard[], mine: PocketDbCard[]): PocketDbCard[] {
+  if (!current) return mine;
+  const now = all.find((c) => keyOf(pocketDbImageUrl(c)) === keyOf(current));
+  return now && !isSpecial(now) ? mine.filter(isSpecial) : [];
+}
+
+async function fetchImage(name: string, current: string | null, find: (cards: PocketDbCard[]) => PocketDbCard[]): Promise<string | null> {
   const cards = await loadPocketDb();
-  if (!cards) return null;
-  const { url, complete } = await firstAvailableImage(find(cards));
+  if (!cards) return current;
+  const { url, complete } = await firstAvailableImage(betterThan(current, cards, find(cards)));
   if (!complete) recordLookupFailure(`pocket:${name}`);
-  return url;
+  return url ?? current;
 }
 
-export function fetchPocketDbImage(slug: string, gameTypes: string[]): Promise<string | null> {
-  return fetchImage(slug, (cards) => pocketDbPokemonCards(cards, slug, gameTypes));
+/** The Pocket card for a Pokémon: the one TCGdex gave, unless there is a better one in a set it doesn't have. */
+export function fetchPocketDbImage(slug: string, gameTypes: string[], forms: string[], current: string | null = null, notThese: string[] = []): Promise<string | null> {
+  return fetchImage(slug, current, (cards) => pocketDbPokemonCards(cards, slug, gameTypes, forms).filter((c) => !notThese.includes(pocketDbImageUrl(c))));
 }
 
-export function fetchPocketDbFormImage(displayName: string): Promise<string | null> {
-  return fetchImage(displayName, (cards) => pocketDbFormCards(cards, displayName));
+export function fetchPocketDbFormImage(displayName: string, current: string | null = null): Promise<string | null> {
+  return fetchImage(displayName, current, (cards) => pocketDbFormCards(cards, displayName));
 }

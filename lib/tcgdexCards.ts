@@ -16,7 +16,7 @@ export interface BackupCard {
 }
 
 // TCGdex set IDs that don't follow the pattern in ptcgSetId.
-const SET_ALIASES: Record<string, string> = { "sv10.5b": "zsv10pt5", "sv10.5w": "rsv10pt5", "30th": "me55" };
+const SET_ALIASES: Record<string, string> = { "sv10.5b": "zsv10pt5", "sv10.5w": "rsv10pt5", "30th": "me55", "30th-c": "me55c", "sm3.5": "sm35", "sm7.5": "sm75", "swsh3.5": "swsh35", "swsh4.5": "swsh45", "swsh10.5": "pgo" };
 
 // "sv08" → "sv8", "me02.5" → "me2pt5"
 export function ptcgSetId(set: string): string {

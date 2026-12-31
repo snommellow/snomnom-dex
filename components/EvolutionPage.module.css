@@ -1,0 +1,111 @@
+/* The Evolution pages: the whole family at home, across the spread. Colours come from the book and from everyone's own types. */
+.half.half.half { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.scene { position: relative; flex: 1; min-height: 0; overflow: hidden; container-type: size; background: var(--deep); }
+.wide { position: absolute; inset: 0; }
+/* One picture, half of it on each page. */
+.half .wide { right: auto; width: 200%; }
+.half [data-side="right"] .wide { left: -100%; }
+
+/* Their home at dusk, slowly coming closer, so the lines and the family stand out. */
+.ground { position: absolute; inset: 0; animation: closer 24s ease-in-out infinite alternate; }
+.ground img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; translate: none; scale: 1; }
+.ground img[data-left] { width: 200%; height: 132%; max-width: none; object-position: 0 0; }
+@keyframes closer { to { transform: scale(1.09); } }
+.ground::after { content: ""; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--deep) 45%, rgb(18 10 44 / .78)), color-mix(in srgb, var(--deep) 30%, rgb(18 10 44 / .42)) 55%, rgb(18 10 44 / .8)); }
+.motes i { --x: calc(mod(var(--i) * 37, 100) * 1%); position: absolute; left: var(--x); bottom: -12px; width: calc(4px + mod(var(--i), 3) * 3px); aspect-ratio: 1; border-radius: 50%; background: var(--bright); box-shadow: 0 0 10px 2px var(--bright); opacity: 0; animation: rise calc(6s + mod(var(--i), 5) * 1.4s) calc(var(--i) * -.83s) linear infinite; }
+@keyframes rise { 12% { opacity: .85; } 80% { opacity: .5; } 100% { opacity: 0; transform: translate(26px, -105cqh); } }
+
+/* Names hang under the pictures, and the pictures reach out over their discs. Everyone is as big as their own space allows. */
+.tree { --top: 14px; --under: 44px; --most: 34cqw; position: absolute; inset: var(--top) 0 var(--under); }
+.half .tree[style*="--columns: 2"], .half .tree[style*="--columns:2"] { --most: 52cqw; }
+.tree svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tree path { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.edge { stroke: var(--line); stroke-width: 15px; }
+.line { stroke: color-mix(in srgb, var(--glow) 45%, #fff); stroke-width: 7px; transition: stroke .2s; }
+.line[data-form] { stroke-dasharray: 13 9; }
+.line[data-lit] { stroke: #ffd21f; }
+/* Light that runs along the line, towards whoever comes next. */
+.pulse { stroke: #fff; stroke-width: 7px; stroke-linecap: round; stroke-dasharray: 26 134; opacity: 0; animation: run 1.5s linear infinite; transition: opacity .2s; }
+.pulse[data-lit] { opacity: 1; }
+@keyframes run { from { stroke-dashoffset: 160; } }
+
+/* The button itself never moves, only what is in it, so nothing slips away from the pointer. */
+.member { --label: 44px; --d: clamp(30px, (100cqh - var(--top) - var(--under)) * var(--room) - var(--label), min(var(--most), 250px)); position: absolute; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; color: var(--line); /* A tall one never covers the name above it. */ z-index: calc(20 - var(--k)); }
+.member[data-how] { --label: 68px; }
+.member > * { pointer-events: none; }
+/* A plain, solid disc, so neither the line nor the scenery shows through behind the Pokémon. */
+.disc { position: absolute; inset: 0; border: 4px solid var(--line); border-radius: 50%; background: color-mix(in srgb, var(--own) 42%, #fff); box-shadow: inset 0 0 0 5px #fff; transition: box-shadow .2s; }
+.member[data-lit] .disc { box-shadow: inset 0 0 0 7px #ffd21f; }
+.body { position: absolute; left: -9%; right: -9%; bottom: 6%; height: 112%; transform-origin: 50% 92%; transition: scale .3s cubic-bezier(.3, 1.7, .5, 1), translate .3s cubic-bezier(.3, 1.7, .5, 1); }
+.body img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 5px 0 rgb(18 10 44 / .32)); animation: breathe calc(2.1s + var(--n) * .23s) calc(var(--k) * -.4s) ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes breathe { to { transform: scale(1.015, .965); } }
+.member[data-flies] .body img { animation-name: fly; }
+@keyframes fly { from { transform: translateY(3%); } to { transform: translateY(-6%); } }
+.member:is(:hover, :focus-visible) .body { scale: 1.16; translate: 0 -5%; }
+.member:focus-visible { outline: 4px solid #ffd21f; outline-offset: 5px; }
+/* Nothing moves while the page turns. */
+:global([data-turning]) .scene * { animation-play-state: paused; }
+
+.name { position: absolute; left: 50%; top: calc(100% - 13px); translate: -50%; width: max-content; max-width: min(47cqw, 230px); display: flex; flex-direction: column; align-items: center; }
+.name b { padding: 4px 13px 6px; border: 3px solid var(--line); border-radius: 7px; background: #fff; font: 800 19px/1.02 var(--font-book); text-wrap: balance; transition: background-color .16s; }
+.member[data-lit] .name b { background: #fff3bd; }
+.member[aria-current] .name b { background: #ffd21f; }
+.name small { display: flex; align-items: center; gap: 4px; margin-top: 4px; padding: 3px 9px; border-radius: 6px; background: var(--line); color: #fff; font: 600 13.5px/1.12 var(--font-book); text-align: left; text-wrap: balance; }
+.name small img { flex: none; width: 24px; height: 24px; margin: -3px 0; object-fit: contain; image-rendering: pixelated; }
+.half .tree[style*="--columns: 4"] .name, .half .tree[style*="--columns:4"] .name { max-width: 43cqw; }
+.half .tree[style*="--columns: 4"] .name b, .half .tree[style*="--columns:4"] .name b { font-size: 17px; }
+
+/* A big family: rows down the page, with the names beside the pictures. */
+.tree[data-list][data-list] { --under: 14px; --most: 27cqw; }
+.half .tree[data-list]:is([style*="--columns: 2"], [style*="--columns:2"]) .member:not([data-beside]) { --most: 46cqw; }
+.member[data-beside] { --label: 12px; }
+[data-beside] .name { left: calc(100% - 7px); top: 50%; translate: 0 -50%; max-width: none; align-items: flex-start; }
+[data-beside] .name b { max-width: 46cqw; font-size: 16px; padding: 3px 9px 5px; text-align: left; }
+[data-beside] .name small { margin-top: 0; max-width: 40cqw; font-size: 12.5px; padding: 2px 8px; }
+[data-beside] .name small img { width: 20px; height: 20px; }
+[style*="--columns: 2"] [data-beside] .name, [style*="--columns:2"] [data-beside] .name { flex-direction: row; align-items: center; gap: 7px; }
+
+.tree[data-list]:is([style*="--columns: 3"], [style*="--columns:3"]) .member:not([data-beside]) .name { max-width: 36cqw; }
+.tree[data-list] .member:not([data-beside]) .name b { text-align: center; }
+.half [data-middle] .name :is(b, small) { max-width: 32cqw; }
+
+.band { flex: none; height: 66px; display: flex; align-items: center; gap: 14px; padding: 0 22px; border-top: 4px solid var(--line); background: var(--deep); color: #fff; }
+.band h2 { font: 800 min(36px, 7.6cqw)/1 var(--font-book); paint-order: stroke; -webkit-text-stroke: .13em var(--line); text-shadow: 0 .07em 0 var(--line); }
+.band p { font: 700 17px/1.2 var(--font-book); }
+.band[data-side="right"] { justify-content: flex-end; }
+.band .key { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.key i { width: 38px; height: 7px; background: #fff; outline: 3px solid var(--line); }
+.key i[data-form] { margin-left: 14px; background: repeating-linear-gradient(90deg, #fff 0 9px, var(--line) 9px 14px); }
+
+/* One page: the same tree, closer together. */
+.phone .scene { height: max(400px, var(--rows) * 152px); border: 4px solid var(--line); border-radius: 10px; }
+.phone .scene:has([data-list]) { height: max(470px, var(--rows) * 72px); }
+.phone .member:not([data-beside]) { --label: 58px; }
+.phone .member[data-how]:not([data-beside]) { --label: 86px; }
+.phone .tree:not([data-list]) { --most: 27cqw; --under: 60px; }
+.phone .tree:not([data-list]):is([style*="--columns: 4"], [style*="--columns:4"]) { --most: 20cqw; }
+.phone .tree[data-list] { --most: 24cqw; }
+.phone .name { max-width: calc(92cqw / var(--columns)); top: calc(100% - 9px); }
+.phone .name b { font-size: min(14px, 13.6cqw / var(--columns)); padding: 3px 6px 4px; border-width: 2.5px; text-align: center; }
+.phone .name small { font-size: 11px; padding: 2px 5px; }
+.phone .name small img { width: 18px; height: 18px; }
+.phone .edge { stroke-width: 11px; }
+.phone :is(.line, .pulse) { stroke-width: 5px; }
+.phone [data-beside] .name, .phone [style*="--columns"] [data-beside] .name { top: 50%; max-width: none; flex-direction: column; align-items: flex-start; gap: 0; }
+.phone [data-beside] .name b { max-width: 34cqw; text-align: left; }
+.phone [data-beside] .name small { max-width: 42cqw; font-size: 10.5px; }
+.phone .tree[data-list] .member:not([data-beside]) .name { max-width: 32cqw; }
+/* A short window. */
+@container (max-height: 450px) {
+  .half .tree .member .name b { font-size: 14px; padding: 2px 8px 3px; border-width: 2.5px; }
+  .half .tree .member .name small { font-size: 11px; padding: 2px 6px; margin-top: 2px; }
+  .half .tree .member .name small img { width: 17px; height: 17px; }
+  .half .tree .member[data-beside] .name small { max-width: 34cqw; }
+  .half .tree { --under: 28px; --top: 10px; }
+  .half .member:not([data-beside]) { --label: 27px; }
+  .half .member[data-how]:not([data-beside]) { --label: 47px; }
+  .half .member[data-beside] { --label: 5px; }
+  .half .edge { stroke-width: 11px; } .half :is(.line, .pulse) { stroke-width: 5px; }
+}
+@media (max-height: 600px) { .band { height: 50px; } }
+@media (prefers-reduced-motion: reduce) { .scene * { animation: none !important; } .motes { display: none; } }

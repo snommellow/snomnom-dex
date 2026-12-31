@@ -1,0 +1,112 @@
+/* A set's binder: pages of clear pockets, held by three rings. */
+.binder { --hole: 27px; }
+/* Doubled, so that it counts more than what the book says of anything on a page, whichever of the two files comes last. */
+.binder.binder :is(.fill, .sheet, .front) { position: absolute; }
+.fill, .sheet, .front { position: absolute; inset: 0; }
+.sheet { padding: 12px 12px 27px var(--hole); --in: color-mix(in srgb, var(--c) 26%, #1d1833); background: linear-gradient(color-mix(in srgb, var(--in) 58%, transparent) 0 0), var(--grain, none) 0 0 / var(--grain-page, auto), var(--in); background-blend-mode: normal, soft-light; }
+.sheet ul { display: grid; grid-template: repeat(var(--across), minmax(0, 1fr)) / repeat(var(--across), minmax(0, 1fr)); gap: calc(26px / var(--across)); height: 100%; }
+.sheet li { container-type: size; display: grid; place-items: center; min-width: 0; min-height: 0; border-radius: 7px; background: rgb(255 255 255 / .07); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .1); }
+.sheet li[data-full] { background: none; box-shadow: none; }
+.sheet button { position: relative; width: min(100cqw, 71.6cqh); aspect-ratio: .716; border-radius: 4.5% / 3.2%; background: rgb(255 255 255 / .12); cursor: pointer; }
+.sheet button > img { width: 100%; height: 100%; object-fit: fill; border-radius: inherit; pointer-events: none; }
+@media (hover: hover) { .sheet button:hover { transform: translateY(-4px); box-shadow: 0 10px 14px rgb(0 0 0 / .45); } }
+.sheet > p { position: absolute; left: var(--hole); right: 12px; bottom: 6px; text-align: center; color: #fff; font: 700 14px/1.1 var(--font-game); font-variant-numeric: tabular-nums; }
+/* On the left page the holes are on its other side. */
+.sheet[data-left] { padding: 12px var(--hole) 27px 12px; }
+.sheet[data-left] > p { left: 12px; right: var(--hole); }
+/* Cards on their way to another pocket. */
+.flying { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
+.flying > .sheet { position: absolute; inset: auto; padding: 0; background: none; will-change: transform; }
+.flying > .sheet button { width: 100%; height: 100%; }
+
+/* What it goes for, or how rare it is. */
+.sheet em { display: flex; align-items: center; gap: 1px; height: 17px; padding: 0 5px; border-radius: 4px; background: #ffd21f; color: var(--line); font: 800 12px/1 var(--font-game); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sheet em { position: absolute; right: 4px; bottom: 4px; box-shadow: 0 1px 3px rgb(10 5 30 / .5); }
+.sheet[data-small] em { height: 15px; padding: 0 4px; font-size: 11px; }
+
+/* One that isn't there yet. */
+.sheet li[data-gray] button { background: none; }
+.sheet li[data-gray] img { filter: grayscale(1) brightness(.72) contrast(.85); opacity: .5; }
+.sheet li[data-gray] em { filter: grayscale(1); opacity: .75; }
+.sheet li[data-gray] button:hover img { opacity: .85; }
+
+/* Three rings through the pages, once it lies open. */
+.rings { position: absolute; z-index: 6; left: 50%; top: 0; bottom: 0; width: 40px; margin-left: -20px; display: grid; align-content: space-evenly; pointer-events: none; transform: translateZ(3px); opacity: 0; }
+.binder[data-ready]:not([data-shutting]) .rings { opacity: 1; transition: opacity .15s; }
+.rings i { height: 16px; border: 3px solid var(--line); border-radius: 9px; background: linear-gradient(#fff, #aab0c4 55%, #6e7490); }
+
+/* The front page: the packs, before the set's best card. */
+.front { --hole: 27px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 26px 30px 26px 22px; background: var(--deep); color: #fff; isolation: isolate; }
+.scene { position: absolute; z-index: -1; inset: -7%; }
+.scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--c) 50%, #140c2c) 0, rgb(20 12 44 / .1) 34% 62%, color-mix(in srgb, var(--c) 40%, #140c2c) 96%); }
+.scene img { width: 100%; height: 100%; object-fit: cover; filter: blur(7px) saturate(1.15); }
+.front header { display: grid; justify-items: center; gap: 9px; width: 100%; }
+.front header > img { max-width: 86%; height: calc(var(--ph) * .15); filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 3px 6px rgb(10 5 30 / .7)); }
+.front h2 { font-size: 40px; text-align: center; }
+.front header p { padding: 6px 14px 7px; border-radius: 8px; background: var(--line); font: 600 17px/1.1 var(--font-game); }
+.packs { display: flex; align-items: flex-end; justify-content: center; --pw: calc(var(--ph) * .3); }
+.packs button { display: block; transition: transform .28s cubic-bezier(.2, .9, .3, 1.3); }
+.packs button:hover:not(:disabled) { transform: translateY(-6px); }
+.tear { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 56px; padding: 0 28px; border: 4px solid var(--line); border-radius: 12px; background: #ffd21f; color: var(--line); box-shadow: 0 4px 0 var(--line); font: 800 21px/1 var(--font-game); }
+.tear small { font: 600 14.5px/1 var(--font-game); }
+.tear:hover { background: #fff; }
+.tear:active { transform: translateY(4px); box-shadow: none; }
+
+/* Its five best in the pockets of a page: the first takes the room of four, and the last pocket counts yours. */
+.five ul { grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 9px; }
+.five li:first-child { grid-area: 1 / 1 / 3 / 3; }
+.five li:first-child em { right: 8px; bottom: 8px; height: 23px; padding: 0 7px; border-radius: 6px; font-size: 16px; }
+.five em { height: 18px; font-size: 12.5px; }
+/* The whole set in small: a card lights up once it came out of a pack, and is gold in the binder. */
+.sheet .got { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; align-items: end; gap: 4px; justify-items: start; padding: 8% 8% 7%; color: #fff; background: rgb(12 10 34 / .38); }
+.got > span { align-self: center; width: 100%; display: grid; grid-template-columns: repeat(var(--wide), 1fr); gap: min(3px, 1.4cqw); }
+.got i { aspect-ratio: .716; border-radius: 1.5px; background: rgb(255 255 255 / .17); transition: background .4s; }
+.got i[data-is="seen"] { background: #a9dcff; } .got i[data-is="mine"] { background: #ffd21f; }
+.got p { display: flex; align-items: baseline; gap: .36em; margin: 0; font: 600 min(18px, 11.5cqw)/1.1 var(--font-game); white-space: nowrap; }
+.got p b { font: 800 min(33px, 20cqw)/1 var(--font-game); font-variant-numeric: tabular-nums; }
+.got p[data-is="seen"] b { color: #a9dcff; } .got p[data-is="mine"] b { color: #ffd21f; }
+
+.note { position: absolute; inset: 0; margin: auto; display: grid; justify-items: center; gap: 12px; width: 82%; height: fit-content; padding: 18px; border: 4px solid var(--line); border-radius: 12px; background: #fff; text-align: center; font: 700 18px/1.35 var(--font-game); }
+.note button { height: 46px; padding: 0 18px; border-radius: 9px; background: #ffd21f; font: 700 17px/1 var(--font-game); }
+
+/* A tab standing up from behind the top of the book. */
+.gaps { position: absolute; left: calc(50% + 34px); bottom: calc(100% + 9px); transform: translateZ(-1px); clip-path: inset(-12px -12px 0); }
+.gaps button { height: 42px; padding: 0 18px; border: 3px solid var(--line); border-bottom: 0; border-radius: 9px 9px 0 0; background: #fff; color: var(--line); font: 700 16px/1 var(--font-game); white-space: nowrap; transition: background .15s; animation: stand-up .5s cubic-bezier(.4, 0, .2, 1) backwards; }
+.gaps button:hover { background: #fff3bd; } .gaps button[aria-pressed="true"] { background: #ffd21f; }
+@keyframes stand-up { from { transform: translateY(110%); } }
+@media (prefers-reduced-motion: reduce) { .gaps button { animation: none; } }
+.choices button { gap: 4px; padding: 0 14px; font: 700 16px/1 var(--font-game); white-space: nowrap; background: color-mix(in srgb, var(--bright) 45%, #fff); }
+.choices i { font-style: normal; }
+.choices [data-gap] { margin-left: 14px; }
+/* Drawn in the typeface of this shelf. */
+.loose { font-family: var(--font-game); }
+.next { width: 142px; }
+.next img { flex: 1; min-width: 0; width: auto; height: 34px; }
+.next span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+
+@media (max-width: 1040px) {
+  .binder { --hole: 21px; }
+  .rings { left: -3px; width: 24px; margin: 0; }
+  .rings i { height: 13px; }
+  .sheet { padding: 8px 8px 24px var(--hole); }
+  /* One page: the packs above, the five below. */
+  .fill > .front { inset: 0 0 auto; height: 37%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 12px; padding: 10px 12px 10px var(--hole); }
+  .fill > .front header { grid-column: 2; align-self: end; gap: 6px; }
+  .fill > .front header > img { max-width: 100%; height: 62px; }
+  .fill > .front h2 { font-size: 24px; }
+  .fill > .front header p { padding: 5px 9px; font-size: 14px; }
+  .fill > .front .packs { grid-row: 1 / 3; --pw: calc(var(--ph) * .17); }
+  .fill > .front .packs:has(span > :nth-child(4)) { --pw: calc(var(--ph) * .145); }
+  .fill > .front   .fill > .front .tear { align-self: start; justify-self: center; min-height: 46px; padding: 0 14px; font-size: 17px; }
+  .fill > .front .tear small { font-size: 13px; }
+  .fill > .five { inset: 37% 0 0; border-top: 4px solid var(--line); }
+  .five li:first-child em { height: 19px; font-size: 13.5px; } .five em { height: 16px; font-size: 11.5px; }
+  .gaps { left: auto; right: 0; bottom: 100%; } .binder:has(.gaps) [role="tablist"] { right: 106px; } .gaps button { height: 42px; padding: 0 10px; font-size: 15px; }
+  .next { width: 86px; }
+  .choices { gap: 2px; }
+  .choices button { gap: 4px; padding: 0 6px; font-size: 13.5px; text-transform: capitalize; }
+  .choices i { display: none; }
+  .choices [data-gap] { margin-left: 5px; }
+}
+/* Where there is little room for it, the two figures are enough. */
+@container (height < 150px) { .got > span { display: none; } .got p[data-is="seen"] { align-self: end; } .got p[data-is="mine"] { align-self: start; } }

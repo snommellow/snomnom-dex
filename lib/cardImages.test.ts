@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { smallCardUrl } from "./cardImages";
 import { isPocketCard } from "./pocketapi";
-import { pocketDbFormCards, pocketDbImageUrl, pocketDbPokemonCards, pocketDbTrainerCards, type PocketDbCard } from "./pocketdb";
+import { betterThan, pocketDbFormCards, pocketDbImageUrl, pocketDbPokemonCards, pocketDbTrainerCards, type PocketDbCard } from "./pocketdb";
 
 const sets = { sv8: { path: "sv/sv08", digits: 3, missing: ["9"] }, me2pt5: { path: "me/me02.5", digits: 3 }, xyp: { path: "xy/xyp", digits: 3 } };
 
@@ -22,16 +22,39 @@ test("anything without a smaller picture keeps its original", () => {
   ]) assert.equal(smallCardUrl(url, sets), url);
 });
 
+test("a gold card shows what is pressed into it, large and small, wherever its picture came from", () => {
+  const gold = { me1: { path: "me/me01", digits: 3, pressed: ["187"] } }, engraved = "https://images.scrydex.com/pokemon/me1-187/large";
+  for (const url of ["https://images.pokemontcg.io/me1/187_hires.png", engraved]) assert.equal(smallCardUrl(url, gold), engraved);
+  assert.equal(smallCardUrl("https://images.pokemontcg.io/me1/186_hires.png", gold), "https://assets.tcgdex.net/en/me/me01/186/high.webp");
+  // Those there are today are known.
+  for (const id of ["me1-187", "me1-188", "me2-130", "me3-124", "me2pt5-294", "me2pt5-295", "me5-120", "me4-122", "me6-141"]) assert.equal(smallCardUrl(`https://images.scrydex.com/pokemon/${id}/large`), `https://images.scrydex.com/pokemon/${id}/large`);
+});
+
 const card = (set: string, number: number, name: string, extra: Partial<PocketDbCard> = {}): PocketDbCard =>
   ({ set, number, name, rarity: "AR", type: "pokemon", element: "colorless", ...extra });
 
 test("Pocket art matches name, rarity and type, newest first", () => {
   const cards = [
     card("A4b", 359, "Farfetch'd"), card("B1", 5, "Farfetch’d"),
-    card("B2", 6, "Farfetch'd", { rarity: "S" }), card("B2", 7, "Farfetch'd ex"),
+    card("B2", 6, "Farfetch'd", { rarity: "S" }), card("B2", 7, "Farfetch'd ex", { rarity: "RR" }),
     card("B3", 8, "Farfetch'd", { element: "fighting" }), card("B3", 9, "Galarian Farfetch'd"),
   ];
   assert.deepEqual(pocketDbPokemonCards(cards, "farfetchd", ["normal", "flying"]).map((c) => c.number), [5, 359]);
+});
+
+test("an ex illustration goes before a one-star card, wherever that came from", () => {
+  const cards = [
+    card("B1", 246, "Corviknight"), card("B3", 200, "Corviknight ex", { rarity: "SAR" }), card("B3", 180, "Corviknight ex", { rarity: "SR" }),
+    card("C1", 5, "Mega Corviknight ex", { rarity: "SAR" }), card("C1", 6, "Galarian Corviknight ex", { rarity: "SAR" }), card("C2", 7, "Corviknight"),
+  ];
+  const find = (forms?: string[]) => pocketDbPokemonCards(cards, "corviknight", ["flying", "steel"], forms);
+  assert.deepEqual(find(["Galarian Corviknight"]).map((c) => c.number), [200, 7, 246]);
+  // One that has no other form than its region's is listed with it.
+  assert.deepEqual(find([]).map((c) => c.number), [6, 200, 7, 246]);
+  const mine = find(["Galarian Corviknight"]), better = (url: string | null) => betterThan(url, cards, mine).map((c) => c.number);
+  assert.deepEqual(better("https://assets.tcgdex.net/en/tcgp/B1/246/high.webp"), [200]);
+  assert.deepEqual(better(pocketDbImageUrl(cards[1])), []);
+  assert.deepEqual(better(null), [200, 7, 246]);
 });
 
 test("a form uses its best Pocket card, and a special illustration beats a newer reprint", () => {

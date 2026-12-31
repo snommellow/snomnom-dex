@@ -1,0 +1,36 @@
+/* A box on the table, and what comes out of it. */
+.stage { gap: 16px; }
+.table { display: flex; align-items: center; justify-content: center; gap: 34px; height: min(58dvh, 560px); }
+.box { --tall: min(50dvh, 470px); display: block; width: min(calc(var(--tall) * var(--wide)), 86vw, 640px); filter: drop-shadow(0 18px 16px rgb(10 5 30 / .5)); animation: come .42s cubic-bezier(.2, .9, .3, 1.15) backwards; }
+.box > span { transition: transform .26s cubic-bezier(.2, .9, .3, 1.35); }
+@media (hover: hover) { .box:hover > span { transform: translateY(-2%) scale(1.02); } }
+@keyframes come { from { opacity: 0; transform: translateY(7vh) scale(.86); } }
+/* Open, it makes room for the card. */
+.stage[data-open] .box { --tall: min(30dvh, 280px); animation: none; }
+.promos { --high: min(58dvh, 560px); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 16px; }
+.promos[data-many] { --high: min(46dvh, 420px, calc((100vw - 520px) / var(--n) / .74)); flex-wrap: nowrap; }
+.stage[data-open] .promos[data-many] + .box { --tall: min(22dvh, 190px); }
+.promo { position: relative; z-index: 2; height: var(--high); aspect-ratio: .716; }
+.promo > div, .card { display: block; height: 100%; }
+.promo > div > div { height: 100%; }
+.card { position: relative; } .card > img { width: 100%; height: 100%; border-radius: 4.5% / 3.2%; }
+.promo > em { position: absolute; right: 10px; bottom: 10px; z-index: 3; }
+.say { display: grid; justify-items: center; gap: 4px; min-height: 58px; font: 600 18px/1.25 var(--font-game); text-align: center; text-shadow: 0 2px 9px rgb(10 5 30 / .8); }
+.say b { font-size: 26px; font-weight: 800; line-height: 1.1; text-wrap: balance; }
+.keys { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; }
+.keys > button { height: 58px; }
+/* Both decks, side by side. */
+.dealt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 34px; width: min(1240px, 100%); padding: 26px 26px 24px; }
+.dealt h2 { margin-bottom: 12px; font: 800 24px/1.1 var(--font-game); text-shadow: 0 2px 8px rgb(10 5 30 / .8); }
+.dealt ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 9px; }
+.dealt li button { position: relative; display: block; width: 100%; aspect-ratio: .716; transition: transform .16s; }
+.dealt li img { width: 100%; height: 100%; border-radius: 4.5% / 3.2%; }
+/* One there is no picture of: its back, and who it is. */
+.dealt li button > span { position: absolute; inset: auto 0 0; padding: 4px 3px 5px; border-radius: 0 0 4px 4px; background: rgb(26 22 48 / .92); font: 700 12.5px/1.1 var(--font-game); text-align: center; overflow-wrap: anywhere; }
+@media (hover: hover) { .dealt li button:hover { transform: translateY(-4px); } }
+.dealt .keys { grid-column: 1 / -1; padding-top: 6px; }
+.dealt .keys button:disabled { visibility: hidden; }
+@media (max-width: 760px) {
+  .table { flex-direction: column; gap: 12px; height: 62dvh; } .stage[data-open] .box { --tall: 13dvh; } .promos, .promos[data-many] { --high: 44dvh; gap: 8px; } .promos[data-many] { --high: min(30dvh, 38vw); flex-wrap: wrap; } .stage[data-open] .promos[data-many] + .box { --tall: 12dvh; }
+  .dealt { grid-template-columns: minmax(0, 1fr); padding: 70px 14px 20px; } .dealt ol { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 7px; }
+}

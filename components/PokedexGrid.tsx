@@ -14,8 +14,14 @@ import {
 import { toGridPokemon } from "@/lib/pokedexDetails";
 import { buildChainSets } from "@/lib/chains";
 import { fetchPocketImages, fetchPocketAltForm, fetchPocketFallback } from "@/lib/pocketapi";
+import places from "@/lib/places.json";
+import fullArt from "@/lib/full-art-cards.json";
+import type { FullArtCard } from "@/lib/fullArtCards";
+import type { Place } from "@/lib/places";
 import PokedexClient from "./PokedexClient";
 
+const homes = places as unknown as Record<string, Place>;
+const cards = fullArt as unknown as Record<string, FullArtCard[]>;
 
 // Pokémon with TCG mega cards that have no official game mega form in PokéAPI.
 // Keyed by dex ID → display name used for TCGdex lookup.
@@ -46,7 +52,7 @@ export default async function PokedexGrid() {
   const staticPath = path.join(process.cwd(), "lib/pokemon-data.json");
   if (fs.existsSync(staticPath)) {
     const pokemon = JSON.parse(fs.readFileSync(staticPath, "utf-8")) as PokemonSummary[];
-    return <PokedexClient pokemon={pokemon.map(toGridPokemon)} />;
+    return <PokedexClient pokemon={pokemon.map((p) => toGridPokemon(p, homes, cards[p.id]))} />;
   }
 
   const raw = await fetchFirst151();
@@ -240,5 +246,5 @@ export default async function PokedexGrid() {
     );
   });
 
-  return <PokedexClient pokemon={pokemon.map(toGridPokemon)} />;
+  return <PokedexClient pokemon={pokemon.map((p) => toGridPokemon(p, homes, cards[p.id]))} />;
 }

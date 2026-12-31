@@ -1,0 +1,4 @@
+.box { position: relative; display: block; overflow: hidden; width: 100%; aspect-ratio: var(--wide); }
+.box > img { position: absolute; max-width: none; opacity: 0; transition: opacity .2s; }
+.box > img[data-here] { opacity: 1; }
+.box > i { position: absolute; inset: 4%; border-radius: 6px; opacity: .35; }

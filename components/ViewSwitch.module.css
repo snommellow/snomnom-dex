@@ -1,0 +1,18 @@
+.view { flex: none; padding: 4px; border-radius: 9px; background: rgb(255 255 255 / .12); }
+.view > div { display: flex; }
+.view button { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px 0 9px; border-radius: 6px; font: 700 15px/1 var(--font-game); }
+.view button:hover { background: rgb(255 255 255 / .16); }
+.view button[aria-pressed="true"] { background: #fff; color: var(--line); }
+@media (max-width: 1500px) and (min-width: 761px) { .view span { display: none; } .view button { width: 42px; padding: 0; justify-content: center; } }
+/* In a line of its own there is room for the words. */
+@media (max-width: 1500px) and (min-width: 1000px) { [data-lines] .view span { display: inline; } [data-lines] .view button { width: auto; padding: 0 12px 0 9px; } }
+@media (max-width: 760px) {
+  /* The one in use. Tapped, it brings out all four, over the shelf. */
+  .view { order: 6; position: relative; z-index: 6; width: 44px; height: 44px; padding: 0; background: none; }
+  .view button { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 9px; }
+  .view span { display: none; }
+  .view:not([data-out]) button:not([aria-pressed="true"]) { display: none; }
+  .view[data-out] > div { position: absolute; top: 0; right: 0; flex-direction: column; width: 136px; padding: 4px; border-radius: 12px; background: var(--line); box-shadow: 0 0 0 3px #fff; }
+  .view[data-out] button { width: 100%; justify-content: flex-start; padding: 0 10px; }
+  .view[data-out] span { display: inline; }
+}

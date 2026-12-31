@@ -1,0 +1,9 @@
+{
+  "name": "snomnom-names",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "vars": { "SITES": "https://snommellow.github.io" },
+  // `npx wrangler d1 create snomnom-names` says what to put here.
+  "d1_databases": [{ "binding": "DB", "database_name": "snomnom-names", "database_id": "PUT-THE-ID-HERE" }],
+  "ratelimits": [{ "name": "WRITES", "namespace_id": "4192", "simple": { "limit": 30, "period": 60 } }]
+}

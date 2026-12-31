@@ -1,6 +1,9 @@
-import ComingSoon from "@/components/ComingSoon";
-import { Settings } from "lucide-react";
+import type { Metadata } from "next";
+import SettingsClient from "@/components/SettingsClient";
+import { gameFont } from "@/lib/bookFont";
+
+export const metadata: Metadata = { title: "Settings — Snomnom Dex" };
 
 export default function SettingsPage() {
-  return <ComingSoon title="Settings" icon={Settings} color="#757575" />;
+  return <div className={gameFont.variable}><SettingsClient /></div>;
 }

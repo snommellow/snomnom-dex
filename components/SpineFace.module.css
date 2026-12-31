@@ -1,0 +1,16 @@
+/* Sized from the book's height (cqh), so it is the same drawing at any size. */
+.face { container-type: size; display: flex; flex-direction: column; align-items: center; height: 100%; border-radius: 5px 5px 2px 2px; color: #fff; text-align: center; letter-spacing: normal; pointer-events: none;
+  background:
+    linear-gradient(var(--band) 0 0) 0 5px / 100% 4px no-repeat, linear-gradient(var(--band) 0 0) 0 calc(100% - 5px) / 100% 4px no-repeat,
+    linear-gradient(to right, rgb(0 0 0 / .42), rgb(255 255 255 / .2) 22%, transparent 48%, rgb(0 0 0 / .1) 78%, rgb(0 0 0 / .45)), var(--deep); }
+.face img { flex: none; width: 18.6cqh; max-width: 96%; height: 18.6cqh; margin-top: 5.2cqh; object-fit: contain; }
+.face b { flex: 1; min-height: 0; max-width: 17.8cqh; margin-top: 2cqh; writing-mode: vertical-rl; display: flex; align-items: center; font: 700 8.07cqh/1.05 var(--font-game); }
+.face[data-long] b { font-size: 6.05cqh; }
+.face small { flex: none; padding: 2cqh 0 4.8cqh; font: 800 6.45cqh/1 var(--font-game); font-variant-numeric: tabular-nums; }
+/* A person: head and shoulders. */
+.face img[data-tall] { height: 21cqh; width: 17cqh; object-fit: cover; object-position: 50% 0; }
+/* What a binder is made of. */
+/* Counts for nothing against the place a book gives its back: that lies behind the cover and must not push it away. */
+:where(.face) { position: relative; }
+.face[data-grain] { isolation: isolate; }
+.face[data-grain]::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--grain) 0 0 / var(--grain-at); mix-blend-mode: soft-light; opacity: .85; }

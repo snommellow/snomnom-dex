@@ -34,9 +34,10 @@ const TCG_ONLY_MEGAS: Record<number, { displayName: string; types: string[] }> =
 // Burmy's Sandy/Trash Cloak aren't separate PokeAPI species varieties (unlike Wormadam's, since
 // Burmy's cloak is cosmetic-only until it evolves), so fetchAltForms never surfaces them even
 // though real, distinctly-named TCG cards exist for both (see HARDCODED_FORM_REGULAR_URLS).
-const BURMY_CLOAK_FORMS: Array<{ slug: string; displayName: string; types: string[] }> = [
-  { slug: "burmy-sandy", displayName: "Sandy Cloak Burmy", types: ["bug", "ground"] },
-  { slug: "burmy-trash", displayName: "Trash Cloak Burmy", types: ["bug", "steel"] },
+const OTHER_ART = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other";
+const BURMY_CLOAK_FORMS: Array<{ slug: string; displayName: string; }> = [
+  { slug: "burmy-sandy", displayName: "Sandy Cloak Burmy" },
+  { slug: "burmy-trash", displayName: "Trash Cloak Burmy" },
 ];
 
 // Direct background card URLs for base Pokémon where automated lookup fails or picks wrong card.
@@ -414,9 +415,10 @@ async function main() {
               filtered.push({
                 slug: form.slug,
                 displayName: form.displayName,
-                types: form.types,
-                artworkUrl: null,
-                homeSpriteUrl: null,
+                // Every Burmy is only Bug type. The cloaks count from Wormadam on.
+                types: ["bug"],
+                artworkUrl: `${OTHER_ART}/official-artwork/412-${form.slug.slice(6)}.png`,
+                homeSpriteUrl: `${OTHER_ART}/home/412-${form.slug.slice(6)}.png`,
                 category: "forme",
                 displayCategory: "forme",
                 tcgUrl: null,
@@ -489,9 +491,13 @@ async function main() {
     }
   });
 
-  // Newer Pocket sets that TCGdex doesn't have yet rank the same as the ones it does.
-  await mapWithConcurrency(raw.filter((p) => !irMap.has(p.id) && !pocketMap.has(p.id)), 10, async (p) => {
-    const url = await fetchPocketDbImage(p.name, p.types.map((t) => t.type.name));
+  // Newer Pocket sets that TCGdex doesn't have yet rank the same as the ones it does. An ex illustration there also beats
+  // a one-star card from here.
+  const formsOf = new Map(raw.map((p, i) => [p.id, altFormsData[i].map((f) => f.displayName)]));
+  await mapWithConcurrency(raw.filter((p) => !irMap.has(p.id)), 10, async (p) => {
+    const url = await fetchPocketDbImage(p.name, p.types.map((t) => t.type.name), formsOf.get(p.id)!, pocketMap.get(p.id) ?? null,
+      // Every printing is just called "Indeedee ex", but this one shows the female.
+      formsOf.get(p.id)!.flatMap((name) => HARDCODED_FORM_URLS[name] ?? []));
     if (url) pocketMap.set(p.id, url);
   });
 
@@ -563,7 +569,7 @@ async function main() {
             const vgxUrl = vgxResult && !vgxResult.isOldStyle ? vgxResult.tcgUrl : null;
             const vgxCropUrl = vgxResult?.isOldStyle ? vgxResult.tcgUrl : null;
             // Newer Pocket sets that TCGdex doesn't have yet rank the same as the ones it does.
-            const pocketUrl = pocket.url || (irUrl ? null : await fetchPocketDbFormImage(form.displayName));
+            const pocketUrl = irUrl ? pocket.url : await fetchPocketDbFormImage(form.displayName, pocket.url);
 
             // Same pickTcgUrl priority order used for base Pokémon — regional promo (a curated,
             // manual lookup, no base-Pokémon equivalent) folds into the "hardcoded" tier slot
@@ -656,7 +662,7 @@ async function main() {
     crownedForm.displayName = heroLabel;
     crownedForm.types = heroSnapshot.types;
     crownedForm.artworkUrl = heroSnapshot.artworkUrl;
-    crownedForm.homeSpriteUrl = heroSnapshot.spriteUrl;
+    crownedForm.homeSpriteUrl = `${OTHER_ART}/home/${dexId}.png`;
     crownedForm.formSpriteUrl = heroSnapshot.spriteUrl;
     crownedForm.tcgUrl = heroSnapshot.bgCandidates[0] ?? null;
     crownedForm.regularCardUrl = heroSnapshot.regularCardUrl ?? null;

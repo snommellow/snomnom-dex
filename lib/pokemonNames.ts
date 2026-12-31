@@ -1,6 +1,7 @@
 // How Pokémon, forms, moves, abilities and egg groups are written for people. Shared by the cards,
 // the detail view and search so all three always agree.
 import type { AltForm } from "./pokeapi";
+import { LAND_WORDS } from "./lands";
 
 const NAME_DISPLAY: Record<string, string> = {
   "nidoran-f": "Nidoran♀",
@@ -155,7 +156,7 @@ export function formatEggGroup(slug: string): string {
   return EGG_GROUP_DISPLAY[slug] ?? formatTerm(slug);
 }
 
-const FORM_PREFIXES = ["Gigantamax ", "Alolan ", "Galarian ", "Hisuian ", "Paldean ", "Mega ", "Primal ", "Attack Forme ", "Defense Forme ", "Speed Forme ", "Sunny Forme ", "Rainy Forme ", "Snowy Forme ", "Blaze Breed ", "Aqua Breed ", "Sandy Cloak ", "Trash Cloak ", "Origin Forme ", "Sky Forme ", "Heat ", "Wash ", "Frost ", "Fan ", "Mow ", "White Plumage ", "White ", "Black ", "Therian Forme ", "Zen Mode ", "Resolute Forme ", "Pirouette Forme ", "Blue-Striped ", "White-Striped ", "Ash-", "10% Forme ", "Complete Forme ", "Blade Forme ", "Small ", "Large ", "Super ", "Dusk Mane ", "Dawn Wings ", "Ultra ", "Crowned Sword ", "Crowned Shield ", "Eternamax ", "Rapid Strike ", "Single Strike ", "Ice Rider ", "Shadow Rider ", "Bloodmoon ", "Wellspring Mask ", "Hearthflame Mask ", "Cornerstone Mask ", "Teal Mask ", "Female ", "Family of Three ", "Blue Plumage ", "Yellow Plumage ", "Droopy Form ", "Stretchy Form ", "Three-Segment Form ", "Hero Form ", "Roaming Form ", "Low Key Form ", "Amped ", "Low Key ", "Noice Face ", "Hangry Mode ", "Pom-Pom Style ", "Pa'u Style ", "Sensu Style ", "Midnight Form ", "Dusk Form ", "School Form ", "Busted Form ", "Terastal Forme ", "Stellar Forme "] as const;
+const FORM_PREFIXES = ["Gigantamax ", ...LAND_WORDS.map((w) => `${w} `), "Mega ", "Primal ", "Attack Forme ", "Defense Forme ", "Speed Forme ", "Sunny Forme ", "Rainy Forme ", "Snowy Forme ", "Blaze Breed ", "Aqua Breed ", "Sandy Cloak ", "Trash Cloak ", "Origin Forme ", "Sky Forme ", "Heat ", "Wash ", "Frost ", "Fan ", "Mow ", "White Plumage ", "White ", "Black ", "Therian Forme ", "Zen Mode ", "Resolute Forme ", "Pirouette Forme ", "Blue-Striped ", "White-Striped ", "Ash-", "10% Forme ", "Complete Forme ", "Blade Forme ", "Small ", "Large ", "Super ", "Dusk Mane ", "Dawn Wings ", "Ultra ", "Crowned Sword ", "Crowned Shield ", "Eternamax ", "Rapid Strike ", "Single Strike ", "Ice Rider ", "Shadow Rider ", "Bloodmoon ", "Wellspring Mask ", "Hearthflame Mask ", "Cornerstone Mask ", "Teal Mask ", "Female ", "Family of Three ", "Blue Plumage ", "Yellow Plumage ", "Droopy Form ", "Stretchy Form ", "Three-Segment Form ", "Hero Form ", "Roaming Form ", "Low Key Form ", "Amped ", "Low Key ", "Noice Face ", "Hangry Mode ", "Pom-Pom Style ", "Pa'u Style ", "Sensu Style ", "Midnight Form ", "Dusk Form ", "School Form ", "Busted Form ", "Terastal Forme ", "Stellar Forme "] as const;
 
 export function extractAltFormParts(displayName: string, category: AltForm["category"]): { baseName: string; formLabel: string } {
   // Hoopa Unbound is a suffix form (base name first), unlike every other prefix-style forme.
@@ -185,11 +186,9 @@ export function extractAltFormParts(displayName: string, category: AltForm["cate
     else if (displayName.includes("Low Key")) label = "Gigantamax Low Key";
     else label = "Gigantamax";
   } else if (category === "regional") {
-    if (displayName.startsWith("Alolan")) label = "Alolan";
-    else if (displayName.startsWith("Galarian")) label = "Galarian";
-    else if (displayName.startsWith("Hisuian")) label = "Hisuian";
-    else if (displayName === "Paldean Tauros") label = "Combat Breed";
-    else if (displayName.startsWith("Paldean")) label = "Paldean";
+    const land = LAND_WORDS.find((w) => displayName.startsWith(w));
+    if (displayName === "Paldean Tauros") label = "Combat Breed";
+    else if (land) label = land;
     else if (displayName.startsWith("Heat")) label = "Heat";
     else if (displayName.startsWith("Wash")) label = "Wash";
     else if (displayName.startsWith("Frost")) label = "Frost";

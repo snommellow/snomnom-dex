@@ -1,0 +1,170 @@
+/* The Pokédex page around the books: its bar, a banner for every region, and the shelves. */
+.room { --line: #1a1630; --sun: #ffd21f; --bar: 117px; min-height: 100vh; font-family: Arial, Helvetica, sans-serif; }
+
+/* The other themes: their colours for the bar, and for what is switched on. */
+:global(html[data-theme="snom"]) .room { --bar-color: #1b5377; --sun: #a5e9fb; }
+:global(html[data-theme="rotom"]) .room { --bar-color: #93301f; --sun: #86e5dc; }
+
+/* ---------- bar ---------- */
+.bar { position: sticky; top: 0; z-index: 20; background: var(--bar-color, var(--line)); color: #fff; font-family: var(--font-game); }
+.row { display: flex; align-items: center; gap: 12px; max-width: 1560px; margin: 0 auto; padding: 11px 24px 9px; }
+.back { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 9px; background: rgb(255 255 255 / .12); }
+.back:hover { background: rgb(255 255 255 / .24); }
+.row h1 { margin-right: 10px; font: 800 26px/1 var(--font-game); letter-spacing: -.01em; }
+.search { position: relative; flex: 1; max-width: 680px; margin-right: auto; color: var(--line); }
+.search > svg { position: absolute; left: 13px; top: 12px; pointer-events: none; }
+.search input { width: 100%; height: 44px; padding: 0 44px 1px 42px; border: 0; border-radius: 9px; background: #fff; font: 500 17px/1 var(--font-game); }
+.search input::placeholder { color: #6b6880; }
+.search:not(:has(small)) input:placeholder-shown { padding-right: 10px; }
+.search input:placeholder-shown { text-overflow: ellipsis; }
+.sound { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 9px; background: rgb(255 255 255 / .12); color: #fff; }
+.row h1 + .sound:last-child { margin-left: auto; }
+.sound:hover { background: rgb(255 255 255 / .22); }
+.sound[aria-pressed="false"] { color: rgb(255 255 255 / .6); }
+/* How many are left, at the end of the box. */
+.search small { position: absolute; right: 0; top: 0; height: 44px; padding: 0 14px; display: flex; align-items: center; color: #55516b; font: 700 15px/1 var(--font-game); font-variant-numeric: tabular-nums; pointer-events: none; }
+.search small:has(+ button) { right: 38px; padding-right: 6px; }
+.search:has(small) input { padding-right: 130px; }
+.search button { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; }
+.tool { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 15px 0 12px; border-radius: 9px; background: rgb(255 255 255 / .12); font: 700 16px/1 var(--font-game); white-space: nowrap; }
+.tool:hover { background: rgb(255 255 255 / .24); }
+.tool[data-on] { background: var(--sun); color: var(--line); }
+.row :is(a, button, input):focus-visible, .rail button:focus-visible, .host:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+.rail { display: flex; gap: 4px; max-width: 1560px; margin: 0 auto; padding: 0 24px; overflow-x: auto; scrollbar-width: none; }
+.rail button { position: relative; flex: 1 0 auto; display: flex; align-items: center; justify-content: center; height: 54px; padding: 0 14px 0 6px; border-radius: 9px 9px 0 0; color: #fff; background: color-mix(in srgb, var(--r) 72%, var(--line)); font: 700 16px/1 var(--font-game); }
+.rail button:hover { background: var(--r); }
+.rail button[aria-current] { background: #fff; color: var(--line); }
+.rail .liked { gap: 7px; padding: 0 16px; }
+.rail .liked svg { color: #ffb3c9; }
+.rail .liked[aria-current] svg { color: #ee3a3a; }
+.rail img { width: 50px; height: 50px; margin: -4px 2px 0 -2px; object-fit: contain; }
+
+.tally { display: flex; align-items: center; gap: 7px; flex: none; height: 44px; padding: 0 13px 0 9px; border-radius: 9px; background: rgb(255 255 255 / .12); font: 700 16px/1 var(--font-game); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tally svg { width: 27px; height: 27px; stroke: #fff; }
+.tally svg[data-full] { stroke: var(--line); }
+.tally small { font: 500 15px/1 var(--font-game); color: #d6d3e6; }
+.tally:hover { background: rgb(255 255 255 / .24); }
+.tally[aria-pressed="true"] { background: var(--sun); color: var(--line); }
+.tally[aria-pressed="true"] small { color: inherit; }
+.tally[aria-pressed="true"] svg { stroke: var(--line); }
+
+/* A ball on the edge of the board under everyone who is caught. */
+:is(.place, .room button)[data-shelf] { position: relative; }
+:is(.place, .room button)[data-shelf]::after { content: ""; position: absolute; z-index: 3; left: 50%; top: calc(100% - 3px); width: 24px; height: 24px; margin-left: -12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' stroke='%231a1630' stroke-width='3.4'%3E%3Ccircle cx='20' cy='20' r='17' fill='%23fff'/%3E%3Cpath d='M3 20a17 17 0 0 1 34 0z' fill='%23ee3a3a'/%3E%3Ccircle cx='20' cy='20' r='5.5' fill='%23fff'/%3E%3C/svg%3E") 50% / contain no-repeat; pointer-events: none; display: none; }
+:is(.place, .room button)[data-shelf][data-caught]::after { display: block; }
+.room [data-marking] [data-shelf]::after { display: block; }
+.room [data-marking] [data-shelf]:not([data-caught])::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' stroke='%231a1630' stroke-width='3.4'%3E%3Ccircle cx='20' cy='20' r='17' fill='%23ffffff55'/%3E%3Cpath d='M3 20a17 17 0 0 1 34 0z' fill='%23ffffff55'/%3E%3Ccircle cx='20' cy='20' r='5.5' fill='%23ffffff55'/%3E%3C/svg%3E"); }
+.room [data-marking] [data-shelf][data-caught]::after { animation: click .3s cubic-bezier(.3, 1.6, .5, 1); }
+.room [data-marking] :is(article, [data-shelf]) { cursor: pointer; }
+.room main[data-marking] { padding-bottom: 110px; }
+@keyframes click { from { translate: 0 -16px; rotate: -90deg; } }
+
+/* ---------- filters ---------- */
+.which { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 6px; }
+.which[data-two] { grid-template-columns: 1fr 1fr; }
+.which button { height: 44px; border-radius: 7px; background: #efedf5; font: 700 15px/1 var(--font-game); }
+.which button:hover { background: #fff3bd; }
+.which button[aria-pressed="true"] { background: var(--sun); }
+.drop { position: relative; flex: none; }
+.menu { position: absolute; z-index: 5; right: 0; top: 52px; display: grid; gap: 16px; width: 348px; max-height: calc(100vh - 160px); overflow-y: auto; padding: 16px; border: 4px solid var(--line); border-radius: 12px; background: #fff; color: var(--line); }
+.menu h3 { margin-bottom: 8px; font: 800 18px/1 var(--font-game); }
+.types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.types button { display: flex; align-items: center; gap: 5px; height: 40px; padding: 0 6px; border-radius: 7px; color: #fff; background: var(--t); font: 700 14px/1 var(--font-game); text-transform: capitalize; }
+.types button:hover { filter: brightness(1.12); }
+.types button[data-off] { opacity: .4; }
+.types button[aria-pressed="true"] { box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--line); }
+.types img { width: 18px; height: 18px; object-fit: contain; }
+.switches button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 6px; border-radius: 7px; font: 500 16px/1 var(--font-game); text-align: left; }
+.switches button:hover { background: #fff3bd; }
+.switches i { position: relative; flex: none; width: 42px; height: 24px; border: 3px solid var(--line); border-radius: 12px; background: #cfccd9; }
+.switches i::after { content: ""; position: absolute; left: 1px; top: 1px; width: 16px; height: 16px; border-radius: 50%; background: var(--line); transition: translate .18s; }
+.switches [aria-checked="true"] i { background: var(--sun); }
+.switches [aria-checked="true"] i::after { translate: 18px 0; }
+
+/* A game's Pokédex with one part has no tabs. */
+/* The books of the other game come up onto the shelves. */
+/* The two colours of the game's boxes. */
+.stripe { position: absolute; inset: 0 auto 0 0; width: calc(min(46%, 640px) + 26px); background: var(--r2); clip-path: polygon(0 0, 100% 0, calc(100% - 78px) 100%, 0 100%); }
+.slab[data-long] h2 { font-size: clamp(38px, 5vw, 78px); }
+
+/* ---------- a region ---------- */
+.region { scroll-margin-top: var(--bar); }
+.banner { position: relative; height: clamp(190px, 21vw, 320px); border-bottom: 14px solid #5b3512; border-image: linear-gradient(#a96d35 0 30%, #7a4a1e 30% 74%, #5b3512 74%) 14; box-shadow: 0 12px 16px -6px rgb(20 8 0 / .5); }
+.land { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.slab { position: absolute; inset: 0 auto 0 0; width: min(46%, 640px); padding: 0 24px clamp(18px, 2.4vw, 34px) max(24px, calc((100vw - 1512px) / 2)); display: flex; flex-direction: column; justify-content: flex-end; color: #fff; background: var(--r); clip-path: polygon(0 0, 100% 0, calc(100% - 78px) 100%, 0 100%); }
+.slab h2 { font: 800 clamp(46px, 7.4vw, 116px)/.86 var(--font-game); letter-spacing: -.025em; }
+.slab p { margin-top: 12px; font: 500 clamp(15px, 1.4vw, 20px)/1.2 var(--font-game); }
+.hosts { position: absolute; right: max(24px, calc((100vw - 1512px) / 2)); bottom: -4px; display: flex; align-items: flex-end; }
+.host { position: relative; width: clamp(92px, 13.5vw, 208px); margin-left: clamp(-26px, -1.6vw, -8px); }
+.host img { width: 100%; aspect-ratio: 1; object-fit: contain; object-position: bottom; filter: drop-shadow(0 5px 3px rgb(20 8 0 / .45)); transition: translate .28s cubic-bezier(.3, 1.6, .5, 1); }
+.host:hover img { translate: 0 -12px; }
+
+/* Behind the shelves hangs the region's map, a little out of focus so the books stay in front. */
+.wall { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; background-color: var(--wall); transition: background-color .8s; }
+.wall img { position: absolute; inset: -14px; width: calc(100% + 28px); height: calc(100% + 28px); max-width: none; object-fit: cover; filter: blur(2.5px); }
+.wall img[data-new] { animation: arrive 1s ease both; }
+.wall::after { content: ""; position: absolute; inset: 0; background: var(--wall); opacity: .24; transition: background-color .8s; }
+@keyframes arrive { from { opacity: 0; } }
+
+/* ---------- shelves ---------- */
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 36px 12px; max-width: 1560px; margin: 0 auto; padding: 34px 24px 58px; isolation: isolate; }
+.families { display: flex; flex-direction: column; padding: 34px 0 40px; }
+.families .shelf { width: 100%; padding-block: 0 38px; }
+/* Its neighbours on the shelf lean out of the way of the book you pick. */
+.place { min-width: 0; }
+.room [data-shelf] { scroll-margin-top: calc(var(--bar) + 34px); }
+.place > article > div { transform-origin: 50% 100%; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .place:has(+ .place > article:hover) > article > div { transform: rotate(-2.2deg) translateX(-3px); }
+  .place:has(> article:hover) + .place > article > div { transform: rotate(2.2deg) translateX(3px); }
+}
+
+.none { display: grid; justify-items: center; gap: 14px; padding: 110px 24px; color: #fff; font: 700 22px/1.2 var(--font-game); text-align: center; }
+.none button { height: 48px; padding: 0 20px; border-radius: 9px; background: var(--sun); color: var(--line); font: 700 17px/1 var(--font-game); }
+
+@media (max-width: 900px) and (min-width: 761px) { .tally small { display: none; } .tool span { display: none; } .tool { width: 44px; padding: 0; justify-content: center; } }
+@media (max-width: 900px) and (min-width: 761px) { .row { gap: 8px; padding-inline: 12px; } .row h1 { margin-right: 2px; font-size: 21px; } }
+@media (max-width: 760px) {
+  /* The first line scrolls away; the search and the regions stay. */
+  .room { --bar: 104px; }
+  .bar { top: -64px; }
+  .row { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+  /* The search starts the second line. */
+  .row::before { content: ""; order: 4; flex: 0 0 100%; }
+  .row h1 { margin-right: 0; font-size: min(23px, 5.3vw); }
+  .search { order: 5; flex: 1 0 36%; max-width: none; margin: 0; }
+  .tally { order: 6; width: 44px; padding: 0; justify-content: center; }
+  .tally span { display: none; }
+  .tool span { display: none; }
+  .tool { width: 44px; padding: 0; justify-content: center; }
+  .drop:has(.menu) { z-index: 8; }
+  .menu { position: fixed; left: 12px; right: 12px; top: 64px; width: auto; }
+  .rail { padding: 0 12px; }
+  .rail button { height: 48px; }
+  .rail img { width: 42px; height: 42px; }
+  .banner { height: 206px; }
+  .slab { width: 74%; padding: 14px 12px; justify-content: flex-start; clip-path: polygon(0 0, 100% 0, calc(100% - 62px) 100%, 0 100%); }
+  .stripe { width: calc(74% + 14px); clip-path: polygon(0 0, 100% 0, calc(100% - 62px) 100%, 0 100%); }
+  .slab[data-long] h2 { font-size: 34px; }
+  .slab p { margin-top: 7px; }
+  .hosts { right: 6px; }
+  .shelf { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .wall, .wall::after, .host img { transition: none; } .wall img[data-new] { animation: none; } }
+
+@keyframes drop { from { opacity: 0; transform: translateY(-12px) scale(.98); } }
+.menu { transform-origin: 100% 0; animation: drop .2s cubic-bezier(.2, .8, .3, 1); }
+.none { animation: drop .3s cubic-bezier(.2, .8, .3, 1); }
+@media (prefers-reduced-motion: reduce) { .menu, .none { animation: none; } }
+
+/* With one's money beside them there is no room for the name of the page. */
+@media (max-width: 480px) { .row:has([data-wallet]) h1 { position: absolute; clip-path: inset(50%); } }
+/* The pages of the cards: where one is and what one has in the first line, what is on the page in the second. A phone goes by its own order. */
+.row[data-lines] { display: block; } .row[data-lines] > div { display: flex; align-items: center; gap: 12px; } .row[data-lines] > div + div { margin-top: 9px; }
+/* Which app one is in shows among them. */
+@media (min-width: 761px) { .row[data-lines] h1 { position: absolute; clip-path: inset(50%); } }
+@media (max-width: 760px) { .row[data-lines] { display: flex; } .row[data-lines] > div { display: contents; } .row[data-lines] .back { order: -2; } }
+/* With two lines the bar is higher; on a phone the apps stand at the bottom. */
+.room:has([data-apps]) { --bar: 170px; }
+@media (max-width: 760px) { .room:has([data-apps]) { --bar: 104px; padding-bottom: 70px; } }

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { cleanFlavorText, describeEvolution, extractLevelUpMoves, type Pokemon, type PokemonSummary } from "./pokeapi";
-import { detailsFor, toDetailsFile, toGridPokemon } from "./pokedexDetails";
+import { detailsFor, oneEach, toDetailsFile, toGridPokemon } from "./pokedexDetails";
 import { searchPokedex } from "./pokedexSearch";
 import { formatName, formatTerm } from "./pokemonNames";
 
@@ -84,8 +84,8 @@ test("splitting details from the grid data loses nothing", () => {
   for (const p of dex) {
     const grid = toGridPokemon(p);
     const file = toDetailsFile(p);
-    assert.deepEqual({ ...grid, ...file.base, altForms: grid.altForms.map((f) => ({ ...f, ...file.forms[f.slug] })) },
-      { ...p, ...file.base, altForms: p.altForms.map((f) => ({ ...f, ...file.forms[f.slug] })) });
+    assert.deepEqual({ ...grid, ...file.base, altForms: grid.altForms.map(({ size: _, ...f }) => (void _, { ...f, ...file.forms[f.slug] })) },
+      { ...p, ...file.base, altForms: oneEach(p).map((f) => ({ ...f, ...file.forms[f.slug] })) });
     assert.equal(grid.stats, undefined);
   }
 });
@@ -101,9 +101,20 @@ test("forms show their own details, with the species' where shared", () => {
   assert.equal(mega.own.flavorText, mega.base.flavorText);
   const alolan = details(37, "vulpix-alola");
   assert.notDeepEqual(alolan.own.levelUpMoves, alolan.base.levelUpMoves);
+  // Never the standard form's entry: its own, or none.
   assert.equal(alolan.own.flavorText, undefined);
+  const file = toDetailsFile(dex[36], [], {}, {}, undefined, {}, undefined, { "vulpix-alola": "Its own entry." });
+  assert.equal(detailsFor(file, dex[36].altForms.find((f) => f.slug === "vulpix-alola")).flavorText, "Its own entry.");
   assert.equal(alolan.own.evolutionSteps, undefined);
   // Burmy's cloaks have no entry of their own, so they use Burmy's.
   const cloak = details(412, "burmy-sandy");
   assert.deepEqual(cloak.own.stats, cloak.base.stats);
+});
+
+test("the shelf knows how big every form is, where it isn't its standard one's size", async () => {
+  const { default: all } = await import("./pokemon-data.json"), { toGridPokemon } = await import("./pokedexDetails");
+  for (const p of all as unknown as Parameters<typeof toGridPokemon>[0][]) for (const f of toGridPokemon(p).altForms) {
+    const own = p.altForms.find((x) => x.slug === f.slug);
+    if (own?.heightM && own.heightM !== p.heightM) assert.equal(f.size?.[0], own.heightM, f.slug);
+  }
 });

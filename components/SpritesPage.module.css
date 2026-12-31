@@ -1,0 +1,88 @@
+.both { display: grid; gap: 20px; }
+.screen { height: 100%; display: flex; flex-direction: column; border: 4px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+.stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--deep); }
+.ground, .ground img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.foot { position: absolute; left: 50%; bottom: 7%; width: 62%; height: 11%; translate: -50%; border-radius: 50%; background: rgb(18 10 44 / .32); }
+.sprite { position: absolute; left: 9%; bottom: 11%; width: 82%; height: 79%; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; opacity: 0; }
+/* Theirs stand in the middle of an empty square. */
+.sprite[data-empty] { object-position: 50% 50%; transform-origin: 50% 62%; }
+.sprite[data-here] { opacity: 1; animation: appear .32s cubic-bezier(.3, 1.5, .5, 1); }
+.stage [data-pixels], .album [data-pixels] { image-rendering: pixelated; }
+@keyframes appear { from { transform: scale(.7); opacity: 0; } }
+/* A Poké Ball that rolls until the picture is there. */
+.wait { position: absolute; left: calc(50% - 24px); top: calc(50% - 24px); width: 48px; height: 48px; border: 4px solid var(--line); border-radius: 50%; background: radial-gradient(circle, #fff 0 6px, var(--line) 6.5px 10px, transparent 10.5px), linear-gradient(#e3352b 45%, var(--line) 45% 55%, #fff 55%); animation: roll .9s linear infinite, late .3s steps(1) backwards; }
+@keyframes roll { to { rotate: 1turn; } }
+@keyframes late { from { opacity: 0; } }
+/* The model that turns, and the switch for it. */
+.model { position: absolute; inset: 0; opacity: 0; cursor: grab; }
+.model:active { cursor: grabbing; }
+.model[data-here] { opacity: 1; transition: opacity .3s; }
+.model:focus-visible { outline: 4px solid #ffd21f; outline-offset: -8px; }
+.model canvas { display: block; width: 100%; height: 100%; }
+.wait small { position: absolute; top: 54px; left: 50%; translate: -50%; padding: 3px 8px; border-radius: 5px; background: var(--line); color: #fff; font: 700 14px/1.1 var(--font-book); animation: roll .9s linear infinite reverse; }
+.hint { position: absolute; left: 12px; top: 12px; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 6px; background: var(--line); color: #fff; font: 700 15px/1.1 var(--font-book); white-space: nowrap; pointer-events: none; }
+.solid { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 10px 0 14px; border: 3px solid var(--line); border-radius: 8px; background: #fff; color: var(--line); font: 800 17px/1 var(--font-book); }
+.solid:hover { background: color-mix(in srgb, var(--bright) 45%, #fff); }
+.solid i { position: relative; width: 42px; height: 24px; border: 3px solid var(--line); border-radius: 12px; background: #d9d6e2; transition: background .2s; }
+.solid i::before { content: ""; position: absolute; left: 1px; top: 1px; width: 16px; height: 16px; border-radius: 50%; background: var(--line); transition: translate .22s cubic-bezier(.2, .8, .2, 1); }
+.solid[aria-checked="true"] i { background: #ffd21f; }
+.solid[aria-checked="true"] i::before { translate: 18px; }
+.failed { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; font: 700 16px/1.2 var(--font-book); }
+.failed p { padding: 8px 14px; border-radius: 6px; background: #fff; color: var(--line); }
+.failed button { min-height: 44px; padding: 0 18px; border: 3px solid var(--line); border-radius: 8px; background: #ffd21f; color: var(--line); font: inherit; }
+.caption { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 4px solid var(--line); font: 700 16px/1.15 var(--font-book); }
+.caption b { flex: none; padding: 4px 9px 5px; border-radius: 5px; background: var(--deep); color: #fff; font-size: 14px; }
+.views { flex: none; display: flex; gap: 3px; border-top: 3px solid var(--line); background: var(--line); }
+.views > div { flex: 1; display: flex; gap: 3px; }
+.views > div:first-child { flex: 2; }
+.views button { flex: 1; min-height: 44px; background: #fff; color: var(--line); font: 700 15px/1 var(--font-book); }
+.views button:not(:disabled):hover { background: color-mix(in srgb, var(--bright) 45%, #fff); }
+.views button[aria-pressed="true"], .views button[aria-pressed="true"]:hover { background: #ffd21f; }
+.views button:disabled { color: color-mix(in srgb, var(--line) 45%, #fff); background: #eceaf1; cursor: default; }
+
+/* One row for each generation. Everything in it is as big as the page has room for. */
+.album { height: 100%; container-type: inline-size; display: flex; flex-direction: column; gap: 5px; }
+.album > div { --w: clamp(30px, 9.6cqw, 46px); flex: 1 1 0; min-height: 0; max-height: 92px; display: grid; grid-template-columns: clamp(34px, 10cqw, 42px) repeat(3, minmax(0, 1fr)); gap: 3px; border: 3px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--line); }
+.album > div > b { display: grid; place-content: center; justify-items: center; background: var(--deep); color: #fff; font: 800 clamp(16px, 4.6cqw, 20px)/1 var(--font-book); }
+.album small { font: 700 12px/1 var(--font-book); }
+.album button { min-width: 0; min-height: 0; display: flex; align-items: center; gap: 5px; padding: 0 3px; background: #fff; color: var(--line); font: 700 clamp(11.5px, 3.25cqw, 14px)/1.1 var(--font-book); text-align: left; }
+.album button:only-of-type { grid-column: 2 / -1; }
+.album button:nth-of-type(2):last-child { grid-column: 3 / -1; }
+.album button:hover { background: color-mix(in srgb, var(--bright) 45%, #fff); }
+.album button[aria-pressed="true"], .album button[aria-pressed="true"]:hover { background: #ffd21f; }
+.album em { min-width: 0; font-style: normal; }
+.album em span:not(:only-child) { white-space: nowrap; }
+.album em i { font-style: normal; }
+.album button b { position: relative; flex: none; align-self: stretch; width: var(--w); overflow: hidden; }
+.album img { position: absolute; left: 0; top: 2px; width: 100%; height: calc(100% - 4px); object-fit: contain; }
+/* Every side, where the rows leave room. */
+.album[data-few] > div { flex: 0 0 72px; }
+.sides { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 6px; margin-top: 3px; }
+.sides[data-wide] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sides li { min-width: 0; min-height: 0; }
+.sides button { width: 100%; height: 100%; flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; border: 3px solid var(--line); border-radius: 8px; text-align: center; }
+.sides span { position: relative; flex: 1; min-height: 0; overflow: hidden; background: color-mix(in srgb, var(--bright) 34%, #fff); }
+.sides button:hover span { background: color-mix(in srgb, var(--bright) 60%, #fff); }
+.sides img { left: 6%; top: 6%; width: 88%; height: 88%; }
+.sides button { padding-bottom: 7px; line-height: 1.1; }
+.sides span { margin-bottom: 7px; border-bottom: 3px solid var(--line); }
+/* Two short lines each, where three stand side by side on a narrow page. */
+@container (max-width: 460px) {
+  .album button:not(:last-child) em i, .album button:nth-of-type(3) em i { display: none; }
+}
+@media (max-width: 1040px) {
+  .screen { height: auto; }
+  .stage { flex: none; height: min(64vw, 340px); }
+  .album { height: auto; }
+  .album > div, .album[data-few] > div { flex: none; height: 56px; }
+  .sides { flex: none; }
+  .sides button { height: 190px; }
+  .sides[data-wide] { grid-template-columns: 1fr 1fr; }
+}
+/* On a phone the names go under the pictures. */
+@container (max-width: 345px) {
+  .album > div { height: 74px; }
+  .album button { flex-direction: column; justify-content: center; gap: 1px; padding: 2px 0 4px; text-align: center; }
+  .album button b { align-self: center; flex: 1; max-height: 42px; width: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { .sprite[data-here] { animation: none; } }

@@ -1,0 +1,31 @@
+/* A tab standing up from behind the top of the book, clear of the arrow in the corner of the screen. */
+.wrap { position: absolute; left: 126px; bottom: calc(100% + 9px); transform: translateZ(-1px); clip-path: inset(-12px -12px 0); }
+.button { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 11px 0 5px; border: 3px solid var(--line); border-bottom: 0; border-radius: 9px 9px 0 0; background: #fff; color: var(--line); font: 700 16px/1 var(--font-book); white-space: nowrap; animation: rise .56s cubic-bezier(.4, 0, .2, 1) backwards; }
+.button b { display: grid; place-items: center; height: 27px; padding: 0 9px; border-radius: 5px; background: var(--deep); color: #fff; font: 800 15px/1 var(--font-book); }
+.button > span:first-child { padding-left: 8px; }
+.button:hover { background: #fff3bd; }
+.button svg { flex: none; }
+.wrap[data-leaving] .button { animation: sink .13s cubic-bezier(.4, 0, .8, .6) both; }
+@keyframes rise { from { transform: translateY(110%); } }
+/* Gone at the end, as the cover it went behind swings away. */
+@keyframes sink { 99% { opacity: 1; } to { opacity: 0; transform: translateY(110%); } }
+
+.menu { position: fixed; inset: auto; left: clamp(12px, var(--x), max(12px, 100vw - 712px)); top: min(var(--y), max(12px, 100dvh - 522px)); width: min(700px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: 0; padding: 10px; overflow-y: auto; border: 4px solid var(--line); border-radius: 12px; background: #fff; color: var(--line); font: 700 15px/1.1 var(--font-book); }
+.menu::backdrop { background: none; }
+.menu button { min-height: 46px; padding: 0 12px; border-radius: 8px; background: #efedf5; }
+.menu button:hover { background: #fff3bd; }
+.menu button:disabled { background: none; box-shadow: inset 0 0 0 2px #e3e0ec; color: #6d6980; font-weight: 500; }
+.menu button[aria-pressed="true"] { background: #ffd21f; }
+.menu .all { display: block; width: 100%; margin-bottom: 5px; }
+.gen { display: flex; gap: 5px; }
+.gen + .gen { margin-top: 5px; }
+.gen b { flex: none; width: 62px; align-self: center; font-weight: 800; }
+.gen button { flex: var(--n) 1 0; text-align: center; }
+
+.wrap[data-in-page] { position: static; transform: none; clip-path: none; margin-bottom: 12px; }
+.wrap[data-in-page] .button { width: 100%; height: 46px; border-bottom: 3px solid var(--line); border-radius: 9px; animation: none; }
+.wrap[data-in-page] .button svg { margin-left: auto; }
+
+@media (max-width: 620px) { .menu { font-size: 14px; } .menu button { min-height: 44px; padding: 4px 6px; } .gen b { width: 48px; } }
+@media (max-height: 540px) { .menu button { min-height: 40px; } }
+@media (prefers-reduced-motion: reduce) { .button { animation: none !important; } }

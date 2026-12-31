@@ -1,0 +1,71 @@
+/* The same shelf in rows, and as nothing but icons. */
+.list, .icons { --font-book: var(--font-game); max-width: 1512px; margin: 26px auto 46px; font-family: var(--font-game); }
+.face { display: grid; grid-template: 100% / 100%; place-items: center; }
+.face img { width: 100%; height: 100%; object-fit: contain; }
+/* These sets leave more room around everyone. */
+.face img[src*="/champions/"], .face img[src*="/home/"] { scale: 1.16; }
+.face[data-person] { overflow: hidden; }
+.face > b { padding: 3px; font: 700 14px/1.1 var(--font-game); color: var(--line); text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.face[data-person] img { object-fit: cover; object-position: 50% 0; }
+
+/* ---------- list ---------- */
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(410px, 1fr)); gap: 8px 12px; }
+.list .group { display: contents; }
+.list[data-apart] { gap: 24px 12px; }
+.list[data-apart] .group { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; gap: 8px 12px; }
+.row { position: relative; display: grid; grid-template-columns: 74px 1fr 112px; align-items: center; gap: 13px; height: 72px; padding-right: 9px; border: 3px solid var(--line); border-radius: 9px; background: #fff; color: var(--line); text-align: left; }
+.row .face { width: 74px; height: 66px; border-right: 3px solid var(--line); border-radius: 5px 0 0 5px; background: linear-gradient(150deg, var(--bright) 50%, color-mix(in srgb, var(--deep) 45%, var(--bright)) 50.5%); }
+.row .face img { width: 62px; height: 62px; transition: translate .2s cubic-bezier(.3, 1.6, .5, 1); }
+.row .face[data-person] img { width: 71px; height: 66px; }
+.who { min-width: 0; }
+.who small { display: block; overflow: hidden; font: 500 14px/1.2 var(--font-game); color: #5c5874; white-space: pre; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.who b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; max-height: 2.1em; margin-top: 3px; overflow: hidden; font: 800 20px/1.05 var(--font-game); }
+.who i { font: 600 15px/1.05 var(--font-game); color: #5c5874; }
+.types { --tall: 27px; --side: 27px; display: grid; gap: 4px; }
+.types > span { border-width: 2.5px; border-radius: 6px; column-gap: 7px; }
+.types b { font-size: 14px; }
+
+/* ---------- icons ---------- */
+.icons { padding: 12px; border: 4px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--wall) 26%, #fff); }
+.icons .group { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; }
+.icons[data-apart] { display: flex; flex-wrap: wrap; gap: 10px; }
+.icons[data-apart] .group { display: flex; flex-wrap: wrap; gap: 3px; padding: 3px; border-radius: 13px; background: color-mix(in srgb, var(--wall) 42%, #fff); }
+.icons[data-apart] .cell { width: 86px; }
+.cell { position: relative; height: 86px; border-radius: 10px; background: rgb(255 255 255 / .62); }
+.cell .face { width: 78px; height: 78px; margin: 0 auto; border-radius: 9px; transition: translate .2s cubic-bezier(.3, 1.6, .5, 1); }
+.tip { position: absolute; z-index: 6; left: 50%; bottom: calc(100% - 6px); translate: -50%; width: max-content; max-width: 152px; padding: 6px 11px 7px; border-radius: 8px; background: var(--line); color: #fff; font: 700 16px/1.12 var(--font-game); text-align: center; text-wrap: balance; pointer-events: none; opacity: 0; }
+.tip small { display: block; font: 500 13px/1.2 var(--font-game); color: #d6d3e6; }
+
+/* A ball in the corner of everyone who is caught. */
+.list .row[data-shelf]::after { left: 56px; top: 44px; margin: 0; }
+.icons .cell[data-shelf]::after { left: auto; right: 3px; top: auto; bottom: 3px; margin: 0; width: 22px; height: 22px; }
+
+.row:focus-visible, .cell:focus-visible { outline: 4px solid #ffd21f; outline-offset: 1px; }
+.cell:focus-visible .tip { opacity: 1; z-index: 7; }
+@media (hover: hover) {
+  .row:hover { background: #fff3bd; }
+  .row:hover .face img { translate: 0 -4px; }
+  .cell:hover { background: #ffd21f; }
+  .cell:hover .face { translate: 0 -5px; }
+  .cell:hover .tip { opacity: 1; }
+}
+@media (max-width: 1560px) { .list, .icons { margin-inline: 24px; } }
+@media (max-width: 760px) {
+  .list, .icons { margin: 18px 12px 34px; }
+  .list { grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: 70px 1fr 40px; gap: 10px; }
+  .row .face { width: 70px; }
+  .who b { font-size: 18px; }
+  /* Only the symbols. */
+  .types b { display: none; }
+  .types > span { grid-template-columns: 1fr; padding: 0; }
+  .icons { padding: 7px; border-width: 3px; }
+  .icons .group { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .cell { height: 68px; }
+  .cell .face { width: 62px; height: 66px; max-width: 100%; }
+  .icons[data-apart] .cell { width: 64px; }
+  .face > b { font-size: 12px; }
+  /* Still there for who has the page read out. */
+  .tip { left: 0; bottom: 0; translate: none; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+}
+@media (prefers-reduced-motion: reduce) { .row .face img, .cell .face { transition: none; } }

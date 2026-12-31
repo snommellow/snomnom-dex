@@ -1,0 +1,58 @@
+/* The card binder: a red cover, three rings, and pages of clear pockets. */
+.room { display: flex; flex-direction: column; min-height: 100dvh; font-family: var(--font-game); color: var(--line); }
+.row h1 { white-space: nowrap; }
+.order { flex: none; appearance: none; height: 44px; padding: 0 38px 0 14px; border: 0; border-radius: 9px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1630' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center / 18px no-repeat; color: var(--line); font: 700 16px/1 var(--font-game); }
+.main { --h: min(100dvh - 190px, 900px, (100vw - 90px) * .69); flex: 1; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 18px 20px 20px; }
+.main :is(button, a):focus-visible, .order:focus-visible { outline: 4px solid var(--sun); outline-offset: 2px; }
+
+.binder { padding: 15px; border: 5px solid var(--line); border-radius: 22px; background: #c9322f; box-shadow: inset 0 0 0 4px #e8655c, 0 20px 40px rgb(10 5 30 / .5); touch-action: pan-y; user-select: none; }
+.pages { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: calc(var(--h) * 1.4); height: calc(var(--h) - 40px); perspective: 2400px; }
+.side { position: relative; min-width: 0; min-height: 0; }
+/* The page: black, as they are, with the holes along the rings. */
+.page { height: 100%; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 9px; padding: 14px 14px 14px 34px; border: 3px solid var(--line); border-radius: 0 12px 12px 0; background: #2c2744; }
+.side:first-child .page, .leaf > div + div .page { padding: 14px 34px 14px 14px; border-radius: 12px 0 0 12px; }
+.page li { container-type: size; position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; border-radius: 8px; background: #3d3759; box-shadow: inset 0 0 0 2px #575077; }
+.page li[data-full] { background: none; box-shadow: none; }
+/* As wide as a card is, whichever way the pocket is too big: nothing is cut off its sides. */
+.page button { position: relative; width: min(100cqw, 71.6cqh); aspect-ratio: .716; border-radius: 4.5% / 3.2%; overflow: hidden; background: #3d3759; transition: translate .22s cubic-bezier(.2, .9, .3, 1.2), box-shadow .22s; }
+.page img { width: 100%; height: 100%; object-fit: fill; }
+/* It comes a little out of its pocket. */
+@media (hover: hover) { .page button:hover { translate: 0 -7px; box-shadow: 0 12px 16px rgb(0 0 0 / .45); } }
+.rings { position: absolute; left: 50%; top: 0; bottom: 0; width: 46px; margin-left: -23px; display: grid; align-content: space-evenly; pointer-events: none; }
+.rings i { height: 17px; border: 3px solid var(--line); border-radius: 9px; background: linear-gradient(#fff, #aab0c4 55%, #6e7490); }
+
+/* The page being turned, with one side on its front and the next on its back. */
+.leaf { position: absolute; z-index: 1; top: 0; bottom: 0; left: 50%; right: 0; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
+.leaf > div { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.leaf > div:last-child:not(:first-child) { transform: rotateY(180deg); }
+.shade { position: absolute; z-index: 9; inset: 0; opacity: 0; border-radius: 0 12px 12px 0; background: linear-gradient(to right, rgb(16 10 36 / .85), rgb(16 10 36 / .25)); pointer-events: none; }
+.side:first-child > .shade, .leaf > div + div > .shade { border-radius: 12px 0 0 12px; background: linear-gradient(to left, rgb(16 10 36 / .85), rgb(16 10 36 / .25)); }
+
+.empty { position: absolute; z-index: 2; inset: 0; margin: auto; display: grid; justify-items: center; gap: 12px; width: min(440px, 92%); height: fit-content; padding: 24px 26px 26px; border: 4px solid var(--line); border-radius: 16px; background: #fff; text-align: center; }
+.empty img { width: 150px; height: 150px; margin-top: -96px; object-fit: contain; }
+.empty h2 { font: 800 28px/1.1 var(--font-game); }
+.empty p { font: 500 17px/1.4 var(--font-game); }
+.empty :is(a, button) { display: flex; align-items: center; height: 48px; padding: 0 20px; border-radius: 9px; background: var(--sun); font: 700 17px/1 var(--font-game); }
+
+.foot { display: flex; align-items: center; gap: 14px; }
+.foot button { display: grid; place-items: center; width: 52px; height: 48px; border: 4px solid var(--line); border-radius: 11px; background: #fff; }
+.foot button:hover:not(:disabled) { background: var(--sun); }
+.foot button:disabled { background: #b9b4c8; color: #6b6880; }
+.foot p { display: grid; gap: 4px; justify-items: center; min-width: 150px; padding: 7px 16px 8px; border-radius: 10px; background: var(--line); color: #fff; font: 500 15px/1 var(--font-game); font-variant-numeric: tabular-nums; }
+.foot b { font: 800 18px/1 var(--font-game); }
+.out { position: fixed; z-index: 20; bottom: 18px; animation: tell .26s cubic-bezier(.2, .8, .3, 1); padding: 6px 8px 6px 18px; border-radius: 10px; background: var(--line); color: #fff; font: 500 16px/1.3 var(--font-game); }
+@keyframes tell { from { opacity: 0; transform: translateY(12px); } }
+.out button { min-height: 40px; margin-left: 8px; padding: 0 14px; border-radius: 7px; background: var(--sun); color: var(--line); font: 700 16px/1 var(--font-game); }
+
+@media (max-width: 760px) {
+  .main { --h: min(100dvh - 210px, (100vw - 24px) * 1.34); padding: 12px; }
+  .room .row { gap: 8px; }
+  .row h1 { margin-right: auto; }
+  .order { order: 6; width: 42%; padding: 0 28px 0 10px; background-position: right 8px center; font-size: 15px; }
+  .binder { padding: 9px; border-width: 4px; border-radius: 16px; }
+  .pages { grid-template-columns: 1fr; width: min(100vw - 50px, var(--h) * .74); height: calc(var(--h) - 26px); }
+  .binder .side .page, .binder .leaf .page { gap: 6px; padding: 9px 9px 9px 26px; border-radius: 0 10px 10px 0; }
+  .rings { left: 0; width: 30px; margin-left: -8px; }
+  .leaf { left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .out { animation: none; } .page button { transition: none; } }

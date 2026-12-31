@@ -41,31 +41,54 @@
   },
   "me1": {
     "path": "me/me01",
-    "digits": 3
+    "digits": 3,
+    "pressed": [
+      "187",
+      "188"
+    ]
   },
   "me2": {
     "path": "me/me02",
-    "digits": 3
+    "digits": 3,
+    "pressed": [
+      "130"
+    ]
   },
   "me2pt5": {
     "path": "me/me02.5",
-    "digits": 3
+    "digits": 3,
+    "pressed": [
+      "294",
+      "295"
+    ]
   },
   "me3": {
     "path": "me/me03",
-    "digits": 3
+    "digits": 3,
+    "pressed": [
+      "124"
+    ]
   },
   "me4": {
     "path": "me/me04",
-    "digits": 3
+    "digits": 3,
+    "pressed": [
+      "122"
+    ]
   },
   "me5": {
     "path": "me/me05",
-    "digits": 3
+    "digits": 3,
+    "pressed": [
+      "120"
+    ]
   },
   "me6": {
     "path": "me/me06",
-    "digits": 3
+    "digits": 3,
+    "pressed": [
+      "141"
+    ]
   },
   "pgo": {
     "path": "swsh/swsh10.5",

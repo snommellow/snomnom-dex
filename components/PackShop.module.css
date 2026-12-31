@@ -1,0 +1,244 @@
+/* The shop: a wooden shelf like the one the books stand on, out in the region the cards are from, and one of the set's own Pokémon minding it. */
+.shop { --in: 5; --ink: #1a1630; --pw: min(118px, calc((100vw - 430px) / 10.9), calc((100dvh - 290px) / 3 / 2.02)); position: relative; display: grid; grid-template: auto minmax(0, 1fr) auto / 330px minmax(0, 1fr); width: 100%; height: 100dvh; min-height: 460px; overflow: hidden; }
+.sign { position: relative; z-index: 6; grid-column: 1 / -1; display: grid; place-items: center; height: 72px; background: var(--ink); animation: down .34s cubic-bezier(.2, .8, .3, 1) backwards; }
+@keyframes down { from { transform: translateY(-100%); } }
+.sign img { max-width: min(330px, 56vw); height: 58px; object-fit: contain; }
+.sign h2 { font: 800 28px/1.1 var(--font-game); }
+.sign button { position: absolute; right: 14px; top: 14px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9px; background: rgb(255 255 255 / .12); transition: background .15s; }
+.sign button:hover { background: rgb(255 255 255 / .24); }
+.floor { grid-area: 2 / 2; display: grid; place-items: center; min-height: 0; padding-right: 26px; }
+/* Three boards between two posts, and the dark wood behind them. Every board throws its shade on what stands below. */
+.rack { --shelf: calc(var(--pw) * 2.02); --board: linear-gradient(#c98a4b 0 3px, #a96d35 3px 7px, #7a4a1e 7px 14px, #5b3512 14px 18px); position: relative; display: grid; grid-template-columns: repeat(10, var(--pw)); column-gap: calc(var(--pw) * .06); padding: 0 calc(var(--pw) * .16); }
+/* The wood comes up behind the packs, that are on their way from the book. */
+.case { position: relative; margin-top: 50px; }
+.case > i, .rack::before, .rack::after, .rack li::before, .rack li::after, .rack small { animation: wood .3s .1s backwards; }
+@keyframes wood { from { opacity: 0; } }
+.case > i { position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--c) 26%, transparent), transparent), repeating-linear-gradient(90deg, #4a2c14 0 58px, #3a210d 58px 60px, #50311a 60px 131px, #3a210d 131px 133px); box-shadow: 0 26px 34px rgb(16 8 4 / .5); }
+.rack::before, .rack::after { content: ""; position: absolute; z-index: 1; top: -18px; bottom: -5px; width: 18px; background: linear-gradient(90deg, #5b3512 0 3px, #a96d35 3px 8px, #8a5626 8px 15px, #5b3512 15px); }
+.rack::before { right: 100%; } .rack::after { left: 100%; }
+.rack li { position: relative; display: grid; align-items: end; height: var(--shelf); padding-bottom: 18px; }
+/* The board under each, joined to the next, and the one on top. */
+.rack li::before { content: ""; position: absolute; left: calc(var(--pw) * -.17); right: calc(var(--pw) * -.17); bottom: 0; height: 18px; background: var(--board); }
+.rack li::after { content: ""; position: absolute; left: calc(var(--pw) * -.17); right: calc(var(--pw) * -.17); top: 0; height: 26px; background: linear-gradient(rgb(14 6 0 / .55), transparent); }
+.rack > li:first-child::after { top: -18px; right: auto; width: calc(var(--in-row, 10) * var(--pw) * 1.06 + var(--pw) * .28); height: 44px; background: var(--board) 0 0 / 100% 18px no-repeat, linear-gradient(rgb(14 6 0 / .55), transparent) 0 18px / 100% 26px no-repeat; }
+.rack button { position: relative; z-index: 1; display: block; width: var(--pw); margin-bottom: -1px; transform-origin: 50% 100%; transition: transform .26s cubic-bezier(.2, .9, .3, 1.35); }
+.rack button > span { filter: drop-shadow(3px 1px 2px rgb(14 6 0 / .5)); transition: filter .2s; }
+@media (hover: hover) { .rack button:hover { z-index: 3; transform: translateY(-5%) rotate(-1.4deg) scale(1.04); } }
+/* Taken: it stands out, in the light. */
+.rack button[aria-pressed="true"] { z-index: 4; transform: translateY(-6%) scale(1.06); }
+.rack button[aria-pressed="true"] > span { filter: drop-shadow(2px 0 0 #ffd21f) drop-shadow(-2px 0 0 #ffd21f) drop-shadow(0 2px 0 #ffd21f) drop-shadow(0 -2px 0 #ffd21f) drop-shadow(0 6px 7px rgb(14 6 0 / .6)); }
+.rack button:active { transform: translateY(-2%) scale(.98); }
+/* The paper tag that is pinned on the edge of the board. */
+.rack small { position: absolute; z-index: 2; left: 50%; bottom: -3px; padding: 4px 9px 5px; transform: translateX(-50%); border-radius: 3px; background: #fffdf6; box-shadow: 0 2px 3px rgb(14 6 0 / .55); color: var(--ink); font: 800 14px/1 var(--font-game); font-variant-numeric: tabular-nums; }
+.rack b { position: absolute; z-index: 5; right: -2%; top: -5px; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 5px; border: 3px solid var(--ink); border-radius: 9px; background: #ffd21f; color: var(--ink); font: 800 17px/1 var(--font-game); animation: pop .22s cubic-bezier(.2, .9, .3, 1.5); }
+@keyframes pop { from { transform: scale(0); } }
+
+/* Things out of the bag, on top of the shelf and on the ground, and the little ones that walk about up there. */
+.ledge { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(100% + 17px); height: 0; }
+.ground { grid-area: 2 / 1 / 3 / -1; position: relative; align-self: end; height: 0; pointer-events: none; }
+.thing { position: absolute; bottom: 0; left: var(--x); width: var(--s); height: var(--s); max-width: none; margin-bottom: calc(var(--s) * var(--u) / -100); object-fit: contain; object-position: 50% 100%; pointer-events: none; opacity: 0; }
+.thing[data-in] { opacity: 1; animation: drop .32s cubic-bezier(.3, 1.4, .5, 1) var(--late) backwards; }
+@keyframes drop { from { opacity: 0; transform: translateY(-16px); } }
+.thing[data-dots] { image-rendering: pixelated; filter: drop-shadow(2px 0 0 rgb(20 14 40 / .32)); }
+.ground .thing { bottom: var(--y); filter: drop-shadow(0 3px 1px rgb(20 14 40 / .4)); }
+.walker { position: absolute; z-index: 1; bottom: 0; left: 0; display: block; padding: 0; border: 0; background: none; will-change: transform; animation: wood .3s .3s backwards; }
+.walker i { display: block; background-repeat: no-repeat; image-rendering: pixelated; }
+.walker img { display: block; width: auto; height: 58px; max-width: 92px; object-fit: contain; object-position: 50% 100%; opacity: 0; transition: opacity .2s; } .walker img[data-here] { opacity: 1; }
+
+.keeper { grid-area: 2 / 1; position: relative; z-index: 4; align-self: end; display: grid; justify-items: center; gap: 18px; padding: 0 6px 16px 22px; }
+.says { position: relative; justify-self: stretch; padding: 13px 16px 14px; border: 4px solid var(--ink); border-radius: 15px; background: #fffdf6; color: var(--ink); font: 700 18px/1.3 var(--font-game); text-wrap: pretty; animation: pop .3s .35s cubic-bezier(.2, .9, .3, 1.2) backwards; transform-origin: 50% 120%; }
+.says::after { content: ""; position: absolute; left: 50%; bottom: -13px; width: 18px; height: 18px; margin-left: -9px; border: solid var(--ink); border-width: 0 4px 4px 0; background: #fffdf6; transform: rotate(45deg); }
+.says span { display: block; animation: word .24s ease-out; }
+@keyframes word { from { opacity: 0; transform: translateY(5px); } }
+.keeper button { position: relative; display: block; width: 100%; height: min(300px, 40dvh); }
+/* The shade it throws on the tiles. */
+.keeper button::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: -9px; height: 24px; border-radius: 50%; background: radial-gradient(closest-side, rgb(24 16 60 / .5), transparent); opacity: 0; transition: opacity .4s .1s; }
+.keeper[data-here] button::before { opacity: 1; }
+.keeper button span { position: relative; display: block; height: 100%; transform-origin: 50% 100%; }
+.keeper img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: 0; transform: translateX(-70%); }
+.keeper[data-here] img { opacity: 1; transform: none; transition: transform .5s cubic-bezier(.2, .8, .3, 1), opacity .16s; }
+
+.counter { position: relative; z-index: 5; grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px 18px; padding: 14px 16px; background: var(--ink); animation: up .34s cubic-bezier(.2, .8, .3, 1) backwards; }
+@keyframes up { from { transform: translateY(100%); } }
+.counter button { transition: background .15s, transform .12s, opacity .2s; }
+.counter button:active:not(:disabled) { transform: translateY(2px); }
+.info, .many, .go { height: 54px; position: relative; border: var(--k-edge); border-radius: var(--k-round); background: var(--k-back) padding-box; border-image: var(--k-frame); box-shadow: var(--k-in); color: var(--k-ink); text-shadow: var(--k-shade); }
+.info { display: flex; align-items: center; gap: 8px; padding: 0 17px 0 13px; font: var(--k-bold) calc(17px * var(--k-size))/1 var(--k-font); }
+.info:hover { background: var(--k-lit) padding-box; color: var(--k-lit-ink, var(--k-ink)); } .many button:hover:not(:disabled) { background: var(--k-lit); color: var(--k-lit-ink, var(--k-ink)); }
+.many { display: flex; align-items: stretch; overflow: hidden; }
+.many button { display: grid; place-items: center; min-width: 48px; padding: var(--k-seg, 0 12px); border-radius: var(--k-mark-round, 0); font: var(--k-bold) calc(18px * var(--k-size))/1 var(--k-font); text-shadow: inherit; }
+.many button:disabled { opacity: .35; }
+.many button[aria-pressed="true"], .many button[aria-pressed="true"]:hover:not(:disabled) { background: var(--k-mark); box-shadow: var(--k-mark-in, none); color: var(--k-mark-ink); text-shadow: var(--k-mark-shade, inherit); }
+.many output { display: grid; place-items: center; min-width: 52px; font: var(--k-bold) calc(28px * var(--k-size))/1 var(--k-font); font-variant-numeric: tabular-nums; }
+.go { min-width: 200px; padding: var(--k-main-pad, 0 26px); border-width: var(--k-main-edge, var(--k-wide)); border-color: var(--k-main-line, var(--k-line)); background: var(--k-main) padding-box; border-image: var(--k-main-frame, var(--k-frame)); box-shadow: var(--k-main-in, var(--k-in)); color: var(--k-main-ink); font: var(--k-bold) calc(21px * var(--k-size))/1 var(--k-font); text-shadow: var(--k-main-shade, var(--k-shade)); }
+.go:hover:not(:disabled) { background: var(--k-main-lit) padding-box; }
+/* The arrow of their menus, or the corners: before what goes on, or before "More info" while that is pointed at. */
+:where([data-look]:not([data-look="TCGP"]) > .shop) :is(.go, .info)::before { content: ""; position: absolute; z-index: 2; left: var(--k-tip-at, 8px); top: 50%; width: var(--k-tip-w, 8px); height: var(--k-tip-h, 14px); translate: 0 -50%; background: var(--k-tip) center / 100% 100% no-repeat; opacity: 0; transition: opacity .12s; pointer-events: none; }
+:where([data-look]:not([data-look="TCGP"])) > .shop .go::before { background-image: var(--k-main-tip, var(--k-tip)); }
+[data-look="XY"] > .shop :is(.go, .info)::before { left: -11px; right: -11px; top: -11px; bottom: -11px; width: auto; height: auto; translate: none; border: 22px solid transparent; border-image: var(--k-corners); background: none; }
+.shop .go::before, .shop .info:is(:hover, :focus-visible)::before { opacity: 1; } .shop .counter:has(.info:hover) .go::before { opacity: 0; --k-wait: 0s; }
+.info svg { transition: opacity .12s; } [data-dots] .info:is(:hover, :focus-visible) svg { opacity: 0; } [data-dots] .info { --k-tip-at: 18px; } [data-look="SWSH"] .go { margin-left: 14px; }
+/* Off to be opened: the rest stays behind. */
+.shop[data-leaving] :is(.ledge, .ground, .sign, .counter, .keeper, .rack b, .rack small, .rack button:not([data-goes])) { opacity: 0; transition: opacity .14s; }
+[data-arriving] .rack button > span { transition: none; }
+/* Thirty shades on one pile would be black. */
+[data-arriving] .rack button > span, [data-leaving] .rack button > span, [data-leaving] .rack button[aria-pressed="true"] > span { filter: none; }
+/* And when the shop is closed: the packs go back to the book, the shelf sinks away under them, and whoever minds it walks off. */
+[data-leaving] > .shop > .sign { transform: translateY(-101%); transition: transform .3s cubic-bezier(.5, 0, .8, .4); animation: none; }
+[data-leaving] > .shop > .counter { transform: translateY(101%); transition: transform .3s cubic-bezier(.5, 0, .8, .4); animation: none; }
+[data-leaving] > .shop > .keeper { transform: translateX(-115%); transition: transform .34s cubic-bezier(.5, 0, .8, .5); }
+[data-leaving] :is(.case > i, .ledge, .ground, .rack b, .rack small), [data-leaving] .rack::before, [data-leaving] .rack::after, [data-leaving] .rack li::before, [data-leaving] .rack li::after { opacity: 0; transition: opacity .16s; animation: none; }
+/* Boxes instead of packs, on the same boards. */
+.rack button { transition: transform .26s cubic-bezier(.2, .9, .3, 1.35), opacity .2s; }
+.rack[data-off] button { opacity: 0; transform: translateY(9%) scale(.72); }
+/* From left to right: --col of ten, whatever stands there. */
+.rack[data-turning] li { --col: mod(var(--i), 10); } .boxes[data-turning] li { --col: calc(mod(var(--i), 5) * 2); }
+.rack[data-turning] button, .boxes[data-turning][data-on] button { transition: transform .4s cubic-bezier(.2, .9, .3, 1.35), opacity .16s; transition-delay: calc(.2s + var(--col) * 26ms); }
+.rack[data-turning][data-off] button, .boxes[data-turning]:not([data-on]) button { transition: transform .2s cubic-bezier(.5, 0, .8, .4), opacity .2s; transition-delay: calc(var(--col) * 26ms); }
+.rack[data-off] small { opacity: 0; animation: none; } .rack small { transition: opacity .2s; }
+.boxes { --shelf: calc(var(--pw) * 2.02); position: absolute; z-index: 2; inset: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: var(--shelf); padding: 0 calc(var(--pw) * .16); visibility: hidden; transition: visibility 0s .5s; }
+.boxes[data-on] { visibility: visible; transition: none; }
+.boxes li { position: relative; display: grid; align-items: end; justify-items: center; padding-bottom: 17px; }
+.boxes button { --broad: 1.86; --high: .97; display: block; width: min(calc(var(--pw) * var(--broad)), 92%, calc((var(--shelf) - 34px) * var(--high) * var(--wide, 1))); opacity: 0; transform: translateY(9%) scale(.72); transform-origin: 50% 100%; filter: drop-shadow(3px 1px 2px rgb(14 6 0 / .5)); transition: transform .28s cubic-bezier(.2, .9, .3, 1.35), opacity .2s, filter .2s; }
+/* About as large next to each other as they are: a tin is no trainer box. */
+.boxes button[data-kind="bundle"] { --broad: 1.12; --high: .86; } .boxes button:is([data-kind="tin"], [data-kind="build"]) { --broad: 1.3; --high: .88; } .boxes button[data-kind="mini"] { --broad: 1.05; --high: .7; } .boxes button[data-kind="etb"] { --broad: 1.76; }
+.boxes li:nth-child(n+16) { display: none; }
+.boxes[data-on] button { opacity: 1; transform: none; }
+.boxes[data-on] button[aria-pressed="true"] { z-index: 2; transform: translateY(-3%) scale(1.04); filter: drop-shadow(2px 0 0 #ffd21f) drop-shadow(-2px 0 0 #ffd21f) drop-shadow(0 2px 0 #ffd21f) drop-shadow(0 -2px 0 #ffd21f) drop-shadow(0 6px 7px rgb(14 6 0 / .6)); }
+@media (hover: hover) { .boxes[data-on] button:hover { transform: translateY(-3%) scale(1.03); } }
+.boxes small { position: absolute; z-index: 3; left: 50%; bottom: -3px; padding: 4px 9px 5px; transform: translateX(-50%); border-radius: 3px; background: #fffdf6; box-shadow: 0 2px 3px rgb(14 6 0 / .55); color: var(--ink); font: 800 14px/1 var(--font-game); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .2s; }
+.boxes[data-on] small { opacity: 1; }
+.shop[data-leaving] .boxes :is(small, button:not([data-goes])), [data-leaving] .boxes :is(button, small) { opacity: 0; transition: opacity .16s; }
+/* Where there are more boxes than places. */
+.leaf { position: absolute; z-index: 5; inset: 0; pointer-events: none; opacity: 0; transition: opacity .2s; } .leaf[data-on] { opacity: 1; }
+.leaf button { position: absolute; top: 50%; display: grid; place-items: center; width: 46px; height: 54px; margin-top: -27px; border: var(--k-edge); border-radius: min(var(--k-round), 16px); background: var(--k-back) padding-box; border-image: var(--k-frame); box-shadow: var(--k-in); color: var(--k-ink); transition: background .15s, transform .15s; } .leaf[data-on] button { pointer-events: auto; }
+.leaf button:first-child { left: -32px; } .leaf button:last-child { right: -32px; } .leaf button:hover { background: var(--k-lit) padding-box; color: var(--k-lit-ink, var(--k-ink)); } .leaf button:active { transform: scale(.93); }
+.shop[data-leaving] .leaf, [data-leaving] .leaf { opacity: 0; }
+/* The bar below stays as it is, whichever is on the shelf: what isn't wanted lies behind the other, and the mark slides over. */
+.many.which { position: relative; display: grid; grid-template-columns: 1fr 1fr; } .which button { position: relative; z-index: 1; padding: 0 19px; transition: color .2s; }
+.which::before { content: ""; position: absolute; inset: 0 50% 0 0; border-radius: var(--k-mark-round, 0); background: var(--k-mark); box-shadow: var(--k-mark-in, none); transition: transform .32s cubic-bezier(.3, .9, .3, 1); } .which[data-side="boxes"]::before { transform: translateX(100%); }
+.which button[aria-pressed="true"], .which button[aria-pressed="true"]:hover:not(:disabled) { background: none; box-shadow: none; }
+.amount { display: grid; } .amount > * { grid-area: 1 / 1; transition: opacity .2s, transform .28s cubic-bezier(.2, .8, .3, 1), visibility 0s; }
+.amount > [data-off] { opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .16s, transform .2s, visibility 0s .2s; }
+p.many { justify-content: center; align-items: center; padding: 0 12px; font: var(--k-bold) calc(18px * var(--k-size))/1.1 var(--k-font); text-align: center; } p.many span { animation: said .24s; }
+@keyframes said { from { opacity: 0; transform: translateY(6px); } }
+.go { display: grid; align-items: center; justify-items: center; } .go > span { grid-area: 1 / 1; white-space: nowrap; transition: opacity .2s, transform .24s; } .go > span[data-off] { opacity: 0; transform: translateY(7px); }
+@media (max-width: 1040px) { .boxes { grid-template-columns: repeat(3, minmax(0, 1fr)); } .boxes li:nth-child(n+16) { display: grid; } .boxes[data-turning] li { --col: calc(mod(var(--i), 3) * 3); } }
+@media (max-width: 1040px) {
+  .shop { --pw: min(calc((100vw - 330px) / 5.6), 112px, calc((100dvh - 226px) / 6 / 2.02)); grid-template-columns: 250px minmax(0, 1fr); }
+  .rack { --in-row: 5; grid-template-columns: repeat(5, var(--pw)); } .floor { padding-right: 14px; }
+  .says { font-size: 16.5px; padding: 11px 13px; }
+}
+@media (max-width: 760px) {
+  .shop { --pw: min(calc((100vw - 62px) / 5.6), 96px); grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+  .sign { height: 58px; padding-right: 50px; } .sign img { height: 46px; } .sign button { top: 7px; right: 8px; }
+  /* More boards than fit: they are scrolled, up to where the shopkeeper stands. */
+  .floor { grid-area: 2 / 1; align-items: start; padding: 12px 0 18px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .rack small, .boxes small { font-size: 12.5px; padding: 3px 5px 4px; } .leaf { position: sticky; inset: auto; bottom: 45%; height: 0; } .leaf button { top: 0; width: 38px; height: 48px; } .leaf button:first-child { left: -20px; } .leaf button:last-child { right: -20px; }
+  .case { margin-top: 62px; } .ground, .ledge .thing:nth-of-type(2), .ledge .thing:nth-of-type(4) { display: none; } .go { white-space: nowrap; padding: 0 10px; }
+  .keeper { grid-area: 3 / 1; grid-template-columns: 138px minmax(0, 1fr); align-items: center; gap: 12px; padding: 0 12px 12px 8px; margin-top: -14px; }
+  .keeper button { grid-area: 1 / 1; height: min(132px, 18dvh); } .says { grid-area: 1 / 2; justify-self: start; }
+  .says::after { left: -11px; bottom: 50%; margin: 0 0 -9px; border-width: 0 0 4px 4px; }
+  .counter { gap: 9px; padding: 11px 8px; } .many.which { order: -2; flex: 1 0 100%; }
+  .info, .many, .go { height: 50px; } .amount { order: -1; width: 100%; max-width: 420px; } .many { width: 100%; max-width: 420px; } .many button { flex: 1; min-width: 40px; padding: 0 6px; } .go { flex: 1; min-width: 180px; max-width: 300px; font-size: calc(19px * var(--k-size)); }
+}
+
+/* The shops of the old games, in what their own screens were made of: whole dots, flat colours, no round corners. */
+.shop[data-era]:not([data-era="now"]) .keeper img { image-rendering: pixelated; }
+.keeper img[data-old] { object-fit: contain; width: auto; height: 100%; aspect-ratio: 1; margin: 0 auto; }
+.keeper[data-here] img[data-old=""] { animation: bob 1s steps(2, jump-none) 1s infinite alternate; }
+@keyframes bob { from { translate: 0 0; } to { translate: 0 6px; } }
+.shop:is([data-era="gb"], [data-era="gbc"]) { --dark: #181818; --mid: #6f6f6f; --lite: #c8c8c0; --page: #f8f8f0; }
+.shop[data-era="gbc"] { --dark: #20183a; --mid: #a4602c; --lite: #f0b860; --page: #f8f8f0; }
+.shop[data-era="gba"] { --dark: #4a3420; --mid: #b07840; --lite: #e8b878; --page: #fbfbf4; }
+.shop[data-era="ds"] { --dark: #28303c; --mid: #7c8ca0; --lite: #c4d0dc; --page: #f7fafc; }
+.shop[data-era]:not([data-era="now"]) .rack { --board: linear-gradient(var(--dark) 0 3px, var(--lite) 3px 9px, var(--mid) 9px 15px, var(--dark) 15px 18px); }
+.shop[data-era]:not([data-era="now"]) .rack::before, .shop[data-era]:not([data-era="now"]) .rack::after { background: linear-gradient(90deg, var(--dark) 0 3px, var(--lite) 3px 9px, var(--mid) 9px 15px, var(--dark) 15px); }
+.shop[data-era]:not([data-era="now"]) .rack li::after { background: linear-gradient(rgb(0 0 0 / .3) 0 9px, transparent 9px); }
+.shop[data-era]:not([data-era="now"]) .rack > li:first-child::after { background: var(--board) 0 0 / 100% 18px no-repeat, linear-gradient(rgb(0 0 0 / .3) 0 9px, transparent 9px) 0 18px / 100% 26px no-repeat; }
+.shop:is([data-era="gb"], [data-era="gbc"]) .case > i { background: repeating-conic-gradient(var(--mid) 0 25%, var(--dark) 0 50%) 0 0 / 12px 12px; box-shadow: 9px 9px 0 rgb(0 0 0 / .4); }
+.shop[data-era="gba"] .case > i { background: repeating-linear-gradient(90deg, #7d5230 0 45px, #68421f 45px 48px); box-shadow: 9px 9px 0 rgb(0 0 0 / .3); }
+.shop[data-era="ds"] .case > i { background: repeating-linear-gradient(#4a586a 0 21px, #425062 21px 24px); box-shadow: 9px 9px 0 rgb(0 0 0 / .3); }
+/* The price tags, made like the windows of those games, with a mark in the colour of the set's own packs. */
+:is(.rack, .boxes) small { display: flex; align-items: center; gap: 4px; white-space: nowrap; padding: 4px 10px 5px 15px; border: 2px solid var(--k-line); border-radius: 5px; background: linear-gradient(90deg, var(--c) 6px, var(--k-flat, var(--k-back)) 6px); color: var(--k-ink); font: 800 14px/1 var(--font-game); }
+/* The Game Boy: a double line, and corners a dot less. */
+.shop:is([data-era="gb"], [data-era="gbc"]) :is(.rack, .boxes) small { padding: 7px 9px 5px; border: 0; border-radius: 0; background: var(--page); box-shadow: inset 0 0 0 2px var(--dark), inset 0 0 0 4px var(--page), inset 0 0 0 5px var(--dark); color: #181818; font: 400 10.5px/1.2 var(--font-gb); clip-path: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px); }
+.shop[data-era="gbc"] :is(.rack, .boxes) small { padding: 6px 9px 7px; background: linear-gradient(var(--page) calc(100% - 7px), var(--c) calc(100% - 7px)); box-shadow: inset 0 0 0 3px #b03050; }
+/* The Advance: the frame of its windows. The DS: a flat one with a bar on top. */
+.shop[data-era="gba"] :is(.rack, .boxes) small { padding: 4px 9px 5px; border-width: 3px; border-radius: 5px; background: var(--page); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--k-line) 40%, #fff), 0 2px 0 var(--c); font: 400 21px/.8 var(--font-ds); }
+.shop[data-era="ds"] :is(.rack, .boxes) small { padding: 8px 9px 4px; border-width: 2px; border-radius: 3px; background: linear-gradient(var(--c) 5px, var(--k-flat, var(--k-back)) 5px); font: 400 21px/.8 var(--font-ds); }
+/* X & Y cut two corners round, Sun & Moon all of them; Sword & Shield is a slanted ticket, Scarlet & Violet a dark one with a notch. */
+[data-look="XY"] :is(.rack, .boxes) small { border-radius: 3px 11px; }
+[data-look="SM"] :is(.rack, .boxes) small { padding: 4px 12px 5px 9px; border-radius: 99px; background: var(--k-back); } [data-look="SM"] :is(.rack, .boxes) small::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+[data-look="SWSH"] :is(.rack, .boxes) small { padding: 5px 13px 6px 17px; border: 0; border-radius: 0; background: linear-gradient(101deg, var(--c) 11px, #16161c 11px); color: #fff; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); box-shadow: none; }
+[data-look="SV"] :is(.rack, .boxes) small { padding: 5px 10px 6px 16px; border: 0; border-radius: 4px; clip-path: polygon(6px 0, 100% 0, 100% 100%, 6px 100%, 0 50%); background: linear-gradient(90deg, var(--c) 9px, #1c1c22 9px); color: #fff; }
+/* Legends: Z-A: a white slip with a lime edge. The app: a soft white pill. */
+[data-look="ZA"] :is(.rack, .boxes) small { padding: 5px 10px 7px 15px; border: 0; border-radius: 2px; background: linear-gradient(#a8f020, #a8f020) 0 100% / 100% 3px no-repeat, linear-gradient(90deg, var(--c) 8px, #fff 8px); color: #14203c; }
+[data-look="TCGP"] :is(.rack, .boxes) small { padding: 4px 12px 5px 9px; border: 0; border-radius: 99px; background: linear-gradient(#fff, #edf2f9); color: #4c5c74; } [data-look="TCGP"] :is(.rack, .boxes) small::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+/* What it says stands in the box that game talks in. */
+.shop[data-era]:not([data-era="now"]) .says { border-radius: 0; background: var(--page); color: #202020; text-align: left; }
+.shop[data-era]:not([data-era="now"]) .says::after { left: auto; right: 14px; bottom: 9px; width: 0; height: 0; margin: 0; border: solid transparent; border-width: 9px 7px 0; border-top-color: #202020; background: none; transform: none; animation: blink 1s steps(2, jump-none) infinite; }
+@keyframes blink { from { opacity: 1; } to { opacity: 0; } }
+.shop[data-era]:not([data-era="now"]) .says span { animation: type .5s steps(18); }
+@keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.shop:is([data-era="gb"], [data-era="gbc"]) .says { border: 0; margin: 9px; box-shadow: 0 0 0 3px var(--dark), 0 0 0 6px var(--page), 0 0 0 9px var(--dark); padding: 15px 14px 26px; font: 400 13.5px/1.75 var(--font-gb); }
+.shop[data-era="gbc"] .says { box-shadow: 0 0 0 3px #b03050, 0 0 0 6px var(--page), 0 0 0 9px #b03050; }
+.shop:is([data-era="gba"], [data-era="ds"]) .says { padding: 12px 16px 24px; font: 400 27px/1 var(--font-ds); }
+.shop[data-game="RS"] .says { border: 4px solid #3f7f88; box-shadow: inset 0 0 0 3px #9fd6d2, 0 0 0 3px #f8f8f8; }
+.shop[data-game="FRLG"] .says { border: 4px solid #48689a; box-shadow: inset 0 0 0 3px #a8c8e8, 0 0 0 3px #f8f8f8; }
+.shop[data-game="DP"] .says { border: 4px solid #4c5c86; box-shadow: inset 0 0 0 3px #d8b8c8; }
+.shop[data-game="Pt"] .says { border: 4px solid #55555f; box-shadow: inset 0 0 0 3px #d8c068; }
+.shop[data-game="HGSS"] .says { border: 4px solid #a03c30; box-shadow: inset 0 0 0 3px #e8c060; }
+.shop:is([data-game="BW"], [data-game="B2W2"]) .says { border: 0; background: rgb(24 26 34 / .92); color: #fff; box-shadow: inset 0 4px 0 #6cc0e8, inset 0 -4px 0 #6cc0e8; }
+.shop:is([data-game="BW"], [data-game="B2W2"]) .says::after { border-top-color: #fff; }
+@media (max-width: 760px) {
+  .shop:is([data-era="gb"], [data-era="gbc"]) .says { font-size: 10.5px; padding: 11px 10px 20px; }
+  .shop:is([data-era="gba"], [data-era="ds"]) .says { font-size: 17px; padding: 9px 12px 19px; }
+}
+.purse { position: absolute; left: 18px; top: 50%; translate: 0 -50%; color: #fff; font: 800 22px/1 var(--font-game); }
+.go:disabled:not([data-leaving] *) { opacity: 1; background: var(--k-back); color: var(--k-ink); cursor: default; }
+@media (max-width: 760px) { .purse { left: 12px; font-size: 17px; } .sign:has(.purse) { padding-left: 62px; } .sign:has(.purse) img { max-width: 44vw; } }
+@media (max-width: 760px) { .shop .many button { min-width: 0; padding-left: 4px; padding-right: 4px; white-space: nowrap; } .shop .amount .many { display: grid; grid-template-columns: 1fr 1.05fr 1fr .8fr .95fr 1.7fr; } .shop .amount p.many { display: flex; } [data-dots] .shop .amount .many button { font-size: calc(17px * var(--k-size)); } :is([data-dots="gb"], [data-dots="gbc"]) .shop .go { --k-tip-at: 4px; padding-left: 14px; padding-right: 4px; } }
+@keyframes point { 50% { transform: translateX(var(--k-go)); } }
+@keyframes hug { from, to { inset: -9px; } 50% { inset: -14px; } }
+@keyframes light { 50% { box-shadow: inset 0 0 0 3px #58d0f0, 0 0 24px 2px rgb(96 216 248 / .95); } }
+[data-look] :is(.go, .info) { transition: background-color .15s, color .15s, filter .16s, opacity .2s, visibility .2s, transform var(--k-back-up); } [data-look][data-dots] :is(.go, .info) { transition: opacity .2s, visibility .2s; }
+[data-look] :is(.go, .info):hover:not(:disabled) { filter: var(--k-over); } [data-look] :is(.go, .info):active:not(:disabled) { transform: var(--k-press); filter: var(--k-hit); transition-duration: .05s; }
+[data-look]:not([data-look="XY"], [data-look="TCGP"]) :is(.go, .info)::before { animation: point var(--k-beat) var(--k-pace) infinite; } [data-look][data-dots] :is(.go, .info)::before { transition: opacity 0s; }
+/* It comes back to the main one only when nothing else is pointed at for a while: not in the gap between two keys. */
+[data-look][data-look][data-look] .go::before { transition-delay: var(--k-wait, .22s); }
+[data-look]:is([data-look="RB"], [data-look="GS"]) :is(.go, .info):active:not(:disabled)::before { background-image: var(--k-tip-hit); }
+[data-look="XY"][data-look] :is(.go, .info)::before { left: auto; right: auto; top: auto; bottom: auto; inset: -9px; border-width: 24px; animation: hug 1.1s ease-in-out infinite; } [data-look="XY"][data-look] :is(.go, .info):active::before { animation: none; inset: -7px; }
+[data-look="TCGP"] .go:not(:disabled) { animation: light 2.4s ease-in-out infinite; }
+/* What is chosen, as their menus show it. From HeartGold on Packs and Boxes are two keys, before that one window. --pk: the chosen one. No box comes behind what is
+   only pointed at: the arrow of the game goes there, in X and Y its corners, in Platinum and HeartGold its red line. */
+.shop .many button { position: relative; isolation: isolate; } .shop .many button:hover:not(:disabled) { background: none; color: inherit; }
+:is([data-look="HGSS"], [data-look="BW"], [data-look="B2W2"], [data-look="XY"], [data-look="SM"], [data-look="SV"], [data-look="ZA"]) .shop .many.which { overflow: visible; gap: var(--pk-gap, 8px); border: 0; border-image: none; background: none; box-shadow: none; } :is([data-look="HGSS"], [data-look="BW"], [data-look="B2W2"], [data-look="XY"], [data-look="SM"], [data-look="SV"], [data-look="ZA"]) .which::before { display: none; }
+:is([data-look="HGSS"], [data-look="BW"], [data-look="B2W2"], [data-look="XY"], [data-look="SM"], [data-look="SV"], [data-look="ZA"]) .shop .which button, :is([data-look="HGSS"], [data-look="BW"], [data-look="B2W2"], [data-look="XY"], [data-look="SM"], [data-look="SV"], [data-look="ZA"]) .shop .which button:hover:not(:disabled) { border: var(--pk-border, var(--k-edge)); border-radius: var(--k-round); background: var(--pk-off, var(--k-back)) padding-box; border-image: var(--k-frame); box-shadow: var(--pk-off-in, var(--k-in)); color: var(--pk-off-ink, var(--k-ink)); }
+:is([data-look="BW"], [data-look="B2W2"], [data-look="XY"], [data-look="SM"], [data-look="SWSH"], [data-look="SV"], [data-look="ZA"], [data-look="TCGP"]) .shop .many button::after { content: ""; position: absolute; z-index: -1; inset: var(--pk-in, 6px 1px); border-radius: var(--pk-round, 99px); background: var(--pk); box-shadow: var(--pk-line, none); opacity: 0; transition: opacity .18s; }
+:is([data-look="BW"], [data-look="B2W2"], [data-look="XY"], [data-look="SM"], [data-look="SWSH"], [data-look="SV"], [data-look="ZA"], [data-look="TCGP"]) .shop .which button::after { inset: calc(-1 * var(--pk-w, 0px)); border: var(--k-edge); border-color: var(--pk-edge, var(--k-line)); border-radius: var(--k-round); background: var(--pk-key, var(--pk)) padding-box; }
+:is([data-look="BW"], [data-look="B2W2"], [data-look="XY"], [data-look="SM"], [data-look="SWSH"], [data-look="SV"], [data-look="ZA"], [data-look="TCGP"]) .shop .many button[aria-pressed="true"]::after { opacity: 1; } :is([data-look="BW"], [data-look="B2W2"], [data-look="XY"], [data-look="SM"], [data-look="SWSH"], [data-look="SV"], [data-look="ZA"], [data-look="TCGP"]) .shop .amount .many button[aria-pressed="true"] { background: none; box-shadow: none; }
+:is([data-look="BW"], [data-look="B2W2"], [data-look="XY"], [data-look="SM"], [data-look="SWSH"], [data-look="SV"], [data-look="ZA"], [data-look="TCGP"]) .shop .many button[aria-pressed="true"], :is([data-look="BW"], [data-look="B2W2"], [data-look="XY"], [data-look="SM"], [data-look="SWSH"], [data-look="SV"], [data-look="ZA"], [data-look="TCGP"]) .shop .many button[aria-pressed="true"]:hover:not(:disabled) { color: var(--pk-ink); text-shadow: var(--pk-shade, none); }
+[data-look="HGSS"] .shop .which button[aria-pressed="true"], [data-look="HGSS"] .shop .which button[aria-pressed="true"]:hover:not(:disabled) { border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%23385048' d='M1 0h10v1h1v10h-1v1h-10v-1h-1v-10h1z'/%3E%3Cpath fill='%23f82020' d='M1 1h10v10h-10z'/%3E%3Cpath fill='%23f82020' d='M2 2h8v8h-8z'/%3E%3Cpath fill='%2330a078' d='M3 3h6v6h-6z'/%3E%3C/svg%3E") 4 / 8px stretch; }
+[data-look="HGSS"] > .shop { --k-mark-in: inset 0 0 0 3px #f82020; }
+:is([data-look="BW"], [data-look="B2W2"]) > .shop { --pk: linear-gradient(#a4a4ac, #84848c 52%, #74747c 52%); --pk-ink: #fff; --pk-shade: 2px 2px #3c3c44; --pk-w: 3px; --pk-edge: #e4e6ee; --pk-in: 0; --pk-round: 0; }
+[data-look="XY"] > .shop { --pk: linear-gradient(#a4a4a8, #d4d4d6 60%, #bcbcc0); --pk-line: inset 0 0 0 3px #d02830; --pk-ink: #1c1c20; --pk-w: 0px; --pk-off: linear-gradient(#5c5c62, #26262a 48%, #0c0c0e 52%, #2c2c30); --pk-off-in: 0 0 0 2px #06060a; --pk-off-ink: #fff; --pk-gap: 14px; --pk-border: 0 solid; }
+[data-look="XY"] .shop .which button, [data-look="XY"] .shop .which button::after { border: 0; } [data-look="XY"] .shop .which button::after { box-shadow: inset 0 0 0 4px #d02830, inset 0 0 0 5px #f4b4b4; }
+[data-look="SM"] > .shop { --pk-gap: 15px; --pk: linear-gradient(#fff 40%, #fff0b4); --pk-line: inset 0 0 0 3px #f4b820; --pk-ink: #20243c; --pk-w: 3px; --pk-in: 7px 1px; --pk-round: 13px; }
+[data-look="SM"] .shop .which button, [data-look="SM"] .shop .which button:hover:not(:disabled) { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='10'%3E%3Cpath d='M0 0l7 5-7 5z' fill='%2334406c'/%3E%3C/svg%3E") 1px 50% no-repeat, linear-gradient(#fff 45%, #dcecfc) padding-box; }
+[data-look="SWSH"] > .shop { --pk: #101014; --pk-ink: #fff; --pk-in: 5px 1px; }
+[data-look="SV"] > .shop { --pk: #ffd21f; --pk-ink: #14141a; --pk-in: 0; --pk-round: 0; }
+[data-look="ZA"] > .shop { --pk: #fff; --pk-key: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Ccircle cx='9' cy='9' r='9' fill='%23a8e020'/%3E%3Cpath d='M4.8 9.4l3 3 5.6-6' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3C/svg%3E") calc(100% - 7px) 50% no-repeat, #fff; --pk-ink: #14203c; --pk-in: 0; --pk-round: 0; } [data-look="ZA"] .shop .which button { padding: 0 31px 0 23px; } [data-look="ZA"] .shop .which button::after { background: var(--pk-key); }
+[data-look="TCGP"] > .shop { --pk: linear-gradient(#64748c, #54647c); --pk-ink: #fff; --pk-in: 5px 1px; } :is([data-look="TCGP"], [data-look="SWSH"]) .which::before { inset: 5px 50% 5px 5px; } :is([data-look="TCGP"], [data-look="SWSH"]) .shop .which button::after { display: none; }
+/* Pointed at. */
+.shop .many button::before { content: ""; position: absolute; z-index: 2; left: 5px; top: 50%; width: 8px; height: 14px; translate: 0 -50%; background: var(--k-tip) center / 100% 100% no-repeat; opacity: 0; pointer-events: none; }
+:is([data-look="SM"], [data-look="SV"], [data-look="ZA"], [data-look="SWSH"]) .shop .many button::before { left: 0; width: 13px; height: 14px; } :is([data-look="SM"], [data-look="SV"], [data-look="ZA"], [data-look="SWSH"]) .shop .which button::before { left: calc(var(--k-tip-at) * .7); width: calc(var(--k-tip-w) * .8); height: calc(var(--k-tip-h) * .8); }
+[data-look="XY"] .shop .many button::before { left: 0; top: 4px; width: auto; height: auto; right: 0; bottom: 4px; translate: none; border: 13px solid transparent; border-image: var(--k-corners); border-image-width: 13px; background: none; } [data-look="XY"] .shop .which button::before { inset: -8px; border-width: 24px; border-image-width: 22px; }
+:is([data-look="Pt"], [data-look="HGSS"]) .shop .many button::before { inset: 0; width: auto; height: auto; translate: none; border-radius: var(--k-mark-round, 0); background: none; box-shadow: inset 0 0 0 3px #ff8c8c; } [data-look="HGSS"] .shop .which button::before { inset: -8px; border: 8px solid transparent; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%23385048' d='M1 0h10v1h1v10h-1v1h-10v-1h-1v-10h1z'/%3E%3Cpath fill='%23ff9c9c' d='M1 1h10v10h-10z'/%3E%3Cpath fill='%23ff9c9c' d='M2 2h8v8h-8z'/%3E%3Cpath fill='%2330a078' d='M3 3h6v6h-6z'/%3E%3C/svg%3E") 4 / 8px stretch; box-shadow: none; }
+.shop .amount .many { grid-template-rows: minmax(0, 1fr); }
+[data-look="TCGP"] .shop .many button::before { display: none; } [data-look="SWSH"] .shop .which button::before { left: 4px; width: 12px; height: 15px; }
+@media (max-width: 760px) { [data-look="XY"] .shop .go { margin: 0 8px; } }
+:is([data-look="BW"], [data-look="B2W2"], [data-look="XY"], [data-look="SM"], [data-look="SWSH"], [data-look="SV"], [data-look="ZA"], [data-look="TCGP"]) .shop .many button::before { transition: opacity .12s; }
+@media (hover: hover) { .shop .many button:hover:not(:disabled, [aria-pressed="true"])::before { opacity: 1; animation: point var(--k-beat) var(--k-pace) infinite; } .shop .counter:has(.many button:hover:not(:disabled, [aria-pressed="true"])) .go::before { opacity: 0; --k-wait: 0s; } [data-look="XY"] .shop .many button:hover::before { animation: none; }
+/* The arrow at what was chosen before is hollow, while it points elsewhere. */
+[data-look="RB"] .shop .many:has(button:hover:not(:disabled, [aria-pressed="true"])) { --k-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath fill='%23181818' d='M0 0h1v7h-1zM1 1h1v1h-1zM2 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM1 5h1v1h-1z'/%3E%3C/svg%3E") 5px 50% / 8px 14px no-repeat; } :is([data-look="RS"], [data-look="FRLG"], [data-look="DP"]) .shop .many:has(button:hover:not(:disabled, [aria-pressed="true"])) { --k-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath fill='%23484850' d='M0 0h1v7h-1zM1 1h1v1h-1zM2 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM1 5h1v1h-1z'/%3E%3C/svg%3E") 5px 50% / 8px 14px no-repeat; } }

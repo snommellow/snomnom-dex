@@ -1,0 +1,11 @@
+.switch { position: relative; flex: none; display: grid; grid-template-columns: 1fr 1fr; height: 44px; border-radius: 9px; background: rgb(255 255 255 / .12); }
+.switch::before { content: ""; position: absolute; inset: 0 50% 0 0; border-radius: 9px; background: #fff; transition: translate .28s cubic-bezier(.2, .9, .3, 1); }
+.switch[data-at="creative"]::before { translate: 100% 0; }
+.switch button { position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 14px 0 8px; font: 700 16px/1 var(--font-game); color: #fff; transition: color .2s; }
+.switch button[aria-pressed="true"] { color: #1a1630; }
+.switch button:hover img { translate: 0 -3px; }
+.switch img { width: 36px; height: 36px; object-fit: contain; transition: translate .2s cubic-bezier(.3, 1.6, .5, 1); }
+.switch p { position: absolute; top: 50px; right: 0; z-index: 5; padding: 9px 12px; border-radius: 9px; background: #1a1630; color: #fff; font: 600 15px/1.2 var(--font-game); white-space: nowrap; }
+@media (max-width: 1100px) { .switch span { position: absolute; clip-path: inset(50%); } .switch button { width: 46px; padding: 0; } }
+@media (prefers-reduced-motion: reduce) { .switch::before, .switch img { transition: none; } }
+@media (max-width: 760px) { [data-lines] .switch { order: -1; } }

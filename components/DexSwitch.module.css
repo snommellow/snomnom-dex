@@ -1,0 +1,40 @@
+.wrap { flex: none; }
+.title { display: flex; align-items: center; gap: .26em; height: 44px; margin: 0 -8px; padding: 0 8px; border-radius: 9px; font: inherit; letter-spacing: inherit; white-space: nowrap; }
+.title:hover, .title[aria-expanded="true"] { background: rgb(255 255 255 / .16); }
+.title svg { flex: none; opacity: .75; transition: rotate .2s; }
+.title[aria-expanded="true"] svg { rotate: 180deg; }
+/* The game's two boxes, side by side. */
+.title b { padding: .17em .34em .2em .3em; border-radius: 6px; background: linear-gradient(105deg, var(--c1) calc(100% - .3em), var(--c2) calc(100% - .28em)); padding-right: .55em; font: inherit; animation: land .4s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes land { from { translate: 0 -.7em; opacity: 0; } }
+.wrap :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+.menu { position: absolute; z-index: 6; left: max(24px, calc((100vw - 1512px) / 2)); top: 62px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(960px, calc(100vw - 48px)); max-height: calc(100dvh - 86px); overflow-y: auto; padding: 12px; border: 4px solid var(--line); border-radius: 12px; background: #fff; color: var(--line); }
+.menu section { display: contents; }
+.menu h2 { grid-column: 1 / -1; margin: 8px 2px 0; font: 800 17px/1.2 var(--font-game); }
+.menu button { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; height: 60px; padding: 0 8px 0 0; overflow: hidden; border-radius: 8px; background: #efedf5; text-align: left; }
+.menu button:hover { background: #fff3bd; }
+.menu button[aria-pressed="true"] { background: var(--sun); }
+.menu strong { flex: none; display: grid; place-items: center; width: 90px; height: 100%; padding-right: 13px; color: #fff; background: linear-gradient(105deg, var(--c1) 79px, var(--c2) 79.5px 87px, transparent 87.5px); font: 800 19px/1 var(--font-game); }
+.menu .all { grid-column: 1 / -1; }
+.menu .all strong { width: 128px; background: linear-gradient(105deg, var(--line) 117px, transparent 117.5px); }
+.menu span { flex: 1; min-width: 0; font: 700 15px/1.12 var(--font-game); }
+.menu small { display: block; margin-top: 3px; font: 500 13.5px/1.1 var(--font-game); color: #55516b; }
+.menu [aria-pressed="true"] small { color: inherit; }
+.menu img { flex: none; width: 52px; height: 52px; object-fit: contain; }
+.menu svg { flex: none; margin-right: 6px; }
+.menu em { flex: none; display: flex; align-items: center; gap: 4px; margin-right: 6px; font: 700 15px/1 var(--font-game); font-variant-numeric: tabular-nums; }
+.menu em svg { width: 20px; height: 20px; margin: 0; }
+
+@media (max-width: 900px) { .menu { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 760px) {
+  .wrap { flex: 1 1 0; min-width: 0; }
+  .title { margin: 0 -4px; padding: 0 4px; }
+  .title svg { width: 15px; }
+  .title:has(b) { gap: .2em; font-size: min(19px, 4.4vw); }
+  .menu { position: fixed; left: 12px; right: 12px; top: 64px; width: auto; max-height: calc(100dvh - 80px); grid-template-columns: 1fr; padding: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .title b { animation: none; } }
+
+@keyframes drop { from { opacity: 0; transform: translateY(-12px) scale(.98); } }
+.menu { animation: drop .2s cubic-bezier(.2, .8, .3, 1); }
+@media (prefers-reduced-motion: reduce) { .menu { animation: none; } }

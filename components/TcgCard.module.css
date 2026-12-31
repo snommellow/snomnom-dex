@@ -1,0 +1,123 @@
+/* A card held up, with what there is to know beside it. */
+.held { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: rgb(18 12 40 / .86); color: #fff; font-family: var(--font-game); }
+.held[open] { display: grid; grid-template-columns: minmax(0, 1fr); animation: dim .3s ease-out; }
+@keyframes dim { from { background-color: rgb(18 12 40 / 0); } }
+.held::backdrop { background: none; }
+.held > button, .info { animation: rise .3s .42s backwards; }
+@keyframes rise { from { opacity: 0; } }
+.both { --h: min(82dvh, 660px); display: flex; align-items: center; justify-content: center; gap: 30px; min-height: 100%; }
+.held { overflow-x: clip; } .big { position: relative; flex: none; display: block; height: var(--h); aspect-ratio: .716; cursor: zoom-in; border-radius: 4.5% / 3.2%; }
+.big > div { position: relative; height: 100%; }
+.held .big img { object-fit: fill; }
+.held[data-alone] .both { --h: min(90dvh, 900px); }
+.held[data-alone] .big { cursor: zoom-out; }
+.held :is(button, a, svg):focus-visible { outline: 4px solid #ffd21f; outline-offset: 3px; }
+
+.info { width: 424px; height: min(92dvh, 600px); }
+.inside { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: 14px; background: #fff; color: #1a1630; }
+/* On its own picture: who it is, and the Pokémon itself, looking over the edge. */
+.inside header { position: relative; flex: none; display: flex; align-items: center; height: 98px; padding: 0 16px 0 18px; background: var(--deep); border-radius: 14px 14px 0 0; color: #fff; transition: background-color .3s; }
+.art { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.art img { position: absolute; left: -12%; top: -46%; width: 124%; max-width: none; filter: blur(9px) saturate(1.2); }
+.art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--deep) 24%, color-mix(in srgb, var(--deep) 45%, transparent)); }
+.inside header > div { position: relative; flex: 1; min-width: 0; padding-right: 88px; }
+.inside header[data-solo] > div { padding-right: 0; }
+.inside h2 { font: 800 23px/1.05 var(--font-game); text-wrap: balance; }
+.inside h2[data-long] { font-size: 19px; }
+.inside header p { margin-top: 3px; font: 500 15px/1.2 var(--font-game); }
+.inside header .hp { display: flex; align-items: center; gap: 5px; height: 21px; margin-top: 4px; font: 800 19px/1 var(--font-game); font-variant-numeric: tabular-nums; }
+.hp small { font-size: 13px; font-weight: 700; }
+.who { position: absolute; right: 14px; top: 9px; width: 80px; height: 80px; cursor: pointer; }
+.who img { position: relative; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 100%; opacity: 0; }
+.who img[data-here] { opacity: 1; animation: hop .42s cubic-bezier(.2, .8, .3, 1.2); }
+@keyframes hop { from { opacity: 0; transform: translateX(40px) scale(.9); } }
+.energy { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; vertical-align: -4px; }
+.energy img { width: 13px; height: 13px; object-fit: contain; }
+
+/* A line under the one that is open, and nothing round the others. */
+.tabs { position: relative; flex: none; display: grid; grid-template-columns: repeat(var(--n), 1fr); margin: 0 18px; border-bottom: 2px solid #e4e1ec; }
+.tabs::before { content: ""; position: absolute; left: 0; bottom: -2px; width: calc(100% / var(--n)); height: 4px; border-radius: 2px; background: var(--deep); transform: translateX(calc(var(--at) * 100%)); transition: transform .28s cubic-bezier(.3, .1, .1, 1); }
+.tabs button { min-height: 44px; color: #57526e; font: 700 16px/1 var(--font-game); white-space: nowrap; transition: color .2s; }
+.tabs :is([aria-selected="true"], button:hover) { color: #1a1630; }
+
+.rest { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; display: flex; flex-direction: column; gap: 14px; padding: 15px 18px 20px; mask-image: linear-gradient(#000 calc(100% - 22px), transparent); animation: page .24s cubic-bezier(.2, .8, .3, 1); }
+@keyframes page { from { opacity: 0; transform: translateY(7px); } }
+.none { font: 500 15.5px/1.35 var(--font-game); }
+.rarity { display: flex; align-items: center; gap: 8px; }
+.rarity strong small { margin-left: 8px; font: 500 14px/1 var(--font-game); }
+.rarity b { font: 700 16px/1.1 var(--font-game); }
+.rarity > span { font-size: 19px; }
+
+/* What it can do: a bar in its type's colour for each, like the moves in the games. */
+.moves { display: grid; gap: 12px; }
+.moves li > div { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 11px 4px 6px; border-radius: 8px; background: var(--deep); color: #fff; }
+.moves li > div > span { flex: none; display: flex; gap: 1px; padding: 2px; border-radius: 13px; background: #fff; }
+.moves b { flex: 1; padding-left: 2px; font: 700 16.5px/1.1 var(--font-game); }
+.moves strong { font: 800 19px/1 var(--font-game); font-variant-numeric: tabular-nums; }
+.moves [data-ability] > div { background: #c3272b; }
+.moves em { padding: 4px 7px 5px; border-radius: 5px; background: #fff; color: #a81d21; font: 700 13px/1 var(--font-game); }
+.moves p { padding: 5px 2px 0 8px; font: 500 15px/1.36 var(--font-game); }
+.three { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; padding: 0 8px; }
+.inside dt { font: 500 14px/1.25 var(--font-game); color: #57526e; }
+.inside dd { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font: 700 16px/1.35 var(--font-game); }
+.inside dd span { display: inline-flex; align-items: center; gap: 3px; }
+.facts { padding: 0 8px; font: 500 14.5px/1.35 var(--font-game); color: #57526e; }
+
+.price { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.price > p b { display: block; font: 800 31px/1 var(--font-game); font-variant-numeric: tabular-nums; }
+.price > p span { display: flex; align-items: center; gap: 6px; margin-top: 4px; font: 500 15px/1.2 var(--font-game); }
+.price i { flex: none; width: 0; height: 0; border: solid transparent; border-width: 7px 5px 0; border-top-color: #c9322f; }
+.price [data-up] i { border-width: 0 5px 7px; border-bottom-color: #16805a; }
+.price [role="group"] { flex: none; display: flex; padding: 3px; border-radius: 9px; background: #efedf5; }
+.price button { height: 34px; padding: 0 11px; border-radius: 7px; font: 700 14.5px/1 var(--font-game); transition: background .18s; }
+.price button:hover { background: #fff; }
+.price button[aria-pressed="true"] { background: #ffd21f; }
+.ends { display: flex; justify-content: space-between; padding: 0 4px; }
+.ends small { font: 500 14px/1.2 var(--font-game); color: #57526e; }
+
+.inside footer { flex: none; display: flex; gap: 8px; padding: 8px 18px 18px; }
+.inside footer > * { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #efedf5; color: #1a1630; font: 700 15.5px/1 var(--font-game); white-space: nowrap; transition: background .15s; }
+.inside footer > a { background: #ffd21f; }
+.inside footer > a:hover { background: #ffe06a; } .inside footer > button:hover { background: #fff3bd; }
+.inside footer > [data-bad] { flex-grow: 0; padding: 0 16px; color: #b3221f; } .inside footer > [data-bad]:hover { background: #ffdcd6; }
+
+.close, .prev, .next { position: fixed; display: grid; place-items: center; border-radius: 12px; background: #fff; color: #1a1630; }
+.close { top: 16px; right: 16px; width: 48px; height: 48px; border-radius: 10px; }
+.prev, .next { top: 50%; width: 56px; height: 64px; margin-top: -32px; }
+.prev { left: max(14px, 50vw - 545px); }
+.next { right: max(14px, 50vw - 545px); }
+.held[data-alone] .prev { left: max(14px, 50vw - 430px); }
+.held[data-alone] .next { right: max(14px, 50vw - 430px); }
+.held :is(.close, .prev, .next):hover:not(:disabled) { background: #ffd21f; }
+.held :is(.prev, .next):disabled { opacity: .35; }
+
+/* Everything round the card goes while it is on its way back. */
+.held[data-leaving] { background-color: transparent; pointer-events: none; transition: background-color .36s; animation: none; }
+.held[data-leaving] :is(.info, .close, .prev, .next) { opacity: 0; transition: opacity .12s; animation: none; }
+
+@media (max-width: 1180px) and (min-width: 901px) { .both { --h: min(82dvh, 48vw); gap: 18px; } .info { width: 368px; } .prev, .next { width: 44px; } }
+@media (max-width: 900px) {
+  .held[open] { display: block; overflow-y: auto; overscroll-behavior: contain; }
+  .both { --h: min(58dvh, 118vw); flex-direction: column; justify-content: flex-start; gap: 16px; height: auto; min-height: 100%; padding: 18px 12px 84px; }
+  .held[data-alone] .both { --h: min(78dvh, 128vw); justify-content: center; }
+  .info { flex: none; width: 100%; max-width: 440px; height: auto; }
+  .both::after { content: ""; position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; height: 84px; background: linear-gradient(transparent, rgb(18 12 40 / .97) 26%); pointer-events: none; }
+  .prev, .next { z-index: 2; }
+  .inside { height: auto; } .rest { overflow: visible; min-height: 270px; mask-image: none; }
+  .close { top: 10px; right: 10px; }
+  .prev, .next { top: auto; bottom: 14px; width: 64px; height: 52px; margin: 0; box-shadow: 0 3px 12px rgb(10 5 30 / .5); }
+  .prev { left: 14px; } .next { right: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .held[open], .held > button, .info, .rest, .who img[data-here] { animation: none; } .tabs::before { transition: none; } }
+
+/* The film of one of the best of its set. */
+.live { flex: none; padding: 2px 18px 0; background: #fff; } @media (prefers-reduced-motion: reduce) { .live { display: none; } }
+.film { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 44px; border-radius: 10px; background: #1a1630; color: #fff; font: 700 16px/1 var(--font-game); transition: background .15s, color .15s; }
+.film:hover { background: #ffd21f; color: #1a1630; }
+.film[aria-busy] { opacity: .75; }
+
+/* The sleeve comes up over the card. */
+.held[data-slips] [data-plastic] { animation: slips .36s cubic-bezier(.3, .1, .2, 1) backwards; }
+@keyframes slips { from { translate: 0 55%; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .held[data-slips] [data-plastic] { animation: none; } }
+.shop { flex: none; padding: 2px 18px 0; background: #fff; } .shop:empty { display: none; }

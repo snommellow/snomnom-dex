@@ -264,3 +264,7 @@ export function extractAltFormParts(displayName: string, category: AltForm["cate
   }
   return { baseName, formLabel: label };
 }
+
+// For comparing names across card sources: no accents, case or punctuation.
+export const normalizeCardName = (name: string): string =>
+  name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();

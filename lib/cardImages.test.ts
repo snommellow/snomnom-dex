@@ -59,6 +59,12 @@ test("any Pocket set counts, including ones that don't exist yet", () => {
   assert.equal(isPocketCard({ id: "C1-001" }), false);
 });
 
+test("a star-rated Pocket promo is full art, a diamond-rated one is not", () => {
+  const promos = [card("PROMO-A", 46, "Gible"), card("PROMO-B", 97, "Gible", { rarity: "C" })]
+    .map((c) => ({ ...c, element: "fighting" }));
+  assert.deepEqual(pocketDbPokemonCards(promos, "gible", ["dragon", "ground"]).map((c) => c.number), [46]);
+});
+
 test("Pocket promo sets use their short name in picture links", () => {
   assert.match(pocketDbImageUrl({ set: "PROMO-A", number: 46 }), /\/P-A\/P-A_046_EN_SM\.webp$/);
 });

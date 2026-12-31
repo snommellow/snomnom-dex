@@ -3,7 +3,7 @@
 // Used where TCGdex has no Pocket card. Set names aren't listed anywhere, so new sets just work.
 import { recordLookupFailure } from "./lookupFailures";
 import { POKEAPI_TO_TCG_TYPE } from "./pocketapi";
-import { formatName } from "./pokemonNames";
+import { formatName, normalizeCardName as normalize } from "./pokemonNames";
 
 const DB_BASE = "https://raw.githubusercontent.com/flibustier/pokemon-tcg-pocket-database/main/dist";
 const IMAGE_BASE = "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket";
@@ -23,9 +23,6 @@ export function pocketDbImageUrl(card: Pick<PocketDbCard, "set" | "number">): st
   const set = card.set.replace("PROMO-", "P-");
   return `${IMAGE_BASE}/${set}/${set}_${String(card.number).padStart(3, "0")}_EN_SM.webp`;
 }
-
-const normalize = (name: string) =>
-  name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
 // One-star ("AR") illustrations of the plain Pokémon, newest first (the database is in release order).
 // Matching the energy type as well keeps out regional forms listed under the plain name.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import type { MadeBinder } from "@/lib/binders";
@@ -25,14 +25,14 @@ import styles from "./SetsTab.module.css";
 const MINE: Part = { show: "mine", order: "number" };
 
 /** Every set one owns or has pulled a card of, and how much of it. A set opens on the cards one has. */
-export default function SetsTab({ world, series, sets, forms, day, made, onPacks, only, from }: { /** This one alone, open at once; `onPacks` is what comes after it. */ only?: string; /** And its cover, which it comes out of. */ from?: HTMLElement; /** Where the packs are, if not on another page. */ onPacks?: () => void; world: World; series: TcgSeries[]; sets: SetFace[]; forms: Record<string, number>; day: string; made: MadeBinder[] }) {
+export default function SetsTab({ world, series, sets, forms, day, made, onPacks, only, from, begun }: { /** With `only`: the sets there are, already counted. */ begun?: SetBook[]; /** This one alone, open at once; `onPacks` is what comes after it. */ only?: string; /** And its cover, which it comes out of. */ from?: HTMLElement; /** Where the packs are, if not on another page. */ onPacks?: () => void; world: World; series: TcgSeries[]; sets: SetFace[]; forms: Record<string, number>; day: string; made: MadeBinder[] }) {
   const owned = useBinder(), seen = useCopies(), index = useEveryCard(sets), held = useRef<BinderCardRef>(null);
-  const [open, setOpen] = useState<{ item: SetBook; book?: HTMLElement; swap?: number; part: Part; again?: boolean; shop?: true } | null>(null);
+  const [open, setOpen] = useState<{ item: SetBook; book?: HTMLElement; swap?: number; part: Part; again?: boolean; shop?: true } | null>(() => { const item = only && begun?.find((b) => b.key === only); return item ? { item, book: from, part: MINE } : null; });
   // In the binder, or loose in the pull box: either way it is there.
   const mine = useMemo((): Binder => ({ ...Object.fromEntries(Object.keys(seen).map((key) => [key, { url: "", name: "", set: "" }])), ...owned }), [seen, owned]);
-  const all = useMemo(() => shelvesOf(series, sets), [series, sets]);
-  const shelves = useMemo(() => (index && index !== "failed" ? started(all, Object.keys(mine), (key) => index.get(key)) : []), [all, mine, index]), books = shelves.flatMap((x) => x.own), at = open ? books.findIndex((b) => b.key === open.item.key) : -1;
-  useEffect(() => { const item = only && all.flatMap((x) => x.own).find((b) => b.key === only); if (!item) return; const soon = setTimeout(() => setOpen({ item, book: from, part: MINE })); return () => clearTimeout(soon); }, [only, from, all]);
+  // One set alone is open at once: the rest isn’t sorted until somebody asks for it.
+  const all = useMemo(() => (begun ? [] : shelvesOf(series, sets)), [begun, series, sets]), find = (key: string) => begun?.find((b) => b.key === key) ?? shelvesOf(series, sets).flatMap((x) => x.own).find((b) => b.key === key);
+  const shelves = useMemo(() => (!begun && index && index !== "failed" ? started(all, Object.keys(mine), (key) => index.get(key)) : []), [all, begun, mine, index]), books = begun ?? shelves.flatMap((x) => x.own), at = open ? books.findIndex((b) => b.key === open.item.key) : -1;
   const openSet: OpenSet = useCallback(({ item, book }) => setOpen({ item, book, part: MINE }), []);
   const take = (cards: ShownCard[], nth: number, from: HTMLElement) => {
     const list = cards.map((c): OwnedCard => ownedOf(c)), dialog = () => document.querySelector<HTMLElement>("dialog[open]");
@@ -61,7 +61,7 @@ export default function SetsTab({ world, series, sets, forms, day, made, onPacks
       {/* Out of the page, or the bar would lie over it. */}
       {open && createPortal(
         <AllSets value={sets}><TcgBook
-          key={`${open.item.key} ${open.part.show} ${open.shop ?? ""}`} shop={open.shop} onShop={(id, swap) => { const item = all.flatMap((x) => x.own).find((b) => b.key === id); if (item) setOpen({ item, swap, part: MINE, shop: true }); }} part={open.part} again={open.again} item={all.flatMap((x) => x.own).find((b) => b.key === open.item.key) ?? open.item} book={open.book} swap={open.swap} forms={forms} world={world} mine={mine} onPick={take} onClose={() => (only ? onPacks?.() : setOpen(null))}
+          key={`${open.item.key} ${open.part.show} ${open.shop ?? ""}`} shop={open.shop} onShop={(id, swap) => { const item = find(id); if (item) setOpen({ item, swap, part: MINE, shop: true }); }} part={open.part} again={open.again} item={(begun ?? all.flatMap((x) => x.own)).find((b) => b.key === open.item.key) ?? open.item} book={open.book} swap={open.swap} forms={forms} world={world} mine={mine} onPick={take} onClose={() => (only ? onPacks?.() : setOpen(null))}
           nearby={at < 0 ? [] : [books[at - 1], books[at + 1]]} onGoTo={(item, swap, part) => setOpen({ item, swap, part: part ?? MINE, again: !!part })}
         /></AllSets>, (document.querySelector("dialog[data-inside]") ?? document.querySelector("[data-room]"))!,
       )}

@@ -25,19 +25,26 @@ import { Small, type PickCard } from "./TcgParts";
 import { useCopies } from "./useWallet";
 import styles from "./GameBag.module.css";
 
-const POCKETS = [["packs", "Packs", "No packs in here. What you pay for at the checkout goes into this bag."], ["binder", "Binder", ""], ["sets", "Sets", "No sets in here. Own or pull a card, and the binder of its set goes in here."], ["box", "Pull box", "No loose cards in here. What you pull and don’t keep in your binder goes into this box."]] as const satisfies [Pocket, string, string][];
+const POCKETS = [["packs", "Packs", "No packs in here. What you pay for at the checkout goes into this bag."], ["binder", "Binder", ""], ["sets", "Sets", "No sets in here. Own or pull a card, and the binder of its set goes in here."], ["box", "Pull box", "No loose cards. Pulls you don’t put in your binder go in here."]] as const satisfies [Pocket, string, string][];
 /** These show the bag large, and what is chosen in a small window beside the text that explains it. */
-const WINDOW = ["RS", "FRLG", "DP", "Pt", "HGSS", "BW", "B2W2"];
+const WINDOW = ["RS", "FRLG", "DP", "HGSS", "BW", "B2W2"];
 /** There the name of it is over that window, and how many there are beside it. */
 const NAMED = ["BW", "B2W2"];
 /** How one changes the pocket: most of the older ones show its name between two arrows, later ones a row of signs, with the name beside it or below. */
-const KIND: Record<string, "name" | "icons" | "words"> = { GS: "name", RS: "name", FRLG: "name", BW: "name", B2W2: "name", PMD: "name", DP: "icons", Pt: "icons", HGSS: "icons", XY: "icons", SM: "icons", SWSH: "icons", SV: "icons", ZA: "icons", BDSP: "icons", COLO: "icons", TCGB: "icons", POKO: "icons" };
+const KIND: Record<string, "name" | "icons" | "words"> = { GS: "name", RS: "name", FRLG: "name", BW: "name", B2W2: "name", PMD: "name", DP: "icons", HGSS: "icons", XY: "icons", SM: "icons", SWSH: "icons", SV: "icons", ZA: "icons", BDSP: "icons", COLO: "icons", TCGB: "icons", POKO: "icons" };
+/** There the two keys of the Switch turn to the next pocket. */
+const KEYS = ["POKO", "ZA"];
 /** Of these the list ends with a way out. */
-const OLD = ["RB", "GS", "RS", "FRLG", "DP", "Pt"];
+const OLD = ["RB", "GS", "RS", "FRLG", "DP"];
 /** These have a small picture before each name. */
 const ROWS = ["HGSS", "SM", "SWSH", "SV", "ZA", "TCGP", "BDSP", "PLA", "LGPE", "GO", "SITE", "TCGB", "POKO"];
 /** And these no list at all: one picture beside the next. */
 const TILES = ["PLA", "LGPE", "GO", "SITE", "POKO"];
+
+/** These change from one moment to the next, as they did in their games; everywhere else what was there fades as the next comes. */
+const AT_ONCE = ["RB", "GS", "RS", "FRLG"];
+/** And in these it only fades. */
+const STILL = ["DP", "HGSS", "BW", "B2W2", "PMD"];
 
 /** More loose cards than that are easier to find in the box itself. */
 const SOME = 300;
@@ -70,9 +77,35 @@ export default function GameBag({ lines, list, look, order, every, news, onNews,
   const sorted = useMemo(() => inOrder(things, order), [things, order]), mine = sorted.slice(0, SOME);
   // What was chosen stays so; once it is gone, what moved up into its place is.
   const pick = picks[pocket], found = mine.findIndex((l) => l.key === pick?.key), at = found >= 0 ? found : Math.max(0, Math.min(pick?.at ?? 0, mine.length - 1)), thing = mine[at] as Thing | undefined, line = thing?.line;
-  const choose = (n: number) => { onNews(); setPicks((p) => ({ ...p, [pocket]: { key: mine[n].key, at: n } })); };
-  const turn = (to: number) => { const next = (to + POCKETS.length) % POCKETS.length; if (next === nr) return; onNews(); setWay(to > nr ? 1 : -1); setPocket(POCKETS[next][0]); };
-  useEffect(() => { list.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" }); }, [list, thing?.key, order]);
+  /** What is there now stays a moment longer, over what comes: so nothing is gone from one picture to the next. */
+  const linger = (parts: string[], to: number) => {
+    const bag = ref.current;
+    if (!bag || AT_ONCE.includes(look) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    bag.querySelectorAll(":scope > [data-ghost]").forEach((el) => el.remove());
+    const at = bag.getBoundingClientRect();
+    for (const part of parts) {
+      const el = bag.querySelector<HTMLElement>(`:scope > .${part}`);
+      if (!el || (part === styles.show && icon)) continue;
+      const r = el.getBoundingClientRect(), ghost = el.cloneNode(true) as HTMLElement;
+      ghost.querySelectorAll("[data-show], [data-line]").forEach((x) => { x.removeAttribute("data-show"); x.removeAttribute("data-line"); });
+      ghost.removeAttribute("data-show"); ghost.dataset.ghost = ""; ghost.inert = true;
+      Object.assign(ghost.style, { position: "absolute", gridArea: "auto", left: `${r.left - at.left - bag.clientLeft}px`, top: `${r.top - at.top - bag.clientTop}px`, width: `${r.width}px`, height: `${r.height}px`, margin: "0", boxSizing: "border-box", zIndex: "3", pointerEvents: "none" });
+      bag.append(ghost);
+      ghost.scrollTop = el.scrollTop;
+      const far = part === styles.list && to && !STILL.includes(look) ? -18 * to : 0;
+      const end = ghost.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${far}px)` }], { duration: 170, easing: "ease-out", fill: "forwards" }), off = () => ghost.remove();
+      end.finished.then(off, off);
+    }
+  };
+  const choose = (n: number) => { if (n !== at) linger([styles.show], 0); onNews(); setPicks((p) => ({ ...p, [pocket]: { key: mine[n].key, at: n } })); };
+  const turn = (to: number) => { const next = (to + POCKETS.length) % POCKETS.length; if (next === nr) return; linger([styles.list, styles.show, styles.text, styles.menu], to > nr ? 1 : -1); onNews(); setWay(to > nr ? 1 : -1); setPocket(POCKETS[next][0]); };
+  // Only the list is scrolled: `scrollIntoView` would push the whole bag aside while the list still slides in.
+  useEffect(() => {
+    const box = list.current, row = box?.querySelector<HTMLElement>("[aria-current]")?.parentElement;
+    if (!box || !row) return;
+    const a = box.getBoundingClientRect(), b = row.getBoundingClientRect(), up = b.top - a.top - 8, down = b.bottom - a.bottom + 8;
+    if (up < 0 || down > 0) box.scrollBy({ top: up < 0 ? up : down, behavior: "instant" });
+  }, [list, thing?.key, order]);
   const keys = (e: React.KeyboardEvent) => {
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], side = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (side) { e.preventDefault(); turn(nr + side); }
@@ -100,11 +133,11 @@ export default function GameBag({ lines, list, look, order, every, news, onNews,
   return (
     <section ref={ref} className={styles.bag} data-bag-of={look} data-pocket={pocket} data-tiles={tiles || undefined} data-none={!thing || undefined} aria-label="What is in your bag" onKeyDown={keys}>
       <div className={styles.pockets} data-kind={kind}>
-        <button className={styles.turn} data-press="swap" onClick={() => turn(nr - 1)} aria-label="Pocket before">{look === "POKO" ? <kbd aria-hidden>L</kbd> : <Before size={22} strokeWidth={3} aria-hidden />}</button>
+        <button className={styles.turn} data-press="swap" onClick={() => turn(nr - 1)} aria-label="Pocket before">{KEYS.includes(look) ? <kbd aria-hidden>L</kbd> : <Before size={22} strokeWidth={3} aria-hidden />}</button>
         {kind !== "name" && <div role="group" aria-label="Pockets">{POCKETS.map(([p, name], i) => <button key={p} data-press="swap" aria-pressed={p === pocket} title={kind === "icons" ? name : undefined} aria-label={kind === "icons" ? `${name}, ${manyIn(p)}` : undefined} onClick={() => turn(i)}>{kind === "icons" ? <>{sign(p)}{look === "TCGB" && <small>{few(manyIn(p))}</small>}</> : <>{look === "SITE" && sign(p)}{name}<small>{few(manyIn(p))}</small></>}</button>)}</div>}
         {look === "RS" && <i key={pocket} className={styles.ball} data-way={way} aria-hidden />}
-        {kind !== "words" && <b className={styles.plate} aria-live="polite"><span key={pocket} data-way={way}>{look === "GS" ? "Pocket" : POCKETS[nr][1]}</span>{look !== "GS" && <small>{few(manyIn(pocket))}</small>}</b>}
-        <button className={styles.turn} data-press="swap" onClick={() => turn(nr + 1)} aria-label="Next pocket">{look === "POKO" ? <kbd aria-hidden>R</kbd> : <After size={22} strokeWidth={3} aria-hidden />}</button>
+        {kind !== "words" && <b className={styles.plate} aria-live="polite"><span key={pocket} data-way={way}>{look === "GS" ? "Pocket" : POCKETS[nr][1]}</span>{look !== "GS" && <small>{look === "PMD" ? `(${nr + 1}/${POCKETS.length})` : few(manyIn(pocket))}</small>}</b>}
+        <button className={styles.turn} data-press="swap" onClick={() => turn(nr + 1)} aria-label="Next pocket">{KEYS.includes(look) ? <kbd aria-hidden>R</kbd> : <After size={22} strokeWidth={3} aria-hidden />}</button>
         {look === "RS" && <i className={styles.pips} aria-hidden>{POCKETS.map(([p]) => <i key={p} data-on={p === pocket || undefined} />)}</i>}
       </div>
       <div className={styles.show} data-show={icon ? undefined : ""}>

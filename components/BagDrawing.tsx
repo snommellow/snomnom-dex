@@ -3,7 +3,7 @@
 // The bag as its game drew it, with the pocket open that one is in. It moves as it did there: in the Advance's games it shakes when the arrow goes on
 // to the next thing, hops when the pocket changes, and FireRed shuts it for a moment before the next flap comes down. In Black and White a pouch first gets its colour and then opens. Later ones only light up another part.
 import { useEffect, useRef, type CSSProperties, type MouseEvent } from "react";
-import { bagDots, BAG_ART, inSpot, type BagArt, type Pocket } from "@/lib/bagArt";
+import { bagDots, BAG_ART, inSpot, partAt, type BagArt, type Pocket } from "@/lib/bagArt";
 
 const known = new Map<string, Promise<ImageData | undefined>>();
 const picture = (art: BagArt) => {
@@ -21,7 +21,7 @@ const picture = (art: BagArt) => {
 const FRAME = 1000 / 60;
 
 export default function BagDrawing({ look, pocket, thing, className, onPick }: { /** It was pressed: on the part of a pocket, or only somewhere. */ onPick: (pocket?: Pocket) => void; look: string; pocket: Pocket; /** What the arrow is at. */ thing?: string; className: string }) {
-  const ref = useRef<HTMLCanvasElement>(null), was = useRef({ look: "", pocket: "", thing: "" }), art = BAG_ART[look];
+  const ref = useRef<HTMLCanvasElement>(null), was = useRef({ look: "", pocket: "", thing: "" }), dots = useRef<ImageData>(undefined), art = BAG_ART[look];
   useEffect(() => {
     const before = was.current, here = ref.current;
     if (!here) return;
@@ -29,6 +29,7 @@ export default function BagDrawing({ look, pocket, thing, className, onPick }: {
     const same = before.look === look, calm = matchMedia("(prefers-reduced-motion: reduce)").matches, soft = look === "RS" || look === "FRLG" || !!art.half, dot = here.clientHeight / art.h;
     void picture(art).then((all) => {
       if (gone || !all) return;
+      dots.current = all;
       // Only what was really seen counts as what was there before.
       was.current = { look, pocket, thing: thing ?? "" };
       const show = (open?: Pocket, half?: boolean) => { here.getContext("2d")!.putImageData(new ImageData(bagDots(art, all, open, half), art.w, art.h), 0, 0); here.dataset.here = ""; };
@@ -49,6 +50,8 @@ export default function BagDrawing({ look, pocket, thing, className, onPick }: {
   }, [art, look, pocket, thing]);
   const press = (e: MouseEvent) => {
     const b = ref.current!.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * art.w, y = (e.clientY - b.top) / b.height * art.h;
+    const part = e.detail && dots.current ? partAt(art, dots.current, Math.floor(x), Math.floor(y)) : undefined;
+    if (part !== undefined) return onPick(part || pocket);
     onPick(e.detail && art.spots ? (Object.keys(art.spots) as Pocket[]).find((p) => inSpot(art.spots![p], x, y)) ?? pocket : undefined);
   };
   return <button className={className} style={{ "--h": art.h, "--w": art.w } as CSSProperties} data-press="swap" aria-label="Bag, to the next pocket" onClick={press}><canvas ref={ref} key={look} width={art.w} height={art.h} /></button>;

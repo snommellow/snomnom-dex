@@ -9,7 +9,7 @@ import { AT_ONCE, bag, bySet, cart, inBag, inWords, isBox, putIn, takeOut, toget
 import { playBook } from "@/lib/bookSounds";
 import { insideOf, shortName } from "@/lib/bundles";
 import { mascotsOf } from "@/lib/mascot";
-import { gameShop, genOf, lookOf, oldSprite } from "@/lib/shopGame";
+import { bagOf, gameShop, genOf, lookOf, oldSprite } from "@/lib/shopGame";
 import { feeOf, someFees } from "@/lib/shopFees";
 import { CLEARED, type Till } from "@/lib/shopLines";
 import { shopScene, type World } from "@/lib/shopPlace";
@@ -100,7 +100,7 @@ export default function PackBag({ first: begin, sets, books, world, forms, every
   const [views, setViews] = useState([view]);
   if (view?.src !== views[views.length - 1]?.src) setViews([views[views.length - 1], view]);
   // The bag keeps the look it was opened with, whoever comes to mind it, unless another is picked.
-  const game = gameShop(set.day), own = lookOf(set.day, set.series), picked = useBagStyle(), [kept, setKept] = useState(own), style = side === "pay" ? own : picked ?? kept, decor = useDecor(genOf(set.day, set.best.flatMap((r) => (typeof r[3] === "number" ? r[3] : []))));
+  const game = gameShop(set.day), own = lookOf(set.day, set.series), picked = useBagStyle(), [kept, setKept] = useState(own), style = side === "pay" ? own : picked ?? bagOf(kept), decor = useDecor(genOf(set.day, set.best.flatMap((r) => (typeof r[3] === "number" ? r[3] : []))));
   useEffect(() => { const d = ref.current!; d.showModal(); return () => d.close(); }, []);
   const passing = useRef(false), turns = useRef(word.n), first = useRef(due);
   const shut = () => leave(ref.current, onClose), rows = () => [...list.current?.querySelectorAll<HTMLElement>("[data-line]") ?? []];

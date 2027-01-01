@@ -38,7 +38,7 @@ import Bundles from "./Bundles";
 import SeriesBanner from "./SeriesBanner";
 import ViewSwitch from "./ViewSwitch";
 import { MusicButton } from "./Music";
-import BagInside, { INSIDE, type Inside } from "./BagInside";
+import { INSIDE, InsideHost, type Inside, type InsideRef } from "./BagInside";
 import PackBag from "./PackBag";
 import PackMall, { CheckoutButton, sells } from "./PackMall";
 import styles from "./TcgClient.module.css";
@@ -63,7 +63,7 @@ export default function TcgClient({ world, series, sets: today, forms, day }: { 
   const [query, setQuery] = useState(""), [all, setAll] = useState<Record<string, SetRow[]> | "wait" | "failed" | null>(null);
   const held = useRef<HeldRef>(null);
   const asked = useDeferredValue(query), words = useMemo(() => wordsOf(asked).split(/\s+/).filter(Boolean), [asked]);
-  const { coins } = usePrices().mode, [showPulls, setShowPulls] = useState(false), [gifts, setGifts] = useState(false), [inside, setInside] = useState<"pay" | "open" | false>(false), [within, setWithin] = useState<Inside>(), [lifted, setLifted] = useState<HTMLElement>();
+  const { coins } = usePrices().mode, [showPulls, setShowPulls] = useState(false), [gifts, setGifts] = useState(false), [inside, setInside] = useState<"pay" | "open" | false>(false), within = useRef<InsideRef>(null);
   const mine = useBinder(), room = useRef<HTMLDivElement>(null);
   // As they stand on the shelves, each with its series.
   const plain = useMemo(() => shelvesOf(series, sets), [series, sets]);
@@ -90,13 +90,13 @@ export default function TcgClient({ world, series, sets: today, forms, day }: { 
 
   // Sent here to one of the sets: tcg#sv01. Or to what the toolbar opens.
   useEffect(() => {
-    const soon = setTimeout(() => { const id = decodeURIComponent(location.hash.slice(1)); if (id === "gift" || id === "pulls" || id === "bag" || id === "box" || id === "all") { history.replaceState(null, "", location.pathname + location.search); if (id === "gift") setGifts(true); else if (id === "bag") setInside("open"); else if (id === "box") setWithin({ box: true }); else if (id === "all") setWithin({ binder: id }); else setShowPulls(true); } else if (books.some((b) => b.key === id)) { history.replaceState(null, "", location.pathname + location.search); openRow(id); } }, 60);
+    const soon = setTimeout(() => { const id = decodeURIComponent(location.hash.slice(1)); if (id === "gift" || id === "pulls" || id === "bag" || id === "box" || id === "all") { history.replaceState(null, "", location.pathname + location.search); if (id === "gift") setGifts(true); else if (id === "bag") setInside("open"); else if (id === "box") within.current?.open({ box: true }); else if (id === "all") within.current?.open({ binder: id }); else setShowPulls(true); } else if (books.some((b) => b.key === id)) { history.replaceState(null, "", location.pathname + location.search); openRow(id); } }, 60);
     return () => clearTimeout(soon);
   }, [books, openRow]);
 
   // After a pull one can look where a card went.
   useEffect(() => {
-    const go = (e: Event) => { e.preventDefault(); setWithin((e as CustomEvent<Inside>).detail); };
+    const go = (e: Event) => { e.preventDefault(); within.current?.open((e as CustomEvent<Inside>).detail); };
     addEventListener(INSIDE, go);
     return () => removeEventListener(INSIDE, go);
   }, []);
@@ -173,8 +173,8 @@ export default function TcgClient({ world, series, sets: today, forms, day }: { 
         />
       )}
       <ModeStart />
-      {within && <BagInside of={within} book={lifted} series={series} sets={sets} day={day} forms={forms} world={world} onClose={() => { setWithin(undefined); setLifted(undefined); }} />}
-      {inside && <PackBag first={inside} sets={sets} books={books} world={world} forms={forms} every={index} onInfo={take} onInside={(of, book) => { setLifted(book); setWithin(of); }} begun={begun} onBook={(item) => setOpen({ item })} onClose={() => setInside(false)} />}
+      <InsideHost ref={within} begun={begun} series={series} sets={sets} day={day} forms={forms} world={world} />
+      {inside && <PackBag first={inside} sets={sets} books={books} world={world} forms={forms} every={index} onInfo={take} onInside={(of, book) => within.current?.open(of, book)} begun={begun} onBook={(item) => setOpen({ item })} onClose={() => setInside(false)} />}
       {gifts && coins && <DailyGift sets={sets} onClose={() => setGifts(false)} onOpen={(set, pack, onTorn) => { const item = books.find((b) => b.key === set.id || b.set.id === set.id); if (item) setOpen({ item, shop: true, gift: { pack, onTorn } }); }} />}
       {showPulls && <TcgPulls onClose={() => setShowPulls(false)} />}
       <HeldCard ref={held} day={day} forms={forms} />

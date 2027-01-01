@@ -76,6 +76,8 @@ export function startWeather(host: HTMLElement, { dots = 0, mono = false }: { do
   };
   const draw = (time: number) => {
     ask = requestAnimationFrame(draw);
+    // A book that comes out of the bag has the computer to itself; nobody sees the weather behind it.
+    if (document.querySelector("dialog[data-inside][open]")) { now = time; return; }
     const real = (time - now) / 1000;
     // The old games moved twenty times a second.
     if (dots && real < .046) return;

@@ -12,7 +12,7 @@
 /* In the bag nothing is behind them: as large as there is room, in the window beside the text, or small in the list. */
 .picture[data-alone] { --pw: min(150px, 100cqh / 1.9, 62cqw); --aside: calc(var(--pw) * .31); width: calc(var(--pw) + 2 * var(--aside)); height: auto; overflow: visible; box-shadow: none; } .picture[data-alone] > span { position: relative; inset: auto; } .picture[data-alone]:has([data-box]) { --aside: calc(var(--pw) * .14); }
 .picture[data-alone="icon"] { --pw: var(--icon, 56px); } .picture[data-alone="row"] { --pw: var(--row, 21px); --aside: 0px; width: calc(var(--pw) * 1.72); flex: none; } .picture[data-alone="row"] [data-box] { filter: none; }
-.window[data-side="open"] { width: min(1180px, 100vw - 380px); height: min(100%, 780px); } .side:has(> section) { flex: 1; }
+.window[data-side="open"] { width: min(1180px, 100vw - 380px); height: min(100%, 780px); overflow: clip; } .side:has(> section) { flex: 1; }
 /* A box: as wide as there is room for, and as high as a pack at most. */
 .picture [data-box] { display: block; width: min(calc(var(--pw) * 1.9 * var(--wide)), calc(var(--pw) * 1.72)); filter: drop-shadow(0 3px 3px rgb(10 5 30 / .5)); } .picture:has([data-box]) { --aside: 9px; } .picture:has([data-box]) [data-at]:not([data-at="0"]) { scale: .9; }
 .picture > span { position: absolute; inset: 0 0 7px; display: grid; place-items: end center; }

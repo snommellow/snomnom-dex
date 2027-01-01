@@ -46,10 +46,12 @@ export function lookOfGame(code: string): { "data-look": string; "data-dots"?: E
 export const LOOKS: { look: string; era: Era; name: string }[] = [
   ...new Map([...GAME_SHOPS.filter((g) => g.code).map((g) => [g.code, g.era] as const), ...NEWER.map(([n]) => [n, "now"] as const)]),
 ].map(([look, era]) => ({ look, era: era as Era, name: GAMES.find((g) => g.code.toUpperCase() === look.toUpperCase())?.name ?? look })).concat({ look: "TCGP", era: "now", name: "TCG Pocket" });
+/** Platinum’s bag is the one of Diamond and Pearl. */
+export const bagOf = <T extends { look: string }>(l: T): T => (l.look === "Pt" ? { ...l, look: "DP" } : l);
 /** The bags one can pick: those, and of games no set of cards has to do with. Those never come by themselves. */
 export const BAGS: typeof LOOKS = [
   { look: "SITE", era: "now", name: "Snomnom Dex" },
-  ...LOOKS.slice(0, -1),
+  ...LOOKS.slice(0, -1).filter((l) => l.look !== "Pt").map((l) => (l.look === "DP" ? { ...l, name: "Diamond, Pearl & Platinum" } : l)),
   ...([["BDSP", "now"], ["PLA", "now"], ["LGPE", "now"]] as const).map(([look, era]) => ({ look, era: era as Era, name: GAMES.find((g) => g.code === look)!.name })),
   { look: "GO", era: "now", name: "Pokémon GO" }, { look: "POKO", era: "now", name: "Pokopia" }, { look: "PMD", era: "ds", name: "Mystery Dungeon" }, { look: "COLO", era: "now", name: "Colosseum" }, { look: "TCGB", era: "gbc", name: "Trading Card Game" }, LOOKS.at(-1)!,
 ];

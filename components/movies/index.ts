@@ -128,6 +128,10 @@ const MADE: Record<string, () => Promise<Movie>> = {
   "sv6-220": () => import("./photo").then((m) => m.perrin),
   "sv8-236": () => import("./durant").then((m) => m.durant),
   "rsv10pt5-166": () => import("./reshiramEx").then((m) => m.reshiramEx),
+  "sv8pt5-157": () => import("./ironValiantLines").then((m) => m.ironValiantLines),
+  "sv8pt5-158": () => import("./ironCrownGrid").then((m) => m.ironCrownGrid),
+  "sv8pt5-162": () => import("./roaringMoonHours").then((m) => m.roaringMoonHours),
+  "sv8pt5-164": () => import("./gholdengoBoard").then((m) => m.gholdengoBoard),
 };
 export interface ReadyMovie { movie: Movie; stage: Stage }
 const keyOf = (card: ShownCard) => { const url = card.url || card.thumb; return url ? cardKey(url) : ""; };

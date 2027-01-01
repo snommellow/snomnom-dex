@@ -26,7 +26,8 @@ import { tonesOf } from "./TcgCover";
 import { dateOf, loadHistory, ownedOf } from "./TcgParts";
 import RareMarks from "./RareMarks";
 import { Plastic } from "./CardSleeve";
-import Tilt from "./Tilt";
+import Tilt, { type Pass } from "./Tilt";
+import { useHold } from "./useHold";
 import WherePull from "./WherePull";
 import Trade, { Course, usualFor } from "./Trade";
 import styles from "./TcgCard.module.css";
@@ -40,9 +41,13 @@ function Energy({ name }: { name: string }) {
 const Words = ({ text }: { text: string }) => <p>{inPieces(text).map((p, i) => (typeof p === "string" ? p : <Energy key={i} name={p.energy} />))}</p>;
 const monthOf = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" });
 
+/** Alone, the light goes over it once: there is more to see when it is tipped. */
+const SHINE: Pass = { after: 420, ms: 1300, bright: .8 };
+
 /** One card held up: beside it what it says and what it goes for. A tap on the card leaves only the card. */
 export default function TcgCard({ cards, at, day, forms, finding, more, footer, onMove, onClose }: { cards: ShownCard[]; at: number; /** The numbers of the Pokémon that look different. */ forms: Record<string, number>; /** A page of one's own beside the card and its price. */ more?: { title: string; page: ReactNode }; /** Its set is still being looked up. */ finding?: boolean; /** What can be done with it, instead of putting it into the binder. */ footer?: ReactNode; /** When the prices are from. */ day: string; onMove: (at: number) => void; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null), big = useRef<HTMLButtonElement>(null), grip = useRef<number | null>(null), swiped = useRef(false), [alone, setAlone] = useState(false), [tab, setTab] = useState<Tab>("card"), [slipped, setSlipped] = useState(false), card = cards[at];
+  const hold = useHold(card, big, () => { grip.current = null; });
   useEffect(() => { const d = ref.current!; d.showModal(); return () => d.close(); }, []);
   useAway(card.url);
   const away = () => putBack(ref.current!, card.url, onClose);
@@ -92,7 +97,7 @@ export default function TcgCard({ cards, at, day, forms, finding, more, footer, 
   };
   /** The card grows into its new place. */
   const turn = async () => {
-    if (swiped.current) return;
+    if (swiped.current || hold.held()) return;
     const info = ref.current!.querySelector("[data-info]");
     if (info && !matchMedia("(prefers-reduced-motion: reduce)").matches) await info.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, fill: "forwards" }).finished.catch(() => {});
     if (!big.current) return;
@@ -108,12 +113,12 @@ export default function TcgCard({ cards, at, day, forms, finding, more, footer, 
       ref={ref} className={styles.held} data-alone={alone || undefined} data-slips={slipped || undefined} aria-label={card.name}
       onCancel={(e) => { e.preventDefault(); away(); }} onClick={(e) => { if (e.target === e.currentTarget || e.target === e.currentTarget.firstElementChild) away(); }}
       onKeyDown={(e) => { if (e.key === "ArrowRight") go(at + 1); if (e.key === "ArrowLeft") go(at - 1); }}
-      onPointerDown={(e) => { swiped.current = false; grip.current = e.pointerType === "mouse" || (e.target as Element).closest("[data-holds]") ? null : e.clientX; }}
+      onPointerDown={(e) => { swiped.current = false; grip.current = e.pointerType === "mouse" || (e.target as Element).closest(alone ? "[data-holds], [data-big]" : "[data-holds]") ? null : e.clientX; }}
       onPointerUp={(e) => { const moved = grip.current === null ? 0 : e.clientX - grip.current; grip.current = null; if (Math.abs(moved) > 60) { swiped.current = true; go(at + (moved < 0 ? 1 : -1)); } }}
     >
       <div className={styles.both}>
-        <button ref={big} data-big className={styles.big} onClick={turn} aria-label={alone ? `${card.name}: show what there is to know` : `${card.name}: show only the card`}>
-          <Tilt over={(card.sleeved || slipped) && <Plastic />}><CardImage key={card.url || card.number} url={card.url || BACK} loading="eager" draggable={false} style={{ background: `url("${card.thumb || BACK}") 0 0 / 100% 100%` }} /></Tilt>
+        <button ref={big} data-big data-holdable={hold.can || undefined} className={styles.big} {...hold.on} onClick={turn} aria-label={alone ? `${card.name}: show what there is to know` : `${card.name}: show only the card`}>
+          <Tilt finger={alone} pass={alone ? SHINE : undefined} over={(card.sleeved || slipped) && <Plastic />}><CardImage key={card.url || card.number} url={card.url || BACK} loading="eager" draggable={false} style={{ background: `url("${card.thumb || BACK}") 0 0 / 100% 100%` }} /></Tilt>
         </button>
         {!alone && <div className={styles.info} data-info><Info key={card.url || `${card.set.id} ${card.number}`} card={card} day={day} forms={forms} finding={finding} more={more} footer={footer} onSleeve={card.onSleeve && slip} wanted={tab} onTab={setTab} /></div>}
       </div>
@@ -122,6 +127,7 @@ export default function TcgCard({ cards, at, day, forms, finding, more, footer, 
         <button className={styles.next} disabled={at === cards.length - 1} onClick={() => go(at + 1)} aria-label="Next card"><ChevronRight size={30} strokeWidth={3} aria-hidden /></button>
       </>}
       <button className={styles.close} onClick={away} aria-label="Close"><X size={24} aria-hidden /></button>
+      {hold.film}
     </dialog>
   );
 }
@@ -137,7 +143,7 @@ function FilmButton({ card, waits }: { card: ShownCard; /** Its set is still bei
   const play = () => { if (busy || waits) return; setBusy(true); readyPlay(card, 8000).then((f) => { setBusy(false); if (!it.current) return; if (f) setFilm(f); else setHas(undefined); }, () => setBusy(false)); };
   const place = () => it.current?.closest("dialog")?.querySelector<HTMLElement>("[data-big]");
   return <>
-    <button ref={it} className={styles.film} onClick={play} aria-busy={busy || undefined}><Icon size={20} strokeWidth={2.6} aria-hidden />{busy ? "Getting it ready…" : kind === CROWN ? "See it crowned" : kind === SECRET ? "Reveal its secret" : kind && kind !== SMALL ? "See it shine" : has === "film" ? "Watch its movie" : "Bring it to life"}</button>
+    <button ref={it} className={styles.film} onClick={play} aria-busy={busy || undefined}><Icon size={20} strokeWidth={2.6} aria-hidden />{busy ? "Getting it ready…" : kind === CROWN ? "See it crowned" : kind === SECRET ? "Reveal its secret" : kind && kind !== SMALL ? "See it shine" : has === "film" ? <>Watch its movie<small>or hold the card</small></> : "Bring it to life"}</button>
     {film && <CardPlay open card={card} play={film} place={place} from={() => place()?.getBoundingClientRect()} onDone={() => { setFilm(null); it.current?.focus({ preventScroll: true }); }} />}
   </>;
 }

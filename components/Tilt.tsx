@@ -7,7 +7,7 @@ import { slowly } from "./sheen";
 /** The light goes over a card once by itself: so long after now, for so long, and so bright. */
 export interface Pass { after: number; ms: number; bright: number }
 // Holds a card: it tips under the pointer and catches the light. It is one flat thing: what shines on it, and how, goes by its kind (holo.ts, lib/cardSheen.ts).
-export default function Tilt({ className, wake, over, pass, children }: { className?: string; /** Nobody has to hold it for that, and it doesn't tip. */ pass?: Pass; /** Lies on it and leans along, and may stick out: a sleeve, its marks. */ over?: ReactNode; /** Counts up when it becomes the top card of a pile. */ wake?: number; children: ReactNode }) {
+export default function Tilt({ className, wake, over, pass, finger, children }: { className?: string; /** A finger that is drawn over it tips it as well: where it neither scrolls nor turns to the next. */ finger?: boolean; /** Nobody has to hold it for that, and it doesn't tip. */ pass?: Pass; /** Lies on it and leans along, and may stick out: a sleeve, its marks. */ over?: ReactNode; /** Counts up when it becomes the top card of a pile. */ wake?: number; children: ReactNode }) {
   const [held, setHeld] = useState(false);
   const ref = useRef<HTMLDivElement>(null), lean = useRef({ x: .5, y: .5, on: 0, toX: .5, toY: .5, held: false, frame: 0, last: 0, pace: 0, pass: undefined as (Pass & { from: number }) | undefined }), pop = useRef<{ url: string; foil?: Held; slow: (now: number) => boolean } | null>(null);
   const drop = () => { pop.current?.foil?.done(); pop.current = null; };
@@ -27,7 +27,7 @@ export default function Tilt({ className, wake, over, pass, children }: { classN
     if (l.frame) return;
     l.last = performance.now();
     const step = (now: number) => {
-      const past = Math.min(.05, Math.max(0, now - l.last) / 1000), by = 1 - Math.exp(-past / .085), goal = l.held ? 1 : 0;
+      const past = Math.min(.05, Math.max(0, now - l.last) / 1000), by = 1 - Math.exp(-past / .085), level = l.held && !!ref.current?.closest("[data-level]"), goal = l.held && !level ? 1 : 0;
       l.last = now;
       l.x += (l.toX - l.x) * by; l.y += (l.toY - l.y) * by;
       // It gathers way and slows down again, taken up as well as let go: a spring that doesn't swing.
@@ -49,13 +49,13 @@ export default function Tilt({ className, wake, over, pass, children }: { classN
         if (p === 1) l.pass = undefined;
       }
       foil?.draw(x, y, on);
-      const rest = still && !(l.pass && pop.current);
+      const rest = still && !level && !(l.pass && pop.current);
       if (rest && !goal) drop();
       l.frame = rest || !ref.current ? 0 : requestAnimationFrame(step);
     };
     l.frame = requestAnimationFrame(step);
   };
-  const point = (e: PointerEvent) => { const l = lean.current, box = ref.current!.getBoundingClientRect(); l.toX = (e.clientX - box.left) / box.width; l.toY = (e.clientY - box.top) / box.height; if (!l.on) { l.x = l.y = .5; } follow(); };
+  const point = (e: PointerEvent) => { const l = lean.current, box = ref.current!.getBoundingClientRect(), on = (n: number) => (e.pointerType === "touch" ? Math.min(1, Math.max(0, n)) : n); l.toX = on((e.clientX - box.left) / box.width); l.toY = on((e.clientY - box.top) / box.height); if (!l.on) { l.x = l.y = .5; } follow(); };
   // The next card of a pile goes on from how the pile leans already.
   const join = useEffectEvent(() => {
     const pile = ref.current!.closest<HTMLElement>("[data-tilts]"), l = lean.current, at = (n: string) => Number(pile?.style.getPropertyValue(n) || 0);
@@ -80,7 +80,7 @@ export default function Tilt({ className, wake, over, pass, children }: { classN
       data-held={held || undefined}
       onPointerEnter={(e) => { if (e.pointerType !== "touch") { lean.current.held = true; setHeld(true); rise(); point(e); } }}
       onPointerLeave={() => { lean.current.held = false; setHeld(false); follow(); }}
-      onPointerMove={(e) => { if (!lean.current.held && e.pointerType !== "touch") { lean.current.held = true; setHeld(true); } if (lean.current.held) rise(); point(e); }}
+      onPointerMove={(e) => { if (e.pointerType === "touch" && !finger) return; if (!lean.current.held) { lean.current.held = true; setHeld(true); } if (lean.current.held) rise(); point(e); }}
     >
       <div>
         {children}

@@ -9,8 +9,9 @@
 .held { overflow-x: clip; } .big { position: relative; flex: none; display: block; height: var(--h); aspect-ratio: .716; cursor: zoom-in; border-radius: 4.5% / 3.2%; }
 .big > div { position: relative; height: 100%; }
 .held .big img { object-fit: fill; }
+.big[data-holdable], .big[data-holdable] img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .held[data-alone] .both { --h: min(90dvh, 900px); }
-.held[data-alone] .big { cursor: zoom-out; }
+.held[data-alone] .big { cursor: zoom-out; touch-action: none; }
 .held :is(button, a, svg):focus-visible { outline: 4px solid #ffd21f; outline-offset: 3px; }
 
 .info { width: 424px; height: min(92dvh, 600px); }
@@ -114,6 +115,7 @@
 .live { flex: none; padding: 2px 18px 0; background: #fff; } @media (prefers-reduced-motion: reduce) { .live { display: none; } }
 .film { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 44px; border-radius: 10px; background: #1a1630; color: #fff; font: 700 16px/1 var(--font-game); transition: background .15s, color .15s; }
 .film:hover { background: #ffd21f; color: #1a1630; }
+.film small { font-size: 14px; font-weight: 500; opacity: .8; }
 .film[aria-busy] { opacity: .75; }
 
 /* The sleeve comes up over the card. */

@@ -48,15 +48,25 @@ function tips() {
     soon = setTimeout(() => { if (!on?.isConnected) return off(); hostOf(on).append(tip); tip.showPopover(); place(); }, performance.now() - last < 250 ? 0 : wait);
   };
   const titled = (e: Event) => (e.target as Element | null)?.closest?.<HTMLElement>("[title]") ?? null;
+  // Only what somebody does brings one up. A window that opens gives its first button the focus by itself, and may come up under a pointer that lies still: neither asks for words.
+  let stepped = -1e4, x = -1, y = -1, under: HTMLElement | null = null;
   const over = (e: PointerEvent) => {
     if (e.pointerType === "touch") return;
     const el = titled(e);
+    under = null;
+    if (el && el !== on && e.clientX === x && e.clientY === y) { if (on && !on.contains(e.target as Node)) off(); under = el; return; }
     if (el instanceof HTMLElement) { if (!on?.contains(e.target as Node) || on.contains(el)) show(el, 350); } else if (on && !on.contains(e.target as Node)) off();
   };
+  const move = (e: PointerEvent) => {
+    if (e.pointerType === "touch" || (e.clientX === x && e.clientY === y)) return;
+    x = e.clientX; y = e.clientY;
+    if (under) { const el = under; under = null; if (!on && el.title && el.contains(e.target as Node)) show(el, 350); }
+  };
   const leftIt = (e: PointerEvent) => { if (on && !on.contains(e.relatedTarget as Node | null)) off(); };
-  const focus = (e: FocusEvent) => { const el = e.target as HTMLElement; if (el instanceof HTMLElement && el.title && el.matches(":focus-visible")) show(el, 350); };
-  const key = (e: KeyboardEvent) => { if (e.key !== "Tab" && e.key !== "Shift") off(); };
+  const focus = (e: FocusEvent) => { const el = e.target as HTMLElement; if (el instanceof HTMLElement && el.title && performance.now() - stepped < 120 && el.matches(":focus-visible")) show(el, 350); };
+  const key = (e: KeyboardEvent) => { if (/^(Tab|Arrow|Home|End)/.test(e.key)) stepped = performance.now(); if (e.key !== "Tab" && e.key !== "Shift") off(); };
   document.addEventListener("pointerover", over);
+  document.addEventListener("pointermove", move, { capture: true, passive: true });
   document.addEventListener("pointerout", leftIt);
   document.addEventListener("focusin", focus);
   document.addEventListener("focusout", off);
@@ -66,6 +76,7 @@ function tips() {
   return () => {
     off();
     document.removeEventListener("pointerover", over);
+    document.removeEventListener("pointermove", move, true);
     document.removeEventListener("pointerout", leftIt);
     document.removeEventListener("focusin", focus);
     document.removeEventListener("focusout", off);

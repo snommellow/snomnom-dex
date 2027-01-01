@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
-import { BookOpen, ChevronLeft, ChevronRight, Clapperboard, Crown, Gem, Sparkles, X } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Clapperboard, Smartphone, Crown, Gem, Sparkles, X } from "lucide-react";
 import { playBook } from "@/lib/bookSounds";
 import { cardFacts, energyType, inPieces, type CardFacts } from "@/lib/cardFacts";
 import { pointsOf, type SetHistory } from "@/lib/tcgHistory";
@@ -27,6 +27,7 @@ import { dateOf, loadHistory, ownedOf } from "./TcgParts";
 import RareMarks from "./RareMarks";
 import { Plastic } from "./CardSleeve";
 import Tilt, { type Pass } from "./Tilt";
+import { askSway, canSway, keepSway, wantsSway } from "./phoneTilt";
 import { useHold } from "./useHold";
 import WherePull from "./WherePull";
 import Trade, { Course, usualFor } from "./Trade";
@@ -47,6 +48,9 @@ const SHINE: Pass = { after: 420, ms: 1300, bright: .8 };
 /** One card held up: beside it what it says and what it goes for. A tap on the card leaves only the card. */
 export default function TcgCard({ cards, at, day, forms, finding, more, footer, onMove, onClose }: { cards: ShownCard[]; at: number; /** The numbers of the Pokémon that look different. */ forms: Record<string, number>; /** A page of one's own beside the card and its price. */ more?: { title: string; page: ReactNode }; /** Its set is still being looked up. */ finding?: boolean; /** What can be done with it, instead of putting it into the binder. */ footer?: ReactNode; /** When the prices are from. */ day: string; onMove: (at: number) => void; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null), big = useRef<HTMLButtonElement>(null), grip = useRef<number | null>(null), swiped = useRef(false), [alone, setAlone] = useState(false), [tab, setTab] = useState<Tab>("card"), [slipped, setSlipped] = useState(false), card = cards[at];
+  /** With the phone in the hand, the card turns as that does. */
+  const [sways, setSways] = useState(false);
+  const swayNow = (on: boolean) => { if (!on) { keepSway(false); setSways(false); return; } void askSway().then((ok) => { keepSway(ok); setSways(ok); }); };
   const hold = useHold(card, big, () => { grip.current = null; });
   useEffect(() => { const d = ref.current!; d.showModal(); return () => d.close(); }, []);
   useAway(card.url);
@@ -98,6 +102,8 @@ export default function TcgCard({ cards, at, day, forms, finding, more, footer, 
   /** The card grows into its new place. */
   const turn = async () => {
     if (swiped.current || hold.held()) return;
+    // An iPhone only lets it be asked for in the tap itself.
+    if (!alone && canSway() && wantsSway()) swayNow(true);
     const info = ref.current!.querySelector("[data-info]");
     if (info && !matchMedia("(prefers-reduced-motion: reduce)").matches) await info.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, fill: "forwards" }).finished.catch(() => {});
     if (!big.current) return;
@@ -118,7 +124,7 @@ export default function TcgCard({ cards, at, day, forms, finding, more, footer, 
     >
       <div className={styles.both}>
         <button ref={big} data-big data-holdable={hold.can || undefined} className={styles.big} {...hold.on} onClick={turn} aria-label={alone ? `${card.name}: show what there is to know` : `${card.name}: show only the card`}>
-          <Tilt finger={alone} pass={alone ? SHINE : undefined} over={(card.sleeved || slipped) && <Plastic />}><CardImage key={card.url || card.number} url={card.url || BACK} loading="eager" draggable={false} style={{ background: `url("${card.thumb || BACK}") 0 0 / 100% 100%` }} /></Tilt>
+          <Tilt finger={alone} phone={alone && sways} pass={alone ? SHINE : undefined} over={(card.sleeved || slipped) && <Plastic />}><CardImage key={card.url || card.number} url={card.url || BACK} loading="eager" draggable={false} style={{ background: `url("${card.thumb || BACK}") 0 0 / 100% 100%` }} /></Tilt>
         </button>
         {!alone && <div className={styles.info} data-info><Info key={card.url || `${card.set.id} ${card.number}`} card={card} day={day} forms={forms} finding={finding} more={more} footer={footer} onSleeve={card.onSleeve && slip} wanted={tab} onTab={setTab} /></div>}
       </div>
@@ -127,6 +133,7 @@ export default function TcgCard({ cards, at, day, forms, finding, more, footer, 
         <button className={styles.next} disabled={at === cards.length - 1} onClick={() => go(at + 1)} aria-label="Next card"><ChevronRight size={30} strokeWidth={3} aria-hidden /></button>
       </>}
       <button className={styles.close} onClick={away} aria-label="Close"><X size={24} aria-hidden /></button>
+      {alone && canSway() && <button className={styles.sway} aria-pressed={sways} onClick={() => { playBook("tap"); swayNow(!sways); }}><Smartphone size={20} strokeWidth={2.6} aria-hidden />Tilt phone</button>}
       {hold.film}
     </dialog>
   );

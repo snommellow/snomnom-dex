@@ -90,6 +90,9 @@
 .held[data-alone] .prev { left: max(14px, 50vw - 430px); }
 .held[data-alone] .next { right: max(14px, 50vw - 430px); }
 .held :is(.close, .prev, .next):hover:not(:disabled) { background: #ffd21f; }
+.sway { position: fixed; z-index: 2; top: 16px; left: 16px; display: flex; align-items: center; gap: 7px; height: 48px; padding: 0 15px 0 12px; border-radius: 10px; background: #fff; color: #1a1630; font: 700 16px/1 var(--font-game); transition: background .15s, opacity .12s; animation: rise .3s .12s backwards; }
+.held .sway { animation-delay: .12s; } .sway[aria-pressed="true"] { background: #ffd21f; } .held[data-leaving] .sway { opacity: 0; animation: none; }
+@media (max-width: 900px) { .sway { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; } }
 .held :is(.prev, .next):disabled { opacity: .35; }
 
 /* Everything round the card goes while it is on its way back. */
@@ -100,7 +103,7 @@
 @media (max-width: 900px) {
   .held[open] { display: block; overflow-y: auto; overscroll-behavior: contain; }
   .both { --h: min(58dvh, 118vw); flex-direction: column; justify-content: flex-start; gap: 16px; height: auto; min-height: 100%; padding: 18px 12px 84px; }
-  .held[data-alone] .both { --h: min(78dvh, 128vw); justify-content: center; }
+  .held[data-alone] .both { --h: min(100dvh - 176px, 128vw); justify-content: center; }
   .info { flex: none; width: 100%; max-width: 440px; height: auto; }
   .both::after { content: ""; position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; height: 84px; background: linear-gradient(transparent, rgb(18 12 40 / .97) 26%); pointer-events: none; }
   .prev, .next { z-index: 2; }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Maximize2, Minimize2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { autoBinder, goesIn } from "@/lib/autoBinder";
@@ -69,7 +70,10 @@ export interface Choice { of: (i: number) => boolean | undefined; set: (i: numbe
 /** A good one gets its sleeve by itself, unless one took it out. */
 const wants = (c: ShownCard, chosen: boolean | undefined, owned: boolean) => chosen ?? (tierOf(c.rare) > 0 && !owned && goesIn(autoBinder.get(), c.rare));
 
-export function PackPile({ choice, isNew, cards, onFilm, onScene, onDone, onLay, onThrow, onKeep, onBack, onInfo, onLook, children }: { choice: Choice; /** It never came before. */ isNew: (i: number) => boolean; cards: ShownCard[]; /** So many come up from the floor again, and these from the pile of sleeves. */ onBack: (many: number, sleeved: number[]) => void; /** All there is to know about it. */ onInfo: (card: ShownCard, from: HTMLElement) => void; /** Onto the floor. */ onThrow: (all: Thrown[]) => void; /** Into a sleeve. */ onKeep: (all: Thrown[]) => void; /** At the floor, or up again. */ onLook: (down: boolean) => void; onFilm: ShowFilm; /** After another pack: its cards slide in. */ next?: boolean; /** What the room looks like now. */ onScene: (card: ShownCard, up: boolean) => void; onDone: () => void; /** Lays them all out instead; so many were seen already, and so many of them lie on the floor. */ onLay: (seen: number, thrown: number) => void; children?: ReactNode }) {
+/** What a key says, and the same in short where four of them stand in a row. */
+const Says = ({ long, short }: { long: string; short: string }) => <><span data-long>{long}</span><span data-short aria-hidden>{short}</span></>;
+
+export function PackPile({ bare, onBare, choice, isNew, cards, onFilm, onScene, onDone, onLay, onThrow, onKeep, onBack, onInfo, onLook, children }: { /** Only the cards, without the keys. */ bare: boolean; onBare: () => void; choice: Choice; /** It never came before. */ isNew: (i: number) => boolean; cards: ShownCard[]; /** So many come up from the floor again, and these from the pile of sleeves. */ onBack: (many: number, sleeved: number[]) => void; /** All there is to know about it. */ onInfo: (card: ShownCard, from: HTMLElement) => void; /** Onto the floor. */ onThrow: (all: Thrown[]) => void; /** Into a sleeve. */ onKeep: (all: Thrown[]) => void; /** At the floor, or up again. */ onLook: (down: boolean) => void; onFilm: ShowFilm; /** After another pack: its cards slide in. */ next?: boolean; /** What the room looks like now. */ onScene: (card: ShownCard, up: boolean) => void; onDone: () => void; /** Lays them all out instead; so many were seen already, and so many of them lie on the floor. */ onLay: (seen: number, thrown: number) => void; children?: ReactNode }) {
   const pile = useRef<HTMLDivElement>(null), grip = useRef<{ x: number; y: number; t: number; moved: boolean; /** Held at its top, 1, or at its foot, -1: it swings from there. */ hold: number } | null>(null);
   // `turned` are those that were turned over, `far` is how far one has been: up to there one can go back and forth.
   const [at, setAt] = useState(0), [turned, setTurned] = useState<ReadonlySet<number>>(new Set()), [landed, setLanded] = useState<ReadonlySet<number>>(new Set()), [far, setFar] = useState(0), top = cards[at], tier = tierOf(top.rare), over = useRef(false), waiting = useRef(false);
@@ -189,7 +193,7 @@ export function PackPile({ choice, isNew, cards, onFilm, onScene, onDone, onLay,
     <>
       <div
         ref={pile} data-pile data-tilts className={styles.pile} role="button" tabIndex={0} aria-label={up ? `${top.name}. Next card` : "Turn this card"} {...dragging} onDragStart={(e) => e.preventDefault()}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); step(); } if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); onLook(e.key === "ArrowDown"); } }}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); step(); } if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!bare) onLook(e.key === "ArrowDown"); } if (e.key === "Escape" && bare) onBare(); }}
       >
         <span ref={block} className={styles.held}>
           <CardBlock many={cards.length - at - 1} />
@@ -198,10 +202,10 @@ export function PackPile({ choice, isNew, cards, onFilm, onScene, onDone, onLay,
         </span>
       </div>
       <div className={styles.name} data-says aria-live="polite">{up ? <span key={at}><Prize card={top} after={at < far ? 0 : landed.has(at) ? LANDS + 90 : tier > 1 ? 620 : tier ? 420 : !at && !still() ? COMES : 0} quiet={at < far} fresh={isNew(at)} /></span> : <span key={`${at} down`} className={styles.hint}>Turn it over</span>}</div>
-<div className={styles.walk}>
+      <div className={styles.walk} data-walk>
         <ol className={styles.steps} aria-label={`Card ${at + 1} of ${cards.length}`}>{cards.map((c, i) => { const known = i <= far && faceUp(i); return <li key={i} data-now={i === at || undefined} data-tier={known ? tierOf(c.rare) || undefined : undefined} data-done={i < far || undefined}><button onClick={() => jump(i)} aria-current={i === at || undefined} aria-label={known ? c.name : `Card ${i + 1}`}><i key={known ? "face" : "back"} data-face={known || undefined} style={{ backgroundImage: `${known && c.thumb ? `url("${c.thumb}"), ` : ""}url("${BACK}")` }} /></button></li>; })}</ol>
       </div>
-      <div className={styles.skips}><button className={styles.skip} disabled={!up} onClick={() => onInfo(sleeved ? { ...top, sleeved } : top, topCard())}>Card info</button><button className={styles.skip} disabled={!up} data-kept={sleeved || inBinder || undefined} aria-pressed={sleeved || inBinder} onClick={() => { if (sleeved) { choice.set(at, false); playBook("unpocket"); } else if (inBinder) { binder.toggle(ownedOf(top)); playBook("unpocket"); } else toss(0, 0, 0, true); }}>{sleeved ? <><SleeveIcon size={24} />In a sleeve</> : inBinder ? <><SleeveIcon size={24} />In my binder</> : "Put in a sleeve"}</button><button className={styles.skip} onClick={() => { if (!over.current) onLay(Math.max(far, at) + (faceUp(Math.max(far, at)) ? 1 : 0), onFloor()); }}>Show all cards</button>{children}</div>
+      <div className={styles.skips} data-skips><button className={styles.skip} disabled={!up} onClick={() => onInfo(sleeved ? { ...top, sleeved } : top, topCard())} aria-label="Card info"><Says long="Card info" short="Info" /></button><button className={styles.skip} disabled={!up} data-kept={sleeved || inBinder || undefined} aria-pressed={sleeved || inBinder} onClick={() => { if (sleeved) { choice.set(at, false); playBook("unpocket"); } else if (inBinder) { binder.toggle(ownedOf(top)); playBook("unpocket"); } else toss(0, 0, 0, true); }}>{sleeved ? <><SleeveIcon size={24} /><Says long="In a sleeve" short="Sleeved" /></> : inBinder ? <><SleeveIcon size={24} /><Says long="In my binder" short="Binder" /></> : <Says long="Put in a sleeve" short="Sleeve" />}</button><button className={styles.skip} onClick={() => { if (!over.current) onLay(Math.max(far, at) + (faceUp(Math.max(far, at)) ? 1 : 0), onFloor()); }} aria-label="Show all cards"><Says long="Show all cards" short="See all" /></button>{children}<button className={`${styles.skip} ${styles.only}`} data-only aria-pressed={bare} onClick={onBare} aria-label={bare ? "Show the buttons" : "Only the cards"} title={bare ? "Show the buttons" : "Only the cards"}>{bare ? <Minimize2 size={21} strokeWidth={2.6} aria-hidden /> : <Maximize2 size={21} strokeWidth={2.6} aria-hidden />}</button></div>
     </>
   );
 }

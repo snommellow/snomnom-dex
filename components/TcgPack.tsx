@@ -68,6 +68,7 @@ function latelyOf(key: string): string[] {
 const remember = (key: string, it: string, before: string[], most: number) => { try { localStorage.setItem(key, JSON.stringify([it, ...before].slice(0, most))); } catch { /* just this once */ } };
 const QUOTES = "snomnom-quotes", LAST_BALLS = "snomnom-balls";
 /** How long the cards take to come out of a pack, and a pack to come out of the row. */
+const BARE = "snomnom-only-cards";
 const PULL = 440, NEXT = 400, COME = 210;
 /** The cards slide out fastest so far into their way (`pulled` in the styles), and that is when it is heard. */
 const slips = (long: number) => long * .36 - TOUCH.unpocket * 1000;
@@ -94,6 +95,25 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
   const [laid, setLaid] = useState<number | null>(null);
   // The next pack is in the hand, torn already, and its cards are on their way out of it.
   const [pulling, setPulling] = useState(false);
+  /** Nothing but the cards, as large as they go. It is remembered. */
+  const [bare, setBare] = useState(() => { try { return localStorage.getItem(BARE) === "on"; } catch { return false; } }), turning = useRef(false);
+  const toggleBare = async () => {
+    const desk = ref.current!, on = !bare, moved = () => [desk.querySelector<HTMLElement>("[data-pile]"), desk.querySelector<HTMLElement>("[data-says]"), desk.querySelector<HTMLElement>("[data-only]")], others = () => [...desk.querySelectorAll<HTMLElement>("[data-walk], [data-skips] > :not([data-only])")];
+    if (turning.current) return;
+    playBook("tap");
+    try { localStorage.setItem(BARE, on ? "on" : "off"); } catch { /* just this once */ }
+    if (still()) { setBare(on); return; }
+    turning.current = true;
+    if (on) { const fades = others().map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, fill: "forwards" })); await Promise.all(fades.map((a) => a.finished.catch(() => {}))); fades.forEach((a) => a.cancel()); }
+    turning.current = false;
+    if (!desk.open) return;
+    const was = moved().map((el) => el?.getBoundingClientRect());
+    flushSync(() => setBare(on));
+    // The card grows out of the place it had, and all that stays goes along.
+    moved().forEach((el, i) => { const a = was[i], b = el?.getBoundingClientRect(); if (el && a?.width && b?.width) el.animate([{ transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${i ? 1 : a.width / b.width})` }, { transform: "none" }], { duration: 340, easing: "cubic-bezier(.3, .05, .15, 1)" }); });
+    if (!on) others().forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 140, fill: "backwards" }));
+    desk.querySelector<HTMLElement>("[data-pile]")?.focus({ preventScroll: true });
+  };
   const [sheet, setSheet] = useState<"info" | "pulls" | "sleeves" | null>(null), [room, setRoom] = useState<string>(), [mood, setMood] = useState<{ tier: number; up: boolean; art?: string; /** A good card brings its own weather, and lets it loose. */ sky?: Sky; burst?: string }>({ tier: 0, up: true });
   const place = bag?.place;
   const { keepers, view } = useMemo(() => { const who = mascotsOf(cards, pack, forms); return { keepers: who, view: place ?? shopScene(world, set, cards, who[0]) }; }, [cards, pack, forms, world, set, place]);
@@ -375,7 +395,7 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
   const sign = (at === "tear" && torn) || pulling ? signs[turn]?.tier : undefined;
   const style = lookOf(set.day, set.series), sky = bag?.sky || skyOfSet(set.name, keepers[0] && world.types[keepers[0].id]);
   return (
-    <dialog ref={ref} className={`${styles.desk} ${looks.look} ${dots.variable}`} data-at={at} data-over={bag && ""} data-rare={at === "cards" && mood.tier ? mood.tier : undefined} data-held={(at === "cards" && !mood.up && mood.tier > 0) || undefined} data-sign={sign} data-look={style.look} data-dots={style.era === "now" ? undefined : style.era} onClickCapture={(e) => { if (at !== "cards") shopPress(e.target, set, { go: styles.main, tick: styles.skip, back: styles.close }); }} aria-label={`Open packs of ${set.name}`} onCancel={(e) => { e.preventDefault(); if (sheet === "sleeves") shutTray(); else if (sheet) shut(); else if (hands) return; else if (at !== "all" || !result.current?.skip()) close(); }} onClose={(e) => e.stopPropagation()} onKeyDown={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} onPointerMove={(e) => e.stopPropagation()}>
+    <dialog ref={ref} className={`${styles.desk} ${looks.look} ${dots.variable}`} data-at={at} data-bare={(bare && at === "cards" && laid === null) || undefined} data-over={bag && ""} data-rare={at === "cards" && mood.tier ? mood.tier : undefined} data-held={(at === "cards" && !mood.up && mood.tier > 0) || undefined} data-sign={sign} data-look={style.look} data-dots={style.era === "now" ? undefined : style.era} onClickCapture={(e) => { if (at !== "cards") shopPress(e.target, set, { go: styles.main, tick: styles.skip, back: styles.close }); }} aria-label={`Open packs of ${set.name}`} onCancel={(e) => { e.preventDefault(); if (sheet === "sleeves") shutTray(); else if (sheet) shut(); else if (hands) return; else if (at !== "all" || !result.current?.skip()) close(); }} onClose={(e) => e.stopPropagation()} onKeyDown={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} onPointerMove={(e) => e.stopPropagation()}>
       {/* The room takes on the picture of the card on top; the very best fill it. */}
       <div className={styles.scene} aria-hidden data-tier={mood.tier} data-dark={(!mood.up && mood.tier > 0) || undefined}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -407,7 +427,7 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
               <PackTorn set={onePack(shelf, kinds[turn])} sign={signs[turn]} lit={litIn(packs[turn])} />
             </div>
           ) : laid === null
-            ? <PackPile key={turn} choice={choice} isNew={isNew} cards={packs[turn]} onFilm={showFilm} onScene={scene} onDone={nextPack} onBack={(many, kept) => { floor.current?.lift(many); setPile((p) => p.filter((id) => !kept.some((i) => id === `${turn} ${i}`))); }} onInfo={(c, from) => { look(false); onInfo(c, from); }} onThrow={(all) => floor.current?.drop(all)} onKeep={keep} onLook={look} onLay={(seen, thrown) => { look(false); floor.current?.lift(thrown); setPile((p) => p.filter((id) => !id.startsWith(`${turn} `))); then(() => { setLaid(seen); setMood({ tier: 0, up: true }); playBook("deal"); }, "scale(.94)"); }}>{many && <button className={styles.skip} onClick={finish}>Skip to the end</button>}</PackPile>
+            ? <PackPile key={turn} bare={bare} onBare={toggleBare} choice={choice} isNew={isNew} cards={packs[turn]} onFilm={showFilm} onScene={scene} onDone={nextPack} onBack={(many, kept) => { floor.current?.lift(many); setPile((p) => p.filter((id) => !kept.some((i) => id === `${turn} ${i}`))); }} onInfo={(c, from) => { look(false); onInfo(c, from); }} onThrow={(all) => floor.current?.drop(all)} onKeep={keep} onLook={look} onLay={(seen, thrown) => { look(false); floor.current?.lift(thrown); setPile((p) => p.filter((id) => !id.startsWith(`${turn} `))); then(() => { setLaid(seen); setMood({ tier: 0, up: true }); playBook("deal"); }, "scale(.94)"); }}>{many && <button className={styles.skip} onClick={finish} aria-label="Skip to the end"><span data-long>Skip to the end</span><span data-short aria-hidden>Skip</span></button>}</PackPile>
             : <><PackSpread key={turn} choice={choice} isNew={isNew} onThrow={(all) => floor.current?.drop(all)} onKeep={keep} cards={packs[turn]} seen={laid} last={turn === packs.length - 1} onFilm={showFilm} onScene={scene} onNext={nextPack} />{many && turn < packs.length - 1 && <button className={styles.skip} onClick={finish}>Skip to the end</button>}</>}
           {/* On their way already, so that no card comes up empty. */}
           <div hidden>{packs.slice(turn, turn + 2).flat().map((c, i) => <span key={`${turn} ${i}`}><Small card={c} eager /><Small card={{ ...c, thumb: c.url }} eager /></span>)}</div>

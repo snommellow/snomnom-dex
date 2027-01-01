@@ -25,7 +25,7 @@ export const APPS: App[] = [
   { label: "Abilities", href: "/abilities", host: 351, color: "#d5d9e4" },
   { label: "Bag", href: "/bag", host: 820, color: "#dcae7c" },
   // It can become eight of them.
-  { label: "Types", href: "/types", host: 133, color: "#f0c987" },
+  { label: "Types", href: "/types", host: 133, color: "#f0c987", ready: true },
   // Its nature decides which one it becomes.
   { label: "Natures", href: "/natures", host: 848, color: "#c9a4ec" },
   { label: "Settings", href: "/settings", host: 599, color: "#b9c6cc", ready: true },

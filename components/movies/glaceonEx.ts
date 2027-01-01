@@ -74,7 +74,7 @@ const FIGURE = figureOf([203, 166, 378, 706], `uniform vec4 feel; uniform float 
   float l=dot(c.rgb,vec3(.3,.5,.2)); vec3 blue=c.rgb*vec3(.34,.5,.72)+pow(l,3.)*vec3(.04,.10,.16); float dark=feel.x*(1.-smoothstep(feel.y+50.,feel.y-50.,length(w-vec2(367.,452.)))); c.rgb=mix(c.rgb,blue,dark*.85);
   /* The light that comes up behind it runs along its edges, and the flake lights its nose. */
   c.rgb+=c.rgb*feel.z*.35; c.rgb+=exp(-dot(w-vec2(366.,444.),w-vec2(366.,444.))/900.)*feel.w*vec3(.2,.3,.36);${WRITTEN}`, FROST);
-const BITS = fly(".53,.58,.83", "snow", "streak");
+const BITS = fly(".53,.58,.83", "snow", "star");
 /** One flake: the star of the card, small. `at` is where, how large and how far round. */
 const FLAKE: Shader = [`#version 300 es
 in vec2 a; uniform vec2 res; uniform vec3 cam; uniform vec4 at; out vec2 u, w; void main(){ u=a*.5+.5; vec2 q=a*at.z; float r=at.w; q=vec2(q.x*cos(r)-q.y*sin(r),q.x*sin(r)+q.y*cos(r)); w=at.xy+q; vec2 s=(w-cam.xy)/cam.z*2.; gl_Position=vec4(s.x,-s.y*res.x/res.y,0,1); }`, `#version 300 es
@@ -150,11 +150,12 @@ function broken(k: Kit, t: number) {
 const clock = (t: number) => (t < 3 ? t : t < 4 ? 3 + .5 * (1 - (4 - t) ** 2) : t < BREAK ? 3.5 : 3.5 + (t - BREAK));
 function scatter(k: Kit, t: number) {
   k.clear(); const age = t - BREAK, env = lives(t), dim = 1 - .25 * dusk(t) * (1 - ease(t, 7.9, 8.6));
-  for (let i = 0; i < 90; i++) { const v = 16 + 34 * rnd(i + 10), c = clock(t), x = 20 + ((700 * rnd(i + 11) + 12 * c + 12 * Math.sin(c * .9 + i)) % 700), y = 150 + ((720 * rnd(i + 12) + v * c) % 720); k.bit(x, y, 1.6 + 3.4 * rnd(i + 13) ** 2, 0, dim, dim, 1, env * dusk(t) * .8, 0, .3 + .5 * rnd(i)); }
+  const [fx, fy] = floats(t);
+  for (let i = 0; i < 90; i++) { const v = 16 + 34 * rnd(i + 10), c = clock(t), x = 20 + ((700 * rnd(i + 11) + 12 * c + 12 * Math.sin(c * .9 + i)) % 700), y = 150 + ((720 * rnd(i + 12) + v * c) % 720); k.bit(x, y, ease(Math.hypot(x - 380 - fx, y - 418 - fy), 55, 85) * (3.5 + 7 * rnd(i + 13) ** 2), 0, dim, dim, 1, env * dusk(t) * .9, 1, 0); }
   // Its breath, when the flake has touched it.
   for (let i = 0; i < 46; i++) { const born = TOUCH + .12 + .6 * rnd(i), a = t - born, life = 1; if (a < 0 || a > life) continue; const d = 120 * slow(a, 1.5) * (.6 + .8 * rnd(i + 1)); k.bit(382 - .55 * d + 20 * (rnd(i + 2) - .5) * a * 3, 452 + .75 * d + 20 * (rnd(i + 3) - .5) * a * 3, 3 + 24 * a * (.5 + rnd(i + 4)), i, .9, .97, 1, .17 * Math.sin(a / life * Math.PI) * (1 - ease(t, 3.4, 3.8)), 0, .1); }
   // What falls from the arms as they come home.
-  if (age > 0) for (let i = 0; i < 128; i++) { const n = i % 16, s = t - home(n) - .02, life = .7 + .5 * rnd(i + 30); if (s < 0 || s > life) continue; const a = n * Math.PI / 8 - Math.PI / 2 + (rnd(i + 31) - .5) * .32, d = 170 + 120 * rnd(i + 32) + 90 * slow(s, 3); k.bit(HUB[0] + Math.cos(a) * d, HUB[1] + Math.sin(a) * d + 70 * s * s, (2 + 4.5 * rnd(i + 33)) * (1 - ease(s / life, .4, 1)), 0, 1, 1, 1, .95, 0, .6); }
+  if (age > 0) for (let i = 0; i < 128; i++) { const n = i % 16, s = t - home(n) - .02, life = .7 + .5 * rnd(i + 30); if (s < 0 || s > life) continue; const a = n * Math.PI / 8 - Math.PI / 2 + (rnd(i + 31) - .5) * .32, d = 170 + 120 * rnd(i + 32) + 90 * slow(s, 3); k.bit(HUB[0] + Math.cos(a) * d, HUB[1] + Math.sin(a) * d + 70 * s * s, (4.5 + 9 * rnd(i + 33)) * (1 - ease(s / life, .4, 1)), 0, 1, 1, 1, .95, 1, 0); }
 }
 function paint(k: Kit, t: number) {
   const { gl, res, cam } = k, { land, stones, figure, bits, flakes, arms, crystal } = k.programs, { vel, whole, ink, sheen } = frame(t, END, k.shot), env = lives(t), all = STONES.map((_, i) => stone(i, t)), [fx, fy, fr] = floats(t);

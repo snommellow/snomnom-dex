@@ -32,3 +32,5 @@ export const WRITTEN = " c.a*=1.-texture(M,(clamp(w,vec2(31.),vec2(703.,871.))-3
 export type Shape = keyof typeof SHAPES;
 /** The first of them is kind 0, and so on. `line` is the colour of the line round them. */
 export const fly = (line: string, ...shapes: Shape[]) => bitsOf(`float ink=0.; ${shapes.map((s, i) => `if(floor(k.x+.5)==${i}.){ ${SHAPES[s]} }`).join(" else ")} b=mix(b,vec3(${line}),ink);`);
+/** Small things cut from the card's own painting: the kind is the place on the sheet (at `B`), the colour is the light on it. */
+export const cutsOf = (across: number, down: number) => bitsOf(`vec4 z=texture(B,(vec2(floor(mod(k.x+.5,${across}.)),floor((k.x+.5)/${across}.))+q*.5+.5)/vec2(${across}.,${down}.)); a=z.a; b*=z.rgb;`, "uniform sampler2D B;");

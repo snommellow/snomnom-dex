@@ -29,7 +29,7 @@ export interface Kit {
   /** Whoever it is about: a net of points. */ net: (it: Program, all: Values) => void;
   /** So many squares, each of which knows its number. */ many: (it: Program, all: Values, n: number) => void;
   /** What flies about: collected, and then drawn at once. */
-  clear: () => void; bit: (x: number, y: number, size: number, turn: number, r: number, g: number, b: number, a: number, kind: number, soft: number) => void; bits: (it: Program) => void;
+  clear: () => void; bit: (x: number, y: number, size: number, turn: number, r: number, g: number, b: number, a: number, kind: number, soft: number) => void; bits: (it: Program, more?: Record<string, number | number[]>) => void;
   /** Without what shakes it. */ shot: (t: number) => number[]; cam: number[]; res: number[];
 }
 export interface Sounds {
@@ -59,7 +59,7 @@ export const BIT = `#version 300 es
 in vec2 a; in vec4 i0, i1; in vec2 i2; uniform vec2 res; uniform vec3 cam; out vec2 q, w; out vec4 c; out vec2 k;
 void main(){ q=a; float r=i0.w; vec2 p=vec2(a.x*cos(r)-a.y*sin(r),a.x*sin(r)+a.y*cos(r))*i0.z+i0.xy; w=p; c=i1; k=i2; vec2 s=(p-cam.xy)/cam.z*2.; gl_Position=vec4(s.x,-s.y*res.x/res.y,0,1); }`;
 
-const MOST = 1200, SIZE = 10, NOISE_AT = 4, UNITS = "LMCHFOW";
+const MOST = 1200, SIZE = 10, NOISE_AT = 4, UNITS = "LMCHFOWB";
 export interface Stage { canvas: HTMLCanvasElement; /** Puts it in there, over what is drawn already. */ into: (there: HTMLElement) => void; out: () => void; /** How much of it is seen. */ show: (on: number) => void; /** As large as the screen is now, from `from` on, and in the end to `home`. */ fit: (from: Place, home?: Place) => void; /** Since when it has been on its way back. */ away: () => number; /** Where the card is then. */ place: (t: number) => Place; /** Fewer dots, for a screen that is slow with them. */ slower: () => void; /** The card as it lies in the middle at the end. */ middle: () => Place; /** `at`: there it is, whatever the camera does. `veil`: how much of what is round the card. */ draw: (t: number, how: { at?: Place; veil: number }) => void; lost: () => boolean; done: () => void }
 /** Everything it needs, on a canvas of its own. Nothing without WebGL. */
 export function stage(movie: Movie, images: Record<string, HTMLImageElement>): Stage | undefined {
@@ -102,7 +102,7 @@ export function stage(movie: Movie, images: Record<string, HTMLImageElement>): S
     many: (it, all, n) => { gl.bindVertexArray(quad); kit.set(it, all); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); },
     clear: () => { count = 0; },
     bit: (...one) => { if (count < MOST && one[7] > .003 && one[2] > .05) list.set(one, count++ * SIZE); },
-    bits: (it) => { if (!count) return; gl.bindVertexArray(many); gl.bindBuffer(gl.ARRAY_BUFFER, flying); gl.bufferSubData(gl.ARRAY_BUFFER, 0, list, 0, count * SIZE); kit.set(it, { cam: kit.cam, res: kit.res }); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count); },
+    bits: (it, more) => { if (!count) return; gl.bindVertexArray(many); gl.bindBuffer(gl.ARRAY_BUFFER, flying); gl.bufferSubData(gl.ARRAY_BUFFER, 0, list, 0, count * SIZE); kit.set(it, { cam: kit.cam, res: kit.res, ...more }); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count); },
   };
   const size = () => { const by = Math.min(1.6, devicePixelRatio || 1) * part, w = Math.round(W * by), h = Math.round(H * by); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); } };
   return {

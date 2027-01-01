@@ -13,7 +13,7 @@ const SPEED = { spread: 560, each: 6, rise: 430, after: 150, home: 520, gather: 
 /** The best one's arrival, by how rare it is: how long it waits face down, how long it is shown, and how large (1 is its size on the page). */
 const ARRIVAL = [{ wait: 90, show: 300, size: 1.12 }, { wait: 220, show: 480, size: 1.24 }, { wait: 300, show: 600, size: 1.3 }, { wait: 520, show: 1050, size: 1.4 }];
 /** What a binder takes at most, and the pockets on two pages of it. */
-const MOST = 5500, PAGE = 9, SPREAD = PAGE * 2;
+const MOST = 5500, WIDE = 1.46, PAGE = 9, SPREAD = PAGE * 2;
 /** The pull box: how wide and how tall it is drawn, and how much of that its front covers. */
 const BOX = { wide: 200, tall: 196, front: .515 };
 
@@ -43,6 +43,7 @@ export interface Told {
   /** How much of the sum one card is. */ part: (c: ShowCard) => number;
   /** Which card of the ribbon is under the hand, and where its name goes. */ over: (c: ShowCard | null, x: number, y: number) => void;
   phase: (p: Phase) => void; visit: (home: Home) => void;
+  /** A card in a binder that lies open is wanted large. */ look: (key: string, of: HTMLElement) => void;
 }
 export interface Show {
   /** They lie as they should, now that one more or one fewer is kept. */ lay: () => void;
@@ -50,6 +51,7 @@ export interface Show {
   /** One of the best five is taken in the hand, or let go of. */ hold: (key: string, on: boolean) => void;
   /** Hurries what is going on. False when nothing is. */ skip: () => boolean;
   hover: (x: number, y: number) => void; leave: () => void; /** The one under the hand. */ at: () => ShowCard | undefined;
+  /** The large binder is leafed through. */ leaf: (way: 1 | -1) => void;
   resize: () => void; end: () => void;
 }
 interface Going extends ShowCard { el: HTMLElement; role: "rest" | "good" | "under"; base: number; at?: Spot; going?: Animation | null; pocket?: number; /** It has arrived where it goes. */ home?: Promise<unknown> }
@@ -247,30 +249,37 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
   const picture = (...srcs: string[]) => { const img = document.createElement("img"), list = srcs.filter(Boolean); img.alt = ""; img.decoding = "sync"; img.referrerPolicy = "no-referrer"; img.onerror = () => { const next = list.shift(); if (next) img.src = next; else img.onerror = null; }; img.src = list.shift() ?? ""; return img; };
 
   /** An open binder. `fill` says what is in a pocket, and whether one has it. */
-  function binder(side: "set" | "mine", start: number, fill: (i: number) => { img: HTMLImageElement; there: boolean } | null) {
+  function binder(side: "set" | "mine", start: number, many: number, fill: (i: number) => { key: string; name: string; img: HTMLImageElement; there: boolean } | null) {
+    const last = Math.max(0, Math.ceil(many / SPREAD) - 1), rings = make(styles.rings, "<i></i><i></i><i></i>"), board = () => make(styles.board), hold = (of: HTMLElement) => of.querySelector(`:scope > .${styles.leaf}`)!;
     const el = make(`${styles.binder} ${side === "mine" ? styles.own : ""}`), right = make(styles.half), left = make(styles.half), cover = make(styles.cover);
-    const page = (from: number) => { const leaf = make(styles.leaf); for (let i = from; i < from + PAGE; i++) { const p = document.createElement("span"), has = fill(i); p.className = styles.pocket; p.dataset.i = String(i); if (has) p.append(has.img); if (side === "mine" || has?.there) p.dataset.there = ""; leaf.append(p); } return leaf; };
-    let now = start;
+    const page = (from: number) => { const leaf = make(styles.leaf); for (let i = from; i < from + PAGE; i++) { const p = document.createElement("span"), has = fill(i); p.className = styles.pocket; p.dataset.i = String(i); if (has) { p.append(has.img); p.dataset.key = has.key; p.title = has.name; } if (side === "mine" || has?.there) p.dataset.there = ""; leaf.append(p); } const no = document.createElement("p"); no.textContent = from < many ? String(from / PAGE + 1) : ""; leaf.dataset.side = (from / PAGE) % 2 ? "r" : "l"; leaf.append(no); return leaf; };
+    /** How thick the pages lie on either side. */
+    const thick = () => { el.style.setProperty("--l", String(last ? now / last : .5)); el.style.setProperty("--r", String(last ? 1 - now / last : .5)); };
+    let now = start; const soon: Record<number, HTMLElement[]> = {};
     el.dataset.side = side; right.dataset.half = "r"; left.dataset.half = "l";
     cover.append(...[...it.covers[side].children].map((c) => c.cloneNode(true)));
-    right.append(page(now * SPREAD + PAGE)); left.append(page(now * SPREAD), cover); el.append(right, left);
+    right.append(board(), page(now * SPREAD + PAGE)); left.append(board(), page(now * SPREAD), cover); el.append(right, left, rings); thick();
+    for (const name of ["--grain", "--grain-page"]) el.style.setProperty(name, it.covers[side].style.getPropertyValue(name) || null);
     el.style.setProperty("--cover", it.covers[side].dataset.color!);
     table.append(el); extra.push(el);
     return {
-      el, now: () => now,
+      el, last, now: () => now,
       pocket: (i: number) => el.querySelector<HTMLElement>(`:scope > [data-half] [data-i="${i}"]`),
       /** It comes up shut, moves over and opens. */
       open: async (below: number) => {
         el.dataset.on = "";
-        if (calm) return;
+        if (calm) { el.dataset.flat = ""; return; }
         const ms = hurry ? 440 : SPEED.open;
         el.animate([{ translate: `-25% ${below}px` }, { translate: "-25% 0", offset: .5, easing: "cubic-bezier(.4, 0, .2, 1)" }, { translate: "0 0" }], { duration: ms, easing: "cubic-bezier(.2, .8, .3, 1)" });
         await finished(left.animate([{ transform: "rotateY(180deg)" }, { transform: "rotateY(180deg)", offset: .5, easing: "cubic-bezier(.4, 0, .2, 1)" }, { transform: "rotateY(0)" }], { duration: ms }));
+        el.dataset.flat = "";
       },
+      /** The pages next to these: their pictures are there by the time one turns to them. */
+      ready: () => { for (const to of [now - 1, now + 1]) if (to >= 0 && to <= last) soon[to] ??= [page(to * SPREAD), page(to * SPREAD + PAGE)]; },
       /** The leaf goes over with what is on it: forwards, or back. */
       turn: async (to: number, ms: number) => {
-        const on = to > now, from = on ? right : left, other = on ? left : right, was = from.firstElementChild!, lying = other.firstElementChild!, next = page(to * SPREAD + (on ? 0 : PAGE)), leaf = make(styles.turning);
-        now = to;
+        const on = to > now, from = on ? right : left, other = on ? left : right, was = hold(from), lying = hold(other), next = page(to * SPREAD + (on ? 0 : PAGE)), leaf = make(styles.turning);
+        now = to; thick();
         leaf.dataset.way = on ? "on" : "back";
         was.replaceWith(page(to * SPREAD + (on ? PAGE : 0))); leaf.append(was, next); el.append(leaf); hear("leaf", 90);
         if (!calm) await finished(leaf.animate([{ transform: "rotateY(0)" }, { transform: `rotateY(${on ? -180 : 180}deg)` }], { duration: hurry ? 160 : ms, easing: "cubic-bezier(.4, 0, .3, 1)", fill: "forwards" }));
@@ -302,14 +311,55 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
   function furnish() {
     const { b, s, foot, bw, bt, bx, oh, ow } = places();
     for (const el of it.box) put(el, bx - bw / 2, foot - bt, bw, bt);
-    if (books.set) put(books.set.el, s.x, s.y, s.w, s.h);
-    if (books.mine) put(books.mine.el, b.x + b.w - ow, foot - oh, ow, oh);
+    // One lies large where the best ones were, the other small beside the box.
+    const h = Math.min(s.h, s.w / WIDE), w = h * WIDE;
+    for (const [side, book] of Object.entries(books)) { const large = side === front; if (large) put(book.el, s.x + (s.w - w) / 2, s.y + (s.h - h) / 2, w, h); else put(book.el, b.x + b.w - ow, foot - oh, ow, oh); book.el.style.setProperty("--u", `${(large ? h : oh) / 700}px`); }
     Object.assign(it.labels.box.style, { left: `${bx - bw / 2}px`, top: `${foot + 1}px` }); Object.assign(it.labels.mine.style, { left: `${b.x + b.w}px`, top: `${foot + 1}px` });
+  }
+  let front: "set" | "mine" = "set", turning = false;
+  /** They can be leafed through right here, and the small one comes to the front. */
+  const leafOn = (way: 1 | -1) => {
+    const book = books[front], to = (book?.now() ?? 0) + way;
+    if (!book || phase !== "done" || turning || to < 0 || to > book.last) return;
+    turning = true;
+    void book.turn(to, 300).then(() => { turning = false; if (!over) keys(); });
+  };
+  /** What one can do with each of them now. */
+  function keys() {
+    for (const [side, { el, now, last }] of Object.entries(books)) {
+      const large = side === front; if (large) books[front]!.ready(); el.dataset.live = large ? "large" : "small";
+      el.querySelectorAll<HTMLButtonElement>(`:scope > .${styles.turn}`).forEach((b) => { const way = Number(b.dataset.way); b.disabled = !large || now() + way < 0 || now() + way > last; });
+      const door = el.querySelector<HTMLButtonElement>(`:scope > .${styles.door}`); if (door) door.hidden = large;
+    }
+  }
+  function swap() {
+    const was = Object.values(books).map(({ el }) => [el, el.getBoundingClientRect()] as const);
+    front = front === "set" ? "mine" : "set"; furnish(); keys(); hear("open");
+    const el = books[front]!.el, label = it.labels.mine;
+    // Small pictures were enough while it was small.
+    el.querySelectorAll<HTMLElement>("[data-key]").forEach((p) => { const url = large.get(p.dataset.key!), img = p.querySelector("img"); if (url && img) { const fine = new Image(); fine.referrerPolicy = "no-referrer"; fine.onload = () => { if (img.isConnected) img.src = url; }; fine.src = url; } });
+    label.style.visibility = front === "mine" ? "hidden" : "";
+    for (const [b, a] of was) { b.style.zIndex = b === el ? "26" : "25"; const to = b.getBoundingClientRect(); if (!calm) void finished(b.animate([{ transformOrigin: "0 0", transform: `translate(${a.left - to.left}px, ${a.top - to.top}px) scale(${a.width / to.width})` }, { transformOrigin: "0 0", transform: "none" }], { duration: 340, easing: "cubic-bezier(.3, 0, .1, 1)" })).then(() => { b.style.zIndex = ""; }); else b.style.zIndex = ""; }
+  }
+  const large = new Map<string, string>();
+  function openUp() {
+    for (const [side, { el }] of Object.entries(books) as ["set" | "mine", Book][]) {
+      for (const way of [-1, 1] as const) { const b = document.createElement("button"); b.type = "button"; b.className = styles.turn; b.dataset.way = String(way); b.setAttribute("aria-label", way < 0 ? "Previous page" : "Next page"); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${way < 0 ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6"}"/></svg>`; b.onclick = () => leafOn(way); el.append(b); }
+      const door = document.createElement("button"), name = side === "set" ? "Look at the binder of the set" : "Look at my binder"; door.type = "button"; door.className = styles.door; door.title = name; door.setAttribute("aria-label", name); door.onclick = swap; el.append(door);
+      let from: { x: number; y: number } | null = null, slid = false;
+      el.onpointerdown = (e) => { from = { x: e.clientX, y: e.clientY }; slid = false; };
+      el.onpointermove = (e) => { if (!from || side !== front) return; const x = e.clientX - from.x; if (Math.abs(x) > 36 && Math.abs(x) > Math.abs(e.clientY - from.y) * 1.3) { from = null; slid = true; leafOn(x < 0 ? 1 : -1); } };
+      el.onpointerup = el.onpointercancel = () => { from = null; };
+      el.onclick = (e) => { const p = (e.target as Element).closest<HTMLElement>(`.${styles.pocket}[data-key]`); if (p && side === front && !slid && !turning) told.look(p.dataset.key!, p); };
+      el.ondragstart = () => false;
+    }
+    keys();
   }
   async function putAway() {
     if (phase !== "shown") return;
     sum.end(); letGo(); under = -1; for (const c of cards) delete c.el.dataset.over; told.over(null, 0, 0); touch.style.width = "0"; say("away");
     const mine = cards.filter((c) => c.first && told.kept(c.key)), fresh = cards.filter((c) => c.fresh && !mine.includes(c)), news = cards.filter((c) => c.fresh), own = told.own(), pockets = new Map(own.flatMap((c, i) => (c ? [[told.keyOf(c.url), i] as const] : []))), inSet = new Map(told.pool.map((c, i) => [told.keyOf(c.url), i]));
+    own.forEach((c) => { if (c) large.set(told.keyOf(c.url), c.url); });
     loose = cards.filter((c) => !mine.includes(c) && !c.fresh);
     // Doubles that waited under the first of their kind come out from there.
     for (const c of cards) { delete c.el.dataset.up; c.el.tabIndex = -1; if (c.role === "under") { const twin = cards.find((x) => x.first && x.key === c.key)!; c.at = { ...twin.at!, z: (twin.at!.z ?? 100) - 1 }; c.el.style.transform = css(c.at, c.base); c.el.style.zIndex = String(c.at.z); c.el.style.visibility = ""; } }
@@ -318,8 +368,8 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
     news.sort(by(setPlace)); mine.sort(by(ownPlace)); fresh.sort(by(setPlace));
     const coming = new Set(mine.map((c) => c.key)), newOnes = new Set(news.map((c) => c.key)), landed = new Set<string>();
     const { r, b, s, foot, narrow, bw, bt, bx, oh, ow } = places();
-    books.set = binder("set", Math.floor(setPlace(news[0] ?? top[0]) / SPREAD), (i) => { const c = told.pool[i], key = c && told.keyOf(c.url); return c ? { img: picture(c.thumb, c.url), there: landed.has(key!) || (told.had.has(key!) && !newOnes.has(key!)) } : null; });
-    if (mine.length) books.mine = binder("mine", Math.floor(ownPlace(mine[0]) / SPREAD), (i) => { const c = own[i]; return c && !coming.has(told.keyOf(c.url)) ? { img: picture(told.small(c.url), c.url), there: true } : null; });
+    books.set = binder("set", Math.floor(setPlace(news[0] ?? top[0]) / SPREAD), told.pool.length, (i) => { const c = told.pool[i], key = c && told.keyOf(c.url); return c ? { key: key!, name: c.name, img: picture(c.thumb, c.url), there: landed.has(key!) || (told.had.has(key!) && !newOnes.has(key!)) } : null; });
+    if (mine.length) books.mine = binder("mine", Math.floor(ownPlace(mine[0]) / SPREAD), own.length, (i) => { const c = own[i]; return c && !coming.has(told.keyOf(c.url)) ? { key: told.keyOf(c.url), name: c.name, img: picture(told.small(c.url), c.url), there: true } : null; });
     furnish();
     if (loose.length) { it.box.forEach((el) => rise(el, bt + 90)); it.labels.box.dataset.on = ""; }
     if (mine.length) it.labels.mine.dataset.on = "";
@@ -365,7 +415,7 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
       books.mine && fill(books.mine, mine, ownPlace, async (c, p) => {
         // The pocket is its sleeve: the one it came in slips off as it goes in.
         void sleep(SPEED.pocket * .6).then(() => { c.el.dataset.bare = ""; });
-        await fly(c, p, () => { coming.delete(c.key); count("mine"); const img = picture(c.card.thumb, c.card.url); img.className = styles.here; p.replaceChildren(img); });
+        await fly(c, p, () => { coming.delete(c.key); count("mine"); const img = picture(c.card.thumb, c.card.url); img.className = styles.here; p.replaceChildren(img); p.dataset.key = c.key; p.title = c.card.name; });
         arrived.get(c.key)!.done();
       }),
       fill(books.set, news, setPlace, async (c, p) => {
@@ -375,10 +425,10 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
       }),
     ]);
     if (over) return;
-    // Each can be opened now.
-    const doors: [Home, HTMLElement | undefined, string][] = [["set", books.set.el, "Open the binder of the set"], ["mine", books.mine?.el, "Open my binder"], ["box", loose.length ? it.box[1] : undefined, "Open the pull box"]];
+    // The binders can be leafed through now, and the box opened.
+    const doors: [Home, HTMLElement | undefined, string][] = [["box", loose.length ? it.box[1] : undefined, "Open the pull box"]];
     for (const [home, el, name] of doors) if (el) { const door = document.createElement("button"); door.className = styles.door; door.title = name; door.setAttribute("aria-label", name); door.onclick = () => told.visit(home); el.append(door); extra.push(door); }
-    hurry = false; playBook("star1"); say("done");
+    hurry = false; playBook("star1"); say("done"); openUp();
   }
 
   void deal();
@@ -402,6 +452,7 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
     },
     leave: () => { if (under >= 0) { under = -1; if (phase === "shown") lay(240); } },
     at: () => (phase === "shown" ? lying()[under] : undefined),
+    leaf: leafOn,
     resize,
     end: () => {
       over = true; sum.end(); hushLater(); [...waiting].forEach((f) => f());

@@ -39,7 +39,7 @@ test("every set has cards, a series and a shown face, and Pocket comes first", (
 });
 
 test("promos and energy cards have shelves of their own, and what is no era stands at the end", () => {
-  const rare = prices.sets as unknown as Record<string, { rare?: Record<string, string> } | undefined>, on = (s: TcgSet) => shelfOf(s, rare[s.id]?.rare), { order, bare } = seriesInOrder(all, on);
+  const rare = prices.sets as unknown as Record<string, { rare?: Record<string, string>; box?: number } | undefined>, on = (s: TcgSet) => shelfOf(s, rare[s.id]?.rare, !!rare[s.id]?.box), { order, bare } = seriesInOrder(all, on);
   assert.equal(order[0].id, "tcgp");
   assert.deepEqual(order.slice(-4).map((s) => s.name), ["Promos", "Energy", "McDonald's", "Bundles"]);
   const eras = order.slice(1, -4).map((s) => s.id);
@@ -49,6 +49,8 @@ test("promos and energy cards have shelves of their own, and what is no era stan
   assert.equal(order.length + bare.length, all.series.length + 2);
   // None of the big sets went along.
   assert.deepEqual(all.sets.filter((s) => on(s) === "promo" && s.series !== "pop" && !/promo/i.test(s.name)).map((s) => s.id).sort(), ["bog", "fut2020", "ru1", "si1", "xya"]);
+  // A box with two decks to start with is no expansion of its era.
+  assert.equal(on(all.sets.find((s) => s.id === "mfb")!), "tk");
   const next = (name: string, cards: TcgSet["cards"]): TcgSet => ({ id: "n", name, series: "new", day: "2030-01-01", cards });
   assert.equal(shelfOf(next("NEW Black Star Promos", [["1", "Mew"]])), "promo");
   assert.equal(shelfOf(next("New Energies", [["1", "Basic Fire Energy"]])), "energy");

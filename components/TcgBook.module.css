@@ -110,7 +110,7 @@
   .fill > .five { inset: 37% 0 0; border-top: 4px solid var(--line); }
   .five li:first-child em { height: 19px; font-size: 13.5px; } .five em { height: 16px; font-size: 11.5px; }
   .gaps { left: auto; right: 0; bottom: 100%; } .binder:has(.gaps) [role="tablist"] { right: 106px; } .gaps button { height: 42px; padding: 0 10px; font-size: 15px; }
-  .next { width: 86px; }
+  .next { width: min(142px, (100vw - 92px) / 2); } .next img { height: 30px; }
   .choices { gap: 1px; }
   .choices button { gap: 4px; padding: 0 4px; font-size: 13px; text-transform: capitalize; }
   .choices button:has(img) { flex-direction: column; justify-content: center; gap: 0; padding: 0 3px 3px; font-size: 11.5px; } .choices img { width: 26px; height: 26px; margin-block: -2px; }

@@ -4,26 +4,29 @@
 // ball holds and says how good it was. From there they are put away, on the same page: into the binder of the set, one's own, and the box.
 // What moves is in packShow.ts.
 import { History, Layers } from "lucide-react";
-import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent, type Ref } from "react";
+import { memo, useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent, type Ref } from "react";
 import { arranged, laidOut } from "@/lib/arranged";
 import { binder } from "@/lib/binder";
 import { playBook } from "@/lib/bookSounds";
 import { smallCardUrl } from "@/lib/cardImages";
 import { cardKey } from "@/lib/fullArtCards";
+import { grainStyle } from "@/lib/grain";
 import { tierOf } from "@/lib/openPack";
 import { ballOf, type Ball, type Verdict } from "@/lib/packVerdict";
 import { pulls } from "@/lib/pulls";
 import type { SetBook } from "@/lib/setShelf";
 import { sortAway, type Home } from "@/lib/sortAway";
+import { useMoney } from "./useWallet";
 import { costs, dollars, rarePlace, type ShownCard } from "@/lib/tcgSets";
-import BinderCover from "./BinderCover";
+import { useEveryCard } from "./BinderCard";
+import BinderCover, { madeOf } from "./BinderCover";
 import { Plastic } from "./CardSleeve";
 import { BACK } from "./flyCard";
 import { shutOf } from "./MyBinders";
 import { OwnedMark, useBinder } from "./Owned";
 import { startShow, type Phase, type Show, type ShowCard } from "./packShow";
 import { TcgCover } from "./TcgCover";
-import { ownedOf, Small, Worth } from "./TcgParts";
+import { AllSets, ownedOf, Small, Worth } from "./TcgParts";
 import Tilt from "./Tilt";
 import styles from "./PackResult.module.css";
 
@@ -67,11 +70,13 @@ const Item = memo(function Item({ it, kept, times, late, elRef, onTap, onHold, o
   );
 });
 
-export default function PackResult({ resultRef, packs, verdict, ball, price, sells, item, cards: pool, types, onShop, onPulls, onVisit }: {
+export default function PackResult({ resultRef, packs, verdict, ball, price, sells, item, cards: pool, types, onInfo, onShop, onAgain, another, onPulls, onVisit }: {
+  /** All there is to know about a card. */ onInfo: (card: ShownCard, from: HTMLElement) => void;
   resultRef: Ref<Result>; packs: ShownCard[][]; verdict: Verdict; ball: Ball; /** What one pack was. */ price?: number; /** The prices are what the cards can be sold for. */ sells?: boolean;
   /** The binder of the set, and all there are in the packs. */ item: SetBook; cards: ShownCard[]; types: (c: ShownCard) => string[];
-  onShop: () => void; onPulls: () => void; /** One of the three places is opened. */ onVisit: (home: Home) => void;
+  onShop: () => void; /** One more of the same pack, and what that is, where it costs anything. */ onAgain: () => void; another?: number; onPulls: () => void; /** One of the three places is opened. */ onVisit: (home: Home) => void;
 }) {
+  const money = useMoney(), short = money !== undefined && (another ?? 0) > money, more = <button type="button" data-more onClick={onAgain} disabled={short} title={short ? "Not enough Pokédollars" : undefined}>Open another{money !== undefined && another ? ` ${costs({}, another)}` : ""}</button>;
   const mine = useBinder(), [phase, setPhase] = useState<Phase>("deal"), [late, setLate] = useState<ReadonlyMap<string, number>>(new Map()), [over, setOver] = useState<{ c: ShowCard; x: number; y: number; on: boolean } | null>(null);
   const root = useRef<HTMLDivElement>(null), table = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), band = useRef<HTMLDivElement>(null), touch = useRef<HTMLDivElement>(null), ballRef = useRef<HTMLImageElement>(null), sumRef = useRef<HTMLSpanElement>(null), plateRef = useRef<HTMLElement>(null), besideRef = useRef<HTMLSpanElement>(null), coinsRef = useRef<HTMLSpanElement>(null), rear = useRef<HTMLDivElement>(null), front = useRef<HTMLDivElement>(null), setCover = useRef<HTMLDivElement>(null), myCover = useRef<HTMLDivElement>(null), inBox = useRef<HTMLParagraphElement>(null), inMine = useRef<HTMLParagraphElement>(null), nameRef = useRef<HTMLParagraphElement>(null);
   const els = useRef<(HTMLButtonElement | null)[]>([]), show = useRef<Show>(null), { worth, star } = verdict;
@@ -85,8 +90,16 @@ export default function PackResult({ resultRef, packs, verdict, ball, price, sel
   });
   const times = useMemo(() => { const n = new Map<string, number>(); for (const c of list) n.set(c.key, (n.get(c.key) ?? 0) + 1); return n; }, [list]);
   const once = list.filter((c) => c.first), left = once.filter((c) => !mine[c.key]), news = list.filter((c) => c.fresh).length, kept = once.length - left.length, loose = list.filter((c) => !c.fresh && !(c.first && mine[c.key])).length;
-  const guess = list.some((c) => c.card.guess) || undefined, visit = useRef(onVisit);
-  useEffect(() => { visit.current = onVisit; });
+  const guess = list.some((c) => c.card.guess) || undefined, visit = useRef(onVisit), look = useRef<(key: string, of: HTMLElement) => void>(undefined);
+  // For those of one's own that are from other sets.
+  const every = useEveryCard(useContext(AllSets), phase === "done");
+  useEffect(() => {
+    visit.current = onVisit;
+    look.current = (key, of) => {
+      const own = mine[key], it = pool.find((c) => cardKey(c.url) === key) ?? (every && every !== "failed" ? every.get(key) : undefined);
+      if (it) onInfo(it, of); else if (own) onInfo({ url: own.url, thumb: smallCardUrl(own.url), name: own.name, number: "", set: { id: "", name: own.set, series: "" } as ShownCard["set"] }, of);
+    };
+  });
 
   useImperativeHandle(resultRef, () => ({ skip: () => show.current?.skip() ?? false }), []);
   useLayoutEffect(() => {
@@ -97,7 +110,7 @@ export default function PackResult({ resultRef, packs, verdict, ball, price, sel
     }, {
       cards: list, pool, had, kept: (k) => !!binder.get()[k], own: () => laidOut(binder.get(), arranged.get().all), keyOf: cardKey, small: smallCardUrl,
       whole: worth || list.length, dollars, write: (n) => (worth ? costs({ guess }, n) : `${Math.round(n)} ${list.length === 1 ? "card" : "cards"}`), part: (c) => (worth ? (c.card.price ?? 0) / Math.max(whole, .01) : 1 / list.length),
-      over: (c, x, y) => setOver((p) => (c ? { c, x, y, on: true } : p && { ...p, on: false })), phase: setPhase, visit: (home) => { playBook("open"); visit.current(home); },
+      over: (c, x, y) => setOver((p) => (c ? { c, x, y, on: true } : p && { ...p, on: false })), phase: setPhase, visit: (home) => { playBook("open"); visit.current(home); }, look: (key, of) => look.current?.(key, of),
     }, styles));
     let soon: ReturnType<typeof setTimeout>;
     const fit = () => { clearTimeout(soon); soon = setTimeout(it.resize, 120); };
@@ -123,7 +136,7 @@ export default function PackResult({ resultRef, packs, verdict, ball, price, sel
   const fact = (label: string) => verdict.facts.find((f) => f.label === label), found = fact("Best find"), fresh = fact("New for you"), hits = fact("Special cards"), many = packs.length === 1 ? "1 pack" : `${packs.length} packs`, cost = worth && price ? dollars(price * packs.length) : null;
   const busy = phase === "deal" || phase === "away", pullsKey = <button type="button" onClick={onPulls}><History size={20} strokeWidth={2.6} aria-hidden />Your pulls</button>;
   return (
-    <div ref={root} data-stage tabIndex={-1} className={styles.result} data-phase={phase} onClick={() => { if (busy) show.current?.skip(); }} onKeyDown={(e) => { if (busy && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); show.current?.skip(); } }}>
+    <div ref={root} data-stage tabIndex={-1} className={styles.result} data-phase={phase} onClick={() => { if (busy) show.current?.skip(); }} onKeyDown={(e) => { if (busy && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); show.current?.skip(); } if (phase === "done" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) show.current?.leaf(e.key === "ArrowRight" ? 1 : -1); }}>
       <div className={styles.page}>
         <section className={styles.words}>
           <div data-on={phase === "deal" || phase === "shown" || undefined} inert={phase !== "shown"}>
@@ -141,6 +154,7 @@ export default function PackResult({ resultRef, packs, verdict, ball, price, sel
               <button type="button" data-main onClick={() => show.current?.putAway()}>Put them away</button>
               <button type="button" onClick={keepAll} disabled={!left.length}><Layers size={20} strokeWidth={2.6} aria-hidden />{left.length ? "Keep all" : "All kept"}</button>
               {pullsKey}
+              {more}
               <button type="button" onClick={onShop}>Back to the shop</button>
             </div>
           </div>
@@ -149,7 +163,8 @@ export default function PackResult({ resultRef, packs, verdict, ball, price, sel
             <p className={styles.where}>{[...(kept ? [`${kept} ${kept === 1 ? "is" : "are"} in your own binder`] : []), ...(loose ? [`${loose} ${loose === 1 ? "is" : "are"} in your pull box`] : [])].join(", and ")}{kept || loose ? "." : ""}</p>
             <div className={styles.go}>
               <button type="button" data-main onClick={onShop}>Back to the shop</button>
-              <button type="button" onClick={() => onVisit("set")}>Open the binder</button>
+              {more}
+              <button type="button" onClick={() => onVisit("set")}>Go to the binder</button>
               {pullsKey}
             </div>
           </div>
@@ -167,7 +182,7 @@ export default function PackResult({ resultRef, packs, verdict, ball, price, sel
         <p ref={inMine} className={styles.label} data-right><b>0</b> <span>in my binder</span></p>
       </div>
       {/* The fronts of the two binders, for when they come up. */}
-      <div hidden inert><div ref={setCover} data-color={item.color}><TcgCover item={item} /></div><div ref={myCover} data-color={own.color}><BinderCover it={own} /></div></div>
+      <div hidden inert><div ref={setCover} data-color={item.color} style={grainStyle(item.set.grain, item.set.id) as CSSProperties}><TcgCover item={item} /></div><div ref={myCover} data-color={own.color} style={madeOf(own) as CSSProperties}><BinderCover it={own} /></div></div>
     </div>
   );
 }

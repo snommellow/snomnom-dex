@@ -241,13 +241,14 @@ export function useOpenBook<K extends string>({ name: slotName, book, spine, swa
     const timing = { duration: phone() ? 520 : 760, easing: byHand ? "linear" : "cubic-bezier(.42, .02, .3, 1)", fill: "both", direction: old.back ? "reverse" : "normal" } as const;
     const turn = leaf.animate([
       { transform: "translateZ(1px) rotateY(0deg) skewY(0deg)" },
-      { transform: `translateZ(1px) rotateY(-90deg) skewY(${bend}deg)` },
+      // With one page on show it is out of sight from there on: most of the time goes to getting there.
+      { transform: `translateZ(1px) rotateY(-90deg) skewY(${bend}deg)`, offset: phone() ? 0.9 : 0.5 },
       { transform: "translateZ(1px) rotateY(-180deg) skewY(0deg)" },
     ], timing);
     const shadows = shades.map((el) => el.animate([{ opacity: 0 }, { opacity: 0.55 }, { opacity: 0 }], timing));
     const castShadow = cast.animate([{ opacity: 0 }, { opacity: 0.5 }, { opacity: 0 }], timing);
     // The new page goes on the leaf just before that side comes into view, so it has had time to load.
-    const late = leaf.animate([], { duration: byHand ? 50 : timing.duration * 0.26 });
+    const late = leaf.animate([], { duration: byHand || phone() ? 40 : timing.duration * 0.26 });
     late.finished.then(() => {
       const page = old.back ? right : left;
       const face = faces[old.back ? "right" : "left"];

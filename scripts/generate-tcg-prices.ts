@@ -99,7 +99,8 @@ async function main() {
     const pack = found[s.id]?.pack?.[0], group = pack && !sets.some((o) => o !== s && (plusOf(o, sets) === s.id || (found[o.id]?.pack?.[0] === pack && plusOf(s, sets) !== o.id && o.cards.length > s.cards.length))) && groups.find((g) => g.products.some((p) => p.productId === pack));
     return group ? [[s.id, { products: group.products, prices: group.prices, pack: found[s.id]?.pack?.[1] ?? 0 }] as const] : [];
   }))), BOXES = join(process.cwd(), "lib/bundles.json"), many = Object.values(boxes).flat();
-  const looks = await looksOf([...new Set([...sets.flatMap((s) => packsOf(s, found[s.id])), ...many.map((b) => productPicture(b.id, true))])], old?.looks ?? {}, new Map(many.map((b) => [productPicture(b.id, true), b.kind === "display"] as const))), families = await familiesOf(found, looks, old?.families ?? {});
+  const lone = Object.values(found).flatMap((s) => (s.box ? [productPicture(s.box, true)] : []));
+  const looks = await looksOf([...new Set([...sets.flatMap((s) => packsOf(s, found[s.id])), ...many.map((b) => productPicture(b.id, true)), ...lone])], old?.looks ?? {}, new Map([...many.map((b) => [productPicture(b.id, true), b.kind === "display"] as const), ...lone.map((p) => [p, true] as const)])), families = await familiesOf(found, looks, old?.families ?? {});
   const designs = await findDesigns(sets, { sets: found, looks, families }, old?.designs).catch((e) => { console.log(`No new designs: ${e}`); return old?.designs ?? {}; });
   if (count(found) < Math.max(10_000, before * 0.95)) throw new Error(`Only ${count(found)} prices, there were ${before}`);
   writeFileSync(OUT, `${JSON.stringify({ day: new Date().toISOString().slice(0, 10), sets: found, looks, families, designs } satisfies TcgPrices)}\n`);

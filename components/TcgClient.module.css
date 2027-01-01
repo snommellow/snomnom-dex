@@ -32,6 +32,7 @@
 .pack { flex: none; display: grid; place-items: end center; width: var(--pw); height: calc(var(--pw) * 1.8); filter: drop-shadow(0 4px 5px rgb(10 5 30 / .5)); }
 .pack > span { position: relative; grid-area: 1 / 1; width: 100%; height: 100%; transform-origin: 50% 100%; transition: transform .28s cubic-bezier(.2, .9, .3, 1.25); }
 .pack > span[data-wide] { width: 106%; height: auto; aspect-ratio: var(--wide); }
+.pack > span[data-box] { width: 112%; height: auto; aspect-ratio: .7; }
 .pack > span[data-none] { height: auto; aspect-ratio: .716; border-radius: 5%; overflow: hidden; }
 .pack img { position: absolute; max-width: none; opacity: 0; } .pack img[data-here] { opacity: 1; transition: opacity .16s; }
 .soon { position: absolute; inset: 2% 3%; border-radius: 3px; background: rgb(255 255 255 / .16); opacity: .55; }

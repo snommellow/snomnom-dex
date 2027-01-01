@@ -70,7 +70,7 @@ export interface Choice { of: (i: number) => boolean | undefined; set: (i: numbe
 const wants = (c: ShownCard, chosen: boolean | undefined, owned: boolean) => chosen ?? (tierOf(c.rare) > 0 && !owned && goesIn(autoBinder.get(), c.rare));
 
 export function PackPile({ choice, isNew, cards, onFilm, onScene, onDone, onLay, onThrow, onKeep, onBack, onInfo, onLook, children }: { choice: Choice; /** It never came before. */ isNew: (i: number) => boolean; cards: ShownCard[]; /** So many come up from the floor again, and these from the pile of sleeves. */ onBack: (many: number, sleeved: number[]) => void; /** All there is to know about it. */ onInfo: (card: ShownCard, from: HTMLElement) => void; /** Onto the floor. */ onThrow: (all: Thrown[]) => void; /** Into a sleeve. */ onKeep: (all: Thrown[]) => void; /** At the floor, or up again. */ onLook: (down: boolean) => void; onFilm: ShowFilm; /** After another pack: its cards slide in. */ next?: boolean; /** What the room looks like now. */ onScene: (card: ShownCard, up: boolean) => void; onDone: () => void; /** Lays them all out instead; so many were seen already, and so many of them lie on the floor. */ onLay: (seen: number, thrown: number) => void; children?: ReactNode }) {
-  const pile = useRef<HTMLDivElement>(null), grip = useRef<{ x: number; y: number; t: number; moved: boolean } | null>(null);
+  const pile = useRef<HTMLDivElement>(null), grip = useRef<{ x: number; y: number; t: number; moved: boolean; /** Held at its top, 1, or at its foot, -1: it swings from there. */ hold: number } | null>(null);
   // `turned` are those that were turned over, `far` is how far one has been: up to there one can go back and forth.
   const [at, setAt] = useState(0), [turned, setTurned] = useState<ReadonlySet<number>>(new Set()), [landed, setLanded] = useState<ReadonlySet<number>>(new Set()), [far, setFar] = useState(0), top = cards[at], tier = tierOf(top.rare), over = useRef(false), waiting = useRef(false);
   const faceUp = (i: number) => !turnsOver(cards[i]) || turned.has(i), up = faceUp(at), mine = useBinder(), inBinder = !!mine[cardKey(top.url)], sleeved = choice.of(at) === true;
@@ -163,13 +163,13 @@ export function PackPile({ choice, isNew, cards, onFilm, onScene, onDone, onLay,
   };
   const back = () => { const card = topCard(), was = card.style.transform; delete pile.current!.dataset.drag; if (was) { card.animate([{ transform: was }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.2, .9, .3, 1.3)" }); card.style.transform = ""; playBook("cardLand"); } };
   const dragging = {
-    onPointerDown: (e: PointerEvent) => { grip.current = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: false }; },
+    onPointerDown: (e: PointerEvent) => { const box = pile.current!.getBoundingClientRect(); grip.current = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: false, hold: Math.max(-1, Math.min(1, 1 - (2 * (e.clientY - box.top)) / box.height)) }; },
     onPointerMove: (e: PointerEvent) => {
       const g = grip.current;
       if (!g || !up) return;
       const dx = e.clientX - g.x, dy = e.clientY - g.y;
       if (!g.moved && Math.hypot(dx, dy) > 7) { g.moved = true; pile.current!.dataset.drag = ""; e.currentTarget.setPointerCapture(e.pointerId); }
-      if (g.moved) topCard().style.transform = `translate(${dx}px, ${dy}px) rotate(${dx * 0.045}deg)`;
+      if (g.moved) topCard().style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.max(-16, Math.min(16, dx * 0.05 * g.hold))}deg)`;
     },
     onPointerUp: (e: PointerEvent) => {
       const g = grip.current, dx = g ? e.clientX - g.x : 0, dy = g ? e.clientY - g.y : 0, far = Math.hypot(dx, dy);

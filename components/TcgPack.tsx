@@ -67,11 +67,11 @@ function latelyOf(key: string): string[] {
 const remember = (key: string, it: string, before: string[], most: number) => { try { localStorage.setItem(key, JSON.stringify([it, ...before].slice(0, most))); } catch { /* just this once */ } };
 const QUOTES = "snomnom-quotes", LAST_BALLS = "snomnom-balls";
 /** How long the cards take to come out of a pack, and a pack to come out of the row. */
-const PULL = 1180, NEXT = 760, COME = 270;
+const PULL = 440, NEXT = 400, COME = 210;
 /** The cards slide out fastest so far into their way (`pulled` in the styles), and that is when it is heard. */
 const slips = (long: number) => long * .36 - TOUCH.unpocket * 1000;
 /** The pile is seen from the side so long after it starts to turn. */
-const EDGE = 240;
+const EDGE = 150;
 /** Opening packs: taken off the rack in the shop, torn open, their cards turned over, and all of it laid out in the end. */
 export default function TcgPack({ gift, item, set, pack, box: first, cards, rule, forms, world, home, more, onInfo, onClose, onFind }: { /** This one pack is free, and in the hand at once: called when it is torn. */ gift?: () => void; /** It starts with this one on the table. */ box?: BoxFace; /** Its binder is wanted, open where this card is. */ onFind: (card: ShownCard) => void; /** Its binder on the shelf. */ item: SetBook; /** All there is to know about a card. */ onInfo: (card: ShownCard, from: HTMLElement) => void; /** The numbers of those that look different, by name. */ forms: Record<string, number>; world: World; /** Its packs in the binder. */ home: () => HTMLElement[]; set: SetFace; /** Which of its packs was tapped. */ pack: number; cards: ShownCard[]; rule: PackRule; /** The set that comes in the same packs. */ more?: string; onClose: () => void }) {
   const router = useRouter(), ref = useRef<HTMLDialogElement>(null), stage = useRef<HTMLDivElement>(null), pull = useRef<(() => void) | null>(null);
@@ -194,10 +194,12 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
       el.style.transform = "";
       if (!was || !box.width) return [];
       const start = `translate(${was.left + was.width / 2 - box.left - box.width / 2}px, ${was.bottom - box.bottom}px) scale(${was.width / box.width})`;
-      // The first one leans on its way and catches the light; each step is written alike, or it would not go smoothly from one to the next.
-      const way = el.animate(el.dataset.nth === "0" ? [`${start} perspective(1100px) rotateY(0deg) rotateX(0deg)`, `translate(${(was.left + was.width / 2 - box.left - box.width / 2) * .12}px, ${(was.bottom - box.bottom) * .12}px) scale(${1 - (1 - was.width / box.width) * .12}) perspective(1100px) rotateY(-27deg) rotateX(7deg)`, "translate(0px, 0px) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg)"].map((transform, i) => ({ transformOrigin: "50% 100%", transform, offset: [0, .42, 1][i], easing: i ? "cubic-bezier(.3, 0, .2, 1)" : "cubic-bezier(.3, .2, .4, 1)" })) : [{ transformOrigin: "50% 100%", transform: start }, { transformOrigin: "50% 100%", transform: rest === "none" ? "translate(0px, 0px) scale(1)" : rest }], { duration: 500, delay: Math.min(Number(el.dataset.nth), 12) * 14, easing: el.dataset.nth === "0" ? "linear" : "cubic-bezier(.3, .12, .12, 1)", fill: "backwards" });
+      const way = el.animate([{ transformOrigin: "50% 100%", transform: start }, { transformOrigin: "50% 100%", transform: rest === "none" ? "translate(0px, 0px) scale(1)" : rest }], { duration: 500, delay: Math.min(Number(el.dataset.nth), 12) * 14, easing: "cubic-bezier(.3, .12, .12, 1)", fill: "backwards" });
+      // One alone leans a little round its own middle on the way, on top of the flight, and is straight again as it arrives.
+      const lean = list.length > 1 ? [] : [el.animate([0, -7, -12, -12, -8.5, -4, -1, 0].map((y) => ({ transform: `translateY(-50%) perspective(1600px) rotateY(${y}deg) translateY(50%)` })), { duration: 500, composite: "add" })];
+      lean.forEach((a) => a.pause());
       way.pause();
-      return [way];
+      return [way, ...lean];
     });
     // They only leave once all of them are drawn: many at once take a moment, and the start of the way would be lost in it.
     requestAnimationFrame(() => requestAnimationFrame(() => flight.forEach((w) => { if (w.playState === "paused") w.play(); })));
@@ -237,7 +239,7 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
     });
     const gap = tearGap(packs.length);
     for (const { el, li, i, end } of ways) {
-      const delay = 150 + i * gap, duration = 480;
+      const delay = 60 + i * gap, duration = 300;
       el.animate([{ translate: "0px 0px", rotate: "0rad", scale: "1" }, end], { duration, delay, easing: "cubic-bezier(.45, 0, .15, 1)", fill: "forwards" }).finished.then(() => { el.style.visibility = "hidden"; }, () => {});
       li.animate([{ opacity: 0 }, { opacity: 0 }], { duration: delay + duration });
     }
@@ -249,7 +251,7 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
     ring(0, 130);
     rise();
     write(packs);
-    draw(packs[0], still() ? 0 : PULL, slips(1240), () => setAt("cards"));
+    draw(packs[0], still() ? 0 : PULL, slips(PULL + 60), () => setAt("cards"));
     // Last, when all of that is worked out: only then the strips are seen to go.
     tearRest(packs.length);
   };
@@ -274,14 +276,14 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
       if (!pile || !box?.width || !wad?.width || still()) { cover?.remove(); playBook("cardTurn"); return; }
       const heard = () => playBook("cardTurn", EDGE - TOUCH.cardTurn * 1000);
       // The very cards that came out of the pack grow into the pile, and all of it is turned over on the way, as one block.
-      const smooth = { duration: 520, easing: "cubic-bezier(.35, .05, .15, 1)", fill: "backwards" as const };
+      const smooth = { duration: 360, easing: "cubic-bezier(.35, .05, .15, 1)", fill: "backwards" as const };
       pile.dataset.drawn = "";
       const ways = [pile.animate([{ transform: `translate(${wad.left + wad.width / 2 - box.left - box.width / 2}px, ${wad.top + wad.height / 2 - box.top - box.height / 2}px) scale(${wad.width / box.width})` }, { transform: "none" }], smooth)];
       if (row && high !== undefined) row.animate([{ transform: `translateY(${high - row.getBoundingClientRect().top}px)` }, { transform: "none" }], smooth);
       const leaf = pile.querySelector<HTMLElement>("[data-top] [data-up] > span");
       // What a card does by itself when it comes waits for that.
-      for (const a of leaf?.getAnimations() ?? []) a.currentTime = -720;
-      ways.push(pile.firstElementChild!.animate([{ rotate: "0 1 0 -180deg" }, { rotate: "0 1 0 0deg" }], { ...smooth, duration: 720 }));
+      for (const a of leaf?.getAnimations() ?? []) a.currentTime = -460;
+      ways.push(pile.firstElementChild!.animate([{ rotate: "0 1 0 -180deg" }, { rotate: "0 1 0 0deg" }], { ...smooth, duration: 460 }));
       if (!cover) { heard(); return; }
       for (const w of ways) w.pause();
       let left = 4;
@@ -337,18 +339,27 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
   };
   const finish = () => { rest.current?.(); look(false); then(() => { setAt("all"); setMood({ tier: 0, up: true, sky: verdict ? skyFor(verdict.star) : undefined }); if (verdict) setRoom(verdict.star.thumb || verdict.star.url); }); };
   const again = () => { owed.current?.(); then(() => { setAt("shop"); setMood({ tier: 0, up: true }); setRoom(undefined); playBook("packDown"); }, "translateY(8vh)"); };
+  /** Another one like the last, straight into the hand: it comes up from below. */
+  const another = () => { owed.current?.(); then(() => { const h = innerHeight * .5; take([kinds[kinds.length - 1]], [new DOMRect(innerWidth / 2 - h * .28, innerHeight + 30, h * .56, h)]); }, "translateY(-8vh)"); };
   const boxPaid = (many: number) => { const inside = mixed(shelf.packs.length, many, `${Math.random()}`).map((k) => openPack(cards, rule, k)); owed.current = () => enter(inside); };
   // Also when the page itself is closed in the middle of it.
   useEffect(() => { const r = rest, o = owed, end = () => { o.current?.(); r.current?.(); }; addEventListener("pagehide", end); return () => { removeEventListener("pagehide", end); end(); }; }, []);
-  // Nothing torn yet: the packs can go back.
-  const fresh = at === "box" || (at === "tear" && !torn);
+  // A box can go back. With packs in the hand there is no way out but through them: no button, and no Esc either.
+  const fresh = at === "box", hands = at === "tear" || at === "cards";
+  // Pressed twice, a browser shuts a window without asking, and a third time would reach the book behind it. What lies over this one still closes.
+  useEffect(() => {
+    if (!hands || sheet) return;
+    const stay = (e: KeyboardEvent) => { if (e.key === "Escape" && [...document.querySelectorAll("dialog[open]")].every((d) => d === ref.current)) { e.preventDefault(); e.stopPropagation(); } };
+    addEventListener("keydown", stay, true);
+    return () => removeEventListener("keydown", stay, true);
+  }, [hands, sheet]);
   const many = packs.length > 1, bestOf = (p: ShownCard[]) => Math.max(...p.map((c) => tierOf(c.rare)));
 
   // A pack that gives itself away is opened with bated breath, the more so the better what is in it.
   const sign = (at === "tear" && torn) || pulling ? signs[turn]?.tier : undefined;
   const style = lookOf(set.day, set.series), sky = skyOfSet(set.name, keepers[0] && world.types[keepers[0].id]);
   return (
-    <dialog ref={ref} className={`${styles.desk} ${looks.look} ${dots.variable}`} data-at={at} data-rare={at === "cards" && mood.tier ? mood.tier : undefined} data-held={(at === "cards" && !mood.up && mood.tier > 0) || undefined} data-sign={sign} data-look={style.look} data-dots={style.era === "now" ? undefined : style.era} onClickCapture={(e) => { if (at !== "cards") shopPress(e.target, set, { go: styles.main, tick: styles.skip, back: styles.close }); }} aria-label={`Open packs of ${set.name}`} onCancel={(e) => { e.preventDefault(); if (sheet === "sleeves") shutTray(); else if (sheet) shut(); else if (at !== "all" || !result.current?.skip()) close(); }} onClose={(e) => e.stopPropagation()} onKeyDown={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} onPointerMove={(e) => e.stopPropagation()}>
+    <dialog ref={ref} className={`${styles.desk} ${looks.look} ${dots.variable}`} data-at={at} data-rare={at === "cards" && mood.tier ? mood.tier : undefined} data-held={(at === "cards" && !mood.up && mood.tier > 0) || undefined} data-sign={sign} data-look={style.look} data-dots={style.era === "now" ? undefined : style.era} onClickCapture={(e) => { if (at !== "cards") shopPress(e.target, set, { go: styles.main, tick: styles.skip, back: styles.close }); }} aria-label={`Open packs of ${set.name}`} onCancel={(e) => { e.preventDefault(); if (sheet === "sleeves") shutTray(); else if (sheet) shut(); else if (hands) return; else if (at !== "all" || !result.current?.skip()) close(); }} onClose={(e) => e.stopPropagation()} onKeyDown={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} onPointerMove={(e) => e.stopPropagation()}>
       {/* The room takes on the picture of the card on top; the very best fill it. */}
       <div className={styles.scene} aria-hidden data-tier={mood.tier} data-dark={(!mood.up && mood.tier > 0) || undefined}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -366,7 +377,7 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
           {many && <ol data-queue aria-hidden={!torn || undefined} data-torn={torn || undefined} className={styles.queue} style={{ "--n": packs.length } as CSSProperties} aria-label={`Pack ${turn + 1} of ${packs.length}`}>{packs.map((p, i) => <li key={i} data-now={(torn && i === turn) || undefined} data-tier={i < turn ? bestOf(p) || undefined : undefined} data-done={i < turn || undefined}><Pack set={onePack(shelf, kinds[i])} /></li>)}</ol>}
           {at === "tear" ? (
             <>
-              <div className={styles.spot} data-torn={torn || undefined}>
+              <div className={styles.spot} data-torn={torn || undefined} style={{ "--pull": `${PULL + 60}ms` } as CSSProperties}>
                 {kinds.slice(1).map((k, i) => <PackBehind key={i} nth={i + 1} of={kinds.length} set={onePack(shelf, k)} />).reverse()}
                 <span className={styles.wad} data-wad aria-hidden>{[0, 1, 2].map((i) => <i key={i} style={{ backgroundImage: `url("${BACK}")` }} />)}</span>
                 <PackFoil set={onePack(shelf, kinds[0])} torn={torn} sign={signs[0]} lit={litIn(packs[0])} onTear={open} pullRef={pull} />
@@ -386,7 +397,7 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
           <div hidden>{packs.slice(turn, turn + 2).flat().map((c, i) => <span key={`${turn} ${i}`}><Small card={c} eager /><Small card={{ ...c, thumb: c.url }} eager /></span>)}</div>
         </div>
       )}
-      {at === "all" && verdict && <PackResult resultRef={result} packs={packs} verdict={verdict} ball={ball} price={paid.price} sells={coins} item={item} cards={cards} types={(c) => (c.id ? world.types[c.id] ?? [] : [])} onShop={again} onPulls={() => setSheet("pulls")} onVisit={visit} />}
+      {at === "all" && verdict && <PackResult resultRef={result} packs={packs} verdict={verdict} ball={ball} price={paid.price} sells={coins} item={item} cards={cards} types={(c) => (c.id ? world.types[c.id] ?? [] : [])} onInfo={onInfo} onShop={again} onAgain={another} another={shelf.price} onPulls={() => setSheet("pulls")} onVisit={visit} />}
       {film && <CardPlay card={film.card} play={film.play} place={film.place} from={film.from} onEnd={() => film.turn(true)} onDone={() => { film.turn(); /* Closed for good before the cards get the keys back, or they go nowhere. */ flushSync(() => setFilm(null)); setTimeout(() => ref.current?.querySelector<HTMLElement>("[data-pile]")?.focus({ preventScroll: true })); }} />}
       {sheet === "info" && <PackInfo set={set} cards={cards} rule={rule} more={more} onClose={shut} />}
       {sheet === "sleeves" && <SleeveTray cards={tray} isOn={(id) => said.get(id) !== false} onTurn={say} onInfo={onInfo} onClose={shutTray} />}

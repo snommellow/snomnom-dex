@@ -229,6 +229,8 @@
 .open[data-shutting] .versions button { animation: unhang .13s cubic-bezier(.4, 0, .8, .6) both; }
 /* Seen only below the edge of the cover, so they slip into the book and never show behind it. */
 .versions { clip-path: inset(0 -12px -12px); }
+/* Open, what hangs under it lies before the shadow of both halves: the left one is higher up, and its shadow would stop in the middle of them. */
+.open[data-ready]:not([data-shutting], [data-cover]) .versions { transform: translateZ(1px); }
 /* Nothing hangs from a book until it lies open. */
 .open:not([data-ready]) :is(.versions, .marks) button { animation: none !important; opacity: 0; }
 @keyframes unhang { 99% { opacity: 1; } to { opacity: 0; transform: translateY(-110%); } }
@@ -428,6 +430,9 @@
   /* Room for the ball beside them. */
   .desk:has(> [aria-pressed]) .versions { left: 52px; right: 52px; }
   .half, .leafs { left: 0; }
+  /* One page on show: the leaf goes over at the rings and is gone there, instead of lying down on what is beside the book. */
+  .leafs > .still { isolation: isolate; }
+  .leafs { perspective: 2400px; transform-style: flat; clip-path: inset(-200px -200px -200px 0); }
   .sheet:has(.scenery) { overflow-y: auto; }
   .nameplate { min-height: 0; margin-top: var(--pic); padding: 9px 16px 12px 18px; }
   .nameplate h2 { font-size: min(13cqw, 116cqw / var(--len)); }
@@ -447,11 +452,11 @@
   .marks button { height: 44px; flex: none; border-left: 3px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; padding: 0 11px; }
   .marks button[aria-selected="true"] { padding: 0 11px; }
   .close { right: 12px; top: 8px; width: 44px; height: 44px; }
-  .next { top: 8px; width: 86px; height: 44px; gap: 0; font-size: 15px; }
+  .next { top: 8px; width: min(132px, (100vw - 92px) / 2); height: 44px; gap: 3px; padding: 0 8px; font-size: 15px; }
   .next svg { width: 14px; }
   .next img { width: 26px; height: 26px; }
-  .next[data-side="left"] { left: auto; right: 152px; }
-  .next[data-side="right"] { right: 62px; }
+  .next[data-side="left"] { left: 12px; }
+  .next[data-side="right"] { right: 68px; }
   /* Where the thumbs are: beside the book where there is room for it, otherwise (below) in the corners under it. */
   .open .turn { top: 56%; width: 48px; height: 64px; }
   .open .turn[data-side="left"] { left: -66px; } .open .turn[data-side="right"] { right: -66px; }

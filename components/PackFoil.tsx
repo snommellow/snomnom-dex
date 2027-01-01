@@ -16,7 +16,7 @@ const SPARKS = [[62, -20, 34], [36, -30, 22], [78, -36, 18], [50, -46, 15], [18,
 const lineOf = (set: SetFace) => { const wide = set.looks?.[0]?.wide, top = wide ? Math.max(0, 1 - 1.06 / wide / 1.8) : 0; return top + 0.082 * (1 - top); };
 
 /** With several, one is torn right after the other: so many milliseconds lie between two of them. All of it is over before the cards of the first are out. */
-export const tearGap = (packs: number) => Math.min(95, 540 / Math.max(1, packs - 1));
+export const tearGap = (packs: number) => Math.min(40, 160 / Math.max(1, packs - 1));
 /** What one hears of those behind: a tear for each, as its strip comes off, as far as one can still tell them apart. */
 export const tearRest = (packs: number) => { for (let i = 1, last = -99; i < packs; i++) { const at = i * tearGap(packs); if (at - last < 68) continue; last = at; playBook("tearNext", Math.max(0, at + 75 - TOUCH.tearNext * 1000)); } };
 
@@ -26,6 +26,20 @@ export const PackBehind = ({ set, nth, of }: { set: SetFace; nth: number; of: nu
     <span data-rest className={styles.rest}><Pack set={set} /></span><span className={styles.lip}><Pack set={set} /></span>
   </span>
 );
+
+/** Small bits of the wrapper fly off where it tears: cut out of its own picture, so they have its colours. They fall, and are gone. */
+function crumbs(el: HTMLElement, at: number, line: number, many: number, way: number) {
+  const img = el.querySelector("img");
+  if (!img || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const w = el.clientWidth, h = el.clientHeight;
+  for (let i = 0; i < many; i++) {
+    const bit = document.createElement("i"), size = 5 + Math.random() * 8, x = Math.min(w - size, Math.max(0, at * w + (Math.random() - .5) * 16)), y = line * h, out = (Math.random() - .35) * 90 * way, up = 30 + Math.random() * 60, spin = (Math.random() - .5) * 900, corner = () => `${Math.round(Math.random() * 35)}%`;
+    bit.className = styles.crumb;
+    bit.style.cssText = `left: ${x}px; top: ${y}px; width: ${size}px; height: ${size * (.6 + Math.random() * .7)}px; background-image: url("${img.currentSrc || img.src}"); background-size: ${w}px ${h}px; background-position: ${-x}px ${-Math.random() * h * .5}px; clip-path: polygon(${corner()} 0, 100% ${corner()}, ${100 - parseInt(corner())}% 100%, 0 ${100 - parseInt(corner())}%);`;
+    el.append(bit);
+    bit.animate([{ transform: "none", opacity: 1, easing: "cubic-bezier(.1, .7, .5, 1)" }, { transform: `translate(${out * .6}px, ${-up}px) rotate3d(1, .6, .4, ${spin * .45}deg)`, opacity: 1, offset: .36, easing: "cubic-bezier(.5, 0, .9, .7)" }, { opacity: 1, offset: .8 }, { transform: `translate(${out * 1.3}px, ${130 + Math.random() * 170}px) rotate3d(1, .6, .4, ${spin}deg)`, opacity: 0 }], { duration: 620 + Math.random() * 260, fill: "both" }).finished.then(() => bit.remove(), () => bit.remove());
+  }
+}
 
 /** Something good gives itself away: a few glints over the torn edge. */
 const Sparks = ({ sign }: { sign?: Sign }) => sign?.spark ? <span className={styles.sparks} data-tier={sign.tier} aria-hidden>{SPARKS.slice(0, sign.tier === 3 ? 7 : 4).map(([x, y, size], i) => <i key={i} style={{ "--x": `${x}%`, "--y": `${y}px`, "--s": `${size}px`, "--i": i } as React.CSSProperties} />)}</span> : null;
@@ -38,7 +52,7 @@ export const PackTorn = ({ set, sign, lit }: { set: SetFace; sign?: Sign; lit?: 
 
 /** A pack to tear open: its top strip comes off under the finger and curls away. Either way round, or by itself with Enter. */
 export default function PackFoil({ set, torn, sign, lit, onTear, pullRef }: { /** The colour of that. */ lit?: string; set: SetFace; torn: boolean; /** Something good gives itself away. */ sign?: Sign; onTear: () => void; /** Tears it from outside. */ pullRef: React.RefObject<(() => void) | null> }) {
-  const ref = useRef<HTMLButtonElement>(null), at = useRef({ from: 0 as 0 | 1, far: 0, held: null as number | null, frame: 0, done: false, last: 0 });
+  const ref = useRef<HTMLButtonElement>(null), at = useRef({ from: 0 as 0 | 1, far: 0, held: null as number | null, frame: 0, done: false, last: 0, /** So far bits came off. */ shed: 0 });
   const line = lineOf(set);
 
   /** Lays the strip: what is torn hangs together, and bends up more the further it is from the tear. */
@@ -58,6 +72,8 @@ export default function PackFoil({ set, torn, sign, lit, onTear, pullRef }: { /*
     });
     // Bit by bit under a finger. By itself it goes too fast for that: there it is one sound (`run`).
     if (!alone && order.length > at.current.last && far < 0.97) playBook("rip");
+    // On the way there, never on the way back.
+    if (order.length > at.current.shed) { if (order.length % 2) crumbs(el, tip, line, 2, way); at.current.shed = order.length; }
     at.current.last = order.length;
     el.style.setProperty("--from", `${(from ? tip : 0) * 100}%`);
     el.style.setProperty("--long", `${far * 100}%`);
@@ -70,7 +86,7 @@ export default function PackFoil({ set, torn, sign, lit, onTear, pullRef }: { /*
     const s = at.current;
     cancelAnimationFrame(s.frame);
     if (goal) { if (s.done) return; s.done = true; }
-    const start = s.far, began = performance.now(), long = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : goal ? 60 + 330 * (1 - start) : 240;
+    const start = s.far, began = performance.now(), long = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : goal ? 40 + 180 * (1 - start) : 200;
     // Heard while it tears, and loudest just when the strip comes off: begun with it, or the end of it only, where a finger did most of it.
     if (goal) { const name = long > 260 ? "tear" : "tearOff"; playBook(name, Math.max(0, long + 50 - TOUCH[name] * 1000)); }
     const step = (now: number) => {

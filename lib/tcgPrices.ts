@@ -7,7 +7,7 @@ import type { TcgSet } from "./tcgSets";
 export interface Product { productId: number; name: string; /** 0: it only says "coming soon". */ imageCount?: number; presaleInfo?: { releasedOn?: string | null } | null; extendedData: { name: string; value: string }[] }
 export interface Price { productId: number; marketPrice: number | null; /** In the middle of what is asked for it. */ midPrice?: number | null; /** The least one can have it for. */ lowPrice?: number | null; subTypeName: string }
 export interface Group { name: string; products: Product[]; prices: Price[] }
-export interface SetPrices { /** Of the app: what a pack would go for if it was sold. */ asked?: number; /** Of the small sets of McDonald's: those that only come as a holo. */ foil?: string[]; /** The shop's number of every card with a price. */ ids?: Record<string, number>; /** Of an app's set with several packs: the ones each card can come out of. */ from?: Record<string, number[]>; /** Its booster pack: the number of its picture, and what one goes for. */ pack?: [picture: number, price?: number, /** None was sold lately. */ guess?: 1]; /** The number of the one picture with all its packs. */ family?: number; /** In dollars, by the card's number. */ cards: Record<string, number>; /** What the others would go for (lib/guessPrices.ts). Not in the file. */ guess?: Record<string, number>; /** How rare the ones at the top are, by the card's number. */ rare: Record<string, string>; /** The number of its picture there, for a card that has none anywhere else. */ pictures?: Record<string, number> }
+export interface SetPrices { /** Of the app: what a pack would go for if it was sold. */ asked?: number; /** Of the small sets of McDonald's: those that only come as a holo. */ foil?: string[]; /** The shop's number of every card with a price. */ ids?: Record<string, number>; /** Of an app's set with several packs: the ones each card can come out of. */ from?: Record<string, number[]>; /** Its booster pack: the number of its picture, and what one goes for. */ pack?: [picture: number, price?: number, /** None was sold lately. */ guess?: 1]; /** The number of the one picture with all its packs. */ family?: number; /** In dollars, by the card's number. */ cards: Record<string, number>; /** What the others would go for (lib/guessPrices.ts). Not in the file. */ guess?: Record<string, number>; /** How rare the ones at the top are, by the card's number. */ rare: Record<string, string>; /** The number of its picture there, for a card that has none anywhere else. */ pictures?: Record<string, number>; /** What its cards come in, where that is no pack: the number of its picture. */ box?: number }
 /** Which of a set's packs in the app a card can come out of, by their place in the set's list. Nothing when that isn't known. */
 export function packsWith(names: string[], pictures: string[]): number[] {
   const file = (url: string) => plain(decodeURIComponent(url.split("/").pop()!.replace(/\.\w+$/, "")));
@@ -93,6 +93,23 @@ export function pricesOf(sets: TcgSet[], groups: Group[], shown: Shown = {}): Re
       if (price) { found.cards[number] = price; (found.ids ??= {})[number] = p.productId; found.rare[number] = what(p, "Rarity") ?? ""; }
     });
     out[set.id] = found;
+  }
+  // Cards without a number on them, as those for a first battle, are only listed by name: then the list has to be called just as the set is.
+  for (const set of sets.filter((s) => !out[s.id])) {
+    const group = groups.find((g) => plain(g.name.replace(/^[A-Z0-9]+: /, "")) === plain(set.name) && !g.products.some((p) => what(p, "Number")));
+    if (!group) continue;
+    const simple = (name: string) => plain(name.replace(/ \(.*/, "")).replace(/^basic (?=.* energy)/, ""), pack = packOf(group), found: SetPrices = { ...(pack ? { pack } : {}), cards: {}, rare: {} };
+    for (const [number, name] of set.cards) {
+      // The plain one has the shortest name: "Bulbasaur (Blue Border)" is another copy.
+      const p = group.products.filter((x) => x.imageCount && simple(x.name) === simple(name)).sort((a, b) => a.name.length - b.name.length)[0], price = p && plainPrice(group.prices.filter((x) => x.productId === p.productId));
+      if (!p) continue;
+      (shown[set.id] ??= {})[number] = p.productId;
+      if (price) { found.cards[number] = price; (found.ids ??= {})[number] = p.productId; }
+    }
+    // All its cards come in the one box that is called like it.
+    const box = group.products.find((x) => x.imageCount && !x.extendedData.some((e) => e.name === "Rarity") && plain(x.name.replace(/ [[(].*/, "")) === plain(set.name));
+    if (box && !pack) found.box = box.productId;
+    if (shown[set.id]) out[set.id] = found;
   }
   // What is still missing may be on the list of a set that came out with it, as the other half of a kit is, or on one of those with all kinds of cards.
   const called = (p: Product) => plain(p.name.replace(/ - .*| \(.*/, "")), mixed = groups.filter((g) => /promos$|miscellaneous|deck exclusives|battle academy/i.test(g.name));

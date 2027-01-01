@@ -27,6 +27,15 @@ test("a set nobody has seen before finds its own list, pack and prices", () => {
   assert.equal(found.n2, undefined);
 });
 
+test("a set whose cards have no number on the list goes by their names", () => {
+  const set: TcgSet = { id: "b1", name: "First Steps", series: "x", day: "2030-01-01", cards: [["1", "Snom", ""], ["2", "Grass Energy", ""], ["3", "Potion", ""]] }, shown = {};
+  const list = (p: ReturnType<typeof card>) => ({ ...p, imageCount: 1 });
+  const found = pricesOf([set], [{ name: "First Steps", products: [list(card(1, "Snom (Blue Border)")), list(card(2, "Snom")), list(card(3, "Basic Grass Energy")), list({ ...card(4, "Potion (Snom)"), extendedData: [{ name: "Rarity", value: "Unconfirmed" }] }), list(card(5, "First Steps [Snom & Frosmoth]"))], prices: [price(1, 9), price(2, 1), price(3, 2)] }], shown);
+  assert.deepEqual(shown, { b1: { 1: 2, 2: 3, 3: 4 } });
+  assert.deepEqual(found.b1.cards, { 1: 1, 2: 2 });
+  assert.equal(found.b1.box, 5);
+});
+
 test("nearly every printed card has a price, and every card of the app its rarity", () => {
   const { sets } = savedSets as unknown as TcgSets, { sets: prices } = savedPrices as unknown as TcgPrices;
   const share = (of: TcgSet[], key: "cards" | "rare") => of.reduce((n, s) => n + s.cards.filter((c) => prices[s.id]?.[key][c[0]]).length, 0) / of.reduce((n, s) => n + s.cards.length, 0);

@@ -46,14 +46,14 @@ export function PackPhoto({ src, look, eager }: { src: string; look?: PackLook |
     <img ref={(img) => { if (img?.complete && img.naturalWidth) setIs("here"); }} src={is === "small-failed" ? src : small} onLoad={() => setIs("here")} onError={() => { if (small !== src) setIs("small-failed"); }} data-here={is === "here" || undefined} alt="" loading={eager ? "eager" : "lazy"} decoding="async" style={{ left: `${(-x / w) * 100}%`, top: `${(-y / h) * 100}%`, width: `${100 / w}%`, height: `${100 / h}%`, clipPath: look?.cut }} />
   </>;
 }
-/** Its booster pack, cut out of its photo, with the others of the app behind it. Promos never came in one: those have a card's back. */
+/** Its booster pack, cut out of its photo, with the others of the app behind it. Promos never came in one: those have a card's back, or the box they are in. */
 export function Pack({ set, spot, eager }: { set: SetFace; eager?: boolean; /** Its binder comes out of this one. */ spot?: boolean }) {
   return (
     <span className={styles.pack} data-count={set.packs.length} data-spot={spot ? set.id : undefined}>
-      {(set.packs.length ? set.packs : [BACK]).map((src, i) => {
-        const look = set.looks?.[i];
+      {(set.packs.length ? set.packs : [set.box?.photo ?? BACK]).map((src, i) => {
+        const look = set.packs.length ? set.looks?.[i] : set.box?.look;
         return (
-          <span key={src} data-none={!set.packs.length || undefined} data-wide={!!look?.wide || undefined} style={look?.wide ? { "--wide": look.wide } as CSSProperties : undefined}>
+          <span key={src} data-none={(!set.packs.length && !set.box) || undefined} data-box={(!set.packs.length && !!set.box) || undefined} data-wide={!!look?.wide || undefined} style={look?.wide ? { "--wide": look.wide } as CSSProperties : undefined}>
             <PackPhoto src={src} look={look} eager={eager} />
           </span>
         );

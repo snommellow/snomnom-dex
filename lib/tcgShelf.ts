@@ -28,7 +28,7 @@ export function tcgShelf() {
   for (const p of pokemon) types[p.id] = p.types.map((t) => t.toLowerCase());
   const more = (read("place-photos.json") as { regions: Record<string, Record<string, string[]>> }).regions;
   const world = { places: shopPlaces(pokemon.map((p) => ({ place: lives[p.id], types: types[p.id] })), more), types, fliers: pokemon.filter((p) => canFly({ ...p, types: types[p.id] })).map((p) => p.id), maps: read("game-maps.json") };
-  const on = (s: TcgSets["sets"][number]) => shelfOf(s, prices.sets[s.id]?.rare), { order, bare } = seriesInOrder(data, on), numbered = (x: TcgSets["sets"][number]) => x.cards.map(([number, name]) => { const book = bookOf(name); return { number, name, ...(typeof book === "number" ? { id: book } : {}) }; });
+  const on = (s: TcgSets["sets"][number]) => shelfOf(s, prices.sets[s.id]?.rare, !!prices.sets[s.id]?.box), { order, bare } = seriesInOrder(data, on), numbered = (x: TcgSets["sets"][number]) => x.cards.map(([number, name]) => { const book = bookOf(name); return { number, name, ...(typeof book === "number" ? { id: book } : {}) }; });
   const lands = landsOf(order.map((s) => data.sets.filter((x) => on(x) === s.id).flatMap(numbered)));
   // A box with its photo, and the cards one of which comes along in it.
   const every = read("bundles.json") as Boxes, faces = (s: TcgSets["sets"][number]): BoxFace[] | undefined => every[s.id]?.map(({ promo, ...b }) => {

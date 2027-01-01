@@ -1,0 +1,54 @@
+/* The Natures app. The page itself is that of the moves (MovesClient.module.css), the field that of a battle (BattleParts.module.css). */
+.head.head { padding-left: 18px; gap: 9px; background: color-mix(in srgb, var(--deep) 62%, #000); }
+.head.head h2 { font-size: 30px; }
+.head button { flex: none; display: grid; place-items: center; width: 46px; height: 44px; border: 3px solid var(--line); border-radius: 11px; background: #f1eff8; color: var(--line); transition: background .15s, scale .15s; }
+.head button:active { scale: .95; }
+.stage { border-top: 4px solid var(--line); box-sizing: content-box; }
+@media (min-width: 901px) { .stage.stage { aspect-ratio: 15 / 8; } }
+.own.own { left: 26cqw; bottom: 6cqh; width: 58cqw; height: 72cqh; }
+.says { gap: 12px; padding: 8px 14px; min-height: 76px; }
+.berries { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; padding: 0 10px 11px; background: #24405f; }
+.berries button { display: flex; align-items: center; justify-content: center; gap: 5px; height: 54px; border: 3px solid var(--line); border-radius: 11px; background: #f1eff8; color: var(--line); transition: background .15s, scale .15s; }
+.berries img { width: 42px; height: 42px; object-fit: contain; } .berries b { font: 700 16px/1 var(--font-game); } .berries b::first-letter { text-transform: uppercase; }
+.berries button:active { scale: .96; }
+@media (hover: hover) { :is(.head, .berries) button:hover { background: #fff3bd; } }
+
+.stats.stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.stats.stats > div { padding: 8px 8px 11px; transition: background .3s, color .3s; } .stats > div[data-way="up"] { background: #d8412b; color: #fff; } .stats > div[data-way="down"] { background: #2b62c4; color: #fff; }
+.stats dd { position: relative; width: fit-content; margin: 0 auto; } .stats dd span { position: absolute; left: calc(100% + 2px); top: 5px; display: flex; }
+.stats i { display: block; height: 11px; margin-top: 5px; padding: 2px; border-radius: 6px; background: var(--line); } .stats u { display: block; height: 100%; border-radius: 4px; background: #ffd01f; transform-origin: 0 50%; transition: transform .5s cubic-bezier(.3, .2, .3, 1); }
+
+/* ---------- what there is ---------- */
+.list.list { grid-template-columns: 1fr; }
+.list .key { display: flex; align-items: center; gap: 9px; height: 54px; padding: 0 9px 0 5px; border: 3px solid var(--line); background: #fff; color: var(--line); text-align: left; }
+.key > img { flex: none; width: 44px; height: 44px; object-fit: contain; } .key > b { flex: 1; min-width: 0; font: 800 18px/1 var(--font-game); }
+.key > span { display: flex; gap: 5px; } .key em { display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 88px; padding: 6px 7px; border-radius: 7px; font: 700 14px/1 var(--font-game); white-space: nowrap; }
+.key em[data-way="up"], .chart th[data-way="up"] { background: #d8412b; color: #fff; } .key em[data-way="down"], .chart th[data-way="down"] { background: #2b62c4; color: #fff; }
+.facts { display: grid; gap: 8px; list-style: none; }
+.facts li { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 6px 12px 6px 9px; border: 3px solid var(--line); border-radius: 11px; background: #fff; }
+.facts li:has(a) { padding: 0; } .facts a { flex: 1; display: flex; align-items: center; gap: 7px; min-height: 70px; padding: 4px 12px 4px 9px; border-radius: 8px; transition: background .15s; }
+@media (hover: hover) { .facts a:hover { background: #fff3bd; } }
+.facts img { flex: none; width: 54px; height: 54px; object-fit: contain; } .facts a svg { flex: none; } .facts a p { margin-left: 5px; } .facts img[data-dots] { image-rendering: pixelated; }
+.facts p { font: 600 15.5px/1.25 var(--font-game); text-wrap: pretty; } .facts b { display: block; margin-bottom: 2px; font: 800 17px/1.15 var(--font-game); }
+.guest { position: relative; display: block; width: 100%; height: 132px; border: 3px solid var(--line); border-radius: 12px; overflow: hidden; background: linear-gradient(135deg, var(--one) 50%, var(--two) 50.2%); } .guest[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--sun), 0 0 0 5px var(--line); }
+.by { margin-top: 14px; font: 500 14px/1.35 var(--font-game); color: #55516b; } .by a { text-decoration: underline; text-underline-offset: 2px; }
+
+.chart { width: 100%; margin-top: 8px; table-layout: fixed; border-collapse: separate; border-spacing: 4px; }
+.chart th { height: 46px; border-radius: 8px; font: 700 14px/1.05 var(--font-game); text-align: center; vertical-align: middle; } .chart th svg { display: block; margin: 2px auto 0; }
+.chart td { padding: 0; }
+.chart button { display: grid; justify-items: center; align-content: center; width: 100%; height: 76px; border: 3px solid var(--line); border-radius: 9px; background: #fff; color: var(--line); transition: background .15s, scale .15s; }
+.chart button[data-even] { background: #d5d1e0; } .chart button[aria-pressed="true"] { background: var(--sun); } .chart button:active { scale: .96; }
+@media (hover: hover) { .chart button:not([aria-pressed="true"]):hover { background: #fff3bd; } }
+.chart img { width: 42px; height: 42px; object-fit: contain; } .chart b { font: 700 14px/1.1 var(--font-game); }
+
+@media (max-width: 760px) {
+  .head.head { padding: 0 6px 0 13px; height: 56px; } .head.head h2 { font-size: 25px; }
+  .says { min-height: 66px; padding: 7px 10px; gap: 10px; }
+  .berries { gap: 5px; padding: 0 7px 9px; } .berries button { flex-direction: column; gap: 1px; height: 64px; } .berries img { width: 36px; height: 36px; } .berries b { font-size: 14px; }
+  .stats.stats > div { padding: 6px 5px 8px; } .stats dt { font-size: 13.5px; } .stats > div[data-way] dd { left: -6px; } .stats dd span { top: 3px; }
+  .list .key { gap: 6px; padding-right: 6px; } .key > img { width: 40px; height: 40px; } .key > b { font-size: 16.5px; } .key > span { gap: 4px; } .key em { min-width: 76px; padding: 6px 4px; font-size: 13px; }
+  .facts img { width: 48px; height: 48px; } .facts p { font-size: 15px; }
+  .chart { margin-left: -4px; width: calc(100% + 8px); border-spacing: 3px; } .chart th { font-size: 12px; } .chart button { height: 66px; border-width: 2px; } .chart img { width: 36px; height: 36px; } .chart b { font-size: 11.5px; }
+}
+@media (max-width: 385px) { .chart b { font-size: 10.8px; letter-spacing: -.02em; } }
+@media (prefers-reduced-motion: reduce) { .head button, .berries button, .stats > div, .stats u, .facts a, .chart button { transition: none; } }

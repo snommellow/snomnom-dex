@@ -15,16 +15,17 @@ export const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 export const cryOf = (f: Fighter) => cryUrl(null, f.look);
 /** The address of its picture on its book: a form has its own. */
 export const bookOf = (f: Fighter) => `/pokedex#${f.id}${f.slug ? ` ${f.slug}` : ""}`;
-const ILLS: Record<Ill, string> = { par: "Paralyzed", brn: "Burned", psn: "Poisoned", tox: "Badly poisoned", slp: "Asleep" };
+const ILLS: Record<Ill | "cnf", string> = { cnf: "Confused", par: "Paralyzed", brn: "Burned", psn: "Poisoned", tox: "Badly poisoned", slp: "Asleep" };
 
 /** Name, types and health, in the corners where the games have them. */
-export function Plate({ f, left, away, ill, stat }: { f: Fighter; left: number; away?: boolean; /** What it suffers from. */ ill?: Ill; /** What went up or down. */ stat?: { name: string; down?: boolean } }) {
+export function Plate({ f, left, level, away, ill, stat }: { f: Fighter; /** Without it there is no battle going on. */ left?: number; level?: number; away?: boolean; /** What it suffers from. */ ill?: Ill | "cnf"; /** What went up or down. */ stat?: { name: string; down?: boolean } }) {
   return (
     <div className={styles.plate} data-away={away || undefined}>
       <b style={{ "--len": Math.max(11, f.name.length) } as CSSProperties}>{f.name}</b>
+      {level && <small>Lv. {level}</small>}
       <span>{f.types.map((t) => <TypeBlock key={t} type={t} />)}</span>
       {(ill || stat) && <em key={ill ?? stat!.name} data-ill={ill} data-down={stat?.down || undefined}>{ill ? ILLS[ill] : <>{stat!.name}{stat!.down ? <ArrowDown size={15} strokeWidth={4} aria-label="down" /> : <ArrowUp size={15} strokeWidth={4} aria-label="up" />}</>}</em>}
-      <i role="meter" aria-label={`Health of ${f.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(left * 100)}><u style={{ transform: `scaleX(${left})`, background: left > .5 ? "#35c46a" : left > .2 ? "#ffc21f" : "#ff4b3e" }} /></i>
+      {left !== undefined && <i role="meter" aria-label={`Health of ${f.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(left * 100)}><u style={{ transform: `scaleX(${left})`, background: left > .5 ? "#35c46a" : left > .2 ? "#ffc21f" : "#ff4b3e" }} /></i>}
     </div>
   );
 }

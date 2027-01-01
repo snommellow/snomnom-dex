@@ -3,7 +3,7 @@
 /* Doubled, so that it counts more than what the book says of anything on a page, whichever of the two files comes last. */
 .binder.binder :is(.fill, .sheet, .front) { position: absolute; }
 .fill, .sheet, .front { position: absolute; inset: 0; }
-.sheet { padding: 12px 12px 27px var(--hole); --in: color-mix(in srgb, var(--c) 26%, #1d1833); background: linear-gradient(color-mix(in srgb, var(--in) 58%, transparent) 0 0), var(--grain, none) 0 0 / var(--grain-page, auto), var(--in); background-blend-mode: normal, soft-light; }
+.sheet { padding: 12px 12px 27px var(--hole); --in: color-mix(in srgb, var(--c) 26%, #1d1833); background: linear-gradient(color-mix(in srgb, var(--in) 93%, transparent) 0 0), var(--grain, none) 0 0 / var(--grain-page, auto), var(--in); background-blend-mode: normal, soft-light; }
 .sheet ul { display: grid; grid-template: repeat(var(--across), minmax(0, 1fr)) / repeat(var(--across), minmax(0, 1fr)); gap: calc(26px / var(--across)); height: 100%; }
 .sheet li { container-type: size; display: grid; place-items: center; min-width: 0; min-height: 0; border-radius: 7px; background: rgb(255 255 255 / .07); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .1); }
 .sheet li[data-full] { background: none; box-shadow: none; }
@@ -35,11 +35,19 @@
 .binder[data-ready]:not([data-shutting]) .rings { opacity: 1; transition: opacity .15s; }
 .rings i { height: 16px; border: 3px solid var(--line); border-radius: 9px; background: linear-gradient(#fff, #aab0c4 55%, #6e7490); }
 
+/* Its tabs are as bright as those in the book of a Pokémon. */
+@supports (color: oklch(from red l c h)) { .lively.lively { --bright: oklch(from var(--c) .76 calc(c * 1.15) h) !important; --bright2: var(--bright) !important; } }
+.face { flex: none; width: 36px; height: 36px; margin: -3px 1px -3px -4px; object-fit: contain; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .face { transition: translate .2s cubic-bezier(.3, 1.6, .5, 1); } button:hover > .face { translate: 0 -3px; } }
+
 /* The front page: the packs, before the set's best card. */
 .front { --hole: 27px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 26px 30px 26px 22px; background: var(--deep); color: #fff; isolation: isolate; }
 .scene { position: absolute; z-index: -1; inset: -7%; }
 .scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--c) 50%, #140c2c) 0, rgb(20 12 44 / .1) 34% 62%, color-mix(in srgb, var(--c) 40%, #140c2c) 96%); }
 .scene img { width: 100%; height: 100%; object-fit: cover; filter: blur(7px) saturate(1.15); }
+/* A place is sharp: only its edges are darker, for what stands there. */
+.scene[data-place] { inset: 0; } .scene[data-place] img { position: absolute; inset: 0; filter: none; } .scene[data-place] img + img { opacity: 0; transition: opacity .25s; } .scene[data-place] img[data-there] { opacity: 1; }
+.scene[data-place]::after { background: linear-gradient(rgb(20 12 44 / .42) 0, transparent 34% 66%, rgb(20 12 44 / .4)); }
 .front header { display: grid; justify-items: center; gap: 9px; width: 100%; }
 .front header > img { max-width: 86%; height: calc(var(--ph) * .15); filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 3px 6px rgb(10 5 30 / .7)); }
 .front h2 { font-size: 40px; text-align: center; }
@@ -76,7 +84,7 @@
 @keyframes stand-up { from { transform: translateY(110%); } }
 @media (prefers-reduced-motion: reduce) { .gaps button { animation: none; } }
 .choices button { gap: 4px; padding: 0 14px; font: 700 16px/1 var(--font-game); white-space: nowrap; background: color-mix(in srgb, var(--bright) 45%, #fff); }
-.choices i { font-style: normal; }
+.choices button:has(img) { padding-left: 8px; } .choices img { width: 30px; height: 30px; image-rendering: pixelated; }
 .choices [data-gap] { margin-left: 14px; }
 /* Drawn in the typeface of this shelf. */
 .loose { font-family: var(--font-game); }
@@ -97,15 +105,15 @@
   .fill > .front header p { padding: 5px 9px; font-size: 14px; }
   .fill > .front .packs { grid-row: 1 / 3; --pw: calc(var(--ph) * .17); }
   .fill > .front .packs:has(span > :nth-child(4)) { --pw: calc(var(--ph) * .145); }
-  .fill > .front   .fill > .front .tear { align-self: start; justify-self: center; min-height: 46px; padding: 0 14px; font-size: 17px; }
+  .fill > .front .tear { align-self: start; justify-self: center; min-height: 46px; padding: 0 14px; font-size: 17px; }
   .fill > .front .tear small { font-size: 13px; }
   .fill > .five { inset: 37% 0 0; border-top: 4px solid var(--line); }
   .five li:first-child em { height: 19px; font-size: 13.5px; } .five em { height: 16px; font-size: 11.5px; }
   .gaps { left: auto; right: 0; bottom: 100%; } .binder:has(.gaps) [role="tablist"] { right: 106px; } .gaps button { height: 42px; padding: 0 10px; font-size: 15px; }
   .next { width: 86px; }
-  .choices { gap: 2px; }
-  .choices button { gap: 4px; padding: 0 6px; font-size: 13.5px; text-transform: capitalize; }
-  .choices i { display: none; }
+  .choices { gap: 1px; }
+  .choices button { gap: 4px; padding: 0 4px; font-size: 13px; text-transform: capitalize; }
+  .choices button:has(img) { flex-direction: column; justify-content: center; gap: 0; padding: 0 3px 3px; font-size: 11.5px; } .choices img { width: 26px; height: 26px; margin-block: -2px; }
   .choices [data-gap] { margin-left: 5px; }
 }
 /* Where there is little room for it, the two figures are enough. */

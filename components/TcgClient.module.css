@@ -61,17 +61,6 @@
 
 .logo { max-width: 100%; object-fit: contain; }
 
-/* What was looked for, in a binder of its own. */
-.found { --c: #2b62c9; }
-.which { display: flex; width: fit-content; border: 4px solid var(--line); border-radius: 12px; overflow: hidden; }
-.which button { height: 42px; padding: 0 16px; background: #fff; font: 700 17px/1 var(--font-game); }
-.which button + button { border-left: 3px solid var(--line); }
-.which button:hover { background: #fff3bd; }
-.which button[aria-pressed="true"] { background: var(--sun); }
-.found { display: grid; grid-template-columns: 1fr auto; align-items: start; }
-.shelves .found h2 { margin: 0; background: var(--line); }
-.found > div:last-child { grid-column: 1 / -1; }
-.room .binder { --hole: 30px; background: var(--c); box-shadow: inset 0 0 0 4px #6d97e6, 0 20px 40px rgb(10 5 30 / .5); }
 
 .note { width: fit-content; margin: 40px auto; padding: 14px 20px; border: 4px solid var(--line); border-radius: 12px; background: #fff; font: 700 18px/1.3 var(--font-game); }
 .note button { height: 46px; padding: 0 18px; border-radius: 9px; background: var(--sun); color: var(--line); font: 700 17px/1 var(--font-game); }
@@ -99,8 +88,6 @@
 @media (prefers-reduced-motion: reduce) { .line[data-shut] .best li { transform: none; } }
 .set:has([data-count="2"], [data-count="3"]) :is(.logo, b) { margin-left: 3.4cqw; }
 
-/* What was found stands under a line of its own, so its binder is that much lower. */
-@media (min-width: 761px) { .room :has(> .binder) { --h: min(100dvh - 262px, 900px, (100vw - 90px) * .69); } }
 .filter.prices { gap: 0; }
 .filter.prices > p { margin-top: 16px; font: 500 15px/1.35 var(--font-game); text-wrap: pretty; }
 .when { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .28s cubic-bezier(.3, .8, .3, 1), opacity .2s; }

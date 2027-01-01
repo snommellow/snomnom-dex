@@ -52,7 +52,7 @@ export const TrainerCover = memo(function TrainerCover({ trainer, onOpen }: { tr
         <div className={styles.nobody} style={{ color }}><PokeBall /></div>
       ) : card ? ["", styles.words].map((focus) => (
         // The card, and over its printed words the same card out of focus.
-        <div key={focus} className={`absolute inset-0 z-[1] overflow-hidden pointer-events-none ${focus && `${book.soft} ${focus}`}`} data-look={look} style={{ clipPath: "inset(10px 0 0)" }}>
+        <div key={focus} className={`absolute inset-0 z-[1] overflow-hidden pointer-events-none ${focus && `${book.soft} ${focus}`}`} data-look={look} style={{ clipPath: "inset(20px 1px 1px round 3px)" }}>
           <CardImage url={image} className={styles[look]} onError={focus ? undefined : () => setFailed(true)} />
         </div>
       )) : (

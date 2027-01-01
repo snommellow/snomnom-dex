@@ -1,16 +1,17 @@
 /* The shop: a wooden shelf like the one the books stand on, out in the region the cards are from, and one of the set's own Pokémon minding it. */
-.shop { --in: 5; --ink: #1a1630; --pw: min(118px, calc((100vw - 430px) / 10.9), calc((100dvh - 290px) / 3 / 2.02)); position: relative; display: grid; grid-template: auto minmax(0, 1fr) auto / 330px minmax(0, 1fr); width: 100%; height: 100dvh; min-height: 460px; overflow: hidden; }
+.shop { --in: 5; --ink: #1a1630; --pw: min(118px, calc((100vw - 400px) / 10.9), calc((100dvh - 300px) / 3 / 2.02)); position: relative; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(300px, 1fr) auto minmax(26px, 1fr); --base: 30px; width: 100%; height: 100dvh; min-height: 460px; overflow: hidden; }
 .sign { position: relative; z-index: 6; grid-column: 1 / -1; display: grid; place-items: center; height: 72px; background: var(--ink); animation: down .34s cubic-bezier(.2, .8, .3, 1) backwards; }
 @keyframes down { from { transform: translateY(-100%); } }
 .sign img { max-width: min(330px, 56vw); height: 58px; object-fit: contain; }
 .sign h2 { font: 800 28px/1.1 var(--font-game); }
 .sign button { position: absolute; right: 14px; top: 14px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9px; background: rgb(255 255 255 / .12); transition: background .15s; }
 .sign button:hover { background: rgb(255 255 255 / .24); }
-.floor { grid-area: 2 / 2; display: grid; place-items: center; min-height: 0; padding-right: 26px; }
+.floor { grid-area: 2 / 2; display: grid; place-items: end center; min-height: 0; padding: 0 18px var(--base); }
 /* Three boards between two posts, and the dark wood behind them. Every board throws its shade on what stands below. */
-.rack { --shelf: calc(var(--pw) * 2.02); --board: linear-gradient(#c98a4b 0 3px, #a96d35 3px 7px, #7a4a1e 7px 14px, #5b3512 14px 18px); position: relative; display: grid; grid-template-columns: repeat(10, var(--pw)); column-gap: calc(var(--pw) * .06); padding: 0 calc(var(--pw) * .16); }
+.shop { --board: linear-gradient(#c98a4b 0 3px, #a96d35 3px 7px, #7a4a1e 7px 14px, #5b3512 14px 18px); }
+.rack { --shelf: calc(var(--pw) * 2.02); position: relative; display: grid; grid-template-columns: repeat(10, var(--pw)); column-gap: calc(var(--pw) * .06); padding: 0 calc(var(--pw) * .16); }
 /* The wood comes up behind the packs, that are on their way from the book. */
-.case { position: relative; margin-top: 50px; }
+.case { position: relative; margin-top: 84px; }
 .case > i, .rack::before, .rack::after, .rack li::before, .rack li::after, .rack small { animation: wood .3s .1s backwards; }
 @keyframes wood { from { opacity: 0; } }
 .case > i { position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--c) 26%, transparent), transparent), repeating-linear-gradient(90deg, #4a2c14 0 58px, #3a210d 58px 60px, #50311a 60px 131px, #3a210d 131px 133px); box-shadow: 0 26px 34px rgb(16 8 4 / .5); }
@@ -35,7 +36,10 @@
 
 /* Things out of the bag, on top of the shelf and on the ground, and the little ones that walk about up there. */
 .ledge { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(100% + 17px); height: 0; }
-.ground { grid-area: 2 / 1 / 3 / -1; position: relative; align-self: end; height: 0; pointer-events: none; }
+.ground { grid-area: 2 / 1; z-index: 5; justify-self: end; width: min(320px, 100% - 30px); margin-bottom: calc(var(--base) + 12px); position: relative; align-self: end; height: 0; pointer-events: none; }
+/* Whoever minds it stands on a board too, that goes on from the lowest one of the shelf. */
+.plank { grid-area: 2 / 1; position: relative; z-index: 1; align-self: end; justify-self: end; width: min(350px, 100% - 12px); height: 18px; margin-bottom: calc(var(--base) - 5px); background: var(--board); box-shadow: 0 14px 16px rgb(16 8 4 / .4); animation: wood .3s .1s backwards; }
+.plank::before { content: ""; position: absolute; left: 0; top: -7px; bottom: -6px; width: 18px; background: linear-gradient(90deg, #5b3512 0 3px, #a96d35 3px 8px, #8a5626 8px 15px, #5b3512 15px); }
 .thing { position: absolute; bottom: 0; left: var(--x); width: var(--s); height: var(--s); max-width: none; margin-bottom: calc(var(--s) * var(--u) / -100); object-fit: contain; object-position: 50% 100%; pointer-events: none; opacity: 0; }
 .thing[data-in] { opacity: 1; animation: drop .32s cubic-bezier(.3, 1.4, .5, 1) var(--late) backwards; }
 @keyframes drop { from { opacity: 0; transform: translateY(-16px); } }
@@ -45,7 +49,7 @@
 .walker i { display: block; background-repeat: no-repeat; image-rendering: pixelated; }
 .walker img { display: block; width: auto; height: 58px; max-width: 92px; object-fit: contain; object-position: 50% 100%; opacity: 0; transition: opacity .2s; } .walker img[data-here] { opacity: 1; }
 
-.keeper { grid-area: 2 / 1; position: relative; z-index: 4; align-self: end; display: grid; justify-items: center; gap: 18px; padding: 0 6px 16px 22px; }
+.keeper { grid-area: 2 / 1; position: relative; z-index: 4; align-self: end; justify-self: end; width: min(330px, 100%); display: grid; justify-items: center; gap: 18px; padding: 0 14px calc(var(--base) + 9px) 22px; }
 .says { position: relative; justify-self: stretch; padding: 13px 16px 14px; border: 4px solid var(--ink); border-radius: 15px; background: #fffdf6; color: var(--ink); font: 700 18px/1.3 var(--font-game); text-wrap: pretty; animation: pop .3s .35s cubic-bezier(.2, .9, .3, 1.2) backwards; transform-origin: 50% 120%; }
 .says::after { content: ""; position: absolute; left: 50%; bottom: -13px; width: 18px; height: 18px; margin-left: -9px; border: solid var(--ink); border-width: 0 4px 4px 0; background: #fffdf6; transform: rotate(45deg); }
 .says span { display: block; animation: word .24s ease-out; }
@@ -79,23 +83,24 @@
 .shop .go::before, .shop .info:is(:hover, :focus-visible)::before { opacity: 1; } .shop .counter:has(.info:hover) .go::before { opacity: 0; --k-wait: 0s; }
 .info svg { transition: opacity .12s; } [data-dots] .info:is(:hover, :focus-visible) svg { opacity: 0; } [data-dots] .info { --k-tip-at: 18px; } [data-look="SWSH"] .go { margin-left: 14px; }
 /* Off to be opened: the rest stays behind. */
-.shop[data-leaving] :is(.ledge, .ground, .sign, .counter, .keeper, .rack b, .rack small, .rack button:not([data-goes])) { opacity: 0; transition: opacity .14s; }
+.shop[data-leaving] :is(.ledge, .ground, .plank, .sign, .counter, .keeper, .rack b, .rack small, .rack button:not([data-goes])) { opacity: 0; transition: opacity .14s; }
 [data-arriving] .rack button > span { transition: none; }
 /* Thirty shades on one pile would be black. */
 [data-arriving] .rack button > span, [data-leaving] .rack button > span, [data-leaving] .rack button[aria-pressed="true"] > span { filter: none; }
 /* And when the shop is closed: the packs go back to the book, the shelf sinks away under them, and whoever minds it walks off. */
 [data-leaving] > .shop > .sign { transform: translateY(-101%); transition: transform .3s cubic-bezier(.5, 0, .8, .4); animation: none; }
 [data-leaving] > .shop > .counter { transform: translateY(101%); transition: transform .3s cubic-bezier(.5, 0, .8, .4); animation: none; }
-[data-leaving] > .shop > .keeper { transform: translateX(-115%); transition: transform .34s cubic-bezier(.5, 0, .8, .5); }
-[data-leaving] :is(.case > i, .ledge, .ground, .rack b, .rack small), [data-leaving] .rack::before, [data-leaving] .rack::after, [data-leaving] .rack li::before, [data-leaving] .rack li::after { opacity: 0; transition: opacity .16s; animation: none; }
+[data-leaving] > .shop > .keeper { transform: translateX(calc(-115% - 20vw)); transition: transform .34s cubic-bezier(.5, 0, .8, .5); }
+[data-leaving] :is(.case > i, .ledge, .ground, .plank, .rack b, .rack small), [data-leaving] .rack::before, [data-leaving] .rack::after, [data-leaving] .rack li::before, [data-leaving] .rack li::after { opacity: 0; transition: opacity .16s; animation: none; }
 /* Boxes instead of packs, on the same boards. */
 .rack button { transition: transform .26s cubic-bezier(.2, .9, .3, 1.35), opacity .2s; }
 .rack[data-off] button { opacity: 0; transform: translateY(9%) scale(.72); }
 /* From left to right: --col of ten, whatever stands there. */
+.rack[data-off] small { opacity: 0; animation: none; } .rack small { transition: opacity .2s; }
 .rack[data-turning] li { --col: mod(var(--i), 10); } .boxes[data-turning] li { --col: calc(mod(var(--i), 5) * 2); }
 .rack[data-turning] button, .boxes[data-turning][data-on] button { transition: transform .4s cubic-bezier(.2, .9, .3, 1.35), opacity .16s; transition-delay: calc(.2s + var(--col) * 26ms); }
 .rack[data-turning][data-off] button, .boxes[data-turning]:not([data-on]) button { transition: transform .2s cubic-bezier(.5, 0, .8, .4), opacity .2s; transition-delay: calc(var(--col) * 26ms); }
-.rack[data-off] small { opacity: 0; animation: none; } .rack small { transition: opacity .2s; }
+
 .boxes { --shelf: calc(var(--pw) * 2.02); position: absolute; z-index: 2; inset: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: var(--shelf); padding: 0 calc(var(--pw) * .16); visibility: hidden; transition: visibility 0s .5s; }
 .boxes[data-on] { visibility: visible; transition: none; }
 .boxes li { position: relative; display: grid; align-items: end; justify-items: center; padding-bottom: 17px; }
@@ -123,11 +128,16 @@
 p.many { justify-content: center; align-items: center; padding: 0 12px; font: var(--k-bold) calc(18px * var(--k-size))/1.1 var(--k-font); text-align: center; } p.many span { animation: said .24s; }
 @keyframes said { from { opacity: 0; transform: translateY(6px); } }
 .go { display: grid; align-items: center; justify-items: center; } .go > span { grid-area: 1 / 1; white-space: nowrap; transition: opacity .2s, transform .24s; } .go > span[data-off] { opacity: 0; transform: translateY(7px); }
-@media (max-width: 1040px) { .boxes { grid-template-columns: repeat(3, minmax(0, 1fr)); } .boxes li:nth-child(n+16) { display: grid; } .boxes[data-turning] li { --col: calc(mod(var(--i), 3) * 3); } }
+@media (max-width: 1040px) and (max-aspect-ratio: 11/10), (max-width: 760px) { .boxes { grid-template-columns: repeat(3, minmax(0, 1fr)); } .boxes li:nth-child(n+16) { display: grid; } .boxes[data-turning] li { --col: calc(mod(var(--i), 3) * 3); } }
 @media (max-width: 1040px) {
-  .shop { --pw: min(calc((100vw - 330px) / 5.6), 112px, calc((100dvh - 226px) / 6 / 2.02)); grid-template-columns: 250px minmax(0, 1fr); }
-  .rack { --in-row: 5; grid-template-columns: repeat(5, var(--pw)); } .floor { padding-right: 14px; }
-  .says { font-size: 16.5px; padding: 11px 13px; }
+  .shop { --pw: min(calc((100vw - 340px) / 10.9), calc((100dvh - 362px) / 3 / 2.02)); grid-template-columns: minmax(250px, 1fr) auto minmax(14px, 1fr); }
+  .says { font-size: 16.5px; padding: 11px 13px; } .counter { gap: 10px; padding: 14px 8px; } .go { min-width: 176px; }
+}
+/* Upright there are five in a row, on six boards. */
+@media (max-width: 1040px) and (max-aspect-ratio: 11/10), (max-width: 760px) {
+  .shop { --pw: min(calc((100vw - 330px) / 5.6), 112px, calc((100dvh - 290px) / 6 / 2.02)); }
+  .rack li { order: var(--row); }
+  .rack { --in-row: 5; grid-template-columns: repeat(5, var(--pw)); } 
 }
 @media (max-width: 760px) {
   .shop { --pw: min(calc((100vw - 62px) / 5.6), 96px); grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); }
@@ -135,8 +145,8 @@ p.many { justify-content: center; align-items: center; padding: 0 12px; font: va
   /* More boards than fit: they are scrolled, up to where the shopkeeper stands. */
   .floor { grid-area: 2 / 1; align-items: start; padding: 12px 0 18px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
   .rack small, .boxes small { font-size: 12.5px; padding: 3px 5px 4px; } .leaf { position: sticky; inset: auto; bottom: 45%; height: 0; } .leaf button { top: 0; width: 38px; height: 48px; } .leaf button:first-child { left: -20px; } .leaf button:last-child { right: -20px; }
-  .case { margin-top: 62px; } .ground, .ledge .thing:nth-of-type(2), .ledge .thing:nth-of-type(4) { display: none; } .go { white-space: nowrap; padding: 0 10px; }
-  .keeper { grid-area: 3 / 1; grid-template-columns: 138px minmax(0, 1fr); align-items: center; gap: 12px; padding: 0 12px 12px 8px; margin-top: -14px; }
+  .case { margin-top: 84px; } .ground, .plank, .ledge .thing:nth-of-type(2), .ledge .thing:nth-of-type(4) { display: none; } .go { white-space: nowrap; padding: 0 10px; }
+  .keeper { grid-area: 3 / 1; width: auto; justify-self: stretch; grid-template-columns: 138px minmax(0, 1fr); align-items: center; gap: 12px; padding: 0 12px 12px 8px; margin-top: -14px; }
   .keeper button { grid-area: 1 / 1; height: min(132px, 18dvh); } .says { grid-area: 1 / 2; justify-self: start; }
   .says::after { left: -11px; bottom: 50%; margin: 0 0 -9px; border-width: 0 0 4px 4px; }
   .counter { gap: 9px; padding: 11px 8px; } .many.which { order: -2; flex: 1 0 100%; }
@@ -152,8 +162,8 @@ p.many { justify-content: center; align-items: center; padding: 0 12px; font: va
 .shop[data-era="gbc"] { --dark: #20183a; --mid: #a4602c; --lite: #f0b860; --page: #f8f8f0; }
 .shop[data-era="gba"] { --dark: #4a3420; --mid: #b07840; --lite: #e8b878; --page: #fbfbf4; }
 .shop[data-era="ds"] { --dark: #28303c; --mid: #7c8ca0; --lite: #c4d0dc; --page: #f7fafc; }
-.shop[data-era]:not([data-era="now"]) .rack { --board: linear-gradient(var(--dark) 0 3px, var(--lite) 3px 9px, var(--mid) 9px 15px, var(--dark) 15px 18px); }
-.shop[data-era]:not([data-era="now"]) .rack::before, .shop[data-era]:not([data-era="now"]) .rack::after { background: linear-gradient(90deg, var(--dark) 0 3px, var(--lite) 3px 9px, var(--mid) 9px 15px, var(--dark) 15px); }
+.shop[data-era]:not([data-era="now"]) { --board: linear-gradient(var(--dark) 0 3px, var(--lite) 3px 9px, var(--mid) 9px 15px, var(--dark) 15px 18px); }
+.shop[data-era]:not([data-era="now"]) .rack::before, .shop[data-era]:not([data-era="now"]) .rack::after, .shop[data-era]:not([data-era="now"]) .plank::before { background: linear-gradient(90deg, var(--dark) 0 3px, var(--lite) 3px 9px, var(--mid) 9px 15px, var(--dark) 15px); }
 .shop[data-era]:not([data-era="now"]) .rack li::after { background: linear-gradient(rgb(0 0 0 / .3) 0 9px, transparent 9px); }
 .shop[data-era]:not([data-era="now"]) .rack > li:first-child::after { background: var(--board) 0 0 / 100% 18px no-repeat, linear-gradient(rgb(0 0 0 / .3) 0 9px, transparent 9px) 0 18px / 100% 26px no-repeat; }
 .shop:is([data-era="gb"], [data-era="gbc"]) .case > i { background: repeating-conic-gradient(var(--mid) 0 25%, var(--dark) 0 50%) 0 0 / 12px 12px; box-shadow: 9px 9px 0 rgb(0 0 0 / .4); }
@@ -198,7 +208,7 @@ p.many { justify-content: center; align-items: center; padding: 0 12px; font: va
 .purse { position: absolute; left: 18px; top: 50%; translate: 0 -50%; color: #fff; font: 800 22px/1 var(--font-game); }
 .go:disabled:not([data-leaving] *) { opacity: 1; background: var(--k-back); color: var(--k-ink); cursor: default; }
 @media (max-width: 760px) { .purse { left: 12px; font-size: 17px; } .sign:has(.purse) { padding-left: 62px; } .sign:has(.purse) img { max-width: 44vw; } }
-@media (max-width: 760px) { .shop .many button { min-width: 0; padding-left: 4px; padding-right: 4px; white-space: nowrap; } .shop .amount .many { display: grid; grid-template-columns: 1fr 1.05fr 1fr .8fr .95fr 1.7fr; } .shop .amount p.many { display: flex; } [data-dots] .shop .amount .many button { font-size: calc(17px * var(--k-size)); } :is([data-dots="gb"], [data-dots="gbc"]) .shop .go { --k-tip-at: 4px; padding-left: 14px; padding-right: 4px; } }
+@media (max-width: 760px) { .shop .many button { min-width: 0; padding-left: 4px; padding-right: 4px; white-space: nowrap; } .shop .amount .many { display: grid; grid-template-columns: 1fr 1.05fr 1fr .95fr 1.7fr; } .shop .amount .many:has(> :nth-child(6)) { grid-template-columns: 1fr 1fr 1fr .8fr 1.5fr 1.15fr; } .shop .amount p.many { display: flex; } [data-dots] .shop .amount .many button { font-size: calc(17px * var(--k-size)); } :is([data-dots="gb"], [data-dots="gbc"]) .shop .go { --k-tip-at: 4px; padding-left: 14px; padding-right: 4px; } }
 @keyframes point { 50% { transform: translateX(var(--k-go)); } }
 @keyframes hug { from, to { inset: -9px; } 50% { inset: -14px; } }
 @keyframes light { 50% { box-shadow: inset 0 0 0 3px #58d0f0, 0 0 24px 2px rgb(96 216 248 / .95); } }
@@ -242,3 +252,6 @@ p.many { justify-content: center; align-items: center; padding: 0 12px; font: va
 @media (hover: hover) { .shop .many button:hover:not(:disabled, [aria-pressed="true"])::before { opacity: 1; animation: point var(--k-beat) var(--k-pace) infinite; } .shop .counter:has(.many button:hover:not(:disabled, [aria-pressed="true"])) .go::before { opacity: 0; --k-wait: 0s; } [data-look="XY"] .shop .many button:hover::before { animation: none; }
 /* The arrow at what was chosen before is hollow, while it points elsewhere. */
 [data-look="RB"] .shop .many:has(button:hover:not(:disabled, [aria-pressed="true"])) { --k-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath fill='%23181818' d='M0 0h1v7h-1zM1 1h1v1h-1zM2 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM1 5h1v1h-1z'/%3E%3C/svg%3E") 5px 50% / 8px 14px no-repeat; } :is([data-look="RS"], [data-look="FRLG"], [data-look="DP"]) .shop .many:has(button:hover:not(:disabled, [aria-pressed="true"])) { --k-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath fill='%23484850' d='M0 0h1v7h-1zM1 1h1v1h-1zM2 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM1 5h1v1h-1z'/%3E%3C/svg%3E") 5px 50% / 8px 14px no-repeat; } }
+/* Where the keys below need two lines, the shelf is that much lower. */
+@media (max-width: 940px) and (min-width: 761px) and (max-aspect-ratio: 11/10) { .shop { --pw: min(calc((100vw - 330px) / 5.6), 112px, calc((100dvh - 356px) / 6 / 2.02)); } }
+@media (max-width: 1040px) and (min-width: 761px) and (max-aspect-ratio: 11/10) { .shop[data-era]:not([data-era="now"]) { --pw: min(calc((100vw - 330px) / 5.6), 112px, calc((100dvh - 356px) / 6 / 2.02)); } }

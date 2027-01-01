@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { asReal } from "@/lib/priceMode";
 import { useRouter } from "next/navigation";
 import { flushSync } from "react-dom";
@@ -8,6 +8,7 @@ import { ArrowLeft, X } from "lucide-react";
 import { playBook } from "@/lib/bookSounds";
 import { TOUCH } from "@/lib/cardSounds";
 import { chanceOf, hopeOf, openPack, tierOf, turnsOver, type PackRule } from "@/lib/openPack";
+import { worldOf } from "@/lib/typeWorlds";
 import { signsOf, type Sign } from "@/lib/packSign";
 import { pulls, withPack } from "@/lib/pulls";
 import { costs, dollars, everyPack, mixed, showCard, type SetFace, type ShownCard } from "@/lib/tcgSets";
@@ -33,6 +34,8 @@ import PackInfo from "./PackInfo";
 import PackResult, { type Result } from "./PackResult";
 import Room from "./Room";
 import PackShop from "./PackShop";
+import Weather from "./Weather";
+import { gustOf, skyOfCard, skyOfSet, type Sky } from "@/lib/weather";
 import BoxOpen from "./BoxOpen";
 import { FULL } from "@/lib/sellBack";
 import { gain, pay, wareOf } from "./useWallet";
@@ -79,7 +82,8 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
   const paid = box?.price ? { ...set, price: box.price / box.packs } : set, really = box ? asReal(box).price : undefined;
   // On the shelf are all its looks there is a picture of.
   const shelf = useMemo(() => everyPack(set), [set]);
-  const [signs, setSigns] = useState<(Sign | undefined)[]>(() => (gift ? signsOf({ bests: packs.map((p) => Math.max(...p.map((c) => tierOf(c.rare)))), hope: hopeOf(cards, rule), hopeTop: hopeOf(cards, rule, 3), was: pulls.get() }) : []));
+  const signsIn = (list: ShownCard[][]) => signsOf({ bests: list.map((p) => Math.max(...p.map((c) => tierOf(c.rare)))), hope: hopeOf(cards, rule), hopeTop: hopeOf(cards, rule, 3), was: pulls.get() });
+  const [signs, setSigns] = useState<(Sign | undefined)[]>(() => (gift ? signsIn(packs) : []));
   const [verdict, setVerdict] = useState<Verdict | null>(null), [ball, setBall] = useState<Ball>("poke");
   /** Those that never came before, as "pack card": of several alike the first one, as in the results. */
   const [news, setNews] = useState<ReadonlySet<string>>(new Set()), isNew = (i: number) => news.has(`${turn} ${i}`);
@@ -87,7 +91,7 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
   const [laid, setLaid] = useState<number | null>(null);
   // The next pack is in the hand, torn already, and its cards are on their way out of it.
   const [pulling, setPulling] = useState(false);
-  const [sheet, setSheet] = useState<"info" | "pulls" | "sleeves" | null>(null), [room, setRoom] = useState<string>(), [mood, setMood] = useState<{ tier: number; up: boolean; art?: string }>({ tier: 0, up: true });
+  const [sheet, setSheet] = useState<"info" | "pulls" | "sleeves" | null>(null), [room, setRoom] = useState<string>(), [mood, setMood] = useState<{ tier: number; up: boolean; art?: string; /** A good card brings its own weather, and lets it loose. */ sky?: Sky; burst?: string }>({ tier: 0, up: true });
   const { keepers, view } = useMemo(() => { const who = mascotsOf(cards, pack, forms); return { keepers: who, view: shopScene(world, set, cards, who[0]) }; }, [cards, pack, forms, world, set]);
   // What the one in the shop has to tell: the best there is to find, and what is likely.
   const facts = useMemo((): Facts => {
@@ -106,18 +110,9 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
     shelf.forEach((el) => { el.style.transition = ""; });
     return all;
   };
-  // Everything that was thrown aside lies on the floor. With the mouse at the bottom one looks down on it, and back up with it further up.
-  const floor = useRef<Floor>(null), sleeve = useRef<Sleeve>(null), soon = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const look = (down: boolean) => { clearTimeout(soon.current); soon.current = undefined; const desk = ref.current; if (desk) desk.toggleAttribute("data-down", down); };
-  const glance = (e: PointerEvent) => {
-    e.stopPropagation();
-    if (e.pointerType !== "mouse" || at !== "cards") return;
-    const down = ref.current!.hasAttribute("data-down"), low = e.clientY > innerHeight - 96 && !e.buttons && !(e.target as HTMLElement).closest("button");
-    if (down) { if (e.clientY < innerHeight * .36) look(false); }
-    else if (!low) { clearTimeout(soon.current); soon.current = undefined; }
-    // On the way to a button one passes it as well.
-    else soon.current ??= setTimeout(() => look(true), 150);
-  };
+  // Everything that was thrown aside lies on the floor. The arrows at the bottom look down on it, and back up.
+  const floor = useRef<Floor>(null), sleeve = useRef<Sleeve>(null);
+  const look = (down: boolean) => ref.current?.toggleAttribute("data-down", down);
   // What one said about a card, "pack card" by "pack card": in a sleeve, or not. The pile holds those in one that aren't in the hand.
   const [said, setSaid] = useState<ReadonlyMap<string, boolean>>(new Map()), saidRef = useRef(said), [pile, setPile] = useState<string[]>([]), [tray, setTray] = useState<Sleeved[]>([]);
   const say = (id: string, on: boolean) => { saidRef.current = new Map(saidRef.current).set(id, on); setSaid(saidRef.current); };
@@ -187,7 +182,7 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
     setPile([]);
     const inside = list.map((k) => openPack(cards, rule, k));
     if (owed.current) owed.current = () => enter(inside);
-    setSigns(signsOf({ bests: inside.map((p) => Math.max(...p.map((c) => tierOf(c.rare)))), hope: hopeOf(cards, rule), hopeTop: hopeOf(cards, rule, 3), was: pulls.get() }));
+    setSigns(signsIn(inside));
     flushSync(() => { setBox(of); setKinds(list); setPacks(inside); setTurn(0); setLaid(null); setTorn(false); setAt("tear"); setRoom(undefined); setMood({ tier: 0, up: true }); });
     playBook("packDown");
     if (still()) return;
@@ -199,16 +194,20 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
       el.style.transform = "";
       if (!was || !box.width) return [];
       const start = `translate(${was.left + was.width / 2 - box.left - box.width / 2}px, ${was.bottom - box.bottom}px) scale(${was.width / box.width})`;
-      const way = el.animate([{ transformOrigin: "50% 100%", transform: start }, { transformOrigin: "50% 100%", transform: rest === "none" ? "translate(0px, 0px) scale(1)" : rest }], { duration: 500, delay: Math.min(Number(el.dataset.nth), 12) * 14, easing: "cubic-bezier(.3, .12, .12, 1)", fill: "backwards" });
+      // The first one leans on its way and catches the light; each step is written alike, or it would not go smoothly from one to the next.
+      const way = el.animate(el.dataset.nth === "0" ? [`${start} perspective(1100px) rotateY(0deg) rotateX(0deg)`, `translate(${(was.left + was.width / 2 - box.left - box.width / 2) * .12}px, ${(was.bottom - box.bottom) * .12}px) scale(${1 - (1 - was.width / box.width) * .12}) perspective(1100px) rotateY(-27deg) rotateX(7deg)`, "translate(0px, 0px) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg)"].map((transform, i) => ({ transformOrigin: "50% 100%", transform, offset: [0, .42, 1][i], easing: i ? "cubic-bezier(.3, 0, .2, 1)" : "cubic-bezier(.3, .2, .4, 1)" })) : [{ transformOrigin: "50% 100%", transform: start }, { transformOrigin: "50% 100%", transform: rest === "none" ? "translate(0px, 0px) scale(1)" : rest }], { duration: 500, delay: Math.min(Number(el.dataset.nth), 12) * 14, easing: el.dataset.nth === "0" ? "linear" : "cubic-bezier(.3, .12, .12, 1)", fill: "backwards" });
       way.pause();
       return [way];
     });
     // They only leave once all of them are drawn: many at once take a moment, and the start of the way would be lost in it.
     requestAnimationFrame(() => requestAnimationFrame(() => flight.forEach((w) => { if (w.playState === "paused") w.play(); })));
   };
+  const skyFor = (card: ShownCard) => (tierOf(card.rare) ? skyOfCard(card.id ? world.types[card.id] : undefined) : undefined);
+  /** The colour a pack shines in: that of the best card in it. People have none, and are gold. */
+  const litIn = (pack: ShownCard[] = []) => { const best = pack.reduce<ShownCard | undefined>((a, b) => (!a || tierOf(b.rare) > tierOf(a.rare) ? b : a), undefined), type = best?.id ? world.types[best.id]?.[0] : undefined; return type ? worldOf(type).bright : "#ffd766"; };
   const scene = (card: ShownCard, up: boolean) => {
     const tier = tierOf(card.rare);
-    setMood({ tier, up, art: tier > 2 && up ? card.url || card.thumb : undefined });
+    setMood({ tier, up, art: tier > 2 && up ? card.url || card.thumb : undefined, ...(up && tier ? { sky: skyFor(card), burst: card.url } : {}) });
     if (up) setRoom(card.thumb || card.url);
   };
   // The finest have a film or a show of their own (CardPlay). Its pictures are on their way as soon as the packs are in the hand.
@@ -336,7 +335,7 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
     if (row && high !== undefined) row.animate([{ transform: `translateY(${high - row.getBoundingClientRect().top}px)` }, { transform: "none" }], { duration: COME, easing: "cubic-bezier(.3, .05, .15, 1)", fill: "backwards" });
     draw(next, COME + NEXT, COME + slips(NEXT + 60), () => setPulling(false));
   };
-  const finish = () => { rest.current?.(); look(false); then(() => { setAt("all"); setMood({ tier: 0, up: true }); if (verdict) setRoom(verdict.star.thumb || verdict.star.url); }); };
+  const finish = () => { rest.current?.(); look(false); then(() => { setAt("all"); setMood({ tier: 0, up: true, sky: verdict ? skyFor(verdict.star) : undefined }); if (verdict) setRoom(verdict.star.thumb || verdict.star.url); }); };
   const again = () => { owed.current?.(); then(() => { setAt("shop"); setMood({ tier: 0, up: true }); setRoom(undefined); playBook("packDown"); }, "translateY(8vh)"); };
   const boxPaid = (many: number) => { const inside = mixed(shelf.packs.length, many, `${Math.random()}`).map((k) => openPack(cards, rule, k)); owed.current = () => enter(inside); };
   // Also when the page itself is closed in the middle of it.
@@ -345,20 +344,23 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
   const fresh = at === "box" || (at === "tear" && !torn);
   const many = packs.length > 1, bestOf = (p: ShownCard[]) => Math.max(...p.map((c) => tierOf(c.rare)));
 
-  const style = lookOf(set.day, set.series);
+  // A pack that gives itself away is opened with bated breath, the more so the better what is in it.
+  const sign = (at === "tear" && torn) || pulling ? signs[turn]?.tier : undefined;
+  const style = lookOf(set.day, set.series), sky = skyOfSet(set.name, keepers[0] && world.types[keepers[0].id]);
   return (
-    <dialog ref={ref} className={`${styles.desk} ${looks.look} ${dots.variable}`} data-at={at} data-look={style.look} data-dots={style.era === "now" ? undefined : style.era} onClickCapture={(e) => { if (at !== "cards") shopPress(e.target, set, { go: styles.main, tick: styles.skip, back: styles.close }); }} aria-label={`Open packs of ${set.name}`} onCancel={(e) => { e.preventDefault(); if (sheet === "sleeves") shutTray(); else if (sheet) shut(); else if (at !== "all" || !result.current?.skip()) close(); }} onClose={(e) => e.stopPropagation()} onKeyDown={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} onPointerMove={glance}>
+    <dialog ref={ref} className={`${styles.desk} ${looks.look} ${dots.variable}`} data-at={at} data-rare={at === "cards" && mood.tier ? mood.tier : undefined} data-held={(at === "cards" && !mood.up && mood.tier > 0) || undefined} data-sign={sign} data-look={style.look} data-dots={style.era === "now" ? undefined : style.era} onClickCapture={(e) => { if (at !== "cards") shopPress(e.target, set, { go: styles.main, tick: styles.skip, back: styles.close }); }} aria-label={`Open packs of ${set.name}`} onCancel={(e) => { e.preventDefault(); if (sheet === "sleeves") shutTray(); else if (sheet) shut(); else if (at !== "all" || !result.current?.skip()) close(); }} onClose={(e) => e.stopPropagation()} onKeyDown={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} onPointerMove={(e) => e.stopPropagation()}>
       {/* The room takes on the picture of the card on top; the very best fill it. */}
       <div className={styles.scene} aria-hidden data-tier={mood.tier} data-dark={(!mood.up && mood.tier > 0) || undefined}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {view && <img src={view.src} data-map={view.map && ""} style={view.map && ({ "--w": view.map.w, "--h": view.map.h } as CSSProperties)} onLoad={(e) => { e.currentTarget.dataset.here = ""; }} alt="" referrerPolicy="no-referrer" />}
         {view?.map?.tint && <em style={{ backgroundColor: view.map.tint }} />}
         <Room src={room} art={mood.art} />
+        <Weather sky={mood.sky ?? sky} hush={(!mood.up && mood.tier > 0) || !!sign} burst={mood.burst} power={gustOf(mood.tier)} soon={packs.flat().flatMap((c) => skyFor(c) ?? [])} era={style.era} />
       </div>
-      {at === "shop" && <PackShop set={shelf} first={pack} keepers={keepers} facts={facts} cards={cards} types={world.types} onTake={(list, from) => take(list, from)} onBox={(b) => { setBox(b); setAt("box"); }} side={box ? "boxes" : "packs"} onInfo={() => setSheet("info")} onClose={close} />}
+      {at === "shop" && <PackShop set={shelf} first={pack} keepers={keepers} facts={facts} cards={cards} types={world.types} fliers={world.fliers} onTake={(list, from) => take(list, from)} onBox={(b) => { setBox(b); setAt("box"); }} side={box ? "boxes" : "packs"} onInfo={() => setSheet("info")} onClose={close} />}
       {at === "box" && box && <BoxOpen key={box.id} box={box} set={set} promos={promos} extra={box.plus && cards.filter((c) => c.url && c.set.id === box.plus![0])} onPaid={() => boxPaid(box.packs)} onPacks={(from) => { const list = mixed(shelf.packs.length, box.packs, `${Math.random()}`); take(list, list.map(() => from), box); }} />}
       <CardSleeve spread={sheet === "sleeves"} sleeveRef={sleeve} pile={pile.map(sleeved)} gone={at !== "cards"} onOpen={openTray} />
-      <CardFloor floorRef={floor} gone={at !== "cards"} onLook={() => look(!ref.current!.hasAttribute("data-down"))} onInfo={onInfo} onSleeve={(id) => { say(id, true); setPile((p) => (p.includes(id) ? p : [...p, id])); }} />
+      <CardFloor floorRef={floor} gone={at !== "cards"} onLook={() => { const down = !ref.current!.hasAttribute("data-down"); look(down); /* The cards get the keys back. */ if (!down) ref.current!.querySelector<HTMLElement>("[data-pile]")?.focus({ preventScroll: true }); }} onInfo={onInfo} onSleeve={(id) => { say(id, true); setPile((p) => (p.includes(id) ? p : [...p, id])); }} />
       {(at === "tear" || at === "cards") && (
         <div ref={stage} data-stage className={styles.stage} data-many={many || undefined}>
           {many && <ol data-queue aria-hidden={!torn || undefined} data-torn={torn || undefined} className={styles.queue} style={{ "--n": packs.length } as CSSProperties} aria-label={`Pack ${turn + 1} of ${packs.length}`}>{packs.map((p, i) => <li key={i} data-now={(torn && i === turn) || undefined} data-tier={i < turn ? bestOf(p) || undefined : undefined} data-done={i < turn || undefined}><Pack set={onePack(shelf, kinds[i])} /></li>)}</ol>}
@@ -367,7 +369,7 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
               <div className={styles.spot} data-torn={torn || undefined}>
                 {kinds.slice(1).map((k, i) => <PackBehind key={i} nth={i + 1} of={kinds.length} set={onePack(shelf, k)} />).reverse()}
                 <span className={styles.wad} data-wad aria-hidden>{[0, 1, 2].map((i) => <i key={i} style={{ backgroundImage: `url("${BACK}")` }} />)}</span>
-                <PackFoil set={onePack(shelf, kinds[0])} torn={torn} sign={signs[0]} onTear={open} pullRef={pull} />
+                <PackFoil set={onePack(shelf, kinds[0])} torn={torn} sign={signs[0]} lit={litIn(packs[0])} onTear={open} pullRef={pull} />
               </div>
               <p className={styles.say} data-gone={torn || undefined}>{many ? `Swipe across to tear all ${packs.length}` : "Swipe across to tear it open"}</p>
               <button className={styles.main} data-quiet disabled={torn} onClick={() => pull.current?.()}>{many ? "Tear all" : "Tear"}</button>
@@ -375,7 +377,7 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
           ) : pulling ? (
             <div key={`bag ${turn}`} className={styles.spot} data-torn data-late style={{ "--late": `${COME}ms`, "--pull": `${NEXT + 60}ms` } as CSSProperties}>
               <span className={styles.wad} data-wad aria-hidden>{[0, 1, 2].map((i) => <i key={i} style={{ backgroundImage: `url("${BACK}")` }} />)}</span>
-              <PackTorn set={onePack(shelf, kinds[turn])} sign={signs[turn]} />
+              <PackTorn set={onePack(shelf, kinds[turn])} sign={signs[turn]} lit={litIn(packs[turn])} />
             </div>
           ) : laid === null
             ? <PackPile key={turn} choice={choice} isNew={isNew} cards={packs[turn]} onFilm={showFilm} onScene={scene} onDone={nextPack} onBack={(many, kept) => { floor.current?.lift(many); setPile((p) => p.filter((id) => !kept.some((i) => id === `${turn} ${i}`))); }} onInfo={(c, from) => { look(false); onInfo(c, from); }} onThrow={(all) => floor.current?.drop(all)} onKeep={keep} onLook={look} onLay={(seen, thrown) => { look(false); floor.current?.lift(thrown); setPile((p) => p.filter((id) => !id.startsWith(`${turn} `))); then(() => { setLaid(seen); setMood({ tier: 0, up: true }); playBook("deal"); }, "scale(.94)"); }}>{many && <button className={styles.skip} onClick={finish}>Skip to the end</button>}</PackPile>

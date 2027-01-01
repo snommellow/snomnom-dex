@@ -34,6 +34,12 @@ function priceList(file: string) {
   return { ...coinList({ ...parts, prices: withGuesses(sets, { ...today, sets: steady(today.sets, history) }, bookOf).sets }, boxes, then.cards), moves: lastOf(drift), day: drift.days.at(-1) };
 }
 
+/** All of them with how rare each is: those of the app have that already. */
+function everySet() {
+  const { sets } = read("tcg-prices.json") as TcgPrices;
+  return Object.fromEntries(Object.entries(rows()).map(([id, all]) => { const rare = sets[id]?.rare ?? {}; return [id, rareName(Object.values(rare)[0]) ? all : all.map((r): SetRow => (rare[r[0]] ? [r[0], r[1], r[2], r[3] ?? 0, r[4] ?? 0, rare[r[0]]] : r))]; }));
+}
+
 /** One set, with what a pack of it needs to know. */
 function oneSet(id: string): SetRow[] {
   const { rare = {}, from } = (read("tcg-prices.json") as TcgPrices).sets[id] ?? {}, app = !!rareName(Object.values(rare)[0]);
@@ -46,5 +52,5 @@ export const generateStaticParams = () => ["all.json", "then.json", "coins.json"
 
 export async function GET(_: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;
-  return Response.json(file === "then.json" || file === "coins.json" ? priceList(file) : file === "all.json" ? rows() : file === "shows.json" ? cardShows() : file === "looks.json" ? lookNumbers() : file === "scenery.json" ? sceneryKeys() : file === "about.json" ? aboutSets(read("tcg-sets.json") as TcgSets, (read("tcg-prices.json") as TcgPrices).sets) : oneSet(file.slice(0, -5)));
+  return Response.json(file === "then.json" || file === "coins.json" ? priceList(file) : file === "all.json" ? everySet() : file === "shows.json" ? cardShows() : file === "looks.json" ? lookNumbers() : file === "scenery.json" ? sceneryKeys() : file === "about.json" ? aboutSets(read("tcg-sets.json") as TcgSets, (read("tcg-prices.json") as TcgPrices).sets) : oneSet(file.slice(0, -5)));
 }

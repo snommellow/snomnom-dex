@@ -30,11 +30,14 @@ export const PackBehind = ({ set, nth, of }: { set: SetFace; nth: number; of: nu
 /** Something good gives itself away: a few glints over the torn edge. */
 const Sparks = ({ sign }: { sign?: Sign }) => sign?.spark ? <span className={styles.sparks} data-tier={sign.tier} aria-hidden>{SPARKS.slice(0, sign.tier === 3 ? 7 : 4).map(([x, y, size], i) => <i key={i} style={{ "--x": `${x}%`, "--y": `${y}px`, "--s": `${size}px`, "--i": i } as React.CSSProperties} />)}</span> : null;
 
+/** Light out of the opening, in the colour of the best card in it. Never before it is torn all the way: nobody can have a look and put it back. */
+const Light = ({ sign, lit }: { sign?: Sign; lit?: string }) => sign ? <i className={styles.lit} data-tier={sign.tier} style={{ "--lit": lit } as React.CSSProperties} aria-hidden /> : null;
+
 /** One that is open already. */
-export const PackTorn = ({ set, sign }: { set: SetFace; sign?: Sign }) => <span data-next-pack className={styles.foil} data-torn style={{ "--line": `${lineOf(set) * 100}%` } as React.CSSProperties}><span className={styles.bag}><Pack set={set} /></span><Sparks sign={sign} /></span>;
+export const PackTorn = ({ set, sign, lit }: { set: SetFace; sign?: Sign; lit?: string }) => <span data-next-pack className={styles.foil} data-torn style={{ "--line": `${lineOf(set) * 100}%` } as React.CSSProperties}><span className={styles.bag}><Pack set={set} /></span><Light sign={sign} lit={lit} /><Sparks sign={sign} /></span>;
 
 /** A pack to tear open: its top strip comes off under the finger and curls away. Either way round, or by itself with Enter. */
-export default function PackFoil({ set, torn, sign, onTear, pullRef }: { set: SetFace; torn: boolean; /** Something good gives itself away. */ sign?: Sign; onTear: () => void; /** Tears it from outside. */ pullRef: React.RefObject<(() => void) | null> }) {
+export default function PackFoil({ set, torn, sign, lit, onTear, pullRef }: { /** The colour of that. */ lit?: string; set: SetFace; torn: boolean; /** Something good gives itself away. */ sign?: Sign; onTear: () => void; /** Tears it from outside. */ pullRef: React.RefObject<(() => void) | null> }) {
   const ref = useRef<HTMLButtonElement>(null), at = useRef({ from: 0 as 0 | 1, far: 0, held: null as number | null, frame: 0, done: false, last: 0 });
   const line = lineOf(set);
 
@@ -99,8 +102,8 @@ export default function PackFoil({ set, torn, sign, onTear, pullRef }: { set: Se
       <span className={styles.bag}><Pack set={set} /></span>
       <i className={styles.inside} />
       <span className={styles.strip}>{Array.from({ length: SLICES }, (_, i) => <span key={i} data-slice style={{ clipPath: `polygon(${(i / SLICES) * 100 - 0.1}% -2%, ${((i + 1) / SLICES) * 100 + 0.25}% -2%, ${((i + 1) / SLICES) * 100 + 0.25}% ${line * 100 + (i % 2 ? 0 : 0.7)}%, ${(i / SLICES) * 100 - 0.1}% ${line * 100 + (i % 2 ? 0.7 : 0)}%)` }}><Pack set={set} /></span>)}</span>
-      {!torn && <i className={styles.guide} />}
-      {torn && <Sparks sign={sign} />}
+      {!torn && <><i className={styles.guide} />{!set.looks?.[0]?.wide && <i className={styles.gleam} />}</>}
+      {torn && <><Light sign={sign} lit={lit} /><Sparks sign={sign} /></>}
     </button>
   );
 }

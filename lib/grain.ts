@@ -75,8 +75,8 @@ export function grainTile(grain: Grain, id: string): string {
   const defs = `<radialGradient id="s"><stop offset="0"/><stop offset=".75" stop-opacity=".6"/><stop offset="1" stop-opacity="0"/></radialGradient><radialGradient id="c" cy=".35" r=".68"><stop offset="0" stop-color="#6a6a6a"/><stop offset=".7" stop-color="#8c8c8c"/><stop offset="1" stop-color="#c4c4c4"/></radialGradient>${filter ? `<filter id="f" ${box}>${filter === "soft" ? `<feGaussianBlur in="SourceAlpha" stdDeviation="${grain === "ring" ? .8 : 1.6}"/>` : filter}${light(deep, from)}</filter>` : ""}<filter id="r" ${box}>${noise("fractalNoise", .8, .8, 2, n)}<feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 .9 0 0 0 -.33"/></filter>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}"><defs>${defs}</defs><rect width="100%" height="100%" fill="#808080"/>${body}<rect x="-20" y="-20" width="${SIZE + 40}" height="${SIZE + 40}" filter="url(#r)" opacity=".35"/></svg>`;
 }
-/** How wide a tile lies on a cover, and on a page of the open binder. */
-export const grainSize = (grain: Grain): [cover: number, page: number] => (grain === "ring" ? [230, 1100] : [104, 250]);
+/** How wide a tile lies on a cover, and on a page of the open binder. It is fine, and the styles lay most of the color over it: from a step back it is one color, up close one sees what it is made of. */
+export const grainSize = (grain: Grain): [cover: number, page: number] => (grain === "ring" ? [230, 1100] : [84, 180]);
 const made = new Map<string, string>();
 /** What the styles need to lay it: a picture that repeats without a seam, and how large. */
 export const grainStyle = (grain: Grain | undefined, id: string): Record<string, string> => (grain ? { "--grain": grainUrl(grain, id)!, "--grain-at": `${grainSize(grain)[0]}px`, "--grain-page": `${grainSize(grain)[1]}px` } : {});

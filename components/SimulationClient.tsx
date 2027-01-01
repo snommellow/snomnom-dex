@@ -23,6 +23,7 @@ import { type Build, BUILDS, startSimulation, type Face, type Guest, type Item, 
 import type { Lively } from "./play/world";
 import { useFavorites } from "./FavoriteButton";
 import shelf from "./Shelf.module.css";
+import bar from "./CardBar.module.css";
 import { MusicButton } from "./Music";
 import styles from "./SimulationClient.module.css";
 
@@ -163,8 +164,8 @@ export default function SimulationClient({ cast, stages }: { cast: Cast[]; stage
         </div>
       </div>
 
-      <header className={shelf.bar}>
-        <div className={`${shelf.row} ${styles.top}`}>
+      <header className={`${shelf.bar} ${bar.bar}`}>
+        <div data-keys className={`${shelf.row} ${styles.top}`}>
           <Link href="/" className={shelf.back} title="Back to menu" aria-label="Back to menu"><ArrowLeft size={22} aria-hidden /></Link>
           <div className={styles.title}><h1>Simulation</h1><span aria-live="polite">{count} of {MOST}</span></div>
           <button className={shelf.tool} data-on={paused || undefined} onClick={pause}>{paused ? <Play size={20} aria-hidden /> : <Pause size={20} aria-hidden />}<span>{paused ? "Play" : "Pause"}</span></button>

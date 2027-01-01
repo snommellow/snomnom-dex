@@ -51,7 +51,7 @@ const BODY = figuresOf(SHEET, `
   float hot=smoothstep(.42,.6,b.r-b.b)*smoothstep(.3,.5,b.g); b+=hot*vec3(.12,.1,.02)*glow;`, "uniform vec3 warm; uniform float glow;");
 
 /* Fire as all three cards paint it: flat, with corners, a red line round it, orange, yellow inside and yellow diamonds. `F` are the places it burns at: x, y, how large. */
-const MOST = 30, FIRES: Shader = [`#version 300 es
+export const MOST = 30, FIRES: Shader = [`#version 300 es
 in vec2 a; uniform vec2 res; uniform vec3 cam; uniform vec4 box; out vec2 p; void main(){ p=mix(box.xy,box.zw,a*.5+.5); vec2 s=(p-cam.xy)/cam.z*2.; gl_Position=vec4(s.x,-s.y*res.x/res.y,0,1); }`, `#version 300 es
 precision highp float; in vec2 p; out vec4 o; uniform float T, alpha, open, many, wall, grown; uniform vec4 B[${MOST}];
 ${NOISE}
@@ -68,9 +68,9 @@ void main(){ if(open<.5&&(p.x<30.||p.x>704.||p.y<30.||p.y>872.)) discard;
 
 /* ---------- What flies about ---------- */
 const PETALS = [0, 1, 2], APPLE = 5;
-type Blob = number[];
+export type Blob = number[];
 /** Something that burns at x, y: `n` tongues that go up `high`, spread over `wide`. */
-const burns = (out: Blob[], t: number, x: number, y: number, n: number, size: number, wide: number, high: number, seed: number, speed = 1) => { if (size > .5) for (let i = 0; i < n; i++) { const p = (t * speed * (.9 + .5 * rnd(i + seed)) + (i + .5 * rnd(i + seed + 1)) / n) % 1, off = ((i * .618 + rnd(seed)) % 1 - .5) * wide; out.push([x + off * (1 - .55 * p), y - high * p, size * ease(p, 0, .14) * (1 - p) ** .8 * (1 - .35 * Math.abs(off * 2 / Math.max(wide, 1))), 0]); } };
+export const burns = (out: Blob[], t: number, x: number, y: number, n: number, size: number, wide: number, high: number, seed: number, speed = 1) => { if (size > .5) for (let i = 0; i < n; i++) { const p = (t * speed * (.9 + .5 * rnd(i + seed)) + (i + .5 * rnd(i + seed + 1)) / n) % 1, off = ((i * .618 + rnd(seed)) % 1 - .5) * wide; out.push([x + off * (1 - .55 * p), y - high * p, size * ease(p, 0, .14) * (1 - p) ** .8 * (1 - .35 * Math.abs(off * 2 / Math.max(wide, 1))), 0]); } };
 /** What breaks loose from it: the yellow diamonds. */
 const spark = (k: Kit, x: number, y: number, size: number, turn: number, a: number) => k.bit(x, y, size, turn, 1, .8, .2, a, 50, 0);
 /* The apple: out from behind Fuecoco, once on the floor, and up into the fire. x is where on the long street. */

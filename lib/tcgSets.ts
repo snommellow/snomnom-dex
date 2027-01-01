@@ -133,7 +133,17 @@ export function everyPack(set: SetFace): SetFace {
   const { family, more = [] } = set, others = [...(family?.each ?? []).map((look) => ({ src: family!.photo, look })), ...more];
   return others.length ? { ...set, packs: [...set.packs, ...others.map((o) => o.src)], looks: [...set.packs.map((_, i) => set.looks?.[i] ?? null), ...others.map((o) => o.look)] } : set;
 }
-/** Which pack is where on the shelf, as if somebody had just filled it: any design anywhere, now and then two of the same side by side,
+/** The shelf of the shop, thirty places by version: five of a kind side by side, so each has rows of its own. Two stand left and right of each other; `row` says where each goes when only five fit in a row. */
+export function stocked(kinds: number, many = 30): { kind: number; row: number }[] {
+  const blocks = many / 5, each = (i: number) => kinds > blocks ? Math.floor((i * kinds) / many) : kinds === 2 ? Math.floor(i / 5) % 2 : 0;
+  const plan = kinds > blocks || kinds === 2 ? Array.from({ length: many }, (_, i) => each(i))
+    : Array.from({ length: Math.max(1, kinds) }, (_, k) => Array.from({ length: 5 * (Math.floor(blocks / Math.max(1, kinds)) + Number(k < blocks % Math.max(1, kinds))) }, () => k)).flat();
+  const turn = plan.map((_, i) => i).sort((a, b) => plan[a] - plan[b] || a - b);
+  return plan.map((kind, i) => ({ kind, row: turn.indexOf(i) }));
+}
+/** So many packs can be paid, of the ones on the shelf. */
+export const affords = (money: number | undefined, price: number | undefined, many = 30) => money === undefined || !price ? many : Math.max(0, Math.min(many, Math.floor(money / price)));
+/** Which pack is where in a box, as if somebody had just filled it: any design anywhere, now and then two of the same side by side,
  *  but each of them is there, and never more than three in a row. */
 export function mixed(kinds: number, many: number, seed: string): number[] {
   let s = [...seed].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, 7);

@@ -91,7 +91,7 @@ const PokemonCard = memo(function PokemonCard({ pokemon, form, formLabel: formLa
               className={`absolute inset-0 z-[1] overflow-hidden pointer-events-none ${focus}`}
               data-evolved={evolved || undefined}
               data-mega={formCategory === "mega" || undefined}
-              style={{ clipPath: "inset(10px 0 0)" }}
+              style={{ clipPath: "inset(20px 1px 1px round 3px)" }}
             >
               {bordered ? (
                 /* Regular card: scale up from top so only name + artwork fits in container */

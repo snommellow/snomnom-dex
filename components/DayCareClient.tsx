@@ -11,6 +11,7 @@ import { MusicButton } from "./Music";
 import { Friends } from "./MyPokemon";
 import RegionWall from "./RegionWall";
 import shelf from "./Shelf.module.css";
+import bar from "./CardBar.module.css";
 import styles from "./Collect.module.css";
 
 /** The Pokémon one looks after, the best friends first. */
@@ -21,8 +22,8 @@ export default function DayCareClient({ cast, stages }: { cast: Cast[]; stages: 
   return (
     <div className={`${shelf.room} ${styles.room}`} style={{ "--wall": "#8a4a63" } as CSSProperties}>
       <RegionWall region="Johto" />
-      <header className={shelf.bar}>
-        <div className={`${shelf.row} ${styles.row}`}>
+      <header className={`${shelf.bar} ${bar.bar}`}>
+        <div data-keys className={`${shelf.row} ${styles.row}`}>
           <Link href="/" className={shelf.back} title="Back to menu" aria-label="Back to menu"><ArrowLeft size={22} aria-hidden /></Link>
           <h1>Day Care</h1>
           <MusicButton />

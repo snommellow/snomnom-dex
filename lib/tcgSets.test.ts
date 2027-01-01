@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import prices from "./tcg-prices.json";
 import saved from "./tcg-sets.json";
-import { bookFinder, dollars, faceOfSet, pictureAt, seriesInOrder, shelfOf, showCard, type TcgSet, type TcgSets, withPicture, twins } from "./tcgSets";
+import { affords, bookFinder, dollars, faceOfSet, pictureAt, seriesInOrder, shelfOf, showCard, stocked, type TcgSet, type TcgSets, withPicture, twins } from "./tcgSets";
 
 const all = saved as unknown as TcgSets;
 
@@ -86,4 +86,19 @@ test("a card gets the picture of the one with its name, not of the one with its 
   const out = twins([n("001", "Charizard"), n("002", "Pikachu"), n("003", "Misty")], [n("4", "Charizard"), n("1", "Alakazam"), n("18", "Misty"), n("33", "Pikachu"), n("2", "Blastoise")]);
   assert.deepEqual(out.map((c) => c?.number), ["4", "33", "18"]);
   assert.deepEqual(twins([n("001", "Bulbasaur"), n("002", "Ivysaur")], [n("1", "Bulbasaur"), n("2", "Ivysaur")]).map((c) => c?.number), ["1", "2"]);
+});
+
+test("the shelf of the shop has every version in places of its own", () => {
+  for (let kinds = 1; kinds <= 12; kinds++) {
+    const shelf = stocked(kinds), by = [...shelf].sort((a, b) => a.row - b.row).map((s) => s.kind);
+    assert.equal(shelf.length, 30);
+    assert.equal(new Set(by).size, kinds);
+    assert.deepEqual(by, [...by].sort((a, b) => a - b));
+    if (kinds <= 6) for (let i = 0; i < 30; i += 5) assert.equal(new Set(shelf.slice(i, i + 5).map((s) => s.kind)).size, 1);
+  }
+  assert.deepEqual([0, 5, 10, 15].map((i) => stocked(2)[i].kind), [0, 1, 0, 1]);
+});
+
+test("no more packs than one can pay", () => {
+  assert.deepEqual([affords(2657, 2500), affords(2400, 2500), affords(1e6, 2500), affords(undefined, 2500), affords(5, undefined)], [1, 0, 30, 30, 30]);
 });

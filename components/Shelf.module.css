@@ -68,7 +68,8 @@
 .which button[aria-pressed="true"] { background: var(--sun); }
 .drop { position: relative; flex: none; }
 .menu { position: absolute; z-index: 5; right: 0; top: 52px; display: grid; gap: 16px; width: 348px; max-height: calc(100vh - 160px); overflow-y: auto; padding: 16px; border: 4px solid var(--line); border-radius: 12px; background: #fff; color: var(--line); }
-.menu h3 { margin-bottom: 8px; font: 800 18px/1 var(--font-game); }
+.menu h3 img { flex: none; margin: -6px 0; image-rendering: pixelated; }
+.menu h3 { display: flex; align-items: center; gap: 5px; margin-bottom: 8px; font: 800 18px/1 var(--font-game); }
 .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .types button { display: flex; align-items: center; gap: 5px; height: 40px; padding: 0 6px; border-radius: 7px; color: #fff; background: var(--t); font: 700 14px/1 var(--font-game); text-transform: capitalize; }
 .types button:hover { filter: brightness(1.12); }

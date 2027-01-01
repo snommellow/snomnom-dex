@@ -40,6 +40,8 @@
   .button span { display: none; }
   .heart { right: auto; left: 14px; }
 }
+/* In line with the arrows of the book. */
+@media (max-width: 1040px) and (max-aspect-ratio: 17 / 20) { .button { bottom: 21px; } }
 @media (max-width: 760px) {
   .road { margin-top: 9px; max-width: 190px; }
   .road.road > p { margin-bottom: 5px; font-size: 14px; }

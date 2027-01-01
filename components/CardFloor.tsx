@@ -1,7 +1,7 @@
 "use client";
 
-// The floor in front of the table: every card that is thrown aside comes down there and stays. Its edge is always seen; with the mouse
-// at the bottom, or by a tap on it, one looks down on all of it.
+// The floor in front of the table: every card that is thrown aside comes down there and stays. Its edge is always seen; with a press
+// on the arrows there, or on it, one looks down on all of it. Never by itself.
 import { useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from "react";
 import { flushSync } from "react-dom";
 import { playBook } from "@/lib/bookSounds";

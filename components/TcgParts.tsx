@@ -84,6 +84,6 @@ export function Logo({ set, children = null }: { set: SetFace; /** What to show 
 export function Small({ card, eager, sharp, now }: { card: ShownCard; eager?: boolean; sharp?: boolean; /** Never a moment without its picture. */ now?: boolean }) {
   const [bad, setBad] = useState(0), src = [...(sharp ? [card.url, card.thumb] : [card.thumb, card.url]), BACK].slice(bad).find(Boolean)!;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" data-card={card.url || undefined} loading={eager ? "eager" : "lazy"} decoding={now ? "sync" : "async"} draggable={false} onError={() => setBad((b) => Math.min(2, b + 1))} />;
+  return <img src={src} alt="" data-back={bad > 1 || undefined} data-card={card.url || undefined} loading={eager ? "eager" : "lazy"} decoding={now ? "sync" : "async"} draggable={false} onError={() => setBad((b) => Math.min(2, b + 1))} />;
 }
 

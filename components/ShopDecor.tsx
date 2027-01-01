@@ -20,11 +20,11 @@ export function useDecor(gen: number): Shown | undefined {
     let here = true;
     void import("@/lib/shop-decor.json").then(({ default: all }) => {
       if (!here) return;
-      const list = all as unknown as Decor, seed = Math.random(), random = dice(seed), things = thingsFor(list, gen, 9, random);
-      // On top of the shelf they stand in two small groups, with room to walk in between; on the ground here and there.
+      const list = all as unknown as Decor, seed = Math.random(), random = dice(seed), things = thingsFor(list, gen, 7, random);
+      // On top of the shelf they stand in two small groups, with room to walk in between; before the shopkeeper on the board, at both ends.
       const left = 2 + random() * 8, right = 72 + random() * 8, up = [left, left + 6.5, right, right + 6.5, right + 13];
-      const down = [[25, 20], [29.5, 6], [58, 12], [89.5, 16]];
-      setShown({ gen, seed, list, shelf: up.flatMap((x, i) => (things[i] ? [{ thing: things[i], x, y: 0 }] : [])), ground: down.flatMap(([x, y], i) => (things[i + 5] ? [{ thing: things[i + 5], x: x + random() * 3, y: y + random() * 12 }] : [])) });
+      const down = [0, 84];
+      setShown({ gen, seed, list, shelf: up.flatMap((x, i) => (things[i] ? [{ thing: things[i], x, y: 0 }] : [])), ground: down.flatMap((x, i) => (things[i + 5] ? [{ thing: things[i + 5], x, y: 0 }] : [])) });
     }, () => {});
     return () => { here = false; };
   }, [gen]);
@@ -41,7 +41,7 @@ function Stands({ put: { thing: [file, , under], x, y }, dots, i }: { put: Put; 
 }
 
 /** One that walks to and fro up there, stops, looks round and goes on. */
-function Walks({ who, dots, nth }: { who: Walker; dots: number; nth: number }) {
+function Walks({ who, flies, dots, nth }: { flies: boolean; who: Walker; dots: number; nth: number }) {
   const ref = useRef<HTMLButtonElement>(null), body = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current!, it = body.current!, room = () => Math.max(0, el.parentElement!.clientWidth - el.offsetWidth);
@@ -69,19 +69,19 @@ function Walks({ who, dots, nth }: { who: Walker; dots: number; nth: number }) {
   return (
     <button ref={ref} className={styles.walker} onClick={hop} aria-label="A Pokémon on the shelf" tabIndex={-1} style={dots ? { marginBottom: -who.foot * dots } : undefined}>
       {dots ? <i ref={body} style={{ width: who.w * dots, height: who.h * dots, backgroundImage: `url(${sheetOf(who)})`, backgroundSize: `${who.w * who.frames * dots}px ${who.h * 8 * dots}px` }} />
-        : <span ref={body} style={{ display: "block" }}><Creature who={{ id: who.id, look: who.id }} /></span>}
+        : <span ref={body} style={{ display: "block" }}><Creature who={{ id: who.id, look: who.id }} flies={flies} /></span>}
     </button>
   );
 }
 
-/** Small things of the time of a set, on top of the shelf and on the ground. */
-export default function ShopDecor({ decor, at, not }: { decor?: Shown; at: "shelf" | "ground"; /** Who minds the shop: that one isn't up there as well. */ not?: number }) {
+/** Small things of the time of a set, on top of the shelf and beside the shopkeeper. */
+export default function ShopDecor({ decor, at, fliers, not }: { decor?: Shown; /** The numbers of those that fly. */ fliers?: number[]; at: "shelf" | "ground"; /** Who minds the shop: that one isn't up there as well. */ not?: number }) {
   if (!decor) return null;
   const dots = decor.gen <= LAST_DOTS ? dotOf(decor.gen) : 0, all = at === "shelf" ? walkersFor(decor.list, decor.gen, 3, dice(decor.seed)).filter((w) => w.id !== not).slice(0, 2) : [];
   return (
     <div className={at === "shelf" ? styles.ledge : styles.ground}>
       {decor[at].map((p, i) => <Stands key={p.thing[0]} put={p} dots={dots} i={i} />)}
-      {all.map((w, i) => <Walks key={w.id} who={w} dots={dots} nth={i} />)}
+      {all.map((w, i) => <Walks key={w.id} who={w} flies={!!fliers?.includes(w.id)} dots={dots} nth={i} />)}
     </div>
   );
 }

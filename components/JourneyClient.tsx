@@ -21,6 +21,7 @@ import RegionWall from "./RegionWall";
 import looks from "./GameLook.module.css";
 import menu from "./GameSheet.module.css";
 import shelf from "./Shelf.module.css";
+import bar from "./CardBar.module.css";
 import { MusicButton } from "./Music";
 import styles from "./JourneyClient.module.css";
 
@@ -75,8 +76,8 @@ export default function JourneyClient({ everyone, faces }: { everyone: Candidate
   return (
     <div className={`${shelf.room} ${styles.room}`} style={{ "--wall": "#21425c" } as CSSProperties}>
       <RegionWall region={here ? regionOf(here.game).name : "Kanto"} />
-      <header className={shelf.bar}>
-        <div className={`${shelf.row} ${styles.row}`}>
+      <header className={`${shelf.bar} ${bar.bar}`}>
+        <div data-keys className={`${shelf.row} ${styles.row}`}>
           <Link href="/" className={shelf.back} title="Back to menu" aria-label="Back to menu"><ArrowLeft size={22} aria-hidden /></Link>
           <h1>My Journey</h1>
           {journeys.length > 0 && <button className={shelf.tool} data-on onClick={() => setAdding(true)}><Plus size={21} strokeWidth={3} aria-hidden />Add a game</button>}

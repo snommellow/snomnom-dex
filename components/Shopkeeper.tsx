@@ -5,6 +5,7 @@ import type { Nature } from "@/lib/characters";
 import type { Mascot } from "@/lib/mascot";
 import { cryUrl } from "@/lib/typeWorlds";
 import Creature from "./Creature";
+import { setDown } from "./feet";
 import { playCry } from "./play/cries";
 import styles from "./PackShop.module.css";
 
@@ -18,7 +19,7 @@ const MOVES: Record<Nature, [Keyframe[], number]> = {
   calm: [[{ transform: "none" }, { transform: "translateY(-6px)" }, { transform: "none" }], 1200],
 };
 /** The Pokémon of the set, behind the counter. It moves in its own way when `line` changes, and says the next thing when it is tapped. */
-export default function Shopkeeper({ who, mood, sprite, line, onTap }: { who: Mascot; mood: Nature; /** As it was in the game of the time. */ sprite?: string; line: string; onTap: () => void }) {
+export default function Shopkeeper({ who, mood, sprite, line, flies, onTap }: { flies: boolean; who: Mascot; mood: Nature; /** As it was in the game of the time. */ sprite?: string; line: string; onTap: () => void }) {
   const it = useRef<HTMLSpanElement>(null), said = useRef(line), [here, setHere] = useState(false), [none, setNone] = useState(false), old = none ? undefined : sprite;
   useEffect(() => {
     if (said.current === line) return;
@@ -30,7 +31,7 @@ export default function Shopkeeper({ who, mood, sprite, line, onTap }: { who: Ma
       <p className={styles.says} role="status"><span key={line}>{line}</span></p>
       <button onClick={() => { playCry(cryUrl(`/${who.look}.png`, who.id)); onTap(); }} aria-label={`${who.name}, who minds the shop`}>
         <span ref={it}>{/* eslint-disable-next-line @next/next/no-img-element */}
-          {old ? <img key={old} src={old} alt="" data-old={old.endsWith(".gif") ? "moves" : ""} onLoad={() => setHere(true)} onError={() => setNone(true)} /> : <Creature key={who.look} who={who} onHere={() => setHere(true)} />}</span>
+          {old ? <img key={old} src={old} alt="" data-old={old.endsWith(".gif") ? "moves" : ""} crossOrigin="anonymous" onLoad={(e) => { setDown(e.currentTarget, flies); setHere(true); }} onError={() => setNone(true)} /> : <Creature key={who.look} who={who} flies={flies} onHere={() => setHere(true)} />}</span>
       </button>
     </div>
   );

@@ -3,6 +3,9 @@
 import { useState, useRef, useEffect, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import styles from "@/components/Book.module.css";
 
+/** How far behind the cover they lie: those of the front, and those before the back. */
+const LAYERS = [-1, -2, -3, -4, -48, -49, -50, -51];
+
 /** A book standing on the shelf with its cover to the front. It tips under the pointer, and opens. */
 export default function BookCover({ id, color, spine, onOpen, onHover, masthead, corner, name, tagline, art, figure, pills, plain, grain }: {
   // What its place on the shelf is called.
@@ -89,6 +92,8 @@ export default function BookCover({ id, color, spine, onOpen, onHover, masthead,
         {handled && (
           <div aria-hidden style={{ display: "contents" }}>
             <div className={styles.back} />
+            {/* The two boards are thick: the same shape again and again, close behind each other, so that their round corners are too. */}
+            {LAYERS.map((z) => <div key={z} className={styles.layer} style={{ "--z": z } as CSSProperties} />)}
             {spine(styles.spine)}
             <div className={`${styles.edge} ${styles.fore}`} />
             <div className={`${styles.edge} ${styles.top}`} />
@@ -100,17 +105,14 @@ export default function BookCover({ id, color, spine, onOpen, onHover, masthead,
         <div
           data-grain={grain ? "" : undefined}
           className={`${styles.front} relative flex flex-col overflow-hidden h-full`}
-          style={grain ? undefined : {
-            border: `4px solid ${color}`,
-            background: `linear-gradient(${color} 20px, color-mix(in srgb, ${color} 35%, #fff7e6) 0) ${color}`,
-          }}
         >
           {art}
+          <i aria-hidden className={styles.mount} />
 
           {/* Masthead */}
           <div
             className={`${styles.head} relative z-10 flex items-center justify-between px-2.5 flex-shrink-0`}
-            style={grain ? undefined : { backgroundColor: color, height: 20 }}
+            style={grain ? undefined : { height: 20 }}
           >
             <span className="text-white font-black italic leading-none whitespace-nowrap" style={{ fontSize: 9, letterSpacing: ".1em" }}>
               {masthead}
@@ -151,7 +153,7 @@ export default function BookCover({ id, color, spine, onOpen, onHover, masthead,
           </div>
 
           {/* Holo shimmer */}
-          <div className="absolute inset-0 z-[8] pointer-events-none rounded-xl" style={{
+          <div className={`${styles.glow} z-[8]`} style={{
             opacity: isHovered && !plain ? 1 : 0, transition: "opacity 0.3s",
             background: `linear-gradient(${mouse.x * 1.8}deg,
               hsla(0,100%,60%,0.18) 0%, hsla(60,100%,60%,0.18) 16%,
@@ -162,7 +164,7 @@ export default function BookCover({ id, color, spine, onOpen, onHover, masthead,
           }} />
 
           {/* Mouse glow */}
-          <div className="absolute inset-0 z-[9] pointer-events-none rounded-xl" style={{
+          <div className={`${styles.glow} z-[9]`} style={{
             opacity: isHovered && !plain ? 1 : 0, transition: "opacity 0.3s",
             background: `radial-gradient(circle at ${mouse.x}% ${mouse.y}%, rgba(255,255,255,0.28) 0%, transparent 55%)`,
             mixBlendMode: "overlay",

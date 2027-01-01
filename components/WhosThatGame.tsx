@@ -16,6 +16,7 @@ import { goodbye, goOff } from "./leave";
 import { Ball, useCaught } from "./Caught";
 import RegionWall from "./RegionWall";
 import shelf from "./Shelf.module.css";
+import bar from "./CardBar.module.css";
 import { MusicButton } from "./Music";
 import styles from "./WhosThatGame.module.css";
 
@@ -95,8 +96,8 @@ export default function WhosThatGame({ players: all }: { players: Player[] }) {
   return (
     <div className={`${shelf.room} ${styles.room}`} style={{ "--wall": (region ?? dex?.dex ?? DEX_REGIONS[0]).color } as CSSProperties}>
       <RegionWall region={land} />
-      <header className={shelf.bar}>
-        <div className={`${shelf.row} ${styles.row}`}>
+      <header className={`${shelf.bar} ${bar.bar}`}>
+        <div data-keys className={`${shelf.row} ${styles.row}`}>
           <Link href="/" className={shelf.back} title="Back to menu" aria-label="Back to menu"><ArrowLeft size={22} aria-hidden /></Link>
           <h1 aria-label="Who's That Pokémon?">Who&apos;s That<span> Pokémon</span>?</h1>
           <FromMenu from={settings.from} caught={caught.size} total={all.length} onPick={(from) => start({ from })} />
@@ -249,7 +250,7 @@ function Results({ round, names, best, onAgain }: { round: Round; names: Map<num
 
 function Switch<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: [T, string][]; onPick: (value: T) => void }) {
   return (
-    <div className={styles.switch} role="group" aria-label={label}>
+    <div data-switch className={styles.switch} role="group" aria-label={label}>
       {options.map(([key, name]) => <button key={key} aria-pressed={value === key} onClick={() => value !== key && onPick(key)}>{name}</button>)}
     </div>
   );

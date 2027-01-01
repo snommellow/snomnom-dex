@@ -20,12 +20,22 @@
 /* Paper sits a little inside the covers. */
 .edge { background-color: var(--paper); }
 /* A little short of the cover: right up against it their ends came through it as a white line. */
-.fore { top: 4px; bottom: 4px; right: 0; width: calc(var(--d) - 1.5px); transform-origin: right; transform: translateZ(calc(var(--d) * -1)) rotateY(90deg) translateZ(-4px); background-image: repeating-linear-gradient(to right, transparent 0 1.5px, rgb(120 90 50 / .28) 1.5px 2.2px); }
-.top { left: 2px; right: 4px; top: 0; height: calc(var(--d) - 1.5px); transform-origin: top; transform: translateZ(calc(var(--d) * -1)) rotateX(90deg) translateZ(-4px); background-image: repeating-linear-gradient(to bottom, transparent 0 1.5px, rgb(120 90 50 / .28) 1.5px 2.2px); }
-.bottom { left: 2px; right: 4px; bottom: 0; height: calc(var(--d) - 1.5px); transform-origin: bottom; transform: translateZ(calc(var(--d) * -1)) rotateX(-90deg) translateZ(-4px); background-image: repeating-linear-gradient(to bottom, transparent 0 1.5px, rgb(120 90 50 / .35) 1.5px 2.2px); }
+.fore { top: 4px; bottom: 4px; right: 0; width: calc(var(--d) - 8.5px); transform-origin: right; transform: translateZ(calc(4px - var(--d))) rotateY(90deg) translateZ(-4px); background-image: repeating-linear-gradient(to right, transparent 0 1.5px, rgb(120 90 50 / .28) 1.5px 2.2px); }
+.top { left: 2px; right: 4px; top: 0; height: calc(var(--d) - 8.5px); transform-origin: top; transform: translateZ(calc(4px - var(--d))) rotateX(90deg) translateZ(-4px); background-image: repeating-linear-gradient(to bottom, transparent 0 1.5px, rgb(120 90 50 / .28) 1.5px 2.2px); }
+.bottom { left: 2px; right: 4px; bottom: 0; height: calc(var(--d) - 8.5px); transform-origin: bottom; transform: translateZ(calc(4px - var(--d))) rotateX(-90deg) translateZ(-4px); background-image: repeating-linear-gradient(to bottom, transparent 0 1.5px, rgb(120 90 50 / .35) 1.5px 2.2px); }
 
-.front { border-radius: 2px 6px 6px 2px; box-shadow: 2px 1px 0 var(--paper), 3px 2px 0 var(--paper), 4px 3px 0 var(--dark), 6px 7px 12px rgb(40 18 0 / .38); transition: box-shadow .4s; }
-.book[data-live] .front { box-shadow: 0 0 0 var(--paper), 0 0 0 var(--paper), 0 0 0 var(--dark), 0 0 0 rgb(40 18 0 / 0); }
+/* At rest one sees a little of its side: the board of the cover, the paper, and the board at the back. */
+.front { border: 4px solid transparent; border-radius: 2px 6px 6px 2px; background: linear-gradient(118deg, rgb(255 255 255 / .3), rgb(255 255 255 / .05) 26%, transparent 60%, rgb(10 5 30 / .2)) border-box, var(--c) border-box; box-shadow: 1px 1px 0 var(--dark), 2px 1.5px 0 var(--paper), 3px 2px 0 #d8ccae, 4px 3px 0 var(--paper), 5px 3.5px 0 var(--dark), 6px 4px 0 var(--dark), 8px 10px 13px rgb(40 18 0 / .42); transition: box-shadow .4s; }
+/* The picture is let into the cover: round corners as the cover has, a fine dark edge, the shade of the cover on it and light on the rim below. */
+.mount { position: absolute; z-index: 2; inset: 20px 1px 1px; border-radius: 3px; pointer-events: none; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 52%, #140c2c), 0 1.5px 0 1px rgb(255 255 255 / .3), inset 0 2px 3px rgb(10 5 30 / .5), inset 1.5px 0 2.5px rgb(10 5 30 / .32), inset -1px -1px 2px rgb(10 5 30 / .2); }
+/* Its color runs a little way into the picture, where that is only the blurred rim of a card. */
+.mount::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(color-mix(in srgb, var(--c) 62%, transparent), transparent 13px), linear-gradient(to top, color-mix(in srgb, var(--c) 50%, transparent), transparent 12px); transition: opacity .2s; }
+.book[data-live] .mount::before { opacity: 0; }
+/* What glitters is the picture, not the cover round it. */
+.glow { position: absolute; inset: 20px 1px 1px; border-radius: 3px; pointer-events: none; } .front[data-grain] :is(.glow, .mount) { inset: 20px 0 0; } .front[data-grain] .mount::before { content: none; }
+/* Behind the front and before the back, a pixel apart. */
+.layer { position: absolute; inset: 0 0 0 1px; border-radius: 2px 6px 6px 2px; background: color-mix(in srgb, var(--c) 72%, #140c2c); transform: translateZ(calc(var(--z) * 1px)); }
+.book[data-live] .front { box-shadow: 0 0 0 var(--dark), 0 0 0 var(--paper), 0 0 0 #d8ccae, 0 0 0 var(--paper), 0 0 0 var(--dark), 0 0 0 var(--dark), 0 0 0 rgb(40 18 0 / 0); }
 .book[data-live] .back { box-shadow: 0 22px 34px rgb(30 12 0 / .5); }
 @starting-style { .book[data-live] .back { box-shadow: 0 22px 34px rgb(30 12 0 / 0); } }
 
@@ -46,7 +56,7 @@
 .softer img { filter: blur(5px); }
 
 /* No card: where it lives, and in front of that the whole Pokémon. */
-.homeArt { position: absolute; inset: 10px 0 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.homeArt { position: absolute; inset: 10px 0 0; clip-path: inset(10px 1px 1px round 3px); z-index: 1; overflow: hidden; pointer-events: none; }
 .homeArt img { position: absolute; }
 .homeArt img:first-child:not(:last-child) { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; /* the ones from Let's Go end in a white strip */ scale: 1.1; transform-origin: 50% 0; }
 .homeArt img[data-left]:first-child { object-position: 0 60%; }
@@ -59,6 +69,9 @@
 .pill span { min-width: 58px; padding: 0 9px; text-align: center; }
 
 /* ---------- opened ---------- */
+/* The book is a thing: a hard cover in its own color, with an outline, a lit edge and a side below; its pages sink into the spine, rise, and fall off to their edge. */
+.desk { --hard: color-mix(in srgb, var(--c) 84%, #1d0f3c); --under: color-mix(in srgb, var(--c) 52%, #140c2c); --rim: 0 0 0 3px var(--line), inset 0 2px 0 rgb(255 255 255 / .34), inset 0 -3px 0 rgb(10 5 30 / .28);
+  --curve-r: linear-gradient(to right, rgb(16 10 36 / .46), rgb(16 10 36 / .2) 2%, rgb(16 10 36 / .07) 5.5%, transparent 9%, rgb(255 255 255 / .13) 15%, transparent 27% 90%, rgb(16 10 36 / .1)); --curve-l: linear-gradient(to left, rgb(16 10 36 / .46), rgb(16 10 36 / .2) 2%, rgb(16 10 36 / .07) 5.5%, transparent 9%, rgb(255 255 255 / .13) 15%, transparent 27% 90%, rgb(16 10 36 / .1)); }
 .desk { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; perspective: 2400px; overflow: hidden; --mx: 0; --my: 0; --line: #1a1630; --font-book: var(--font-game); font-family: var(--font-game); }
 /* The shelf stays in view behind the book, dimmed. */
 .world { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .5s; background: color-mix(in srgb, var(--deep) 34%, rgb(14 8 24 / .5)); }
@@ -66,13 +79,13 @@
 .open { will-change: transform; }
 .open { --ph: min(86dvh, 700px, calc((100vw - 226px) / 1.44)); /* one sheet of paper, and the cover showing around them all */ --sheet: 2px; --m: 23px; --pw: calc(var(--ph) * .72); /* what is under the picture always has room for its text */ --pic: calc(var(--ph) - max(var(--ph) * .244, var(--ph) * .144 + 74px)); --paper: color-mix(in srgb, var(--bright) 13%, #fff); --dark: var(--line); position: relative; width: calc(var(--pw) * 2); height: var(--ph); /* make room for the bookmarks */ margin-right: clamp(0px, var(--pw) * 2 + 362px - 100vw, 140px); transform-style: preserve-3d; }
 .half { position: absolute; top: 0; left: 50%; width: var(--pw); height: 100%; transform-style: preserve-3d; }
-.board { transform: translateZ(-2px); position: absolute; inset: -9px calc(var(--m) * -1) -9px 0; background: var(--grain, none) 0 0 / var(--grain-page, auto), var(--dark); background-blend-mode: soft-light; border-radius: 0 10px 10px 0; box-shadow: 0 26px 50px rgb(0 0 0 / .45); }
+.board { transform: translateZ(-2px); position: absolute; inset: -9px calc(var(--m) * -1) -9px 0; background: linear-gradient(to right, rgb(10 5 30 / .5), transparent 22px), linear-gradient(color-mix(in srgb, var(--hard) 86%, transparent) 0 0), var(--grain, none) 0 0 / var(--grain-page, auto), var(--hard); background-blend-mode: normal, normal, soft-light; border-radius: 0 12px 12px 0; box-shadow: var(--rim), 0 5px 0 var(--under), 0 8px 0 var(--line), 0 30px 44px rgb(6 2 20 / .55); clip-path: inset(-80px -80px -90px 0); }
 .page { position: absolute; inset: 0; background: var(--paper); overflow: hidden; border-radius: 0 4px 4px 0; }
 /* The edges of the pages lying on each side: as many as there are to read, and already read. */
 /* As tall as the page on top, and a little way under it, so that its round corners show paper. */
-.stack { position: absolute; top: 0; bottom: 0; left: calc(100% - 5px); width: calc(var(--n) * var(--sheet) + 5px); border-radius: 0 4px 4px 0; background: repeating-linear-gradient(to right, color-mix(in srgb, var(--deep) 42%, #fff) 0 1px, var(--paper) 1px 2px); transition: width .45s ease-out; }
-.inside .stack { top: 9px; bottom: 9px; left: auto; right: calc(100% - var(--m) - 5px); border-radius: 4px 0 0 4px; background: repeating-linear-gradient(to left, color-mix(in srgb, var(--deep) 42%, #fff) 0 1px, var(--paper) 1px 2px); }
-.page::before, .illus::after, .face[data-side="right"]::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4; background: linear-gradient(to right, rgb(26 22 48 / .16), transparent 5%); }
+.stack { position: absolute; top: 0; bottom: 0; left: calc(100% - 5px); width: calc(max(var(--n) * var(--sheet), 4px) * .72 + 5px); border-radius: 0 5px 5px 0; background: linear-gradient(to right, transparent 40%, rgb(40 24 10 / .24)), repeating-linear-gradient(to right, #cfc4a8 0 1px, #fffdf4 1px 3px); box-shadow: 0 0 0 1.5px var(--line), 0 3px 0 1.5px rgb(10 5 30 / .32); transition: width .45s ease-out; }
+.inside .stack { top: 9px; bottom: 9px; left: auto; right: calc(100% - var(--m) - 5px); border-radius: 5px 0 0 5px; background: linear-gradient(to left, transparent 40%, rgb(40 24 10 / .24)), repeating-linear-gradient(to left, #cfc4a8 0 1px, #fffdf4 1px 3px); }
+.page::before, .illus::after, .face[data-side="right"]::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4; background: var(--curve-r); }
 .lid { transform-style: preserve-3d; transform-origin: left; z-index: 5; }
 .lid > div { position: absolute; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 /* The turned cover must not catch the pointer meant for the left page on its back. */
@@ -80,10 +93,10 @@
 .lid .inside { pointer-events: auto; }
 .jacket { inset: -9px calc(var(--m) * -1) -9px 0; border-radius: 3px 10px 10px 3px; }
 .jacket:not(:has(.book)) { overflow: hidden; background: var(--c); }
-.inside { inset: -9px calc(var(--m) * -1) -9px 0; transform: rotateY(180deg); background: var(--dark); border-radius: 10px 0 0 10px; }
+.inside { inset: -9px calc(var(--m) * -1) -9px 0; transform: rotateY(180deg); background: linear-gradient(to left, rgb(10 5 30 / .5), transparent 22px), linear-gradient(color-mix(in srgb, var(--hard) 86%, transparent) 0 0), var(--grain, none) 0 0 / var(--grain-page, auto), var(--hard); background-blend-mode: normal, normal, soft-light; border-radius: 12px 0 0 12px; box-shadow: var(--rim), 0 5px 0 var(--under), 0 8px 0 var(--line), 0 30px 44px rgb(6 2 20 / .4); clip-path: inset(-80px 0 -90px -80px); }
 .illus { position: absolute; inset: 9px 0 9px var(--m); overflow: hidden; background: radial-gradient(circle at 50% 45%, var(--bright), var(--deep)); border-radius: 4px 0 0 4px; animation: arrive .6s cubic-bezier(.2, .8, .2, 1); }
 @keyframes arrive { from { filter: brightness(2.6) saturate(.2); } }
-.illus::after { background: linear-gradient(to left, rgb(16 10 36 / .3), transparent 5%); }
+.illus::after { background: var(--curve-l); }
 .full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .jacket .full, .illus .full { transform: scale(1.05); }
 .pasted { position: absolute; left: 14%; top: 13%; width: 72%; transform: rotate(-3deg); border-radius: 4.5% / 3.2%; box-shadow: 0 10px 22px rgb(0 0 0 / .4); }
@@ -227,7 +240,7 @@
   .versions span { font-size: 13px; }
 }
 /* Room for them below. */
-.open { --ph: min(86dvh, 700px, 100dvh - 128px, (100vw - 226px) / 1.44); margin-top: 44px; margin-bottom: 44px; }
+.open { --ph: min(86dvh, 700px, 100dvh - 140px, (100vw - 226px) / 1.44); margin-top: 44px; margin-bottom: 44px; }
 /* From four on the names go under the pictures, so each form keeps its name. */
 
 .ability { border: 3px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
@@ -286,6 +299,8 @@
 .open[data-ready]:not([data-shutting]) .turn { opacity: 1; transition: opacity .25s, background-color .16s; }
 .open .turn:disabled { visibility: hidden; }
 .turn:hover { background: #fff; }
+/* A finger leaves nothing lit behind it. */
+@media (hover: none) { .turn:hover { background: var(--bright); } .turn:active { background: #fff; } }
 .turn[data-side="left"] { left: calc(var(--m) * -1); }
 .turn[data-side="right"] { right: calc(var(--m) * -1); }
 .turn[data-side="left"]:hover svg { animation: nudge .5s ease-in-out; --to: -5px; }
@@ -437,14 +452,24 @@
   .next img { width: 26px; height: 26px; }
   .next[data-side="left"] { left: auto; right: 152px; }
   .next[data-side="right"] { right: 62px; }
-  /* Beside the close button, above the tabs. */
-  .open .turn { top: -102px; right: auto; left: 0; width: 44px; height: 44px; }
-  .open .turn[data-side="right"] { left: 52px; }
+  /* Where the thumbs are: beside the book where there is room for it, otherwise (below) in the corners under it. */
+  .open .turn { top: 56%; width: 48px; height: 64px; }
+  .open .turn[data-side="left"] { left: -66px; } .open .turn[data-side="right"] { right: -66px; }
   .running { height: 96px; padding: 10px 16px 0 18px; }
   .running h2 { font-size: 44px; }
   .running h2[data-long] { font-size: min(44px, 10.4cqw); }
   .body { padding: 14px 14px 24px 18px; }
   .intro { font-size: 17px; }
+}
+@media (max-width: 1040px) and (max-aspect-ratio: 17 / 20) {
+  .open .turn { top: calc(100% + 9px); width: 31%; height: 46px; }
+  .open .turn[data-side="left"] { left: 0; } .open .turn[data-side="right"] { right: 0; }
+  /* With other buttons under it they get a row of their own, at the same height on the screen. */
+  .open:has(.versions) { --ph: calc(100dvh - 238px); margin-bottom: 106px; } .open:has(.versions) .turn { top: calc(100% + 61px); }
+  /* The heart and the ball are in the corners there, and the arrows between them. */
+  .desk:has(> [aria-pressed]) .versions { left: 0; right: 0; }
+  .desk:has(> [aria-pressed]) .turn { width: calc(50% - 56px); }
+  .desk:has(> [aria-pressed]) .turn[data-side="left"] { left: 52px; } .desk:has(> [aria-pressed]) .turn[data-side="right"] { right: 52px; }
 }
 /* Short windows: tighter first page, so nothing falls off its lower edge. */
 @media (max-height: 760px) and (min-width: 1041px) {
@@ -479,7 +504,10 @@
 @media (max-width: 1040px) { .flip { left: 0; } }
 
 /* A binder is made of something (lib/grain.ts): it is seen round the picture, on its back and at its side. */
-.front[data-grain] { border: 7px solid transparent; background: var(--grain) 0 0 / var(--grain-at) border-box, var(--c) border-box; background-blend-mode: soft-light; box-shadow: 2px 1px 0 var(--paper), 3px 2px 0 var(--paper), 4px 3px 0 var(--dark), 6px 7px 12px rgb(40 18 0 / .38); }
+.front[data-grain] { border: 7px solid transparent; background: linear-gradient(color-mix(in srgb, var(--c) 84%, transparent) 0 0) border-box, var(--grain) 0 0 / var(--grain-at) border-box, var(--c) border-box; background-blend-mode: normal, soft-light; }
 /* The top of it is the same piece: what the front is made of shows through. */
 .front[data-grain] > .head { height: 19px; margin-top: -3px; background: none; }
 .front[data-grain] > .head { padding-inline: 5px; white-space: nowrap; } .front[data-grain] > .head span { letter-spacing: .06em !important; text-shadow: 0 1px 1px rgb(0 0 0 / .55); }
+
+/* What hangs under the book hangs under the side of its cover. */
+@media (min-width: 1041px) { .versions, .turn { margin-top: 7px; } }

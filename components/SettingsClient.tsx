@@ -13,7 +13,9 @@ import { LAND } from "./Menu";
 import { MusicButton } from "./Music";
 import { usePrices } from "./usePrices";
 import RegionWall from "./RegionWall";
+import ItemPic from "./ItemPic";
 import shelf from "./Shelf.module.css";
+import bar from "./CardBar.module.css";
 import styles from "./SettingsClient.module.css";
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -91,17 +93,17 @@ export default function SettingsClient() {
   return (
     <div className={shelf.room} style={{ "--wall": "#21425c" } as CSSProperties} {...drop}>
       <RegionWall region={LAND[theme]} />
-      <header className={shelf.bar}>
-        <div className={`${shelf.row} ${styles.row}`}>
+      <header className={`${shelf.bar} ${bar.bar}`}>
+        <div data-keys className={`${shelf.row} ${styles.row}`}>
           <Link href="/" className={shelf.back} title="Back to menu" aria-label="Back to menu"><ArrowLeft size={22} aria-hidden /></Link>
           <h1>Settings</h1>
           <MusicButton />
         </div>
       </header>
       <main className={styles.main}>
-        <h2>How you play</h2>
+        <h2><ItemPic of="play" size={36} />How you play</h2>
         <Modes />
-        <h2>Your save</h2>
+        <h2><ItemPic of="save" size={36} />Your save</h2>
         <div ref={cards} className={styles.cards} data-two={file ? "" : undefined} data-over={over || undefined}>
           {here ? <SaveCard title="On this device" data={here} note={savedAt ? `Last backup: ${dayIn(savedAt)}` : "Not backed up yet"} /> : <section className={styles.card} aria-hidden />}
           {file && <><ArrowLeft className={styles.arrow} size={44} strokeWidth={3} aria-hidden /><SaveCard title="In the file" data={file.data} note={file.saved ? `Saved ${dayIn(file.saved)}` : "No date"} fresh /></>}

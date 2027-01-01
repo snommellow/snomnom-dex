@@ -40,7 +40,9 @@ import SoundSwitch from "./SoundSwitch";
 import { MusicSwitch } from "./Music";
 import ViewSwitch from "./ViewSwitch";
 import SpineShelf, { tappedSpine } from "./SpineShelf";
+import ItemPic from "./ItemPic";
 import styles from "./Shelf.module.css";
+import bar from "./CardBar.module.css";
 
 // Filters use displayCategory (UI grouping), not category (card-search strategy) — see
 // DisplayCategory in lib/pokeapi.ts for why those two differ. Mega/Primal/Origin Forme are
@@ -432,8 +434,8 @@ export default function PokedexClient({ pokemon: everyone }: Props) {
     <DexNumbers value={numbers}>
     <div ref={roomRef} className={styles.room} style={{ "--wall": ((national ? null : game?.dex) ?? around).color } as CSSProperties}>
       <RegionWall region={game && !national ? game.part.map : around.name} />
-      <header className={styles.bar}>
-        <div className={styles.row}>
+      <header className={`${styles.bar} ${bar.bar}`}>
+        <div data-keys className={styles.row}>
           <Link href="/" className={styles.back} title="Back to menu" aria-label="Back to menu"><ArrowLeft size={22} aria-hidden /></Link>
           <DexSwitch dex={game?.dex ?? null} total={everyone.length} onChange={changeDex} />
           <div className={styles.search}>
@@ -453,21 +455,21 @@ export default function PokedexClient({ pokemon: everyone }: Props) {
             {filterMenuOpen && (
               <div ref={goodbye} className={styles.menu}>
                 <section>
-                  <h3>Play</h3>
+                  <h3><ItemPic of="play" />Play</h3>
                   <div className={styles.which} data-two>
                     <button onClick={() => { stopMarking(); setFilterMenuOpen(false); setAlive(false); setLoose(true); }}>Physics mode</button>
                     <button aria-pressed={alive} onClick={() => { stopMarking(); setAlive(!alive); setFilterMenuOpen(false); }}>Alive mode</button>
                   </div>
                 </section>
                 <section>
-                  <h3>Order</h3>
+                  <h3><ItemPic of="number" />Order</h3>
                   <div className={styles.which} data-two>
                     <button aria-pressed={!familyView} onClick={() => setFamilyView(false)}>By number</button>
                     <button aria-pressed={familyView} onClick={() => setFamilyView(true)}>By family</button>
                   </div>
                 </section>
                 <section>
-                  <h3>Type</h3>
+                  <h3><ItemPic of="type" />Type</h3>
                   <div className={styles.types}>
                     {ALL_TYPES.map((type) => (
                       <button key={type} aria-pressed={activeType === type} data-off={(activeType && activeType !== type) || undefined} onClick={() => setActiveType(activeType === type ? null : type)} style={{ "--t": TYPE_COLOR[type] } as CSSProperties}>
@@ -478,7 +480,7 @@ export default function PokedexClient({ pokemon: everyone }: Props) {
                   </div>
                 </section>
                 <section>
-                  <h3>Caught</h3>
+                  <h3><ItemPic of="all" />Caught</h3>
                   <div className={styles.which}>
                     {([[null, "Everyone"], ["caught", "Caught"], ["missing", "Still to catch"]] as const).map(([key, label]) => (
                       <button key={label} aria-pressed={which === key} onClick={() => setWhich(key)}>{label}</button>
@@ -486,19 +488,19 @@ export default function PokedexClient({ pokemon: everyone }: Props) {
                   </div>
                 </section>
                 {formFilters.length > 0 && <section className={styles.switches}>
-                  <h3>Show forms</h3>
+                  <h3><ItemPic of="forms" />Show forms</h3>
                   {formFilters.map(({ category, label }) => (
                     <button key={category} role="switch" aria-checked={!hiddenAltFormCategories.has(category)} onClick={() => setHiddenAltFormCategories((prev) => toggled(prev, category))}><i />{label}</button>
                   ))}
                 </section>}
                 <section className={styles.switches}>
-                  <h3>Show cards</h3>
+                  <h3><ItemPic of="sets" />Show cards</h3>
                   {CARD_TYPE_FILTERS.map(({ key, label }) => (
                     <button key={key} role="switch" aria-checked={!hiddenCardTypes.has(key)} onClick={() => setHiddenCardTypes((prev) => toggled(prev, key))}><i />{label}</button>
                   ))}
                 </section>
                 <section className={styles.switches}>
-                  <h3>Books</h3>
+                  <h3><ItemPic of="sound" />Books</h3>
                   <button role="switch" aria-checked={pictures === "game"} onClick={() => pictureChoice.set(pictures === "game" ? "anime" : "game")}><i />Scarlet &amp; Violet photos</button>
                   <SoundSwitch />
                   <MusicSwitch />

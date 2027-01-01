@@ -27,16 +27,19 @@ export default function AppBar({ at, onGift, onPulls }: { at: App; onGift?: () =
   const { coins } = usePrices().mode, mine = Object.keys(useBinder()).length, { packs } = usePulls(), w = useWallet(), today = useToday();
   const waits = !!today && (giftLeft(w, today, "pick") || giftLeft(w, today, "surprise"));
   const page = (app: App, href: string, icon: ReactNode, name: string, many = 0) => <li><Link href={href} aria-current={at === app ? "page" : undefined}>{icon}<span>{name}</span>{many > 0 && <small>{many.toLocaleString("en-US")}</small>}</Link></li>;
-  const here = (go: (() => void) | undefined, href: string, inside: ReactNode) => <li>{go ? <button onClick={() => { playBook("menu"); go(); }}>{inside}</button> : <Link href={href}>{inside}</Link>}</li>;
+  const here = (go: (() => void) | undefined, href: string, inside: ReactNode, name: string) => <li>{go ? <button title={name} onClick={() => { playBook("menu"); go(); }}>{inside}</button> : <Link href={href} title={name}>{inside}</Link>}</li>;
   return (
     <nav data-apps className={styles.apps} aria-label="Card apps">
       <ul>
         {page("cards", "/tcg", face(hostOf("/tcg")), "Cards")}
         {page("binder", "/binder", face(hostOf("/binder")), "Binder", mine)}
         {coins && page("market", "/market", face(352), "Market")}
-        {coins && here(onGift, "/tcg#gift", <>{face(225)}<span>Daily gift</span>{waits && <i role="img" aria-label="Something is waiting" />}</>)}
-        {(coins || packs > 0) && here(onPulls, "/tcg#pulls", <>{face(175)}<span>Your pulls</span></>)}
       </ul>
+      {/* These are no pages: what opens over this one stands apart. */}
+      {(coins || packs > 0) && <ul className={styles.extra} aria-label="Gifts and pulls">
+        {coins && here(onGift, "/tcg#gift", <>{face(225)}<span>Daily gift</span>{waits && <i role="img" aria-label="Something is waiting" />}</>, "Daily gift")}
+        {here(onPulls, "/tcg#pulls", <>{face(175)}<span>Your pulls</span></>, "Your pulls")}
+      </ul>}
     </nav>
   );
 }

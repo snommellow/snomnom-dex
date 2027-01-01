@@ -9,7 +9,7 @@ import { binders, withCard, type MadeBinder } from "@/lib/binders";
 import { playBook } from "@/lib/bookSounds";
 import { cardKey } from "@/lib/fullArtCards";
 import { homePicture } from "@/lib/menuIcons";
-import { marksAt, sheetsOf } from "@/lib/setBinder";
+import { facesAt, marksAt, sheetsOf } from "@/lib/setBinder";
 import { setAir } from "@/lib/setAir";
 import type { World } from "@/lib/shopPlace";
 import BinderCard, { type BinderCardRef, type SetName } from "./BinderCard";
@@ -24,6 +24,7 @@ import { usePrices } from "./usePrices";
 import RearCover from "./RearCover";
 import { tonesOf } from "./TcgCover";
 import { usePockets } from "./TcgSheet";
+import { TabFace } from "./TcgBook";
 import { useCarry } from "./useCarry";
 import { useOpenBook } from "./useOpenBook";
 import WorldAir from "./WorldAir";
@@ -133,13 +134,13 @@ export default function BinderBook({ it, near, book, swap, gone, sets, day, form
   const onRight = <div key={tab} className={pocket.fill}>{page(two ? first + 1 : first)}{empty}</div>, onLeft = two && page(first, true);
   // The cards of the pages next to these, so that they are there when one is turned.
   const soon = [...new Set([first - step, first - 1, first + step, first + 2 * step - 1])].flatMap((i) => sheets[i] ?? []).filter(isCard);
-  const marks = cards.length ? marksAt(openings) : [], current = marks.findLastIndex((m) => m < Number(tab)), thin = Math.min(1, 12 / openings);
+  const marks = cards.length ? marksAt(openings) : [], current = marks.findLastIndex((m) => m < Number(tab)), thin = Math.min(1, 12 / openings), faces = facesAt(cards.map((c) => c ?? {}), marks, step * size);
   const labelOf = (m: number) => { const at = m * step * size, end = at < cards.length ? Math.min(at + step * size, cards.length) : at + step * size; return end > at + 1 ? `${at + 1}–${end}` : String(end); };
   const { deep, bright } = tonesOf(it.color), air = useMemo(() => setAir(it.name, [it.front, ...it.more].flatMap((c) => c?.id ?? []), world.types), [it, world]);
 
   return (<>
     <div
-      ref={deskRef} className={styles.desk} data-desk data-open={open || undefined} data-swapped={swap ? "" : undefined} onClick={close} onKeyDown={onKeyDown} onPointerMove={lean}
+      ref={deskRef} className={`${styles.desk} ${pocket.lively}`} data-desk data-open={open || undefined} data-swapped={swap ? "" : undefined} onClick={close} onKeyDown={onKeyDown} onPointerMove={lean}
       style={{ ...madeOf(it), "--c": it.color, "--deep": deep, "--bright": bright, "--bright2": bright, "--deep2": deep } as CSSProperties}
     >
       <div className={styles.world} aria-hidden><WorldAir shapes={air.shapes} colors={air.colors} picture={null} page={Number(tab)} burst={burst} at={popupCentre} /></div>
@@ -164,7 +165,7 @@ export default function BinderBook({ it, near, book, swap, gone, sets, day, form
       >
         <div className={styles.half}>
           <div className={styles.marks} role="tablist" aria-label="Pages">
-            {marks.map((m, i) => <button key={m} role="tab" aria-selected={i === current} data-passed={i < current || undefined} style={{ "--i": i } as CSSProperties} onClick={() => goToTab(String(m + 1))}>{labelOf(m)}</button>)}
+            {marks.map((m, i) => <button key={m} role="tab" aria-selected={i === current} data-passed={i < current || undefined} style={{ "--i": i } as CSSProperties} onClick={() => goToTab(String(m + 1))}><TabFace id={faces[i]} />{labelOf(m)}</button>)}
           </div>
           <div className={styles.board} />
           <RearCover masthead="BINDER" name={it.name} text={cardsOf(it.count)} spine={<BinderSide it={it} />} />

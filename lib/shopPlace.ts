@@ -52,7 +52,7 @@ export function placeFor(places: ShopPlaces, region: string, types: string[] = [
   return there && (types.map((t) => there[t]).find(Boolean) ?? there["*"] ?? Object.values(there)[0]);
 }
 /** All that the shop needs to know of the world. */
-export interface World { places: ShopPlaces; /** By number. */ types: string[][]; /** Of the games that were drawn in dots, by game. */ maps?: Record<string, GameMap[]> }
+export interface World { places: ShopPlaces; /** By number. */ types: string[][]; /** The numbers of those that fly. */ fliers?: number[]; /** Of the games that were drawn in dots, by game. */ maps?: Record<string, GameMap[]> }
 export interface ShopScene { src: string; /** Shown dot for dot. */ map?: GameMap }
 /** Where the shop of a set stands: in the game of its time, or where its cover is, or at a place for its mascot. */
 export function shopScene({ places, types, maps }: World, set: { day?: string; view?: string; nth?: number }, cards: Pick<ShownCard, "id" | "name">[], keeper?: { id: number }): ShopScene | undefined {

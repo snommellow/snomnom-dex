@@ -1,4 +1,4 @@
-.apps { margin-right: auto; }
+.apps { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-width: 0; }
 .apps ul { display: flex; gap: 6px; list-style: none; }
 .apps :is(a, button) { position: relative; display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 14px 0 5px; border-radius: 9px; color: #fff; font: 700 17px/1 var(--font-game); white-space: nowrap; }
 .apps :is(a, button):hover { background: rgb(255 255 255 / .16); }
@@ -8,6 +8,17 @@
 @media (hover: hover) { .apps :is(a, button):hover img { translate: 0 -4px; } }
 .apps :is(a, button):active img { translate: 0 1px; }
 .apps small { font: 600 15px/1 var(--font-game); font-variant-numeric: tabular-nums; opacity: .8; }
+/* In a box of their own, beside one's money. */
+.apps .extra { gap: 0; border-radius: 12px; background: var(--paper, #f1eff8); box-shadow: var(--edge); }
+.apps .extra :is(a, button) { padding: 0 13px 0 5px; color: var(--line); } .apps .extra li + li { border-left: 3px solid var(--line); }
+.apps .extra li:first-child :is(a, button) { border-radius: 12px 0 0 12px; } .apps .extra li:last-child :is(a, button) { border-radius: 0 12px 12px 0; } .apps .extra li:only-child :is(a, button) { border-radius: 12px; }
+.apps .extra img { width: 38px; height: 38px; }
+/* What lights up lies inside the outline, never over it. */
+@media (min-width: 761px) {
+  .apps .extra :is(a, button) { isolation: isolate; } .apps .extra :is(a, button):hover { background: none; }
+  .apps .extra :is(a, button)::before { content: ""; position: absolute; z-index: -1; inset: 3px 0; transition: background .15s; } .apps .extra :is(a, button):hover::before { background: #fff3bd; }
+  .apps .extra li:first-child :is(a, button)::before { left: 3px; border-radius: 9px 0 0 9px; } .apps .extra li:last-child :is(a, button)::before { right: 3px; border-radius: 0 9px 9px 0; } .apps .extra li:only-child :is(a, button)::before { border-radius: 9px; }
+}
 /* Something waits there. */
 .apps i { position: absolute; left: 36px; top: 4px; width: 12px; height: 12px; border: 2px solid var(--line); border-radius: 50%; background: #ff4b3e; }
 /* An open book lies over the page: the apps make way for it, and are back as it shuts. */
@@ -15,15 +26,19 @@
 .apps { transition: opacity .24s, visibility .24s; }
 body:has([data-desk][data-open]) .apps { opacity: 0; visibility: hidden; }
 @media (max-width: 1040px) and (min-width: 761px) { .apps ul { gap: 0; } .apps :is(a, button) { gap: 2px; padding: 0 10px 0 2px; font-size: 16px; } .apps i { left: 33px; } }
+@media (max-width: 1040px) and (min-width: 761px) { .apps .extra span { display: none; } .apps .extra :is(a, button) { padding: 0 6px; } }
 /* Where it is narrow the words are enough. */
-@media (max-width: 850px) and (min-width: 761px) { .apps img { display: none; } .apps :is(a, button) { padding: 0 10px; } .apps i { left: auto; right: 0; top: 4px; } }
+@media (max-width: 850px) and (min-width: 761px) { .apps ul:not(.extra) img { display: none; } .apps ul:not(.extra) :is(a, button) { padding: 0 10px; } }
 @media (max-width: 760px) {
   .apps { position: fixed; z-index: 21; inset: auto 0 0; padding-bottom: env(safe-area-inset-bottom); border-top: 2px solid rgb(255 255 255 / .14); background: var(--bar-color, var(--line)); }
-  .apps { margin: 0; }
-  .apps ul { justify-content: space-around; gap: 2px; padding: 5px 6px; }
+  .apps { margin: 0; gap: 0; padding-inline: 6px; }
+  .apps ul { flex: 3; justify-content: space-around; gap: 2px; padding: 5px 0; }
   .apps li { flex: 1; min-width: 0; }
   .apps :is(a, button) { flex-direction: column; justify-content: center; gap: 1px; width: 100%; height: 58px; padding: 0; font-size: 13px; }
   .apps img { width: 38px; height: 38px; margin: -2px 0 0; }
+  /* Down there a line between them is enough. */
+  .apps .extra { flex: 2; margin-left: 6px; padding-left: 6px; border-left: 3px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+  .apps .extra :is(a, button) { padding: 0; color: #fff; } .apps .extra li + li { border: 0; } .apps .extra li :is(a, button) { border-radius: 12px !important; } .apps .extra :is(a, button):hover { background: rgb(255 255 255 / .16); }
   .apps small { display: none; }
   .apps i { left: calc(50% + 12px); top: 2px; }
 }

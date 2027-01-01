@@ -20,7 +20,9 @@ import SpineShelf, { tappedSpine } from "./SpineShelf";
 import TrainerBook from "./TrainerBook";
 import { faceOf, TrainerCover, TrainerSide, TrainerSlot, type OpenTrainer } from "./TrainerCover";
 import { glideTo, holdInView, shelfView } from "./shelfMoves";
+import ItemPic from "./ItemPic";
 import shelf from "./Shelf.module.css";
+import bar from "./CardBar.module.css";
 import styles from "./TrainersClient.module.css";
 
 const EAGER = 28;
@@ -113,8 +115,8 @@ export default function TrainersClient({ trainers }: { trainers: ShelfTrainer[] 
   return (
     <div ref={roomRef} className={shelf.room} style={{ "--wall": around.color, "--deep": around.color, "--bright": "#fff", "--font-book": "var(--font-game)" } as CSSProperties}>
       <RegionWall region={around.map} />
-      <header className={shelf.bar}>
-        <div className={shelf.row}>
+      <header className={`${shelf.bar} ${bar.bar}`}>
+        <div data-keys className={shelf.row}>
           <Link href="/" className={shelf.back} title="Back to menu" aria-label="Back to menu"><ArrowLeft size={22} aria-hidden /></Link>
           <h1>Trainers</h1>
           <div className={shelf.search}>
@@ -131,7 +133,7 @@ export default function TrainersClient({ trainers }: { trainers: ShelfTrainer[] 
             {menuOpen && (
               <div ref={goodbye} className={shelf.menu}>
                 <section>
-                  <h3>What they do</h3>
+                  <h3><ItemPic of="people" />What they do</h3>
                   <div className={`${shelf.types} ${styles.kinds}`}>
                     {KINDS.map((k) => (
                       <button key={k.kind} aria-pressed={kind === k.kind} data-off={(kind && kind !== k.kind) || undefined} onClick={() => setKind(kind === k.kind ? null : k.kind)} style={{ "--t": k.color } as CSSProperties}>{k.label}</button>
@@ -139,11 +141,11 @@ export default function TrainersClient({ trainers }: { trainers: ShelfTrainer[] 
                   </div>
                 </section>
                 <section className={styles.game}>
-                  <h3>Seen in</h3>
+                  <h3><ItemPic of="place" />Seen in</h3>
                   <GameSwitch game={game ?? undefined} available={games} reset="Every game" inPage onPick={setGame} onClosed={() => {}} />
                 </section>
                 <section className={shelf.switches}>
-                  <h3>Books</h3>
+                  <h3><ItemPic of="sound" />Books</h3>
                   <SoundSwitch />
                   <MusicSwitch />
                 </section>

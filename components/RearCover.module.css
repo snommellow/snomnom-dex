@@ -1,5 +1,5 @@
 /* Same frame as the front: the colour of the book all round, its name in the top edge. The pages show beside it. */
-.rear { position: absolute; inset: -9px calc(var(--m) * -1) -9px 0; transform: translateZ(-3px) rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; border-radius: 10px 3px 3px 10px; background: var(--grain, none) 0 0 / var(--grain-page, auto), var(--c); background-blend-mode: soft-light; color: #fff; container-type: inline-size; pointer-events: none; box-shadow: -8px 4px 0 -2px #f6f2e4; }
+.rear { position: absolute; inset: -9px calc(var(--m) * -1) -9px 0; transform: translateZ(-3px) rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; border-radius: 10px 3px 3px 10px; background: linear-gradient(color-mix(in srgb, var(--c) 84%, transparent) 0 0), var(--grain, none) 0 0 / var(--grain-page, auto), var(--c); background-blend-mode: normal, soft-light; color: #fff; container-type: inline-size; pointer-events: none; box-shadow: -8px 4px 0 -2px #f6f2e4; }
 .rear > * { margin-inline: 12px; }
 .top { display: flex; justify-content: space-between; align-items: center; height: 15.5cqw; padding: 0 6.5cqw; font: 900 5cqw/1 Arial, Helvetica, sans-serif; letter-spacing: .06em; }
 .top b { font-style: italic; }

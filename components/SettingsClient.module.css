@@ -1,6 +1,7 @@
 .row::before { content: none !important; }
 .main { display: grid; justify-items: center; gap: 22px; max-width: 1240px; margin: 0 auto; padding: clamp(24px, 6vh, 62px) 24px 48px; font-family: var(--font-game); color: #fff; }
-.main > h2 { font: 800 34px/1 var(--font-game); letter-spacing: -.01em; text-shadow: 0 2px 0 var(--line), 0 0 12px rgb(10 14 40 / .6); }
+.main > h2 img { image-rendering: pixelated; }
+.main > h2 { display: flex; align-items: center; justify-content: center; gap: 7px; font: 800 34px/1 var(--font-game); letter-spacing: -.01em; text-shadow: 0 2px 0 var(--line), 0 0 12px rgb(10 14 40 / .6); }
 .cards { display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%; border-radius: 26px; transition: scale .2s; }
 .cards[data-over] { scale: 1.02; }
 .cards[data-over] .card { box-shadow: 0 0 0 6px var(--sun); }

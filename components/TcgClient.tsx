@@ -4,8 +4,8 @@ import { useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useR
 import Link from "next/link";
 import { ArrowLeft, BookImage, Library, Package, Search, X } from "lucide-react";
 import { playBook } from "@/lib/bookSounds";
+import { wordsOf } from "@/lib/cardSearch";
 import { iconOf } from "@/lib/menuIcons";
-import { inSetOrder, sheetsOf } from "@/lib/setBinder";
 import { costs, showCard, type SetFace, type SetRow, type ShownCard, type TcgSeries } from "@/lib/tcgSets";
 import { counted, shelvesOf, type SeriesShelf } from "@/lib/setShelf";
 import type { World } from "@/lib/shopPlace";
@@ -15,15 +15,13 @@ import { useEveryCard } from "./BinderCard";
 import { useBinder } from "./Owned";
 import { useCopies } from "./useWallet";
 import RegionWall from "./RegionWall";
-import LeafBook from "./LeafBook";
+import CardSearch from "./CardSearch";
 import shelf from "./Shelf.module.css";
 import bar from "./CardBar.module.css";
-import binderStyles from "./BinderClient.module.css";
 import { glideTo, tcgView } from "./shelfMoves";
 import SpineShelf, { tappedSpine } from "./SpineShelf";
 import TcgBook, { type Part } from "./TcgBook";
 import HeldCard, { type HeldRef } from "./HeldCard";
-import TcgSheet, { usePockets } from "./TcgSheet";
 import { TcgCover, TcgSide, TcgSlot, type OpenSet, type SetBook } from "./TcgCover";
 import { AllSets, load, Logo, Pack, Small, Worth, type PickCard } from "./TcgParts";
 import TcgFilter from "./TcgFilter";
@@ -33,7 +31,6 @@ import DailyGift from "./DailyGift";
 import WalletButton from "./WalletButton";
 import PriceSettings from "./PriceSettings";
 import { usePricedSets, usePrices } from "./usePrices";
-import { rowsAt } from "@/lib/priceMode";
 import { goOff } from "./leave";
 import { EVERYTHING, lastSieve, sifted, type Sieve } from "@/lib/setSieve";
 import TcgPulls from "./TcgPulls";
@@ -44,7 +41,6 @@ import { MusicButton } from "./Music";
 import styles from "./TcgClient.module.css";
 
 const fullDate = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-const wordsOf = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 const LOOKS = { list: ["Packs", Package], covers: ["Books", BookImage], spines: ["Spines", Library] } as const;
 const sideOf = (item: SetBook) => <TcgSide item={item} />;
@@ -131,6 +127,7 @@ export default function TcgClient({ world, series, sets: today, forms, day }: { 
           <div className={shelf.search}>
             <Search size={20} aria-hidden />
             <input type="text" value={query} onChange={(e) => search(e.target.value)} placeholder="Card, number or set" aria-label="Search every card and set" />
+            {words.length > 0 && !!many && <small role="status">{many.toLocaleString("en-US")} found</small>}
             {query && <button onClick={() => setQuery("")} aria-label="Clear search"><X size={20} aria-hidden /></button>}
           </div>
           <ViewSwitch room={room} store={tcgView} looks={LOOKS} />
@@ -138,7 +135,7 @@ export default function TcgClient({ world, series, sets: today, forms, day }: { 
         </div></div>
         {!picking && shown.length > 0 && <Rail shelves={shown} now={inSight ?? ""} onNow={setNow} />}
       </header>
-      {picking ? <Found onAll={some.length < sets.length || sieve.movies ? () => sift(EVERYTHING) : undefined} words={words} sets={some} all={sieve.movies && !moves && all !== "failed" ? "wait" : all} only={sieve.movies ? moves?.has : undefined} onCount={setMany} still={!!open} onPick={take} onRetry={() => search(query)} onOpen={openRow} />
+      {picking ? <CardSearch onAll={some.length < sets.length || sieve.movies ? () => sift(EVERYTHING) : undefined} text={asked} words={words} books={left} land={around?.s.land ?? "Kanto"} all={sieve.movies && !moves && all !== "failed" ? "wait" : all} only={sieve.movies ? moves?.has : undefined} onCount={setMany} onPick={take} onRetry={() => search(query)} onOpen={openSet} />
         : (
             <main className={styles.shelves} data-all data-view={view}>
               {!shown.length && <p className={styles.note}>No set is like that. <button onClick={() => sift(EVERYTHING)}>Reset the filter</button></p>}
@@ -229,51 +226,5 @@ function SetLine({ set, onPick, onOpen }: { set: SetFace; onPick: PickCard; onOp
         ))}
       </ol>
     </article>
-  );
-}
-
-function Found({ onAll, words, sets, all, only, still, onCount, onPick, onRetry, onOpen }: {
-  /** Of those it finds only these: without words, all of them. */
-  only?: (card: ShownCard) => boolean; onCount: (n: number | undefined) => void;
-  // Something lies over it.
-  still: boolean;
-  /** Takes the filter off, if there is one. */
-  onAll?: () => void;
-  words: string[]; sets: SetFace[]; all: Record<string, SetRow[]> | "wait" | "failed" | null; onRetry: () => void; onOpen: (id: string) => void;
-  onPick: PickCard;
-}) {
-  const key = words.join(" "), [across, setAcross] = usePockets(), size = across * across;
-  const mySets = useMemo(() => (only || !words.length ? [] : sets.filter((s) => words.every((w) => wordsOf(s.name).includes(w)))), [sets, words, only]);
-  const { shown } = usePrices();
-  const cards = useMemo(() => {
-    if (!all || typeof all === "string") return [];
-    // What goes for the most first, then those of the app by how rare they are; alike, the newest set. Some of the words may be of the set, but not all of them: that would be every card of it.
-    return inSetOrder([...sets].sort((a, b) => b.day.localeCompare(a.day)).flatMap((s) => {
-      const name = wordsOf(s.name);
-      return rowsAt(all[s.id] ?? [], s.id, shown).filter((r) => { const own = wordsOf(`${r[1]} ${r[0]}`); return words.every((w) => own.includes(w) || name.includes(w)) && (!!only || words.some((w) => own.includes(w) && /\p{L}/u.test(w))); }).map((r) => showCard(s, r)).filter((c) => !only || only(c));
-    }), "worth");
-  }, [all, sets, words, shown, only]);
-  const counted = typeof all === "object" && all ? cards.length : undefined;
-  useEffect(() => { onCount(counted); }, [counted, onCount]);
-  const pages = useMemo(() => sheetsOf(cards, size), [cards, size]);
-  return (
-    <main className={styles.shelves}>
-      {mySets.length > 0 && <section><h2>Sets<small>{mySets.length}</small></h2><ul className={styles.sets}>{mySets.map((s) => <li key={s.id}><SetLine set={s} onPick={onPick} onOpen={onOpen} /></li>)}</ul></section>}
-      {all === "failed" ? <p className={styles.note}>The cards didn’t load. <button onClick={onRetry}>Try again</button></p>
-        : all === "wait" || !all ? <p className={styles.note} role="status">Looking through every card…</p>
-          : cards.length > 0 ? (
-            <section className={styles.found}>
-              <h2>{only ? "Cards with a movie" : "Cards"}<small role="status">{cards.length.toLocaleString("en-US")}</small></h2>
-              <div className={styles.which} role="group" aria-label="Cards to a page">{([3, 4] as const).map((n) => <button key={n} aria-pressed={n === across} onClick={() => setAcross(n)}>{n}×{n}</button>)}</div>
-              <div className={binderStyles.main}>
-                <LeafBook
-                  key={`${key} ${across}`} full={pages.length} still={still} className={styles.binder} label={<b>{cards.length.toLocaleString("en-US")} {cards.length === 1 ? "card" : "cards"}</b>}
-                  page={(n, left, live) => <TcgSheet key={n} cards={pages[n] ?? []} across={across} number={pages[n] && n + 1} left={left} live={live} onPick={(i, from) => onPick(cards, n * size + i, from)} />}
-                  near={(n) => pages[n]?.map((c, i) => <Small key={i} card={c} eager />)}
-                />
-              </div>
-            </section>
-          ) : !mySets.length && <p className={styles.note} role="status">{onAll ? <>Nothing like that with this filter. <button onClick={onAll}>Show all</button></> : "No card or set called that."}</p>}
-    </main>
   );
 }

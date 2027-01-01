@@ -147,6 +147,8 @@ function play(audio: BaseAudioContext, { brushes, knocks }: { brushes: Brush[]; 
 }
 
 let audio: AudioContext | undefined;
+/** The one way out to the speakers. */
+export const speakers = () => (audio ??= new AudioContext());
 const last: Partial<Record<Sound, number>> = {};
 /** A few takes of every card sound, made as they are first wanted: no card falls the same way twice. */
 const takes = new Map<CardSound, AudioBuffer[]>();

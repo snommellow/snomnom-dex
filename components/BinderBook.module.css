@@ -26,8 +26,7 @@
 .empty h2 { color: var(--line); font: 800 23px/1.1 var(--font-game); -webkit-text-stroke: 0; text-shadow: none; } .empty p { font: 500 16px/1.35 var(--font-game); }
 
 @media (max-width: 1040px) {
-  /* Next to the arrows, which stand over the left end of the page. */
-  .find { left: calc(50% - min(100vw - 28px, (100dvh - 186px) * .8) / 2 + 102px); right: 70px; width: auto; translate: none; }
+  .find { left: calc(50% - min(100vw - 28px, (100dvh - 186px) * .8) / 2); right: 70px; width: auto; translate: none; }
   .tools button { min-width: 44px; justify-content: center; } .tools button > span { display: none; }
   .tools select { font-size: 14px; padding: 0 24px 0 9px; background-position: right 6px center; }
   .near { width: 86px; padding: 0 6px; }

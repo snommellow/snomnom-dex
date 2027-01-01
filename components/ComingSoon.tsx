@@ -6,6 +6,7 @@ import { gameFont } from "@/lib/bookFont";
 import { homePicture } from "@/lib/menuIcons";
 import RegionWall from "./RegionWall";
 import shelf from "./Shelf.module.css";
+import bar from "./CardBar.module.css";
 import { MusicButton } from "./Music";
 import styles from "./ComingSoon.module.css";
 
@@ -16,8 +17,8 @@ export default function ComingSoon({ href }: { href: string }) {
     <div className={gameFont.variable}>
       <div className={shelf.room} style={{ "--wall": "#21425c" } as CSSProperties}>
         <RegionWall region="Kanto" />
-        <header className={shelf.bar}>
-          <div className={shelf.row}>
+        <header className={`${shelf.bar} ${bar.bar}`}>
+          <div data-keys className={shelf.row}>
             <Link href="/" className={shelf.back} title="Back to menu" aria-label="Back to menu"><ArrowLeft size={22} aria-hidden /></Link>
             <h1>{app.label}</h1>
             <MusicButton />

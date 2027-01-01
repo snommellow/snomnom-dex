@@ -13,4 +13,4 @@
 /* Counts for nothing against the place a book gives its back: that lies behind the cover and must not push it away. */
 :where(.face) { position: relative; }
 .face[data-grain] { isolation: isolate; }
-.face[data-grain]::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--grain) 0 0 / var(--grain-at); mix-blend-mode: soft-light; opacity: .85; }
+.face[data-grain]::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--grain) 0 0 / var(--grain-at); mix-blend-mode: soft-light; opacity: .16; }

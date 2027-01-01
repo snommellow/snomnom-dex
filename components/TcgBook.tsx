@@ -6,8 +6,9 @@ import type { Binder } from "@/lib/binder";
 import { playBook } from "@/lib/bookSounds";
 import { cardKey } from "@/lib/fullArtCards";
 import { itemIconUrl } from "@/lib/itemIcons";
+import { iconOf } from "@/lib/menuIcons";
 import { ruleOf } from "@/lib/openPack";
-import { inSetOrder, marksAt, sheetsOf, type SetOrder } from "@/lib/setBinder";
+import { facesAt, inSetOrder, marksAt, rareMarksAt, sheetsOf, type SetOrder } from "@/lib/setBinder";
 import { rowsAt } from "@/lib/priceMode";
 import { usePrices } from "./usePrices";
 import { useCopies } from "./useWallet";
@@ -21,21 +22,35 @@ import { readyPacks, dateOf, load, Logo, Pack, PackStack, Small, Worth, type Pic
 import { mascotOf } from "@/lib/mascot";
 import { grainStyle } from "@/lib/grain";
 import { setAir } from "@/lib/setAir";
-import { shopScene, type World } from "@/lib/shopPlace";
+import { placePicture, shopScene, smallPlace, type World } from "@/lib/shopPlace";
 import TcgPack from "./TcgPack";
 import { KitOpen } from "./BoxOpen";
 import type { BoxFace } from "@/lib/bundles";
 import TcgSheet, { usePockets, useGaps, wordsFor } from "./TcgSheet";
 import { useOpenBook } from "./useOpenBook";
 import WorldAir from "./WorldAir";
+import ItemPic from "./ItemPic";
 import styles from "./Book.module.css";
 import own from "./TcgBook.module.css";
 
 const have = (c: ShownCard, mine: Binder) => !!c.url && !!mine[cardKey(c.url)];
+const SORTS: Record<SetOrder, string> = { number: "Number", worth: "Price", rare: "Rarity" };
 const SHOWS = { all: "All", mine: "Yours", rest: "Missing" } as const;
 export type Show = keyof typeof SHOWS;
 /** The same book again, with only these cards in it. */
 export interface Part { show: Show; order: SetOrder }
+
+/** The Pokémon on a tab. */
+// eslint-disable-next-line @next/next/no-img-element
+export const TabFace = ({ id }: { id?: number }) => (id ? <img src={iconOf(id)} alt="" className={own.face} draggable={false} onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} /> : null);
+/** Behind the packs on its front page: the place on its cover, or without one a card of it. */
+function Scene({ set }: { set: SetBook["set"] }) {
+  const [bad, setBad] = useState(false), [there, setThere] = useState(false);
+  // The small one of its cover is there already, and lies under it until all of the large one is.
+  // eslint-disable-next-line @next/next/no-img-element
+  if (set.view && !bad) return <span className={own.scene} data-place><img src={smallPlace(set.view)} alt="" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} /><img ref={(img) => { if (img?.complete && img.naturalWidth) setThere(true); }} data-there={there || undefined} src={placePicture(set.view)} alt="" decoding="async" referrerPolicy="no-referrer" onLoad={() => setThere(true)} onError={() => setBad(true)} /></span>;
+  return set.art ? <span className={own.scene}><Small card={showCard(set, set.art[0])} sharp eager /></span> : null;
+}
 
 /** A set as an open binder: about it at the front, then all its cards in pockets. */
 export default function TcgBook({ item, book, spine, swap, part: now, shop, gift, onShop, again, nearby, forms, world, mine, onPick, onGoTo, onClose }: {
@@ -79,6 +94,8 @@ export default function TcgBook({ item, book, spine, swap, part: now, shop, gift
   // One's own are those in the binder, and those that came out of a pack and lie loose.
   const seen = useCopies(), got = useCallback((c: ShownCard) => have(c, mine) || (!!c.url && !!seen[cardKey(c.url)]), [mine, seen]), owned = cards?.filter((c) => have(c, mine)).length ?? 0, best = useMemo(() => set.best.map((r) => showCard(set, r)), [set]);
   const priced = best.some((c) => c.price && !c.guess), ranked = priced || best.some((c) => c.rare);
+  // A set of promos has one rarity only.
+  const sorts: SetOrder[] = ["number", ...(best.some((c) => c.price) ? ["worth" as const] : []), ...(best.some((c) => c.rare && c.rare !== "Promo") ? ["rare" as const] : [])];
   const shown = useMemo(() => cards && inSetOrder(show === "all" || (show === "mine" && gaps) ? cards : cards.filter((c) => got(c) === (show === "mine")), order), [cards, show, gaps, order, got]);
   const sheets = useMemo(() => sheetsOf<ShownCard | null>(shown ?? Array(set.count).fill(null), size), [shown, set.count, size]);
 
@@ -136,13 +153,16 @@ export default function TcgBook({ item, book, spine, swap, part: now, shop, gift
     if (next !== show && leaveTo(way, true)) { onGoTo(item, way, { show: next, order }); }
   };
 
+  const rares = order === "rare" && shown ? rareMarksAt(shown, step * size) : [];
   const labelOf = (opening: number) => {
     const at = opening * step * size, card = shown?.[at];
+    // Without "Rare", where that is long: the tab is small.
+    if (order === "rare") { const r = rares.find((m) => m.at === opening)?.rare ?? "Others"; return r.length > 11 ? r.replace(/ Rare$/, "").replace("Special Illustration", "Special Art") : r; }
     if (order === "worth" && card) return card.price ? costs(card) : card.rare ?? "No price";
     const end = Math.min(at + step * size, shown?.length ?? set.count);
     return end > at + 1 ? `${at + 1}–${end}` : String(end);
   };
-  const marks = shown?.length === 0 ? [] : marksAt(openings), current = marks.findLastIndex((m) => m < Number(tab));
+  const marks = shown?.length === 0 ? [] : order === "rare" && shown ? rares.map((m) => m.at) : marksAt(openings), current = marks.findLastIndex((m) => m < Number(tab)), faces = facesAt(shown ?? [], marks, step * size);
   const page = (i: number, left?: boolean) => <TcgSheet key={`${show} ${order} ${across}`} cards={sheets[i] ?? []} across={across} number={sheets[i] && i + 1} left={left} gray={show === "mine" && gaps ? (c) => !got(c) : undefined} onPick={(n, from) => onPick(shown!, i * size + n, from)} />;
   const nothing = rows === "failed" ? <div className={own.note} role="alert"><p>The cards didn’t load.</p><button onClick={() => { setRows(null); setTries(tries + 1); }}>Try again</button></div>
     : shown?.length === 0 && <div className={own.note}><p>{show === "mine" ? coins ? "None of these yet. Open a pack, or pick a card and buy it." : "None of these yet. Open a pack, or pick a card and press “I have this card”." : "You have every card of this set!"}</p><button onClick={() => turnTo("all")}>Show all</button></div>;
@@ -151,7 +171,7 @@ export default function TcgBook({ item, book, spine, swap, part: now, shop, gift
   const packs = <div className={own.packs} data-packs>{sold.packs.length ? <button disabled={!rule && !kit && !main} onClick={openIt} aria-label={kit ? `Open the box of ${set.name}` : `Open packs of ${(main ?? set).name}`}><PackStack set={sold} /></button> : <Pack set={set} />}</div>;
   const frontPage = (
     <div className={own.front}>
-      {set.art && <span className={own.scene}><Small card={showCard(set, set.art[0])} sharp eager /></span>}
+      <Scene set={set} />
       <header><Logo set={set}><h2>{set.name}</h2></Logo><p>{set.count} {set.count === 1 ? "card" : "cards"}{set.day && `, ${dateOf(set.day)}`}</p></header>
       {packs}
       {(rule || kit || main) && <button className={own.tear} disabled={!!kit && !pool} onClick={openIt}>{kit ? "Open the box" : "Open packs"}{main ? <small>Comes in {main.name} packs</small> : set.price && <small>{costs(set)}{!kit && " each"}</small>}</button>}
@@ -180,7 +200,7 @@ export default function TcgBook({ item, book, spine, swap, part: now, shop, gift
   const others = useMemo(() => {
     if (!shown) return [];
     const n = across === 3 ? 16 : 9, each = n * step, at = Math.max(0, Math.floor(((Number(tab) - 1) * step * size) / each)) * each;
-    return [...(ranked ? inSetOrder(cards?.filter((c) => shown.includes(c)) ?? [], order === "number" ? "worth" : "number").slice(0, step * size) : []), ...shown.slice(at, at + each)];
+    return [...(ranked ? (["number", "worth", "rare"] as const).filter((o) => o !== order).flatMap((o) => inSetOrder(cards?.filter((c) => shown.includes(c)) ?? [], o).slice(0, step * size)) : []), ...shown.slice(at, at + each)];
   }, [shown, cards, across, step, size, tab, ranked, order]);
   // What its name and its best cards are about fills the air.
   const air = useMemo(() => { const own = set.best.map((r) => showCard(set, r)), who = mascotOf(own, 0, forms); return setAir(set.name, [...new Set([...(who ? [who.id] : []), ...own.flatMap((c) => c.id ?? [])])], world.types); }, [set, forms, world]);
@@ -191,7 +211,7 @@ export default function TcgBook({ item, book, spine, swap, part: now, shop, gift
 
   return (
     <div
-      ref={deskRef} className={styles.desk} data-desk data-open={open || undefined} data-swapped={swap ? "" : undefined} onClick={close} onKeyDown={onKeyDown} onPointerMove={lean}
+      ref={deskRef} className={`${styles.desk} ${own.lively}`} data-desk data-open={open || undefined} data-swapped={swap ? "" : undefined} onClick={close} onKeyDown={onKeyDown} onPointerMove={lean}
       style={{ ...grainStyle(set.grain, set.id), "--c": color, "--deep": deep, "--bright": bright, "--bright2": bright, "--deep2": deep } as CSSProperties}
     >
       <div className={styles.world} aria-hidden><WorldAir shapes={air.shapes} colors={air.colors} picture={null} page={Number(tab)} burst={burst} at={popupCentre} /></div>
@@ -211,7 +231,7 @@ export default function TcgBook({ item, book, spine, swap, part: now, shop, gift
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={itemIconUrl("card-key")} alt="" width={30} height={30} className={styles.item} />Set
             </button>
-            {marks.map((m, i) => <button key={m} role="tab" aria-selected={tab !== "0" && i === current} data-passed={i < current || undefined} style={{ "--i": i + 1 } as CSSProperties} onClick={() => goToTab(String(m + 1))}>{labelOf(m)}</button>)}
+            {marks.map((m, i) => <button key={m} role="tab" aria-selected={tab !== "0" && i === current} data-passed={i < current || undefined} style={{ "--i": i + 1 } as CSSProperties} onClick={() => goToTab(String(m + 1))}><TabFace id={faces[i]} />{labelOf(m)}</button>)}
           </div>
           <div className={styles.board} />
           <RearCover masthead={series.toUpperCase()} corner={set.day.slice(0, 4)} name={set.name} text={`${set.count} cards${set.day ? `, ${dateOf(set.day)}` : ""}`} spine={<TcgSide item={item} />}>{best.slice(0, 3).map((c) => <span key={c.number}>{c.name}</span>)}</RearCover>
@@ -226,9 +246,8 @@ export default function TcgBook({ item, book, spine, swap, part: now, shop, gift
 
         {show === "mine" && <div className={own.gaps}><button aria-pressed={gaps} disabled={!cards} title="The cards you don’t have, in gray" onClick={(e) => fill(e.currentTarget.closest<HTMLElement>("[role=dialog]")!)}>{gaps ? "Hide gaps" : "Show gaps"}</button></div>}
         <div className={`${styles.versions} ${own.choices}`} role="group" aria-label="Show">
-          {(Object.keys(SHOWS) as Show[]).map((k) => choice(show === k, SHOWS[k], () => turnTo(k)))}
-          {ranked && choice(order === "number", <><i>By</i>number</>, (b) => sort("number", b), { label: "Sort by number", gap: true })}
-          {ranked && choice(order === "worth", <><i>By</i>{best.some((c) => c.price) ? "price" : "rarity"}</>, (b) => sort("worth", b), { label: best.some((c) => c.price) ? "Sort by price" : "Sort by rarity" })}
+          {(Object.keys(SHOWS) as Show[]).map((k) => choice(show === k, <><ItemPic of={k} />{SHOWS[k]}</>, () => turnTo(k), { label: SHOWS[k] }))}
+          {sorts.length > 1 && sorts.map((o, i) => choice(order === o, <><ItemPic of={o} />{SORTS[o]}</>, (b) => sort(o, b), { label: `Sort by ${SORTS[o].toLowerCase()}`, gap: !i }))}
           {([3, 4] as const).map((n) => choice(across === n, `${n}×${n}`, (b) => resize(n, b), { label: `${n} by ${n} cards to a page`, gap: n === 3 }))}
         </div>
         {!book && <div className={`${styles.loose} ${own.loose}`} ref={looseRef} data-loose aria-hidden inert><TcgCover item={item} /></div>}

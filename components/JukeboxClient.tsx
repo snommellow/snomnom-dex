@@ -14,6 +14,7 @@ import JukeboxArt from "./JukeboxArt";
 import { useMusic } from "./Music";
 import WorldAir from "./WorldAir";
 import shelf from "./Shelf.module.css";
+import bar from "./CardBar.module.css";
 import styles from "./JukeboxClient.module.css";
 
 const PLACES = [{ label: "Home menu", at: "", host: 0 }, ...APPS.filter((a) => a.ready && a.href !== "/jukebox").map((a) => ({ label: a.label, at: a.href.slice(1), host: a.host }))];
@@ -34,8 +35,8 @@ export default function JukeboxClient({ shows }: { shows: Record<string, Show> }
     <div ref={room} className={`${shelf.room} ${styles.room}`} data-playing={on || undefined} style={{ "--tint": show.tint } as CSSProperties}>
       <Scene src={show.scene} />
       <div className={styles.air}><WorldAir key={tune.name} shapes={show.shapes} colors={show.colors} picture={null} speed={on ? 90 : 40} page={0} burst={burst} at={() => { const r = lead.current?.getBoundingClientRect(); return { x: r ? r.left + r.width / 2 : innerWidth / 3, y: r ? r.top + r.height / 2 : innerHeight / 2 }; }} /></div>
-      <header className={shelf.bar}>
-        <div className={`${shelf.row} ${styles.top}`}>
+      <header className={`${shelf.bar} ${bar.bar}`}>
+        <div data-keys className={`${shelf.row} ${styles.top}`}>
           <Link href="/" className={shelf.back} title="Back to menu" aria-label="Back to menu"><ArrowLeft size={22} aria-hidden /></Link>
           <h1>Jukebox</h1>
         </div>

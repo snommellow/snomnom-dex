@@ -23,6 +23,7 @@ import WalletButton from "./WalletButton";
 import { useCopies } from "./useWallet";
 import RegionWall from "./RegionWall";
 import PullBox, { looseCards } from "./PullBox";
+import ItemPic from "./ItemPic";
 import shelf from "./Shelf.module.css";
 import bar from "./CardBar.module.css";
 import styles from "./Collect.module.css";
@@ -65,9 +66,9 @@ export default function BinderClient({ world, series, sets: today, day, forms }:
           <MusicButton />
         </div><div>
           <nav className={styles.kinds} aria-label="Your cards" style={{ "--at": TABS.indexOf(tab) } as CSSProperties}>
-            <button aria-current={tab === "yours" ? "page" : undefined} onClick={() => show("yours")}>Yours</button>
-            <button aria-current={tab === "sets" ? "page" : undefined} onClick={() => show("sets")}>Sets</button>
-            <button aria-current={tab === "box" ? "page" : undefined} onClick={() => show("box")}>Pull box{pulled > 0 && <small>{pulled.toLocaleString("en-US")}</small>}</button>
+            <button aria-current={tab === "yours" ? "page" : undefined} onClick={() => show("yours")}><ItemPic of="mine" />Yours</button>
+            <button aria-current={tab === "sets" ? "page" : undefined} onClick={() => show("sets")}><ItemPic of="sets" />Sets</button>
+            <button aria-current={tab === "box" ? "page" : undefined} onClick={() => show("box")}><ItemPic of="packs" />Pull box{pulled > 0 && <small>{pulled.toLocaleString("en-US")}</small>}</button>
           </nav>
           <AccountSwitch />
         </div></div>

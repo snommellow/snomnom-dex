@@ -133,3 +133,4 @@
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 .names, .typing, .after, .listen, .hinted { animation: rise .28s cubic-bezier(.2, .8, .3, 1); }
 @media (prefers-reduced-motion: reduce) { .names, .typing, .after, .listen, .hinted { animation: none; } }
+@media (max-width: 760px) { .row .from > button { gap: 2px; font-size: 14px; } .row .from > button > svg { flex: none; margin-right: -4px; } }

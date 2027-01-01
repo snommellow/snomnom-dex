@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import Counter, { MOST } from "./Counter";
 import Money from "./Money";
 import { usePrices } from "./usePrices";
 import { useMoney } from "./useWallet";
-import { ChevronLeft, ChevronRight, Info, Minus, Plus, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Info, X } from "lucide-react";
 import { playBook } from "@/lib/bookSounds";
 import { affords, costs, dollars, stocked, type SetFace, type ShownCard } from "@/lib/tcgSets";
 import { mascotOf, plainName, type Mascot } from "@/lib/mascot";
@@ -35,7 +36,7 @@ export async function shiftOf(keepers: Mascot[], cards: ShownCard[]): Promise<Sh
 export const atWork = (s: Shift) => { last = s.who.look; };
 /** The rack in the shop: thirty packs, and one takes as many as one likes. */
 export default function PackShop({ set, first, keepers, facts, cards, types, fliers, side: start = "packs", onTake, onBox, onInfo, onClose }: { /** Which of both is on the shelf first. */ side?: "packs" | "boxes"; /** One of the boxes was bought. */ onBox: (box: BoxFace, /** Where it stood. */ from?: DOMRect) => void; /** Who can mind it: every time another one. */ keepers: Mascot[]; /** What it has to tell. */ facts: Facts; cards: ShownCard[]; /** By number. */ types: string[][]; /** Who stays in the air. */ fliers?: number[]; onClose: () => void; set: SetFace; /** The kind that was tapped. */ first: number; onTake: (kinds: number[], from: DOMRect[]) => void; onInfo: () => void }) {
-  const kinds = set.packs.length, [order] = useState(() => stocked(kinds, ALL)), kindOf = (i: number) => order[i].kind;
+  const kinds = set.packs.length, [order] = useState(() => stocked(kinds, ALL)), kindOf = (i: number) => (i < ALL ? order[i].kind : (i - ALL) % kinds);
   const game = gameShop(set.day), decor = useDecor(genOf(set.day, cards.flatMap((c) => c.id ?? [])));
   const rack = useRef<HTMLOListElement>(null), [taken, setTaken] = useState<number[]>([]), [kind, setKind] = useState(first), [leaving, setLeaving] = useState(false), [touched, setTouched] = useState(false);
   // The boxes stand on the same boards, each in a row of its own from the top down.
@@ -49,6 +50,7 @@ export default function PackShop({ set, first, keepers, facts, cards, types, fli
   const picked = at(box), money = useMoney(), over = (sum = 0) => (money === undefined ? 0 : Math.max(0, sum - money)), buy = (i: number) => { const it = at(i); if (over(it.price)) return; playBook("packUp"); if (matchMedia("(prefers-reduced-motion: reduce)").matches) return onBox(it); setBox(i); setLeaving(true); setTimeout(() => onBox(it, rack.current?.parentElement?.querySelectorAll("[data-kind] > span")[i]?.getBoundingClientRect()), 150); };
   const toggle = (i: number) => {
     const on = !taken.includes(i);
+    if (on && taken.length >= MOST) return;
     playBook(on ? "packUp" : "packDown");
     setTip(-1);
     setKind(kindOf(i));
@@ -58,26 +60,29 @@ export default function PackShop({ set, first, keepers, facts, cards, types, fli
   /** So many: some of every version, but in the app first those of the one that was touched last, as other cards are in the others. */
   const nth = (i: number) => order.slice(0, i).filter((o) => o.kind === kindOf(i)).length;
   const take = (n: number) => {
-    const goal = Math.max(0, Math.min(ALL, n));
+    const goal = Math.max(0, Math.min(MOST, n));
     if (goal === taken.length) return;
     setTip(-1);
     if (goal < taken.length) return setTaken(taken.slice(0, goal));
     const rest = Array.from({ length: ALL }, (_, i) => i).filter((i) => !taken.includes(i)).sort((a, b) => (set.series === "tcgp" ? Number(kindOf(a) !== kind) - Number(kindOf(b) !== kind) : nth(a) - nth(b)) || a - b);
-    setTaken([...taken, ...rest.slice(0, goal - taken.length)]);
+    const more = [...taken, ...rest.slice(0, goal - taken.length)];
+    // Beyond the shelf they come from the back, of each version in turn, or of the one that was touched last.
+    for (let i = ALL; more.length < goal; i++) if (!more.includes(i) && (set.series !== "tcgp" || kindOf(i) === kind)) more.push(i);
+    setTaken(more);
   };
   const go = () => {
     if (short) return;
     const list = taken.length ? taken : [Array.from({ length: ALL }, (_, i) => i).find((i) => kindOf(i) === kind) ?? 0], packs = [...rack.current!.querySelectorAll<HTMLElement>("button")];
-    const from = list.map((i) => packs[i].getBoundingClientRect()), send = () => onTake(list.map(kindOf), from);
+    const packAt = (i: number) => packs[i < ALL ? i : Math.max(0, order.findIndex((o) => o.kind === kindOf(i)))], from = list.map((i) => packAt(i).getBoundingClientRect()), send = () => onTake(list.map(kindOf), from);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return send();
     // Everything else makes way, and they go on from where they are.
     setLeaving(true);
     playBook("packUp");
-    setTimeout(() => onTake(list.map(kindOf), list.map((i) => packs[i].getBoundingClientRect())), 150);
+    setTimeout(() => onTake(list.map(kindOf), list.map((i) => packAt(i).getBoundingClientRect())), 150);
   };
   // The one that is opened when none was taken.
   const alone = Array.from({ length: ALL }, (_, i) => i).find((i) => kindOf(i) === kind) ?? 0;
-  const n = taken.length, sum = side === "boxes" ? picked.price : set.price && set.price * Math.max(1, n), short = over(sum), can = affords(money, set.price, ALL), cost = set.price && costs({ price: set.price * Math.max(1, n), guess: set.guess }), [tip, setTip] = useState(-1);
+  const n = taken.length, sum = side === "boxes" ? picked.price : set.price && set.price * Math.max(1, n), short = over(sum), can = affords(money, set.price, MOST), cost = set.price && costs({ price: set.price * Math.max(1, n), guess: set.guess }), [tip, setTip] = useState(-1);
   const [shift, setShift] = useState<Shift>(), all = useRef({ keepers, cards });
   useEffect(() => {
     let gone = false;
@@ -91,7 +96,7 @@ export default function PackShop({ set, first, keepers, facts, cards, types, fli
     let n = shift.seed;
     return talkOf({ id: shift.who.id, name: shift.who.name, type: types[shift.who.id]?.[0], mood: shift.mood, facts, self: shift.self, ties: shift.ties, random: () => (n = (n * 7.13 + .37) % 1) });
   }, [shift, facts, types]);
-  const { shown } = usePrices(), paying = money !== undefined && !!sum, lately = !shown?.packs ? " these days" : shown.coins ? "" : " back then";
+  const { shown } = usePrices(), paying = money !== undefined && !!sum, lately = !shown?.packs ? " these days" : shown.coins || shown.told === "game" ? "" : " back then";
   const line = !talk ? "" : leaving ? talk.bye : short && (n || side === "boxes") ? `That is ${dollars(sum!)}. You need ${dollars(short)} more.` : tip >= 0 ? talk.tips[tip % talk.tips.length] : side === "boxes" ? `${shortName(picked)}: ${insideOf(picked)}.${picked.price ? ` ${costs(picked)}${lately}.` : ""}` : !n ? (touched ? talk.back : talk.hello) : `${talk.taken(n, n === ALL, n === 1 ? about(kindOf(taken[0])) : undefined)}${cost ? ` ${cost}${lately}.` : ""}`;
   return (
     <div className={`${styles.shop} ${dots.variable}`} data-era={game.era} data-game={game.code || undefined} data-leaving={leaving || undefined} style={{ "--c": set.looks?.[first]?.color ?? set.looks?.[0]?.color ?? "#2b62c9" } as CSSProperties}>
@@ -129,11 +134,8 @@ export default function PackShop({ set, first, keepers, facts, cards, types, fli
         <button className={styles.info} data-press="info" onClick={onInfo}><Info size={21} aria-hidden />More info</button>
         {boxes.length > 0 && <div className={`${styles.many} ${styles.which}`} data-side={side} role="group" aria-label="On the shelf"><button data-press="swap" aria-pressed={side === "packs"} onClick={() => turn("packs")}>Packs</button><button data-press="swap" aria-pressed={side === "boxes"} onClick={() => turn("boxes")}>Boxes</button></div>}
         <div className={styles.amount}><div className={styles.many} data-off={side === "boxes" || undefined} inert={side === "boxes"} role="group" aria-label="How many packs">
-          <button data-press="less" onClick={() => take(n - 1)} disabled={!n} aria-label="One less"><Minus size={21} strokeWidth={3} aria-hidden /></button>
-          <output aria-live="polite">{n || 1}</output>
-          <button data-press="tick" onClick={() => take(Math.max(1, n) + 1)} disabled={Math.max(1, n) >= can} aria-label="One more"><Plus size={21} strokeWidth={3} aria-hidden /></button>
-          {[10, ALL].map((x) => <button key={x} data-press="tick" aria-pressed={n === x} disabled={x > can} onClick={() => take(n === x ? 0 : x)}>{x === ALL ? "All 30" : x}</button>)}
-          {can < ALL && <button data-press="tick" aria-pressed={can > 0 && n === can && n !== 10} disabled={!can} aria-label={`As many as you can pay: ${can}`} onClick={() => take(n === can ? 0 : can)}>Max</button>}
+          <Counter value={n || 1} most={can} size={21} onChange={take} />
+          <button data-press="tick" aria-pressed={n === 10} disabled={can < 10} aria-label="Ten packs" onClick={() => take(n === 10 ? 0 : 10)}>10</button>
         </div>{boxes.length > 0 && <p className={styles.many} data-off={side === "packs" || undefined} aria-hidden={side === "packs"}><span key={picked.id}>{insideOf(picked)}</span></p>}</div>
         <button className={styles.go} data-press="go" disabled={leaving || short > 0} onClick={side === "boxes" ? () => buy(box) : go}>{([["Take the box", !paying && side === "boxes"], [`Open ${Math.max(2, n)} packs`, !paying && side === "packs" && n > 1], ["Open the pack", !paying && side === "packs" && n < 2], ["Not enough money", short > 0], [`Pay ${dollars(sum ?? 0)}`, paying && !short]] as const).map(([text, on], i) => (i || boxes.length > 0) && (i < 3 || paying) && <span key={i} data-off={!on || undefined} aria-hidden={!on}>{text}</span>)}</button>
       </footer>

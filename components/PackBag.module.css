@@ -8,45 +8,66 @@
 .lines li { display: grid; grid-template: "art name count price out" auto / 92px minmax(0, 1fr) auto minmax(86px, auto) auto; align-items: center; gap: 2px 16px; padding: 13px 0; border-bottom: 2px solid color-mix(in srgb, var(--k-ink) 26%, transparent); }
 .lines li:last-child { border: 0; }
 .picture { --pw: 44px; --aside: 17px; grid-area: art; position: relative; display: block; width: 92px; height: 96px; overflow: hidden; border-radius: min(var(--k-round), 11px); box-shadow: 0 0 0 2px var(--k-line); text-shadow: none; }
-.picture i { position: absolute; inset: 0; } .picture i img { width: 100%; height: 100%; object-fit: cover; }
+.picture > i { position: absolute; inset: 0; } .picture > i img { width: 100%; height: 100%; object-fit: cover; }
+/* In the bag nothing is behind them: as large as there is room, in the window beside the text, or small in the list. */
+.picture[data-alone] { --pw: min(150px, 100cqh / 1.9, 62cqw); --aside: calc(var(--pw) * .31); width: calc(var(--pw) + 2 * var(--aside)); height: auto; overflow: visible; box-shadow: none; } .picture[data-alone] > span { position: relative; inset: auto; } .picture[data-alone]:has([data-box]) { --aside: calc(var(--pw) * .14); }
+.picture[data-alone="icon"] { --pw: var(--icon, 56px); } .picture[data-alone="row"] { --pw: var(--row, 21px); --aside: 0px; width: calc(var(--pw) * 1.72); flex: none; } .picture[data-alone="row"] [data-box] { filter: none; }
+.window[data-side="open"] { width: min(1180px, 100vw - 380px); height: min(100%, 780px); } .side:has(> section) { flex: 1; }
+/* A box: as wide as there is room for, and as high as a pack at most. */
+.picture [data-box] { display: block; width: min(calc(var(--pw) * 1.9 * var(--wide)), calc(var(--pw) * 1.72)); filter: drop-shadow(0 3px 3px rgb(10 5 30 / .5)); } .picture:has([data-box]) { --aside: 9px; } .picture:has([data-box]) [data-at]:not([data-at="0"]) { scale: .9; }
 .picture > span { position: absolute; inset: 0 0 7px; display: grid; place-items: end center; }
 /* One more comes out from behind the one in front, and goes back there. */
 .picture > span > span { --x: 0px; grid-area: 1 / 1; z-index: 2; translate: var(--x) 0; transition: translate .3s cubic-bezier(.2, .8, .3, 1), scale .3s cubic-bezier(.2, .8, .3, 1), visibility .3s; }
 .picture [data-at="1"] { --x: var(--aside); z-index: 1; } .picture [data-at="2"] { --x: calc(-1 * var(--aside)); z-index: 1; } .picture [data-gone] { --x: 0px; z-index: 0; scale: .92; visibility: hidden; }
 @starting-style { .picture > span > [data-at="1"], .picture > span > [data-at="2"] { translate: 0 0; scale: .92; } }
 .picture[data-fly] > span > span { transition: none; }
+/* On their way back to whoever minds the shop: the packs alone. */
+.picture[data-bare] { overflow: visible; border-radius: 0; box-shadow: none; filter: drop-shadow(0 8px 8px rgb(10 5 30 / .45)); } .picture[data-bare] > i { display: none; }
+/* A number that changes comes up anew. */
+.lines b span, .order dd > span { display: inline-block; animation: sum .2s ease-out; }
+@keyframes sum { from { opacity: 0; translate: 0 5px; } }
 .what { grid-area: name; } .what h3 { font-size: 1.12em; line-height: 1.2; text-wrap: balance; } .what p { margin-top: 5px; opacity: .78; }
 .count { grid-area: count; display: flex; align-items: stretch; overflow: hidden; }
 .count button { display: grid; place-items: center; width: 40px; transition: background .15s; } .count button:disabled { opacity: .35; }
-.count output { display: grid; place-items: center; min-width: 30px; font-size: 1.12em; font-variant-numeric: tabular-nums; text-align: center; }
+.count input { min-width: 34px; font-family: inherit; font-weight: inherit; font-size: 1.12em; font-variant-numeric: tabular-nums; text-align: center; }
 .lines b { grid-area: price; font-size: 1.12em; font-weight: inherit; font-variant-numeric: tabular-nums; text-align: right; }
 /* The keys of that game. */
-.count, .out, .tear button { box-sizing: border-box; height: 48px; border: var(--k-edge); border-radius: var(--k-round); border-image: var(--k-frame); background: var(--k-back) padding-box; box-shadow: var(--k-in), 0 0 0 2px color-mix(in srgb, var(--k-ink) 22%, transparent); color: var(--k-ink); text-shadow: var(--k-shade); transition: scale .12s; }
-[data-dots] :is(.count, .out, .tear button) { box-shadow: var(--k-in); }
+.count, .out { box-sizing: border-box; height: 48px; border: var(--k-edge); border-radius: var(--k-round); border-image: var(--k-frame); background: var(--k-back) padding-box; box-shadow: var(--k-in), 0 0 0 2px color-mix(in srgb, var(--k-ink) 22%, transparent); color: var(--k-ink); text-shadow: var(--k-shade); transition: scale .12s; }
+[data-dots] :is(.count, .out) { box-shadow: var(--k-in); }
 .out { grid-area: out; display: grid; place-items: center; width: 52px; } .out svg { flex: none; }
 /* What it comes to, like the end of a receipt. */
 .order { display: grid; flex: none; gap: 8px; margin: 0; padding: 15px 20px 17px; border-top: 3px dashed color-mix(in srgb, var(--k-ink) 55%, transparent); }
 .order div { display: flex; justify-content: space-between; gap: 14px; } .order dd { margin: 0; font-variant-numeric: tabular-nums; }
 .order s { opacity: .62; text-decoration-thickness: 2px; } .order [data-row="total"] s { margin-right: 8px; font-size: .7em; }
 .order [data-row="total"] { font-size: 1.42em; line-height: 1.2; }
-.thanks { display: flex; align-items: center; gap: 10px; flex: none; padding: 13px 20px; border-bottom: 3px dashed color-mix(in srgb, var(--k-ink) 55%, transparent); } .thanks svg { flex: none; }
-.lines[data-ready] li { grid-template: "art name go" auto / 92px minmax(0, 1fr) auto; }
-.tear { grid-area: go; display: flex; align-items: center; gap: 10px; }
-.tear button:not(.out) { min-width: 84px; padding: 0 18px; font: var(--k-bold) calc(17px * var(--k-size))/1 var(--k-font); white-space: nowrap; }
-.tear button[data-main] { border-width: var(--k-main-edge, var(--k-wide)); border-color: var(--k-main-line, var(--k-line)); background: var(--k-main) padding-box; border-image: var(--k-main-frame, var(--k-frame)); box-shadow: var(--k-main-in, var(--k-in)); color: var(--k-main-ink); text-shadow: var(--k-main-shade, var(--k-shade)); }
-:is(.out, .tear button):active { scale: .95; }
+.out:active { scale: .95; }
+/* How many there are, and all of them back at once. */
+.head { display: flex; align-items: center; justify-content: space-between; flex: none; padding: 10px 20px 9px; border-bottom: 2px solid color-mix(in srgb, var(--k-ink) 26%, transparent); }
+.head button, .none button { display: flex; align-items: center; gap: 8px; box-sizing: border-box; height: 44px; padding: 0 16px; border: var(--k-edge); border-radius: var(--k-round); border-image: var(--k-frame); background: var(--k-back) padding-box; box-shadow: var(--k-in), 0 0 0 2px color-mix(in srgb, var(--k-ink) 22%, transparent); color: var(--k-ink); font: var(--k-bold) calc(16px * var(--k-size))/1 var(--k-font); text-shadow: var(--k-shade); white-space: nowrap; transition: scale .12s; }
+[data-dots] :is(.head, .none) button { box-shadow: var(--k-in); } :is(.head, .none) button:active { scale: .95; } .none button { margin: 18px auto 0; }
 .none { max-width: 430px; margin: 0 auto; padding: 46px 24px; text-align: center; text-wrap: balance; }
-.back span + span { display: none; }
-@media (hover: hover) { .count button:hover:not(:disabled) { background: color-mix(in srgb, var(--k-ink) 16%, transparent); } :is(.out, .tear button):hover { background: var(--k-lit) padding-box; color: var(--k-lit-ink, var(--k-ink)); } .tear button[data-main]:hover { background: var(--k-main-lit) padding-box; color: var(--k-main-ink); } }
-@media (max-width: 1040px) { .window { width: min(760px, 100vw - 290px); } .lines li { column-gap: 12px; } }
+.back span + span { display: none; } .all { display: flex; align-items: center; gap: 8px; padding: 0 16px; } .all:disabled { opacity: .45; } [data-dots] .all { padding-left: 24px; }
+@media (hover: hover) { :is(.head, .none) button:hover { background: var(--k-lit) padding-box; color: var(--k-lit-ink, var(--k-ink)); } .count button:hover:not(:disabled) { background: color-mix(in srgb, var(--k-ink) 16%, transparent); } .out:hover { background: var(--k-lit) padding-box; color: var(--k-lit-ink, var(--k-ink)); } }
+@media (max-width: 1040px) { .window { width: min(760px, 100vw - 290px); } .window[data-side="open"] { width: calc(100vw - 276px); } .lines li { column-gap: 12px; } }
 @media (max-width: 760px) {
-  .back span { display: none; } .back span + span { display: inline; }
-  .desk .floor { padding: 12px 10px 20px; align-items: start; overflow: hidden; } .window { width: 100%; }
-  .lines { padding: 0 12px; }
+  .all span { display: none; } .back span { display: none; } .back span + span { display: inline; }
+  .desk .floor { padding: 12px 10px 20px; align-items: start; overflow: hidden; } .window, .window[data-side="open"] { width: 100%; } .window[data-side="open"] { height: 100%; } .picture[data-alone] { height: auto; } .picture[data-alone="row"] { width: calc(var(--pw) * 1.72); }
+  .lines { padding: 0 12px; } .head { padding: 8px 12px 7px; }
   .lines li { grid-template: "art name price" auto "art count out" auto / 72px minmax(0, 1fr) auto; gap: 8px 12px; padding: 11px 0; }
-  .picture { --pw: 35px; --aside: 12px; width: 72px; height: 80px; }
+  .picture:not([data-alone]) { --pw: 35px; --aside: 12px; width: 72px; height: 80px; }
   .what { grid-area: name; } .what p { margin-top: 3px; } .count { justify-self: start; } .lines b { align-self: start; } .out { justify-self: end; }
-  .lines[data-ready] li { grid-template: "art name" auto "go go" auto / 72px minmax(0, 1fr); } .tear { justify-content: flex-end; } .tear { gap: 8px; } .tear button:not(.out) { padding: 0 12px; min-width: 76px; }
   .order { gap: 5px; padding: 10px 12px 11px; } .order:not(:has(s)) div:nth-child(2) { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .picture > span > span { transition: none; } .window, .side { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .picture > span > span { transition: none; } .window, .side, .lines b span, .order dd > span { animation: none; } }
+/* It empties the packs, so it is only there while one sees them. */
+.desk:has([data-pocket]:not([data-pocket="packs"])) .all { visibility: hidden; }
+/* What is written on the keys below never pushes the bag aside. */
+.desk :is(header, footer) { width: 0; min-width: 100%; box-sizing: border-box; }
+@media (max-width: 760px) { .desk:has([data-side="open"]) header { padding-right: 0; } .desk:has([data-side="open"]) header h2 { justify-self: start; padding-left: 18px; } }
+@media (max-width: 760px) and (max-height: 740px) { .desk:has([data-side="open"]) .floor { padding-block: 8px 16px; } .desk:has([data-side="open"]) button[aria-label$="minds the shop"] { height: 84px; } .desk:has([data-side="open"]) footer { padding-block: 8px; } }
+/* Whoever stands there, and however much it has to say, the bag stays as large as it is and where it is. */
+@media (min-width: 761px) and (max-width: 1040px) { .desk:has([data-side="open"]) > div:not([aria-hidden]) { grid-template-columns: 262px minmax(0, 1fr) 10px; } .desk:has([data-side="open"]) .floor { padding-inline: 0; } }
+@media (max-width: 760px) { .desk:has([data-side="open"]) > div:not([aria-hidden]) { grid-template-rows: auto minmax(0, 1fr) 128px auto; } }
+@media (max-width: 760px) and (max-height: 740px) { .desk:has([data-side="open"]) > div:not([aria-hidden]) { grid-template-rows: auto minmax(0, 1fr) 92px auto; } .desk:has([data-side="open"]) p[role="status"]:has(~ button) { font-size: 15px; padding: 8px 12px; } }
+/* The bag of Pokopia has a shape of its own: no window around it. */
+.window:has([data-bag-of="POKO"]) { overflow: visible; border: 0; background: none; box-shadow: none; filter: drop-shadow(0 10px 12px rgb(10 5 30 / .34)); }

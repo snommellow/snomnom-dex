@@ -1,7 +1,7 @@
 // How the Pokémon that minds the shop talks: each by its own nature (lib/characters.json, out of its Pokédex texts, so new ones have
 // theirs too), in the mood it is in today, with a word about its type, and those everybody knows with something only they would say.
 import { BERRIES, tasteOf, type Berry, type Character, type Nature } from "./characters";
-import { BERRY, BODY, FRIEND, KNOWN_MORE, MORE, PREY, RIVAL, SET_TALK } from "./shopLines";
+import { BERRY, BODY, FRIEND, KNOWN_MORE, MORE, PREY, RIVAL, SET_TALK, TILL, TILL_ALL, TILL_MORE, HANDOVER, PAIRS, TWO_JOBS, type Handover, type Till } from "./shopLines";
 
 /** When the best card of the set is of it itself. */
 export const ME: Record<Nature, string> = { sleepy: "The best card? Me, asleep on it.", shy: "The best card is… um… me. Sorry.", fierce: "The one to beat is ME!", proud: "The best card is me. Naturally.", gentle: "I hope you find my card, I’d love to come along!", playful: "Find me! I’m in there! Find me!", hungry: "The best one is me. Please don’t eat it.", naughty: "The best card? You’re looking at it. Heh.", calm: "You seek the best card. It stands before you." };
@@ -62,6 +62,14 @@ function ofItself(self: Self, mood: Nature, one: (from: string[]) => string): st
 
 export interface Talk { hello: string; tips: string[]; bye: string; /** One was put back, and now there is none. */ back: string; /** `who` is whom that one pack is about, where each has its own. */ taken: (n: number, all: boolean, who?: string) => string }
 /** `ties` is whom it knows among the cards of the set. */
+/** What it says at the till to `of`, the `n`th thing that happened there. Of what lies there only so much is known; `own` is what it has to tell of itself. */
+export function tillLine(mood: Nature, of: keyof Till, n: number, known: { set?: string; n?: string; sum?: string; who?: string; x?: string }, own: string[] = []): string {
+  const open = (TILL_ALL[of] ?? []).map((s) => s.replace(/\{(\w+)\}/g, (all, k: string) => (known as Record<string, string | undefined>)[k] ?? all)).filter((s) => !/[{}]/.test(s) && s.length <= LONGEST);
+  const its = [...TILL[mood][of], ...(TILL_MORE[mood][of] ?? [])], mine = of === "till" || of === "empty" || of === "ready" || of === "back" ? own.slice(0, 4) : [], all: string[] = [];
+  for (let i = 0; i < Math.max(its.length, open.length, mine.length); i++) for (const s of [its[i], open[i], mine[i]]) if (s) all.push(s);
+  return all[n % all.length].replace("{x}", known.x ?? "");
+}
+
 export function talkOf({ id, name, type, mood, facts, self = {}, ties = {}, random = Math.random }: { id: number; name?: string; type?: string; mood: Nature; facts: Facts; self?: Self; ties?: { rival?: string; prey?: string; friend?: string }; random?: () => number }): Talk {
   const v = VOICES[mood], w = MORE[mood], { set } = facts, known = { ...facts, set: set?.name, year: set?.year, count: set?.count } as Record<string, unknown>;
   const fill = (s: string) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(known[k] ?? "")), one = (from: string[]) => from[Math.floor(random() * from.length)];
@@ -80,4 +88,12 @@ export function talkOf({ id, name, type, mood, facts, self = {}, ties = {}, rand
     hello, tips: tips.filter((t) => t !== hello), bye: one([v.bye, ...w.bye]), back: one(w.back),
     taken: (n, all, who) => (all ? nth(v.all, w.all, n) : n === 1 ? (who ? w.of[at % w.of.length].replaceAll("{who}", who) : nth(v.one, w.one, n)) : n < 10 ? nth(v.few, w.few, n) : nth(v.many, w.many, n)),
   };
+}
+
+/** What is said as the till goes from one Pokémon to another. `n` picks the line. */
+export function handover(of: keyof Handover, mood: Nature, n: number, known: { me: string; next?: string; was?: string; set: string }, /** Who it is between, by number: the one that leaves, and the one that comes. */ ids?: [number, number]): string {
+  const pair = ids && PAIRS[ids.join(" ")], all = of === "come" && ids && ids[0] === ids[1] ? TWO_JOBS : HANDOVER[mood][of];
+  if (pair && of !== "stay") return pair[of === "go" ? 0 : 1];
+  const said = all.map((s) => s.replace(/\{(\w+)\}/g, (whole, k: string) => (known as Record<string, string | undefined>)[k] ?? whole)).filter((s) => !/[{}]/.test(s) && s.length <= LONGEST);
+  return said[n % said.length] ?? "";
 }

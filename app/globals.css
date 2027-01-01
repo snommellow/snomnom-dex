@@ -72,6 +72,12 @@ html[data-shelving]::view-transition-new(shelf-bar) { animation: fold-out .4s cu
 @keyframes fold-out { from { clip-path: inset(0 0 var(--fold-out, 0px) 0); } to { clip-path: inset(0); } }
 html[data-shelving]::view-transition-group(shelf-bar) { animation: none; z-index: 2; }
 html[data-shelving]::view-transition-group(bookcase) { animation: none; }
+/* Another Pokémon minds the till (PackBag): its place opens up from where that one stands. */
+html[data-shift]::view-transition { pointer-events: none; }
+html[data-shift]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+html[data-shift]::view-transition-new(root) { mix-blend-mode: normal; animation: take-over .7s cubic-bezier(.5, 0, .25, 1) both; }
+@keyframes take-over { from { clip-path: circle(0 at var(--shift-at)); } to { clip-path: circle(150vmax at var(--shift-at)); } }
+html[data-shift] dialog[open] > div[aria-hidden] > img { transition: none !important; }
 html[data-shelving]::view-transition-old(bookcase), html[data-shelving]::view-transition-new(bookcase) { height: auto; mix-blend-mode: normal; }
 html[data-shelving]::view-transition-old(bookcase) { top: var(--left-at, 0px); animation: roll-out .72s cubic-bezier(.6, 0, .15, 1) both; }
 html[data-shelving]::view-transition-new(bookcase) { animation: roll-in .72s cubic-bezier(.6, 0, .15, 1) both; }

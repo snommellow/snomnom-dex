@@ -4,21 +4,39 @@
 .mall > li { min-width: 0; }
 .one { display: flex; flex-direction: column; height: 100%; }
 .see { display: grid; place-items: end center; width: 100%; height: calc(var(--pw) * 1.9 + 38px); flex: none; }
-.see > span { transform-origin: 50% 100%; transition: transform .28s cubic-bezier(.2, .8, .3, 1); }
-@media (hover: hover) { .see:hover > span { transform: translateY(-3%) scale(1.03); } }
-.front { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 9px; flex: 1; padding: 33px 12px 13px; color: var(--k-ink); font: var(--k-bold) calc(16.5px * var(--k-size))/1.15 var(--k-font); text-shadow: var(--k-shade); }
+.see > span > span { transform-origin: 50% 100%; transition: transform .28s cubic-bezier(.2, .8, .3, 1); }
+@media (hover: hover) { .see:hover > span > span { transform: translateY(-3%) scale(1.03); } }
+.front { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 9px; flex: 1; padding: 40px 12px 14px; color: var(--k-ink); font: var(--k-bold) calc(16.5px * var(--k-size))/1.15 var(--k-font); text-shadow: var(--k-shade); }
 .front::before { content: ""; position: absolute; z-index: -1; inset: 0 -100vw; background: var(--board) 0 0 / 100% 18px no-repeat, linear-gradient(rgb(0 0 0 / .26), transparent) 0 18px / 100% 7px no-repeat, var(--wall); box-shadow: inset 0 -4px 0 var(--k-line), 0 12px 14px -5px rgb(10 5 30 / .5); }
 /* Pinned on the edge of the board. */
-.price { position: absolute; left: 50%; top: 2px; translate: -50% 0; filter: drop-shadow(0 2px 2px rgb(14 6 0 / .45)); } .price small, .bag b { animation: sum .2s ease-out; }
+.price { position: absolute; left: 50%; top: 2px; display: flex; align-items: center; gap: 6px; translate: -50% 0; filter: drop-shadow(0 2px 2px rgb(14 6 0 / .45)); }
+/* What is in it, beside the price: small and flat, like the marks those games put up for the button that tells more. In the old ones it is made of dots. */
+.info { --i: #1c1c22; --on: #fff; position: relative; flex: none; } .info::after { content: ""; position: absolute; inset: -12px -11px; }
+.info i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--i); color: var(--on); font: 800 13px/1 var(--font-game); text-shadow: none; transition: scale .15s; } .info:active i { scale: .88; }
+[data-look="TCGP"] > .info { --i: #fff; --on: #5b6b84; } [data-look="TCGP"] > .info i { box-shadow: inset 0 0 0 2px #a9b8cc; } [data-look="ZA"] > .info { --i: #14203c; } [data-look="SM"] > .info { --i: #24397c; } [data-look="XY"] > .info { --i: #2b3038; }
+.price:not([data-era="now"]) > .info i { border-radius: 0; font: 400 19px/.8 var(--font-ds); clip-path: polygon(6px 0, 14px 0, 14px 2px, 16px 2px, 16px 4px, 18px 4px, 18px 6px, 20px 6px, 20px 14px, 18px 14px, 18px 16px, 16px 16px, 16px 18px, 14px 18px, 14px 20px, 6px 20px, 6px 18px, 4px 18px, 4px 16px, 2px 16px, 2px 14px, 0 14px, 0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px); }
+.price:is([data-era="gb"], [data-era="gbc"]) > .info i { font: 400 11px/1 var(--font-gb); } .price[data-era="gba"] > .info { --i: #5a5478; } .price[data-era="ds"] > .info { --i: #33404f; } .price[data-look="BW"][data-era] > .info { --i: #e9e9ee; --on: #1c1c22; }
+.price small, .bag b { animation: sum .2s ease-out; }
 @keyframes sum { from { opacity: 0; translate: 0 5px; } }
-.front h3 { grid-column: 1 / -1; min-width: 0; } .front h3 button { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; padding: 2px 0; font: inherit; text-align: center; text-shadow: inherit; }
-.front h3 span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: balance; } .front h3 svg { flex: none; opacity: .6; transition: opacity .15s; }
-@media (hover: hover) { .front h3 button:hover svg { opacity: 1; } .front h3 button:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; } }
+@media (hover: hover) { .info:hover i { scale: 1.2; } }
+/* Boxes and kits: the shelf is as high, and each box as tall as it is among the others. What is in it is said under its price. */
+.mall[data-big] { grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); }
+@media (min-width: 1240px) { .mall[data-big] { grid-template-columns: repeat(5, minmax(0, 1fr)); } .mall[data-cut] > li:nth-child(n+11) { display: none; } } @media (min-width: 1480px) { .mall[data-big] { grid-template-columns: repeat(6, minmax(0, 1fr)); } .mall[data-cut] > li:nth-child(n+11) { display: block; } }
+.mall[data-big] .see { height: 272px; } .mall[data-big] .front { align-content: start; padding-top: 38px; }
+.note { grid-column: 1 / -1; display: grid; place-items: center; min-height: 2.3em; text-align: center; text-wrap: balance; }
+.box { --tall: 218px; display: block; width: min(calc(var(--tall) * var(--wide)), 212px); filter: drop-shadow(0 4px 4px rgb(10 5 30 / .5)); }
+.box[data-kind="mini"] { --tall: 138px; } .box[data-kind="tin"] { --tall: 196px; } .box:is([data-kind="bundle"], [data-kind="build"]) { --tall: 176px; } .box[data-kind="kit"] { --tall: 158px; }
+/* A kit has a card of each of its decks behind it, and each of them is a key of its own. */
+.kit { position: relative; } .kit .see { position: relative; z-index: 2; width: fit-content; margin: 0 auto; pointer-events: none; } .kit .see > span { pointer-events: auto; }
+.star { position: absolute; z-index: 1; left: 50%; bottom: 62px; width: 126px; aspect-ratio: .716; border-radius: 5%; box-shadow: 0 5px 10px rgb(10 5 30 / .45); transform: var(--lean); transform-origin: 50% 100%; transition: transform .24s cubic-bezier(.2, .9, .3, 1.35); }
+.star img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; } .star::after { content: ""; position: absolute; inset: 0 0 -10px; }
+.star[data-side="left"] { --lean: translateX(-90%) rotate(-9deg); } .star[data-side="right"] { --lean: translateX(-10%) rotate(9deg); }
+@media (hover: hover) { .star:hover { transform: var(--lean) translateY(-9px); } }
 /* The keys of that game: how many, and the one that goes on. */
 .many, .buy { box-sizing: border-box; height: 48px; border: var(--k-edge); border-radius: var(--k-round); background: var(--k-back) padding-box; border-image: var(--k-frame); box-shadow: var(--k-in); color: var(--k-ink); text-shadow: var(--k-shade); }
 .many { display: flex; align-items: stretch; align-self: end; overflow: hidden; }
 .many button { flex: 1; display: grid; place-items: center; min-width: 0; transition: background .15s; } .many button:disabled { opacity: .35; }
-.many output { flex: none; display: grid; place-items: center; min-width: 30px; font: var(--k-bold) calc(21px * var(--k-size))/1 var(--k-font); font-variant-numeric: tabular-nums; }
+.many input { min-width: 32px; font: var(--k-bold) calc(21px * var(--k-size))/1 var(--k-font); font-variant-numeric: tabular-nums; }
 .buy { position: relative; align-self: end; min-width: 84px; padding: 0 16px; border-width: var(--k-main-edge, var(--k-wide)); border-color: var(--k-main-line, var(--k-line)); background: var(--k-main) padding-box; border-image: var(--k-main-frame, var(--k-frame)); box-shadow: var(--k-main-in, var(--k-in)); color: var(--k-main-ink); font: var(--k-bold) calc(18px * var(--k-size))/1 var(--k-font); text-shadow: var(--k-main-shade, var(--k-shade)); transition: scale .12s; }
 .buy:active { scale: .95; }
 /* On the front of a shelf that is as light or as dark as they are they stand out a little. */
@@ -32,7 +50,8 @@
 .bag b { font: 800 16px/1 var(--font-game); font-variant-numeric: tabular-nums; } .bag img { width: 34px; height: 34px; object-fit: contain; } .bag small { min-width: 22px; padding: 3px 6px 4px; border-radius: 7px; background: #1a1630; color: #fff; font: 700 14px/1 var(--font-game); font-variant-numeric: tabular-nums; text-align: center; }
 @media (max-width: 760px) {
   .mall { --pw: min(31vw, 150px); grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 4px 26px; }
-  .front { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 6px; padding: 33px 6px 11px; font-size: calc(15px * var(--k-size)); } .buy.buy.buy { min-width: 66px; padding: 0 9px; } .mall .buy.buy:hover::before { content: none; } .many output { min-width: 22px; }
+  .front { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 6px; padding: 40px 6px 12px; font-size: calc(15px * var(--k-size)); } .buy.buy.buy { min-width: 66px; padding: 0 9px; } .mall .buy.buy:hover::before { content: none; } .many input { min-width: 28px; }
+  .mall[data-big] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mall[data-big] .see { height: 214px; } .box { --tall: 168px; width: min(calc(var(--tall) * var(--wide)), 43vw); } .box[data-kind="mini"] { --tall: 112px; } .box[data-kind="tin"] { --tall: 154px; } .box:is([data-kind="bundle"], [data-kind="build"]) { --tall: 142px; } .box[data-kind="kit"] { --tall: 122px; } .star { width: 92px; bottom: 50px; } .note { font-size: .94em; }
   .bag.bag.bag.bag { padding: 0; } .bag.bag.bag.bag:has(b) { gap: 2px; padding: 0 9px 0 2px; } .bag > span { display: none; } .bag small { position: absolute; right: -5px; top: -5px; }
 }
-@media (prefers-reduced-motion: reduce) { .see > span, .front h3 svg, .many button, .buy { transition: none; } .price small, .bag b { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .see > span > span, .info i, .many button, .buy { transition: none; } .price small, .bag b { animation: none; } }

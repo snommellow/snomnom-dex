@@ -14,7 +14,6 @@ import { TUNES } from "@/lib/music";
 import { THEMES, themeChoice, type Theme } from "@/lib/theme";
 import { cryUrl } from "@/lib/typeWorlds";
 import { Ball, useCaught } from "./Caught";
-import { useBinder } from "./Owned";
 import ModeStart from "./ModeStart";
 import Phone from "./Phone";
 import RegionWall from "./RegionWall";
@@ -37,7 +36,6 @@ export default function Menu({ names, trainers, sets }: { names: string[]; train
   const minute = useSyncExternalStore(clock.subscribe, clock.minute, clock.none), time = minute ? new Date(minute * 60_000) : null;
   const caught = caughtIn(useCaught(), "").size, friends = Object.keys(useSyncExternalStore(cared.subscribe, cared.get, cared.none)).length;
   const games = useSyncExternalStore(trainerCard.subscribe, () => trainerCard.get().journeys.length, clock.none);
-  const cards = Object.keys(useBinder()).length;
   const today = time && pokemonOfTheDay(dayOf(time), names.length);
   const phone = useRef<HTMLDivElement>(null);
 
@@ -58,7 +56,6 @@ export default function Menu({ names, trainers, sets }: { names: string[]; train
     "/trainers": `${trainers} trainers`,
     "/journey": games ? `${games} ${games === 1 ? "game" : "games"}` : "Games you played",
     "/tcg": `${sets} sets`,
-    "/binder": cards ? `${cards} ${cards === 1 ? "card" : "cards"}` : "Cards you own",
     "/my-pokemon": caught ? `${caught} caught` : "Your boxes",
     "/day-care": friends ? `${friends} looked after` : "Pet and feed",
     "/who-is-that": "Guess who it is",

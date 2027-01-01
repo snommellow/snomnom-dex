@@ -24,10 +24,10 @@ export function tcgShelf() {
   const read = (file: string) => JSON.parse(readFileSync(join(process.cwd(), "lib", file), "utf-8"));
   const data = read("tcg-sets.json") as TcgSets, bookOf = cardBooks(), prices = withGuesses(data.sets, read("tcg-prices.json") as TcgPrices, bookOf);
   // Where the shops stand.
-  const pokemon = read("pokemon-data.json") as { id: number; name: string; types: string[]; abilities?: { name: string }[] }[], lives = read("places.json") as Record<string, Place>, types: string[][] = [];
-  for (const p of pokemon) types[p.id] = p.types.map((t) => t.toLowerCase());
+  const pokemon = read("pokemon-data.json") as { id: number; name: string; types: string[]; abilities?: { name: string }[] }[], lives = read("places.json") as Record<string, Place>, types: string[][] = [], names: string[] = [];
+  for (const p of pokemon) { types[p.id] = p.types.map((t) => t.toLowerCase()); names[p.id] = p.name; }
   const more = (read("place-photos.json") as { regions: Record<string, Record<string, string[]>> }).regions;
-  const world = { places: shopPlaces(pokemon.map((p) => ({ place: lives[p.id], types: types[p.id] })), more), types, fliers: pokemon.filter((p) => canFly({ ...p, types: types[p.id] })).map((p) => p.id), maps: read("game-maps.json") };
+  const world = { places: shopPlaces(pokemon.map((p) => ({ place: lives[p.id], types: types[p.id] })), more), types, names, fliers: pokemon.filter((p) => canFly({ ...p, types: types[p.id] })).map((p) => p.id), maps: read("game-maps.json") };
   const on = (s: TcgSets["sets"][number]) => shelfOf(s, prices.sets[s.id]?.rare, !!prices.sets[s.id]?.box), { order, bare } = seriesInOrder(data, on), numbered = (x: TcgSets["sets"][number]) => x.cards.map(([number, name]) => { const book = bookOf(name); return { number, name, ...(typeof book === "number" ? { id: book } : {}) }; });
   const lands = landsOf(order.map((s) => data.sets.filter((x) => on(x) === s.id).flatMap(numbered)));
   // A box with its photo, and the cards one of which comes along in it.

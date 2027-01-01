@@ -8,7 +8,7 @@ import { playCry } from "./play/cries";
 import styles from "./PackShop.module.css";
 
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-interface Put { thing: Thing; x: number; y: number }
+interface Put { /** Out of another time than the rest. */ gen?: number; thing: Thing; x: number; y: number }
 export interface Shown { gen: number; seed: number; shelf: Put[]; ground: Put[]; list: Decor }
 /** From one number many. */
 const dice = (seed: number) => { let n = Math.floor(seed * 2147483646) + 1; return () => (n = (n * 48271) % 2147483647) / 2147483647; };
@@ -77,10 +77,10 @@ function Walks({ who, flies, dots, nth }: { flies: boolean; who: Walker; dots: n
 /** Small things of the time of a set, on top of the shelf and beside the shopkeeper. */
 export default function ShopDecor({ decor, at, fliers, not }: { decor?: Shown; /** The numbers of those that fly. */ fliers?: number[]; at: "shelf" | "ground"; /** Who minds the shop: that one isn't up there as well. */ not?: number }) {
   if (!decor) return null;
-  const dots = decor.gen <= LAST_DOTS ? dotOf(decor.gen) : 0, all = at === "shelf" ? walkersFor(decor.list, decor.gen, 3, dice(decor.seed)).filter((w) => w.id !== not).slice(0, 2) : [];
+  const dotsOf = (gen: number) => (gen <= LAST_DOTS ? dotOf(gen) : 0), dots = dotsOf(decor.gen), all = at === "shelf" ? walkersFor(decor.list, decor.gen, 3, dice(decor.seed)).filter((w) => w.id !== not).slice(0, 2) : [];
   return (
-    <div className={at === "shelf" ? styles.ledge : styles.ground}>
-      {decor[at].map((p, i) => <Stands key={p.thing[0]} put={p} dots={dots} i={i} />)}
+    <div className={at === "shelf" ? styles.ledge : styles.ground} data-own={decor[at].some((p) => p.gen) || undefined}>
+      {decor[at].map((p, i) => <Stands key={p.thing[0]} put={p} dots={dotsOf(p.gen ?? decor.gen)} i={i} />)}
       {all.map((w, i) => <Walks key={w.id} who={w} flies={!!fliers?.includes(w.id)} dots={dots} nth={i} />)}
     </div>
   );

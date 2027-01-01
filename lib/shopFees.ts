@@ -28,4 +28,4 @@ export function someFees(n: number, random: () => number = Math.random): Fee[] {
   return Array.from({ length: Math.min(n, left.length) }, () => left.splice(Math.floor(random() * left.length), 1)[0]);
 }
 /** What it comes to with packs for so much. */
-export const feeOf = (fee: Fee, sum: number) => Math.round((fee.flat ?? sum * (fee.part ?? 0)) * 100) / 100;
+export const feeOf = (fee: Fee, sum: number, /** So much is a dollar. */ rate = 1) => Math.round((fee.flat !== undefined ? fee.flat * rate : sum * (fee.part ?? 0)) * 100) / 100;

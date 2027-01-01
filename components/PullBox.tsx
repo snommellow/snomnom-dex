@@ -30,7 +30,7 @@ export const looseCards = (seen: Record<string, number>, mine: Binder) => Object
 export const usePulls = () => useSyncExternalStore(pulls.subscribe, pulls.get, pulls.none);
 
 /** The box with the loose cards: everything that ever came out of a pack here and isn't in the binder, standing in rows behind each other, with a divider for every set. */
-export default function PullBox({ sets, day, forms, made }: { sets: SetName[]; day: string; forms: Record<string, number>; made: MadeBinder[] }) {
+export default function PullBox({ sets, day, forms, made, onPacks }: { /** Where the packs are, if not on another page. */ onPacks?: () => void; sets: SetName[]; day: string; forms: Record<string, number>; made: MadeBinder[] }) {
   const seen = useCopies(), mine = useBinder(), index = useEveryCard(sets), held = useRef<BinderCardRef>(null);
   const [order, setOrder] = useState<Order>("set"), [query, setQuery] = useState("");
   const all = useMemo(() => (index && index !== "failed" ? Object.entries(seen).flatMap(([key, times], nth): Pulled[] => { const card = mine[key] ? undefined : index.get(key); return card ? [{ card, times, nth }] : []; }) : []), [index, seen, mine]);
@@ -58,7 +58,7 @@ export default function PullBox({ sets, day, forms, made }: { sets: SetName[]; d
         <img src={homePicture(52)} alt="" />
         <h2>{Object.keys(seen).length ? "No loose cards left" : "The box is empty"}</h2>
         <p>{Object.keys(seen).length ? "Every card you pulled is in your binder." : "Every card you pull goes in here by itself, the common ones too."}</p>
-        <Link href="/tcg">Open some packs</Link>
+        {onPacks ? <button onClick={onPacks}>Open some packs</button> : <Link href="/tcg">Open some packs</Link>}
       </div>
     );
   }

@@ -17,7 +17,6 @@ import BinderBook from "./BinderBook";
 import { placeOf } from "./BinderCover";
 import { binders } from "@/lib/binders";
 import { useBinder } from "./Owned";
-import AccountSwitch from "./AccountSwitch";
 import AppBar from "./AppBar";
 import WalletButton from "./WalletButton";
 import { useCopies } from "./useWallet";
@@ -60,7 +59,7 @@ export default function BinderClient({ world, series, sets: today, day, forms }:
         <div data-lines className={`${shelf.row} ${styles.row}`}><div>
           <Link href="/" className={shelf.back} title="Back to menu" aria-label="Back to menu"><ArrowLeft size={22} aria-hidden /></Link>
           <h1>Binder</h1>
-          <AppBar at="binder" />
+          <AppBar />
           <WalletButton />
           <button className={shelf.tool} title="Settings" aria-label="Settings" onClick={() => { playBook("menu"); setOptions(true); }}><Settings size={20} aria-hidden /></button>
           <MusicButton />
@@ -70,7 +69,6 @@ export default function BinderClient({ world, series, sets: today, day, forms }:
             <button aria-current={tab === "sets" ? "page" : undefined} onClick={() => show("sets")}><ItemPic of="sets" />Sets</button>
             <button aria-current={tab === "box" ? "page" : undefined} onClick={() => show("box")}><ItemPic of="packs" />Pull box{pulled > 0 && <small>{pulled.toLocaleString("en-US")}</small>}</button>
           </nav>
-          <AccountSwitch />
         </div></div>
       </header>
       <main key={tab} className={styles.main} data-from={from}>{tab === "sets" ? <SetsTab world={world} series={series} sets={sets} day={day} forms={forms} made={made} /> : tab === "box" ? <PullBox sets={sets} day={day} forms={forms} made={made} /> : <MyBinders world={world} shut={shut} made={made} onOpen={lift} />}</main>

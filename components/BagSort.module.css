@@ -1,0 +1,4 @@
+/* The key that sorts the bag (BagSort.tsx): it never grows or shrinks with what it says. */
+.key { display: flex; align-items: center; gap: 8px; padding: 0 17px 0 15px; white-space: nowrap; } .key svg { flex: none; } .key em { font-style: normal; } [data-dots] .key { padding-left: 24px; }
+.key > span { display: grid; text-align: left; } .key > span > span { grid-area: 1 / 1; visibility: hidden; } .key > span > [data-on] { visibility: visible; }
+@media (max-width: 760px) { .key { gap: 6px; padding: 0 12px; } .key em { display: none; } }

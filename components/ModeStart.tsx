@@ -38,7 +38,7 @@ function Choice() {
           </button>
         ); })}
       </div>
-      <p role="status">{failed ? "That didn’t load. Try again." : "You can switch any time in the settings, and each keeps its own binder."}</p>
+      <p role="status">{failed ? "That didn’t load. Try again." : "You can switch any time in the bar, and each keeps its own binder."}</p>
     </dialog>
   );
 }

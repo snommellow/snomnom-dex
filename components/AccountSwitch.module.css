@@ -1,11 +1,18 @@
-.switch { position: relative; flex: none; display: grid; grid-template-columns: 1fr 1fr; height: 44px; border-radius: 9px; background: rgb(255 255 255 / .12); }
-.switch::before { content: ""; position: absolute; inset: 0 50% 0 0; border-radius: 9px; background: #fff; transition: translate .28s cubic-bezier(.2, .9, .3, 1); }
-.switch[data-at="creative"]::before { translate: 100% 0; }
-.switch button { position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 14px 0 8px; font: 700 16px/1 var(--font-game); color: #fff; transition: color .2s; }
-.switch button[aria-pressed="true"] { color: #1a1630; }
-.switch button:hover img { translate: 0 -3px; }
-.switch img { width: 36px; height: 36px; object-fit: contain; transition: translate .2s cubic-bezier(.3, 1.6, .5, 1); }
-.switch p { position: absolute; top: 50px; right: 0; z-index: 5; padding: 9px 12px; border-radius: 9px; background: #1a1630; color: #fff; font: 600 15px/1.2 var(--font-game); white-space: nowrap; }
-@media (max-width: 1100px) { .switch span { position: absolute; clip-path: inset(50%); } .switch button { width: 46px; padding: 0; } }
-@media (prefers-reduced-motion: reduce) { .switch::before, .switch img { transition: none; } }
-@media (max-width: 760px) { [data-lines] .switch { order: -1; } }
+.switch.switch { position: relative; flex: none; display: grid; grid-template-columns: 1fr 1fr; height: 44px; border-radius: 9px; background: rgb(255 255 255 / .12); }
+.switch.switch::before { content: ""; position: absolute; inset: 0 50% 0 0; border-radius: 9px; background: #fff; transition: translate .28s cubic-bezier(.2, .9, .3, 1); }
+.switch.switch[data-at="creative"]::before { translate: 100% 0; }
+.switch.switch button { position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 14px 0 8px; font: 700 16px/1 var(--font-game); color: #fff; transition: color .2s; }
+.switch.switch button[aria-pressed="true"] { color: #1a1630; }
+.switch.switch button:hover img { translate: 0 -3px; }
+.switch.switch img { width: 36px; height: 36px; object-fit: contain; transition: translate .2s cubic-bezier(.3, 1.6, .5, 1); }
+.switch.switch p { position: absolute; top: 50px; right: 0; z-index: 5; padding: 9px 12px; border-radius: 9px; background: #1a1630; color: #fff; font: 600 15px/1.2 var(--font-game); white-space: nowrap; }
+.switch.switch button svg { display: none; }
+@media (min-width: 761px) and (max-width: 1259px) { .switch.switch span { position: absolute; clip-path: inset(50%); } .switch.switch button { width: 44px; padding: 0; } }
+@media (prefers-reduced-motion: reduce) { .switch.switch::before, .switch.switch img { transition: none; } }
+/* Down on the phone: the one that is on, behind a line of its own. */
+@media (max-width: 760px) {
+  .switch.switch { flex: 1; display: block; height: auto; margin-left: 6px; padding: 5px 0 5px 6px; border-left: 3px solid var(--line); border-radius: 0; background: none; box-shadow: none; } .switch.switch::before { content: none; }
+  .switch.switch button { width: 100%; height: 58px; padding: 0; gap: 1px; font-size: 13px; } .switch.switch button[aria-pressed="true"] { color: #fff; } .switch.switch button[aria-pressed="false"] { display: none; }
+  .switch.switch img { width: 38px; height: 38px; } .switch.switch button svg { display: block; position: absolute; left: calc(50% + 11px); top: 1px; padding: 2px; box-sizing: content-box; width: 12px; height: 12px; border-radius: 50%; background: var(--sun); color: var(--line); }
+  .switch.switch p { top: auto; bottom: 72px; }
+}

@@ -3,6 +3,10 @@
 .desk::backdrop { background: none; }
 .desk[open] { display: grid; place-items: safe center center; overflow: hidden auto; scrollbar-width: none; }
 .desk[data-leaving] { pointer-events: none; }
+/* Over the till: that sinks into the dark behind it. */
+.desk[data-over]:not([data-leaving]) .scene { animation: over .28s ease-out; }
+@keyframes over { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .desk[data-over]:not([data-leaving]) .scene { animation: none; } }
 /* All of it closes round the place in the book where the packs go back to. */
 .desk[data-leaving] .scene { animation: iris .5s cubic-bezier(.5, 0, .25, 1) both; }
 @keyframes iris { from { clip-path: circle(var(--far, 150vmax) at var(--hx, 50%) var(--hy, 50%)); } to { clip-path: circle(0 at var(--hx, 50%) var(--hy, 50%)); } }

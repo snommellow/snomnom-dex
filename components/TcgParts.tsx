@@ -38,12 +38,14 @@ export function readyPacks(set: SetFace) {
   for (const src of everyPack(set).packs) if (!fetched.has(src)) { fetched.add(src); const img = new Image(); img.decoding = "async"; img.src = packPicture(src); }
 }
 /** One pack out of its photo. Until all of it is there it is only a shape in its colour, never half a picture. */
+/** Those that were seen already: one that turns up somewhere else is there from its first moment, or it would blink on its way. */
+const SEEN = new Set<string>();
 export function PackPhoto({ src, look, eager }: { src: string; look?: PackLook | null; eager?: boolean }) {
-  const [is, setIs] = useState<"here" | "small-failed" | undefined>(), [x, y, w, h] = look?.box ?? [0, 0, 1, 1], small = packPicture(src);
+  const small = packPicture(src), [is, setIs] = useState<"here" | "small-failed" | undefined>(() => (SEEN.has(small) ? "here" : undefined)), [known] = useState(is === "here"), [x, y, w, h] = look?.box ?? [0, 0, 1, 1];
   return <>
     {is !== "here" && <i className={styles.soon} aria-hidden style={{ background: look?.color }} />}
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img ref={(img) => { if (img?.complete && img.naturalWidth) setIs("here"); }} src={is === "small-failed" ? src : small} onLoad={() => setIs("here")} onError={() => { if (small !== src) setIs("small-failed"); }} data-here={is === "here" || undefined} alt="" loading={eager ? "eager" : "lazy"} decoding="async" style={{ left: `${(-x / w) * 100}%`, top: `${(-y / h) * 100}%`, width: `${100 / w}%`, height: `${100 / h}%`, clipPath: look?.cut }} />
+    <img ref={(img) => { if (img?.complete && img.naturalWidth) setIs("here"); }} src={is === "small-failed" ? src : small} onLoad={() => { if (is !== "small-failed") SEEN.add(small); setIs("here"); }} onError={() => { if (small !== src) setIs("small-failed"); }} data-here={is === "here" || undefined} alt="" loading={eager || known ? "eager" : "lazy"} decoding={known ? "sync" : "async"} style={{ left: `${(-x / w) * 100}%`, top: `${(-y / h) * 100}%`, width: `${100 / w}%`, height: `${100 / h}%`, clipPath: look?.cut }} />
   </>;
 }
 /** Its booster pack, cut out of its photo, with the others of the app behind it. Promos never came in one: those have a card's back, or the box they are in. */

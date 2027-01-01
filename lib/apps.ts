@@ -8,8 +8,6 @@ export const APPS: App[] = [
   { label: "My Journey", href: "/journey", host: 1007, color: "#ff9c7a", ready: true },
   // The card everybody wants.
   { label: "TCG Dex", href: "/tcg", host: 6, color: "#ff8f6b", ready: true },
-  // It collects everything that shines.
-  { label: "Binder", href: "/binder", host: 52, color: "#f2c15e", ready: true },
   // It lives in the PC.
   { label: "My Pokémon", href: "/my-pokemon", host: 137, color: "#8fc4f7", ready: true },
   // It shares its egg with whoever is kind to it.

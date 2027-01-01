@@ -1,13 +1,13 @@
 /* The bar over the shelves: the blue of the back of a card, with the dark outlines and bright keys of the menu. Its keys stand in rows of two kinds: one line, or two. */
 :global(html:not([data-theme="snom"]):not([data-theme="rotom"])) .bar.bar { --bar-color: #0b4a8c; }
 .bar.bar { --paper: #f1eff8; --edge: inset 0 0 0 3px var(--line); box-shadow: 0 4px 0 var(--line); }
-.bar :is([data-lines] > div, [data-keys]) > a:first-child, .bar :is([data-lines], [data-keys]) [data-wallet], .bar :is([data-lines] > div, [data-keys]) > button, .bar :is([data-lines] > div, [data-keys]) > div:not([aria-label="Whose binder"]) > button, .bar :is([data-lines], [data-keys]) [role="group"][aria-label="Show books as"] { border-radius: 12px; background: var(--paper); color: var(--line); box-shadow: var(--edge); }
+.bar :is([data-lines] > div, [data-keys]) > a:first-child, .bar :is([data-lines], [data-keys]) [data-wallet], .bar :is([data-lines] > div, [data-keys]) > button, .bar :is([data-lines] > div, [data-keys]) > div:not([data-mode]) > button, .bar :is([data-lines], [data-keys]) [role="group"][aria-label="Show books as"] { border-radius: 12px; background: var(--paper); color: var(--line); box-shadow: var(--edge); }
 .bar :is([data-lines] > div, [data-keys]) > button[aria-pressed="false"] { color: #6b6880; }
-.bar :is([data-lines] > div, [data-keys]) > button[data-on], .bar :is([data-lines] > div, [data-keys]) > div:not([aria-label="Whose binder"]) > button[data-on] { background: var(--sun); }
+.bar :is([data-lines] > div, [data-keys]) > button[data-on], .bar :is([data-lines] > div, [data-keys]) > div:not([data-mode]) > button[data-on] { background: var(--sun); }
 .bar :is([data-lines], [data-keys]) p[data-wallet] { display: flex; align-items: center; height: 44px; padding: 0 14px; }
-.bar :is([data-lines] > div, [data-keys]) > button, .bar :is([data-lines] > div, [data-keys]) > div:not([aria-label="Whose binder"]) > button, .bar :is([data-lines] > div, [data-keys]) > a { transition: background .15s, scale .15s; }
-.bar :is([data-lines] > div, [data-keys]) > button:active, .bar :is([data-lines] > div, [data-keys]) > div:not([aria-label="Whose binder"]) > button:active, .bar :is([data-lines] > div, [data-keys]) > a:active { scale: .96; }
-@media (hover: hover) { .bar :is([data-lines] > div, [data-keys]) > a:is(:first-child, [data-wallet]):hover, .bar :is([data-lines] > div, [data-keys]) > button:hover, .bar :is([data-lines] > div, [data-keys]) > div:not([aria-label="Whose binder"]) > button:hover { background: #fff3bd; } }
+.bar :is([data-lines] > div, [data-keys]) > button, .bar :is([data-lines] > div, [data-keys]) > div:not([data-mode]) > button, .bar :is([data-lines] > div, [data-keys]) > a { transition: background .15s, scale .15s; }
+.bar :is([data-lines] > div, [data-keys]) > button:active, .bar :is([data-lines] > div, [data-keys]) > div:not([data-mode]) > button:active, .bar :is([data-lines] > div, [data-keys]) > a:active { scale: .96; }
+@media (hover: hover) { .bar :is([data-lines] > div, [data-keys]) > a:is(:first-child, [data-wallet]):hover, .bar :is([data-lines] > div, [data-keys]) > button:hover, .bar :is([data-lines] > div, [data-keys]) > div:not([data-mode]) > button:hover { background: #fff3bd; } }
 .bar :is([data-lines], [data-keys]) input { border-radius: 12px; box-shadow: var(--edge); }
 /* What is switched on lies inside the outline. */
 .bar [role="group"][aria-label="Show books as"] button { border-radius: 7px; }
@@ -16,12 +16,13 @@
 .bar [data-apps] [aria-current] { border-radius: 12px; box-shadow: var(--edge); }
 .bar [data-apps] :is(a, button) { border-radius: 12px; }
 /* Two or three ways to look at the same thing. */
-.bar :is([data-lines], [data-keys]) nav:not([data-apps]), .bar [aria-label="Whose binder"] { border-radius: 12px; background: var(--paper); box-shadow: var(--edge); }
+.bar :is([data-lines], [data-keys]) nav:not([data-apps]) { border-radius: 12px; background: var(--paper); box-shadow: var(--edge); }
+@media (min-width: 761px) { .bar.bar.bar [data-mode] { border-radius: 12px; background: var(--paper); box-shadow: var(--edge); } }
 .bar :is([data-lines], [data-keys]) nav:not([data-apps]) button { color: var(--line); }
 .bar :is([data-lines], [data-keys]) nav:not([data-apps])::before { border-radius: 8px; }
 .bar :is([data-lines], [data-keys]) nav:not([data-apps]) small { color: inherit; }
-.bar [aria-label="Whose binder"]::before { border-radius: 12px; background: var(--sun); box-shadow: var(--edge); }
-.bar [aria-label="Whose binder"] button { color: var(--line); }
+@media (min-width: 761px) { .bar.bar.bar [data-mode]::before { border-radius: 12px; background: var(--sun); box-shadow: var(--edge); } }
+@media (min-width: 761px) { .bar.bar.bar [data-mode] button { color: var(--line); } }
 /* The series, each with its Pokémon. */
 .bar > nav { gap: 5px; padding-top: 2px; }
 .bar > nav button { height: 54px; padding: 0 15px 0 5px; border-radius: 12px 12px 0 0; background: color-mix(in srgb, var(--r) 84%, var(--line)); box-shadow: inset 3px 0 0 var(--line), inset -3px 0 0 var(--line), inset 0 3px 0 var(--line); }
@@ -30,7 +31,7 @@
 @media (hover: hover) { .bar > nav button:hover img { translate: 0 -4px; } }
 .bar > nav i { flex: none; width: 27px; margin: 0 8px 0 10px; rotate: -6deg; } .bar > nav i img { width: 27px; height: auto; margin: 0; border-radius: 2px; }
 @media (max-width: 760px) { .bar [role="group"][aria-label="Show books as"] { box-shadow: none; background: none; } .bar [role="group"][aria-label="Show books as"] button[aria-pressed="true"] { border-radius: 12px; box-shadow: var(--edge); } .bar [role="group"][aria-label="Show books as"][data-out] button { color: #fff; } .bar [role="group"][aria-label="Show books as"][data-out] button[aria-pressed="true"] { color: var(--line); } }
-@media (prefers-reduced-motion: reduce) { .bar > nav img, .bar :is([data-lines] > div, [data-keys]) > button, .bar :is([data-lines] > div, [data-keys]) > div:not([aria-label="Whose binder"]) > button, .bar :is([data-lines] > div, [data-keys]) > a { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .bar > nav img, .bar :is([data-lines] > div, [data-keys]) > button, .bar :is([data-lines] > div, [data-keys]) > div:not([data-mode]) > button, .bar :is([data-lines] > div, [data-keys]) > a { transition: none; } }
 @media (max-width: 760px) {
   .bar [role="group"][aria-label="Show books as"][data-out] button:hover { color: var(--line); }
   .bar :is([data-lines], [data-keys]) nav:not([data-apps]) button { padding-inline: 8px; }

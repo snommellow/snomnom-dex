@@ -7,7 +7,9 @@
 .apps img { width: 42px; height: 42px; margin: -4px 0 -2px; object-fit: contain; transition: translate .22s cubic-bezier(.3, 1.6, .5, 1); }
 @media (hover: hover) { .apps :is(a, button):hover img { translate: 0 -4px; } }
 .apps :is(a, button):active img { translate: 0 1px; }
+.apps em { font-style: normal; white-space: pre; }
 .apps small { font: 600 15px/1 var(--font-game); font-variant-numeric: tabular-nums; opacity: .8; }
+.apps > ul:first-child { margin-right: auto; }
 /* In a box of their own, beside one's money. */
 .apps .extra { gap: 0; border-radius: 12px; background: var(--paper, #f1eff8); box-shadow: var(--edge); }
 .apps .extra :is(a, button) { padding: 0 13px 0 5px; color: var(--line); } .apps .extra li + li { border-left: 3px solid var(--line); }
@@ -19,6 +21,8 @@
   .apps .extra :is(a, button)::before { content: ""; position: absolute; z-index: -1; inset: 3px 0; transition: background .15s; } .apps .extra :is(a, button):hover::before { background: #fff3bd; }
   .apps .extra li:first-child :is(a, button)::before { left: 3px; border-radius: 9px 0 0 9px; } .apps .extra li:last-child :is(a, button)::before { right: 3px; border-radius: 0 9px 9px 0; } .apps .extra li:only-child :is(a, button)::before { border-radius: 9px; }
 }
+/* How many wait in the bag. */
+.apps .extra small { min-width: 22px; margin-left: 3px; padding: 3px 6px 4px; border-radius: 7px; background: var(--line); color: #fff; font-size: 14px; text-align: center; opacity: 1; }
 /* Something waits there. */
 .apps i { position: absolute; left: 36px; top: 4px; width: 12px; height: 12px; border: 2px solid var(--line); border-radius: 50%; background: #ff4b3e; }
 /* An open book lies over the page: the apps make way for it, and are back as it shuts. */
@@ -39,6 +43,6 @@ body:has([data-desk][data-open]) .apps { opacity: 0; visibility: hidden; }
   /* Down there a line between them is enough. */
   .apps .extra { flex: 2; margin-left: 6px; padding-left: 6px; border-left: 3px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
   .apps .extra :is(a, button) { padding: 0; color: #fff; } .apps .extra li + li { border: 0; } .apps .extra li :is(a, button) { border-radius: 12px !important; } .apps .extra :is(a, button):hover { background: rgb(255 255 255 / .16); }
-  .apps small { display: none; }
+  .apps small, .apps em { display: none; } .apps .extra small { position: absolute; left: calc(50% + 6px); top: 1px; display: block; min-width: 19px; padding: 2px 4px 3px; border-radius: 7px; background: var(--sun); color: var(--line); font-size: 12.5px; text-align: center; opacity: 1; } .apps span::first-letter { text-transform: uppercase; } .apps span { display: block; }
   .apps i { left: calc(50% + 12px); top: 2px; }
 }

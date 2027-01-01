@@ -1,14 +1,14 @@
 "use client";
 
 // The shop over all sets: nothing but the packs on their shelves, each with the price tag of the game that was out with it. What is taken goes into the bag, and is paid for there.
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { Info, Minus, Plus } from "lucide-react";
-import { bag, bySet, cart, inBag, putIn } from "@/lib/bag";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { bag, bySet, cart, inBag, inWords, isBox, putIn } from "@/lib/bag";
 import { playBook } from "@/lib/bookSounds";
 import { iconOf } from "@/lib/menuIcons";
 import type { SetBook } from "@/lib/setShelf";
 import { lookOf } from "@/lib/shopGame";
 import { costs, everyPack, shortly, type SetFace } from "@/lib/tcgSets";
+import Counter from "./Counter";
 import { dots } from "./dots";
 import { shopPress } from "./shopPress";
 import { onePack, Pack } from "./TcgParts";
@@ -18,13 +18,11 @@ import styles from "./PackMall.module.css";
 
 export const useBag = () => useSyncExternalStore(bag.subscribe, bag.get, bag.none);
 export const useCart = () => useSyncExternalStore(cart.subscribe, cart.get, cart.none);
-/** So many at once. */
-const MOST = 99;
 /** Those one can buy a pack of. */
 export const sells = ({ set }: SetBook) => !!set.opens && set.packs.length > 0;
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-/** It slides forward to the edge of its shelf, and from there goes into the bag in the bar, which gives a little. Of several, up to three are seen to go. */
+/** It slides forward to the edge of its shelf, and from there goes to the checkout in the bar, which gives a little. Of several, up to three are seen to go. */
 function drop(pack: HTMLElement, many: number) {
   const goal = document.querySelector<HTMLElement>("[data-bag]"), from = pack.getBoundingClientRect(), to = goal?.getBoundingClientRect();
   if (!goal || !to?.width || calm()) return;
@@ -47,52 +45,69 @@ async function comeForward(pack: HTMLElement) {
   pack.animate([{ scale: ".8", translate: "0 -5%", filter: "brightness(.4)" }, { scale: "1", translate: "0 0", filter: "brightness(1)" }], { duration: 340, delay: 110, easing: "cubic-bezier(.3, .7, .3, 1)", fill: "backwards" });
 }
 
-function Goods({ set, only, onSee }: { set: SetFace; /** Of the app each pack has cards of its own. */ only?: number; onSee: (id: string) => void }) {
-  const all = everyPack(set), ref = useRef<HTMLElement>(null), [front, setFront] = useState(only ?? 0), [sold, setSold] = useState(0);
-  const style = lookOf(set.day, set.series), face = onePack(all, front), [many, setMany] = useState(1);
-  useLayoutEffect(() => { const pack = ref.current?.querySelector<HTMLElement>("[data-spot]"); if (sold && pack && !calm()) void comeForward(pack); }, [sold]);
-  const add = () => {
+/** One thing on its place: what it is stands on the board, and on the front under it what it costs, what is in it, how many, and the key that takes them. */
+export function Ware({ set, color, price, title, note, unit, children, onAdd, onSee }: { set: SetFace; color?: string; /** What one of them goes for. */ price?: { price?: number; guess?: 1 }; /** What it is called, for the mark beside the price. */ title: string; /** In a few words what is in it. */ note?: string; /** "pack" or "box". */ unit: "pack" | "box"; /** It stands on the shelf; the part that goes into the bag has `data-ware`, and a key with `data-one` takes one. */ children: ReactNode; /** So many of it are wanted. Without that it can only be looked at. */ onAdd?: (n: number) => void; onSee: (id: string) => void }) {
+  const ref = useRef<HTMLElement>(null), [sold, setSold] = useState(0), [many, setMany] = useState(1), style = lookOf(set.day, set.series), goods = () => ref.current?.querySelector<HTMLElement>("[data-ware]");
+  useLayoutEffect(() => { const it = goods(); if (sold && it && !calm()) void comeForward(it); }, [sold]);
+  const add = (n: number) => {
+    if (!onAdd) return;
     playBook("packUp");
-    drop(ref.current!.querySelector<HTMLElement>("[data-spot]")!, many);
-    // Of a set with several designs one of each in turn, as they stand on the shelf.
-    const kinds = only === undefined ? all.packs.length : 1;
-    cart.set(Array.from({ length: many }, (_, i) => (kinds > 1 ? (front + i) % kinds : front)).reduce((b, k) => putIn(b, set.id, k), cart.get()));
-    setMany(1);
+    drop(goods()!, n);
+    onAdd(n);
+    if (n === many) setMany(1);
     setSold(sold + 1);
-    if (kinds > 1) setFront((front + 1 + Math.floor(Math.random() * (all.packs.length - 1))) % all.packs.length);
   };
-  const see = () => { document.querySelectorAll("[data-frame][data-from]").forEach((el) => el.removeAttribute("data-from")); ref.current!.dataset.from = ""; onSee(set.id); };
+  const see = () => { document.querySelectorAll("[data-frame][data-from]").forEach((el) => el.removeAttribute("data-from")); ref.current?.setAttribute("data-from", ""); onSee(set.id); };
+  const them = (n: number) => `${n} ${n === 1 ? unit : unit === "box" ? "boxes" : "packs"}`;
   return (
-    <article ref={ref} data-shelf={set.id} data-frame={set.id} className={styles.one} onClickCapture={(e) => shopPress(e.target, set, {})} style={{ "--c": all.looks?.[front]?.color ?? set.looks?.[0]?.color ?? "#2b62c9" } as CSSProperties}>
-      <button className={styles.see} onClick={see} title="See what is in it" aria-label={`See what is in ${set.name}`}><Pack set={face} spot /></button>
+    <article ref={ref} data-shelf={unit === "pack" ? set.id : undefined} data-frame={set.id} data-unit={unit} className={styles.one} onClick={(e) => { if ((e.target as HTMLElement).closest("[data-one]")) add(1); }} onClickCapture={(e) => shopPress(e.target, set, {})} style={{ "--c": color ?? "#2b62c9" } as CSSProperties}>
+      {children}
       <div className={styles.front}>
-        <h3><button onClick={see} title="See what is in it"><span>{set.name}</span><Info size={16} strokeWidth={2.6} aria-hidden /></button></h3>
-        {!!set.price && <span className={`${looks.look} ${tags.goods} ${styles.price}`} data-look={style.look} data-era={style.era}><span className={tags.tag}><small key={many} title={many > 1 ? `${many} packs, ${costs(set)} each` : undefined}>{costs(set, set.price * many)}</small></span></span>}
-        <div className={styles.many} role="group" aria-label={`How many packs of ${set.name}`}>
-          <button data-press="less" disabled={many < 2} onClick={() => setMany(many - 1)} aria-label="One less"><Minus size={17} strokeWidth={3.2} aria-hidden /></button>
-          <output aria-live="polite">{many}</output>
-          <button data-press="tick" disabled={many >= MOST} onClick={() => setMany(many + 1)} aria-label="One more"><Plus size={17} strokeWidth={3.2} aria-hidden /></button>
+        <div className={`${looks.look} ${tags.goods} ${styles.price}`} data-look={style.look} data-era={style.era}>
+          {!!price?.price && <span className={tags.tag}><small key={many} title={many > 1 ? `${them(many)}, ${costs(price)} each` : undefined}>{costs(price, price.price * many)}</small></span>}
+          <button className={styles.info} onClick={see} title={`What is in ${title}`} aria-label={`See what is in ${title}`}><i aria-hidden>i</i></button>
         </div>
-        <button className={styles.buy} data-press="go" onClick={add} aria-label={`Add ${many} ${many === 1 ? "pack" : "packs"} of ${set.name} to your bag`}>Add</button>
+        {note && <p className={styles.note}>{note}</p>}
+        {onAdd && <>
+          <div className={styles.many} role="group" aria-label={`How many of ${title}`}><Counter value={many} size={17} onChange={setMany} /></div>
+          <button className={styles.buy} data-press="go" onClick={() => add(many)} aria-label={`Add ${them(many)} to the checkout: ${title}`}>Add</button>
+        </>}
       </div>
     </article>
   );
 }
-
-/** The packs of one series. */
-export default function PackMall({ books, onSee }: { books: SetBook[]; onSee: (id: string) => void }) {
-  // The shelf is one of the game most of them came out with.
-  const own = books.filter(sells), each = own.map(({ set }) => lookOf(set.day, set.series)), look = each.reduce<(typeof each)[number] | undefined>((a, b) => (a && each.filter((s) => s.look === a.look).length >= each.filter((s) => s.look === b.look).length ? a : b), undefined);
+function Goods({ set, only, onSee }: { set: SetFace; /** Of the app each pack has cards of its own. */ only?: number; onSee: (id: string) => void }) {
+  const all = everyPack(set), [front, setFront] = useState(only ?? 0), kinds = only === undefined ? all.packs.length : 1;
+  const add = (n: number) => {
+    // Of a set with several designs one of each in turn, as they stand on the shelf.
+    cart.set(Array.from({ length: n }, (_, i) => (kinds > 1 ? (front + i) % kinds : front)).reduce((b, k) => putIn(b, set.id, k), cart.get()));
+    if (kinds > 1) setFront((front + 1 + Math.floor(Math.random() * (all.packs.length - 1))) % all.packs.length);
+  };
   return (
-    <ul className={`${looks.look} ${tags.goods} ${styles.mall} ${dots.variable}`} data-look={look?.look} data-era={look?.era} data-dots={look?.era === "now" ? undefined : look?.era}>
-      {own.flatMap(({ set }) => (set.series === "tcgp" ? set.packs.map((_, i) => <li key={`${set.id} ${i}`}><Goods set={set} only={i} onSee={onSee} /></li>) : [<li key={set.id}><Goods set={set} onSee={onSee} /></li>]))}
-    </ul>
+    <Ware set={set} color={all.looks?.[front]?.color ?? set.looks?.[0]?.color} price={set} title={set.name} unit="pack" onAdd={add} onSee={onSee}>
+      <button className={styles.see} data-press="go" data-one title="Add one" aria-label={`Add one pack of ${set.name} to the checkout`}><span data-ware><Pack set={onePack(all, front)} spot /></span></button>
+    </Ware>
   );
 }
 
-/** In the bar: how many wait in it, and what they come to. Kangaskhan carries them in its pouch. */
-export function BagButton({ sets, always, onOpen }: { sets: SetFace[]; /** Also with nothing in it. */ always: boolean; onOpen: () => void }) {
-  const wanted = useCart(), owned = inBag(useBag()), n = inBag(wanted) || owned, sum = bySet(wanted).reduce((all, { set, packs }) => all + (sets.find((s) => s.id === set)?.price ?? 0) * packs.length, 0);
+/** Shelves of the game most of this came out with. */
+export function Mall({ sets, big, cut, children }: { sets: SetFace[]; /** There are more than these: only whole rows. */ cut?: boolean; /** Boxes need more room than packs. */ big?: boolean; children: ReactNode }) {
+  const look = lookOfMost(sets);
+  return <ul className={`${looks.look} ${tags.goods} ${styles.mall} ${dots.variable}`} data-big={big || undefined} data-cut={cut || undefined} data-look={look?.look} data-era={look?.era} data-dots={look?.era === "now" ? undefined : look?.era}>{children}</ul>;
+}
+export function lookOfMost(sets: SetFace[]) {
+  const each = sets.map((s) => lookOf(s.day, s.series));
+  return each.reduce<(typeof each)[number] | undefined>((a, b) => (a && each.filter((s) => s.look === a.look).length >= each.filter((s) => s.look === b.look).length ? a : b), undefined);
+}
+/** The packs of one series. */
+export default function PackMall({ books, onSee }: { books: SetBook[]; onSee: (id: string) => void }) {
+  const own = books.filter(sells);
+  return <Mall sets={own.map((b) => b.set)}>{own.flatMap(({ set }) => (set.series === "tcgp" ? set.packs.map((_, i) => <li key={`${set.id} ${i}`}><Goods set={set} only={i} onSee={onSee} /></li>) : [<li key={set.id}><Goods set={set} onSee={onSee} /></li>]))}</Mall>;
+}
+
+/** In the bar: how many are to be paid for, and what they come to. Gimmighoul sits in its chest of coins. */
+export function CheckoutButton({ sets, always, onOpen }: { sets: SetFace[]; /** Also with nothing in it. */ always: boolean; onOpen: () => void }) {
+  const wanted = useCart(), n = inBag(wanted), sum = bySet(wanted).reduce((all, { set, packs }) => all + packs.reduce((n, p) => { const s = sets.find((x) => x.id === set); return n + ((isBox(p) ? s?.boxes?.find((b) => b.id === p)?.price : s?.price) ?? 0); }, 0), 0);
   // eslint-disable-next-line @next/next/no-img-element
-  return always || n > 0 ? <button data-bag className={styles.bag} onClick={() => { playBook("menu"); onOpen(); }} title="Your bag" aria-label={`Your bag, ${n} ${n === 1 ? "pack" : "packs"}${sum ? `, ${shortly({ price: sum })}` : ""}`}><img src={iconOf(115)} alt="" draggable={false} /><span>Bag</span>{sum > 0 && <b key={sum}>{shortly({ price: sum })}</b>}{n > 0 && <small>{n.toLocaleString("en-US")}</small>}</button> : null;
+  return always || n > 0 ? <button data-bag className={styles.bag} onClick={() => { playBook("menu"); onOpen(); }} title="Checkout" aria-label={`Checkout, ${inWords(wanted, (id) => sets.some((s) => s.id === id && s.series === "tk"))}${sum ? `, ${shortly({ price: sum })}` : ""}`}><img src={iconOf(999)} alt="" draggable={false} /><span>Checkout</span>{sum > 0 && <b key={sum}>{shortly({ price: sum })}</b>}{n > 0 && <small>{n.toLocaleString("en-US")}</small>}</button> : null;
 }

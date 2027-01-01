@@ -1,4 +1,5 @@
 import { DEX_REGIONS } from "./dexRegions";
+import { GAMES } from "./games";
 
 // The game that was out when a set was: its shop looks like it. Until the games had models it stands in one of their towns, as it was drawn
 // for them, with the Pokémon as it was then.
@@ -41,6 +42,19 @@ export function lookOfGame(code: string): { "data-look": string; "data-dots"?: E
   const shop = GAME_SHOPS.find((g) => g.code && g.code === code), look = shop?.code ?? LIKE[code] ?? (NEWER.some(([n]) => n === code) ? code : NEWER.at(-1)![0]);
   return { "data-look": look, ...(shop ? { "data-dots": shop.era } : {}) };
 }
+/** Every look there is, oldest first, as `data-look` and `data-dots`; the app comes last. */
+export const LOOKS: { look: string; era: Era; name: string }[] = [
+  ...new Map([...GAME_SHOPS.filter((g) => g.code).map((g) => [g.code, g.era] as const), ...NEWER.map(([n]) => [n, "now"] as const)]),
+].map(([look, era]) => ({ look, era: era as Era, name: GAMES.find((g) => g.code.toUpperCase() === look.toUpperCase())?.name ?? look })).concat({ look: "TCGP", era: "now", name: "TCG Pocket" });
+/** The bags one can pick: those, and of games no set of cards has to do with. Those never come by themselves. */
+export const BAGS: typeof LOOKS = [
+  { look: "SITE", era: "now", name: "Snomnom Dex" },
+  ...LOOKS.slice(0, -1),
+  ...([["BDSP", "now"], ["PLA", "now"], ["LGPE", "now"]] as const).map(([look, era]) => ({ look, era: era as Era, name: GAMES.find((g) => g.code === look)!.name })),
+  { look: "GO", era: "now", name: "Pokémon GO" }, { look: "POKO", era: "now", name: "Pokopia" }, { look: "PMD", era: "ds", name: "Mystery Dungeon" }, { look: "COLO", era: "now", name: "Colosseum" }, { look: "TCGB", era: "gbc", name: "Trading Card Game" }, LOOKS.at(-1)!,
+];
+/** How a Pokémon can be drawn: as in each of the games that had their own pictures of it. */
+export const DRAWN_IN: { code: string; name: string; shop: GameShop }[] = [...new Map(GAME_SHOPS.filter((g) => g.code && g.code !== "B2W2").map((g) => [g.code, g])).values()].map((shop) => ({ code: shop.code, name: GAMES.find((g) => g.code === shop.code)!.name, shop }));
 /** The Pokémon as it was in that game; nothing for one that wasn't in it yet. */
 export function oldSprite(shop: GameShop, id: number): string | undefined {
   if (!id || id > shop.last) return;

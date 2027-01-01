@@ -42,24 +42,26 @@ export function holdInView(target: Element) {
 export const VIEWS = ["covers", "spines", "list", "icons"] as const;
 export type ShelfView = (typeof VIEWS)[number] | "shop";
 export interface ViewStore { views: readonly ShelfView[]; subscribe: (listener: () => void) => () => void; get: () => ShelfView; first: () => ShelfView; set: (view: ShelfView) => void }
-const viewStore = (key: string, views: readonly ShelfView[], first: ShelfView): ViewStore => {
-  let now: ShelfView | undefined;
+/** One of a few words, kept on this computer. */
+export const wordStore = <T extends string>(key: string, views: readonly T[], first: T) => {
+  let now: T | undefined;
   const listeners = new Set<() => void>();
   return {
     views,
-    subscribe: (listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
     get: () => {
       if (now === undefined) try { now = views.find((v) => v === localStorage.getItem(key)); } catch { /* private browsing */ }
       return now ??= first;
     },
     first: () => first,
-    set: (view) => {
+    set: (view: T) => {
       now = view;
       try { localStorage.setItem(key, view); } catch { /* private browsing: just this once */ }
       listeners.forEach((l) => l());
     },
   };
 };
+const viewStore: (key: string, views: readonly ShelfView[], first: ShelfView) => ViewStore = wordStore;
 export const shelfView = viewStore("snomnom-shelf-view", VIEWS, "covers");
 /** The sets of cards: the packs with their best cards, or each as a book, or the packs alone, to buy. */
 export const tcgView = viewStore("snomnom-tcg-view", ["list", "shop", "covers", "spines"], "list");

@@ -100,17 +100,20 @@ export const faceOfSet = (s: TcgSet, prices?: SetPrices, bookOf: (name: string) 
 const ranked = (r: SetRow, rare?: string): SetRow => (typeof r[4] === "number" && rare ? [r[0], r[1], r[2], r[3] ?? 0, r[4], rare] : r);
 export const rowOf = ([number, name, picture]: SetCard, book?: number | string, worth?: Worth): SetRow => (worth ? [number, name, picture ?? 0, book ?? 0, worth] : book ? [number, name, picture ?? 0, book] : [number, name, picture ?? 0]);
 /** What prices are shown in (lib/priceMode.ts). */
-export const money = { coins: false };
+export const money = { coins: false, /** In Creative: the prices of Adventure, or real ones told in Pokédollars. */ told: undefined as Told | undefined };
+export type Told = "game" | "real";
+/** So many of them are a dollar: one is about a yen. */
+export const RATE = 100;
 /** In Pokédollars where those are chosen. */
-export const dollars = (n: number) => (money.coins ? `₽${Math.round(n).toLocaleString("en-US")}` : usd(n));
+export const dollars = (n: number) => (money.coins || money.told === "game" ? `₽${Math.round(n).toLocaleString("en-US")}` : usd(n));
 /** "$1,020" from a hundred dollars on, "$5.68" under it. */
-export const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", ...(n >= 100 ? { maximumFractionDigits: 0 } : {}) });
+export const usd = (n: number) => (money.told === "real" ? `₽${Math.round(n * RATE).toLocaleString("en-US")}` : n.toLocaleString("en-US", { style: "currency", currency: "USD", ...(n >= 100 ? { maximumFractionDigits: 0 } : {}) }));
 /** What a card goes for, with a "*" where that is only guessed. */
 export const costs = (c: { price?: number; guess?: true | 1 }, n = c.price ?? 0) => `${dollars(n)}${c.guess ? "*" : ""}`;
 /** The same for a small tag: ₽147K, where all of it would be cut off. */
 export const shortly = (c: { price?: number; guess?: true | 1 }) => {
-  const n = c.price ?? 0, of = (by: number, sign: string) => `₽${+(n / by).toFixed(n < by * 100 ? 1 : 0)}${sign}${c.guess ? "*" : ""}`;
-  return !money.coins || n < 1e4 ? costs(c) : n < 1e6 ? of(1e3, "K") : of(1e6, "M");
+  const n = (c.price ?? 0) * (money.told === "real" ? RATE : 1), of = (by: number, sign: string) => `₽${+(n / by).toFixed(n < by * 100 ? 1 : 0)}${sign}${c.guess ? "*" : ""}`;
+  return !(money.coins || money.told) || n < 1e4 ? costs(c) : n < 1e6 ? of(1e3, "K") : of(1e6, "M");
 };
 /** What is no era of the game stands after all of them, in this order, also when the oldest are first. */
 const ASIDE: TcgSeries[] = [{ id: "promo", name: "Promos" }, { id: "energy", name: "Energy" }, { id: "mc", name: "McDonald's" }, { id: "tk", name: "Bundles" }];

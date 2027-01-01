@@ -14,10 +14,11 @@ import { pulls, withPack } from "@/lib/pulls";
 import { costs, dollars, everyPack, mixed, showCard, type SetFace, type ShownCard } from "@/lib/tcgSets";
 import { binder } from "@/lib/binder";
 import { putGoodOnesIn } from "@/lib/autoBinder";
+import { goInside } from "./BagInside";
 import type { Facts } from "@/lib/shopTalk";
 import { mascotsOf } from "@/lib/mascot";
 import { lookOf } from "@/lib/shopGame";
-import { shopScene, type World } from "@/lib/shopPlace";
+import { shopScene, type ShopScene, type World } from "@/lib/shopPlace";
 import CardFloor, { type Floor, type Thrown } from "./CardFloor";
 import CardSleeve, { pileUp, SleeveTray, type Sleeve, type Sleeved } from "./CardSleeve";
 import CardPlay, { readyPlay, type Play } from "./CardPlay";
@@ -73,9 +74,11 @@ const slips = (long: number) => long * .36 - TOUCH.unpocket * 1000;
 /** The pile is seen from the side so long after it starts to turn. */
 const EDGE = 150;
 /** Opening packs: taken off the rack in the shop, torn open, their cards turned over, and all of it laid out in the end. */
-export default function TcgPack({ gift, sealed, item, set, pack, box: first, cards, rule, forms, world, home, more, onInfo, onClose, onFind }: { /** This one pack is free, and in the hand at once: called when it is torn. */ gift?: () => void; /** With that: all of these, paid for before. */ sealed?: number[]; /** It starts with this one on the table. */ box?: BoxFace; /** Its binder is wanted, open where this card is. */ onFind: (card: ShownCard) => void; /** Its binder on the shelf. */ item: SetBook; /** All there is to know about a card. */ onInfo: (card: ShownCard, from: HTMLElement) => void; /** The numbers of those that look different, by name. */ forms: Record<string, number>; world: World; /** Its packs in the binder. */ home: () => HTMLElement[]; set: SetFace; /** Which of its packs was tapped. */ pack: number; cards: ShownCard[]; rule: PackRule; /** The set that comes in the same packs. */ more?: string; onClose: () => void }) {
+/** Opened at the till, out of the bag there. */
+export interface FromBag { /** Of this set there are still these in it, and so many in all. */ next: number[]; left: number; /** Where they were seen in it. */ from: DOMRect[]; /** The place and the weather that were picked for it. */ place?: ShopScene; sky?: Sky | "none"; /** Past the till, to the shelves. */ onShelves: () => void }
+export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first, cards, rule, forms, world, home, more, onInfo, onClose, onFind }: { /** This one pack is free, and in the hand at once: called when it is torn. */ gift?: (packs: number[]) => void; bag?: FromBag; /** With that: all of these, paid for before. */ sealed?: number[]; /** It starts with this one on the table. */ box?: BoxFace; /** Its binder is wanted, open where this card is. */ onFind: (card: ShownCard) => void; /** Its binder on the shelf. */ item: SetBook; /** All there is to know about a card. */ onInfo: (card: ShownCard, from: HTMLElement) => void; /** The numbers of those that look different, by name. */ forms: Record<string, number>; world: World; /** Its packs in the binder. */ home: () => HTMLElement[]; set: SetFace; /** Which of its packs was tapped. */ pack: number; cards: ShownCard[]; rule: PackRule; /** The set that comes in the same packs. */ more?: string; onClose: () => void }) {
   const router = useRouter(), ref = useRef<HTMLDialogElement>(null), stage = useRef<HTMLDivElement>(null), pull = useRef<(() => void) | null>(null);
-  const [at, setAt] = useState<"shop" | "box" | "tear" | "cards" | "all">(gift ? "tear" : first ? "box" : "shop"), [free, setFree] = useState(!!gift), [box, setBox] = useState(first), [kinds, setKinds] = useState<number[]>(sealed ?? [pack]), [packs, setPacks] = useState<ShownCard[][]>(() => (gift ? (sealed ?? [pack]).map((k) => openPack(cards, rule, k)) : [])), [turn, setTurn] = useState(0), [torn, setTorn] = useState(false);
+  const [at, setAt] = useState<"shop" | "box" | "tear" | "cards" | "all">(first ? "box" : gift ? "tear" : "shop"), [free, setFree] = useState(!!gift && !first), [box, setBox] = useState(first), [kinds, setKinds] = useState<number[]>(sealed ?? [pack]), [packs, setPacks] = useState<ShownCard[][]>(() => (gift && !first ? (sealed ?? [pack]).map((k) => openPack(cards, rule, k)) : [])), [turn, setTurn] = useState(0), [torn, setTorn] = useState(false);
   // The cards of the promo sets that come along in boxes.
   const sets = useContext(AllSets), promos = useMemo(() => box?.promo?.flatMap((p) => { const s = sets.find((x) => x.id === p.set); return s ? [showCard(s, p.row)] : []; }) ?? [], [box, sets]);
   // Out of a box each pack costs its part of that.
@@ -83,7 +86,7 @@ export default function TcgPack({ gift, sealed, item, set, pack, box: first, car
   // On the shelf are all its looks there is a picture of.
   const shelf = useMemo(() => everyPack(set), [set]);
   const signsIn = (list: ShownCard[][]) => signsOf({ bests: list.map((p) => Math.max(...p.map((c) => tierOf(c.rare)))), hope: hopeOf(cards, rule), hopeTop: hopeOf(cards, rule, 3), was: pulls.get() });
-  const [signs, setSigns] = useState<(Sign | undefined)[]>(() => (gift ? signsIn(packs) : []));
+  const [signs, setSigns] = useState<(Sign | undefined)[]>(() => (gift && !first ? signsIn(packs) : []));
   const [verdict, setVerdict] = useState<Verdict | null>(null), [ball, setBall] = useState<Ball>("poke");
   /** Those that never came before, as "pack card": of several alike the first one, as in the results. */
   const [news, setNews] = useState<ReadonlySet<string>>(new Set()), isNew = (i: number) => news.has(`${turn} ${i}`);
@@ -92,7 +95,8 @@ export default function TcgPack({ gift, sealed, item, set, pack, box: first, car
   // The next pack is in the hand, torn already, and its cards are on their way out of it.
   const [pulling, setPulling] = useState(false);
   const [sheet, setSheet] = useState<"info" | "pulls" | "sleeves" | null>(null), [room, setRoom] = useState<string>(), [mood, setMood] = useState<{ tier: number; up: boolean; art?: string; /** A good card brings its own weather, and lets it loose. */ sky?: Sky; burst?: string }>({ tier: 0, up: true });
-  const { keepers, view } = useMemo(() => { const who = mascotsOf(cards, pack, forms); return { keepers: who, view: shopScene(world, set, cards, who[0]) }; }, [cards, pack, forms, world, set]);
+  const place = bag?.place;
+  const { keepers, view } = useMemo(() => { const who = mascotsOf(cards, pack, forms); return { keepers: who, view: place ?? shopScene(world, set, cards, who[0]) }; }, [cards, pack, forms, world, set, place]);
   // What the one in the shop has to tell: the best there is to find, and what is likely.
   const facts = useMemo((): Facts => {
     const best = showCard(set, set.best[0]), there = cards.find((c) => c.url === best.url), odds = there ? chanceOf(there, cards, rule) : 0, hope = hopeOf(cards, rule), dear = cards.reduce((n, c) => n + (c.price ? c.price * chanceOf(c, cards, rule) : 0), 0);
@@ -146,7 +150,7 @@ export default function TcgPack({ gift, sealed, item, set, pack, box: first, car
   const result = useRef<Result>(null);
   /** From the results into one of the places the cards went to. */
   const visit = (home: Home) => {
-    if (home !== "set") return router.push(home === "box" ? "/binder#box" : "/binder#all");
+    if (home !== "set") return goInside(home === "box" ? { box: true } : { binder: "all" }) ? undefined : router.push(home === "box" ? "/tcg#box" : "/tcg#all");
     // Where the best of the new ones is; those that come along from another set have no place in it.
     const own = packs.flat().filter((c) => c.set.id === set.id), { seen } = pulls.get(), once = own.filter((c) => (seen[cardKey(c.url)] ?? 0) <= own.filter((x) => x.url === c.url).length), best = (once.length ? once : own).toSorted((a, b) => tierOf(b.rare) - tierOf(a.rare))[0];
     if (best) onFind(best);
@@ -185,7 +189,11 @@ export default function TcgPack({ gift, sealed, item, set, pack, box: first, car
     setSigns(signsIn(inside));
     flushSync(() => { setBox(of); setKinds(list); setPacks(inside); setTurn(0); setLaid(null); setTorn(false); setAt("tear"); setRoom(undefined); setMood({ tier: 0, up: true }); });
     playBook("packDown");
-    if (still()) return;
+    flyIn(from, list.length);
+  };
+  /** From there each of them comes to where it lies in the hand. */
+  const flyIn = (from: DOMRect[], many: number) => {
+    if (still()) return () => {};
     const flight = [...ref.current!.querySelectorAll<HTMLElement>("[data-nth]")].flatMap((el) => {
       const was = from[Number(el.dataset.nth)], rest = getComputedStyle(el).transform;
       // Where it is before it leans: those behind the first only turn to the side on their way, or they would jump there at the start.
@@ -194,15 +202,16 @@ export default function TcgPack({ gift, sealed, item, set, pack, box: first, car
       el.style.transform = "";
       if (!was || !box.width) return [];
       const start = `translate(${was.left + was.width / 2 - box.left - box.width / 2}px, ${was.bottom - box.bottom}px) scale(${was.width / box.width})`;
-      const way = el.animate([{ transformOrigin: "50% 100%", transform: start }, { transformOrigin: "50% 100%", transform: rest === "none" ? "translate(0px, 0px) scale(1)" : rest }], { duration: 500, delay: Math.min(Number(el.dataset.nth), 12) * 14, easing: "cubic-bezier(.3, .12, .12, 1)", fill: "backwards" });
+      const way = el.animate([{ transformOrigin: "50% 100%", transform: start }, { transformOrigin: "50% 100%", transform: rest === "none" ? "translate(0px, 0px) scale(1)" : rest }], { duration: 500, delay: Math.min(Number(el.dataset.nth), 12) * 14, easing: "cubic-bezier(.4, .05, .15, 1)", fill: "backwards" });
       // One alone leans a little round its own middle on the way, on top of the flight, and is straight again as it arrives.
-      const lean = list.length > 1 ? [] : [el.animate([0, -7, -12, -12, -8.5, -4, -1, 0].map((y) => ({ transform: `translateY(-50%) perspective(1600px) rotateY(${y}deg) translateY(50%)` })), { duration: 500, composite: "add" })];
+      const lean = many > 1 ? [] : [el.animate([0, -7, -12, -12, -8.5, -4, -1, 0].map((y) => ({ transform: `translateY(-50%) perspective(1600px) rotateY(${y}deg) translateY(50%)` })), { duration: 500, composite: "add" })];
       lean.forEach((a) => a.pause());
       way.pause();
       return [way, ...lean];
-    });
+    }), off = () => flight.forEach((w) => w.cancel());
     // They only leave once all of them are drawn: many at once take a moment, and the start of the way would be lost in it.
     requestAnimationFrame(() => requestAnimationFrame(() => flight.forEach((w) => { if (w.playState === "paused") w.play(); })));
+    return off;
   };
   const skyFor = (card: ShownCard) => (tierOf(card.rare) ? skyOfCard(card.id ? world.types[card.id] : undefined) : undefined);
   /** The colour a pack shines in: that of the best card in it. People have none, and are gold. */
@@ -310,7 +319,7 @@ export default function TcgPack({ gift, sealed, item, set, pack, box: first, car
     setVerdict(how);
     setBall(next);
     new Image().src = ballOf(next).src;
-    if (free) { gift?.(); setFree(false); }
+    if (free) { gift?.(kinds); setFree(false); }
     else if (coins && !box) pay((shelf.price ?? 0) * list.length);
     enter(list, hope, hopeTop);
     const homes = sortAway(list.flat(), {}, pulls.get().seen), ids = list.flatMap((p, t) => p.map((_, i) => `${t} ${i}`));
@@ -341,8 +350,13 @@ export default function TcgPack({ gift, sealed, item, set, pack, box: first, car
   const again = () => { owed.current?.(); then(() => { setAt("shop"); setMood({ tier: 0, up: true }); setRoom(undefined); playBook("packDown"); }, "translateY(8vh)"); };
   /** Another one like the last, straight into the hand: it comes up from below. */
   const another = () => { owed.current?.(); then(() => { const h = innerHeight * .5; take([kinds[kinds.length - 1]], [new DOMRect(innerWidth / 2 - h * .28, innerHeight + 30, h * .56, h)]); }, "translateY(-8vh)"); };
+  // Out of the bag they come from where they were seen in it.
+  useLayoutEffect(() => { if (bag && !first) return flyIn(Array.from({ length: kinds.length }, (_, i) => bag.from[i % bag.from.length]), kinds.length); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- only as it opens
+  /** The next of this set out of the bag, as many again. */
+  const nextOut = bag?.next.slice(0, Math.max(1, kinds.length)) ?? [];
+  const fromBag = () => then(() => { setFree(true); const h = innerHeight * .5; take(nextOut, nextOut.map(() => new DOMRect(innerWidth / 2 - h * .28, innerHeight + 30, h * .56, h))); }, "translateY(-8vh)");
   /** Where the box stood on the shelf that is on the table now. */
-  const stood = useRef<DOMRect>(undefined);
+  const stood = useRef<DOMRect>(first && bag?.from[0]);
   const boxPaid = (many: number) => { const inside = mixed(shelf.packs.length, many, `${Math.random()}`).map((k) => openPack(cards, rule, k)); owed.current = () => enter(inside); };
   // Also when the page itself is closed in the middle of it.
   useEffect(() => { const r = rest, o = owed, end = () => { o.current?.(); r.current?.(); }; addEventListener("pagehide", end); return () => { removeEventListener("pagehide", end); end(); }; }, []);
@@ -359,19 +373,19 @@ export default function TcgPack({ gift, sealed, item, set, pack, box: first, car
 
   // A pack that gives itself away is opened with bated breath, the more so the better what is in it.
   const sign = (at === "tear" && torn) || pulling ? signs[turn]?.tier : undefined;
-  const style = lookOf(set.day, set.series), sky = skyOfSet(set.name, keepers[0] && world.types[keepers[0].id]);
+  const style = lookOf(set.day, set.series), sky = bag?.sky || skyOfSet(set.name, keepers[0] && world.types[keepers[0].id]);
   return (
-    <dialog ref={ref} className={`${styles.desk} ${looks.look} ${dots.variable}`} data-at={at} data-rare={at === "cards" && mood.tier ? mood.tier : undefined} data-held={(at === "cards" && !mood.up && mood.tier > 0) || undefined} data-sign={sign} data-look={style.look} data-dots={style.era === "now" ? undefined : style.era} onClickCapture={(e) => { if (at !== "cards") shopPress(e.target, set, { go: styles.main, tick: styles.skip, back: styles.close }); }} aria-label={`Open packs of ${set.name}`} onCancel={(e) => { e.preventDefault(); if (sheet === "sleeves") shutTray(); else if (sheet) shut(); else if (hands) return; else if (at !== "all" || !result.current?.skip()) close(); }} onClose={(e) => e.stopPropagation()} onKeyDown={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} onPointerMove={(e) => e.stopPropagation()}>
+    <dialog ref={ref} className={`${styles.desk} ${looks.look} ${dots.variable}`} data-at={at} data-over={bag && ""} data-rare={at === "cards" && mood.tier ? mood.tier : undefined} data-held={(at === "cards" && !mood.up && mood.tier > 0) || undefined} data-sign={sign} data-look={style.look} data-dots={style.era === "now" ? undefined : style.era} onClickCapture={(e) => { if (at !== "cards") shopPress(e.target, set, { go: styles.main, tick: styles.skip, back: styles.close }); }} aria-label={`Open packs of ${set.name}`} onCancel={(e) => { e.preventDefault(); if (sheet === "sleeves") shutTray(); else if (sheet) shut(); else if (hands) return; else if (at !== "all" || !result.current?.skip()) close(); }} onClose={(e) => e.stopPropagation()} onKeyDown={(e) => { e.stopPropagation(); }} onPointerDown={(e) => { e.stopPropagation(); }} onPointerMove={(e) => e.stopPropagation()}>
       {/* The room takes on the picture of the card on top; the very best fill it. */}
       <div className={styles.scene} aria-hidden data-tier={mood.tier} data-dark={(!mood.up && mood.tier > 0) || undefined}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {view && <img src={view.src} data-map={view.map && ""} style={view.map && ({ "--w": view.map.w, "--h": view.map.h } as CSSProperties)} onLoad={(e) => { e.currentTarget.dataset.here = ""; }} alt="" referrerPolicy="no-referrer" />}
         {view?.map?.tint && <em style={{ backgroundColor: view.map.tint }} />}
         <Room src={room} art={mood.art} />
-        <Weather sky={mood.sky ?? sky} hush={(!mood.up && mood.tier > 0) || !!sign} burst={mood.burst} power={gustOf(mood.tier)} soon={packs.flat().flatMap((c) => skyFor(c) ?? [])} era={style.era} />
+        {sky !== "none" && <Weather sky={mood.sky ?? sky} hush={(!mood.up && mood.tier > 0) || !!sign} burst={mood.burst} power={gustOf(mood.tier)} soon={packs.flat().flatMap((c) => skyFor(c) ?? [])} era={style.era} />}
       </div>
       {at === "shop" && <PackShop set={shelf} first={pack} keepers={keepers} facts={facts} cards={cards} types={world.types} fliers={world.fliers} onTake={(list, from) => take(list, from)} onBox={(b, from) => { stood.current = from; setBox(b); setAt("box"); }} side={box ? "boxes" : "packs"} onInfo={() => setSheet("info")} onClose={close} />}
-      {at === "box" && box && <BoxOpen key={box.id} box={box} set={set} shelf={shelf} from={() => { const was = stood.current; stood.current = undefined; return was; }} promos={promos} extra={box.plus && cards.filter((c) => c.url && c.set.id === box.plus![0])} onPaid={() => boxPaid(box.packs)} onPacks={(list, from) => take(list, from, box)} />}
+      {at === "box" && box && <BoxOpen key={box.id} owned={!!(gift && first)} box={box} set={set} shelf={shelf} from={() => { const was = stood.current; stood.current = undefined; return was; }} promos={promos} extra={box.plus && cards.filter((c) => c.url && c.set.id === box.plus![0])} onPaid={() => { if (gift && first) gift([first.id]); if (coins || !gift) boxPaid(box.packs); }} onPacks={(list, from) => take(list, from, box)} />}
       <CardSleeve spread={sheet === "sleeves"} sleeveRef={sleeve} pile={pile.map(sleeved)} gone={at !== "cards"} onOpen={openTray} />
       <CardFloor floorRef={floor} gone={at !== "cards"} onLook={() => { const down = !ref.current!.hasAttribute("data-down"); look(down); /* The cards get the keys back. */ if (!down) ref.current!.querySelector<HTMLElement>("[data-pile]")?.focus({ preventScroll: true }); }} onInfo={onInfo} onSleeve={(id) => { say(id, true); setPile((p) => (p.includes(id) ? p : [...p, id])); }} />
       {(at === "tear" || at === "cards") && (
@@ -399,13 +413,13 @@ export default function TcgPack({ gift, sealed, item, set, pack, box: first, car
           <div hidden>{packs.slice(turn, turn + 2).flat().map((c, i) => <span key={`${turn} ${i}`}><Small card={c} eager /><Small card={{ ...c, thumb: c.url }} eager /></span>)}</div>
         </div>
       )}
-      {at === "all" && verdict && <PackResult resultRef={result} packs={packs} verdict={verdict} ball={ball} price={paid.price} sells={coins} item={item} cards={cards} types={(c) => (c.id ? world.types[c.id] ?? [] : [])} onInfo={onInfo} onShop={again} onAgain={another} another={shelf.price} onPulls={() => setSheet("pulls")} onVisit={visit} />}
+      {at === "all" && verdict && <PackResult resultRef={result} packs={packs} verdict={verdict} ball={ball} price={paid.price} sells={coins} item={item} cards={cards} types={(c) => (c.id ? world.types[c.id] ?? [] : [])} onInfo={onInfo} bag={bag && { left: bag.left, next: nextOut.length, onNext: fromBag, onShelves: bag.onShelves }} onShop={bag ? close : again} onAgain={another} another={shelf.price} onPulls={() => setSheet("pulls")} onVisit={visit} />}
       {film && <CardPlay card={film.card} play={film.play} place={film.place} from={film.from} onEnd={() => film.turn(true)} onDone={() => { film.turn(); /* Closed for good before the cards get the keys back, or they go nowhere. */ flushSync(() => setFilm(null)); setTimeout(() => ref.current?.querySelector<HTMLElement>("[data-pile]")?.focus({ preventScroll: true })); }} />}
       {sheet === "info" && <PackInfo set={set} cards={cards} rule={rule} more={more} onClose={shut} />}
       {sheet === "sleeves" && <SleeveTray cards={tray} isOn={(id) => said.get(id) !== false} onTurn={say} onInfo={onInfo} onClose={shutTray} />}
       {sheet === "pulls" && <TcgPulls inside onClose={shut} />}
       {/* Only as long as nothing is torn: from then on one sees all of it, and leaves from the results. */}
-      {!sheet && (at === "box" || at === "tear") && <button className={styles.close} data-gone={!fresh || undefined} inert={!fresh} onClick={fresh && !free ? again : close} aria-label={fresh && !free ? "Back to the shop" : "Close"}>{fresh && !free ? <ArrowLeft size={24} aria-hidden /> : <X size={24} aria-hidden />}</button>}
+      {!sheet && (at === "box" || at === "tear") && <button className={styles.close} data-gone={!fresh || undefined} inert={!fresh} onClick={fresh && !gift ? again : close} aria-label={fresh && !gift ? "Back to the shop" : "Close"}>{fresh && !gift ? <ArrowLeft size={24} aria-hidden /> : <X size={24} aria-hidden />}</button>}
     </dialog>
   );
 }

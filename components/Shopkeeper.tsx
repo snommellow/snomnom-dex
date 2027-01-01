@@ -6,6 +6,7 @@ import type { Mascot } from "@/lib/mascot";
 import { cryUrl } from "@/lib/typeWorlds";
 import Creature from "./Creature";
 import { setDown } from "./feet";
+import GameText from "./GameText";
 import { playCry } from "./play/cries";
 import styles from "./PackShop.module.css";
 
@@ -28,7 +29,7 @@ export default function Shopkeeper({ who, mood, sprite, line, flies, onTap }: { 
   }, [line, mood]);
   return (
     <div className={styles.keeper} data-here={here || undefined}>
-      <p className={styles.says} role="status"><span key={line}>{line}</span></p>
+      <p className={styles.says} role="status"><GameText text={line} /></p>
       <button onClick={() => { playCry(cryUrl(`/${who.look}.png`, who.id)); onTap(); }} aria-label={`${who.name}, who minds the shop`}>
         <span ref={it}>{/* eslint-disable-next-line @next/next/no-img-element */}
           {old ? <img key={old} src={old} alt="" data-old={old.endsWith(".gif") ? "moves" : ""} crossOrigin="anonymous" onLoad={(e) => { setDown(e.currentTarget, flies); setHere(true); }} onError={() => setNone(true)} /> : <Creature key={who.look} who={who} flies={flies} onHere={() => setHere(true)} />}</span>

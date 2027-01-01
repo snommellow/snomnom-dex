@@ -10,7 +10,7 @@ import { packPicture } from "@/lib/packLook";
 import { ballOf, type Ball } from "@/lib/packVerdict";
 import { luckOf, luckWord, NO_PULLS, pulls, type Pulls } from "@/lib/pulls";
 import { marksNamed } from "@/lib/rareMarks";
-import { usd, rarePlace } from "@/lib/tcgSets";
+import { money, RATE, usd, rarePlace } from "@/lib/tcgSets";
 import { photosOf } from "@/lib/sceneArt";
 import { BACK, flyCard } from "./flyCard";
 import { leave } from "./leave";
@@ -70,7 +70,7 @@ function Money({ book }: { book: Pulls }) {
     {book.cost > 0 && <ul className={styles.stats}>
       <Stat sum={<Sum to={book.cost} as={usd} />}>of packs opened</Stat>
       <Stat sum={<Sum to={book.worth} as={usd} />}>of cards pulled</Stat>
-      <Stat sum={<b>{usd(book.worth / book.cost)}</b>}>back for every $1</Stat>
+      <Stat sum={<b>{usd(book.worth / book.cost)}</b>}>back for every {money.told === "real" ? `₽${RATE}` : "$1"}</Stat>
       {top && <Stat sum={<Sum to={top.worth} as={usd} />}>in your best pack</Stat>}
     </ul>}
     {top && <><Fan cards={top.cards} /><p className={styles.lead}>{top.set}, {dayOf(top.day)}</p></>}

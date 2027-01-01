@@ -1,0 +1,12 @@
+/* How each game writes what somebody says (GameText.tsx). Those drawn in dots put down one whole letter after the other, the oldest the slowest; in those of today each comes in softly. */
+.text { --each: 13ms; --soft: 90ms; display: block; }
+.text i { font-style: normal; animation: letter var(--soft) linear calc(var(--i) * var(--each) + var(--text-late, 0ms)) backwards; }
+@keyframes letter { from { opacity: 0; } }
+:is([data-dots="gb"], [data-dots="gbc"]) .text { --each: 34ms; --soft: 1ms; } [data-dots="gba"] .text { --each: 26ms; --soft: 1ms; } [data-dots="ds"] .text { --each: 20ms; --soft: 1ms; }
+/* The box of a shopkeeper goes by the packs, whatever the keys around it look like. */
+[data-era="now"] .text { --each: 13ms; --soft: 90ms; } :is([data-era="gb"], [data-era="gbc"]) .text { --each: 34ms; --soft: 1ms; } [data-era="gba"] .text { --each: 26ms; --soft: 1ms; } [data-era="ds"] .text { --each: 20ms; --soft: 1ms; }
+/* On a phone it is there at once, and only fades in. */
+:is([data-look="TCGP"], [data-look="GO"]) :is(.text, [data-era="now"] .text) { --each: 0ms; --soft: 220ms; }
+/* The sign that all of it has been said, where the box has one (PackShop.module.css). */
+.text > b { display: none; }
+@media (prefers-reduced-motion: reduce) { .text i { animation: none; } }

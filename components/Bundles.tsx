@@ -5,8 +5,9 @@ import { insideOf, shortName, type BoxFace } from "@/lib/bundles";
 import { playBook } from "@/lib/bookSounds";
 import { kitsOf, type Kit } from "@/lib/kits";
 import type { SetBook } from "@/lib/setShelf";
-import { costs, showCard, type SetFace } from "@/lib/tcgSets";
+import { costs, showCard, type SetFace, type TcgSeries } from "@/lib/tcgSets";
 import BoxPhoto from "./BoxPhoto";
+import { BoxMall, KitMall } from "./BoxMall";
 import { Place } from "./TcgCover";
 import { Logo, Small } from "./TcgParts";
 import styles from "./Bundles.module.css";
@@ -15,13 +16,13 @@ import styles from "./Bundles.module.css";
 const SETS = 8, BOXES = 5;
 
 /** What is sold with several packs in it stands here set by set, as in a shop, and the kits with two decks on the other side. */
-export default function Bundles({ sets, kits, books, onOpen, onRow }: { sets: SetFace[]; kits: SetBook[]; /** The kits' own books, where those are wanted as spines. */ books?: ReactNode; /** The shop, with this box. */ onOpen: (set: string, box: true | number) => void; onRow: (set: string) => void }) {
+export default function Bundles({ sets, series, kits, shop, books, onOpen, onRow }: { sets: SetFace[]; series: TcgSeries[]; /** On shelves, as the packs in the shop view. */ shop?: boolean; kits: SetBook[]; /** The kits' own books, where those are wanted as spines. */ books?: ReactNode; /** The shop, with this box. */ onOpen: (set: string, box: true | number) => void; onRow: (set: string) => void }) {
   const [side, setSide] = useState<"boxes" | "kits">("boxes"), [every, setEvery] = useState(false), all = sets.filter((s) => s.boxes?.length).sort((a, b) => b.day.localeCompare(a.day)), at = all.length ? side : "kits";
   return (
-    <div className={styles.shop}>
+    <div className={styles.shop} data-mall={shop || undefined}>
       {all.length > 0 && <div className={styles.sides} role="group" aria-label="Show">{([["boxes", "Boxes"], ["kits", "Trainer Kits"]] as const).map(([id, name]) => <button key={id} aria-pressed={at === id} onClick={() => { if (at !== id) { playBook("tick"); setSide(id); } }}>{name}</button>)}</div>}
       <div key={at} className={styles.room}>
-        {at === "boxes" ? <>
+        {shop ? (at === "boxes" ? <BoxMall sets={sets} series={series} onSee={onRow} /> : <KitMall kits={kits} onSee={onRow} />) : at === "boxes" ? <>
           <div className={styles.bays}>{(every ? all : all.slice(0, SETS)).map((set, i) => <Bay key={set.id} set={set} late={i >= SETS} onOpen={onOpen} />)}</div>
           {all.length > SETS && <button className={styles.more} onClick={() => { playBook("tick"); setEvery(!every); }}>{every ? "Show fewer sets" : `Show all ${all.length} sets`}</button>}
         </> : books ?? <ul className={styles.kits}>{kitsOf(kits.map((b) => b.set)).map((kit) => <KitStand key={kit.decks[0].set.id} kit={kit} onOpen={onOpen} onRow={onRow} />)}</ul>}

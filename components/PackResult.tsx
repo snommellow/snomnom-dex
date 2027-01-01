@@ -12,6 +12,7 @@ import { smallCardUrl } from "@/lib/cardImages";
 import { cardKey } from "@/lib/fullArtCards";
 import { grainStyle } from "@/lib/grain";
 import { tierOf } from "@/lib/openPack";
+import GameText from "./GameText";
 import { ballOf, type Ball, type Verdict } from "@/lib/packVerdict";
 import { pulls } from "@/lib/pulls";
 import type { SetBook } from "@/lib/setShelf";
@@ -70,13 +71,15 @@ const Item = memo(function Item({ it, kept, times, late, elRef, onTap, onHold, o
   );
 });
 
-export default function PackResult({ resultRef, packs, verdict, ball, price, sells, item, cards: pool, types, onInfo, onShop, onAgain, another, onPulls, onVisit }: {
+export default function PackResult({ resultRef, packs, verdict, ball, price, sells, item, cards: pool, types, onInfo, onShop, onAgain, another, onPulls, onVisit, bag }: {
+  /** It was opened at the till, and there are so many more in the bag; of this set, so many come next. */ bag?: { left: number; next: number; onNext: () => void; onShelves: () => void };
   /** All there is to know about a card. */ onInfo: (card: ShownCard, from: HTMLElement) => void;
   resultRef: Ref<Result>; packs: ShownCard[][]; verdict: Verdict; ball: Ball; /** What one pack was. */ price?: number; /** The prices are what the cards can be sold for. */ sells?: boolean;
   /** The binder of the set, and all there are in the packs. */ item: SetBook; cards: ShownCard[]; types: (c: ShownCard) => string[];
   onShop: () => void; /** One more of the same pack, and what that is, where it costs anything. */ onAgain: () => void; another?: number; onPulls: () => void; /** One of the three places is opened. */ onVisit: (home: Home) => void;
 }) {
-  const money = useMoney(), short = money !== undefined && (another ?? 0) > money, more = <button type="button" data-more onClick={onAgain} disabled={short} title={short ? "Not enough Pokédollars" : undefined}>Open another{money !== undefined && another ? ` ${costs({}, another)}` : ""}</button>;
+  const money = useMoney(), short = money !== undefined && (another ?? 0) > money, more = bag?.next ? <button type="button" data-more onClick={bag.onNext}>{bag.next > 1 ? `Open the next ${bag.next}` : "Open the next one"}</button> : <button type="button" data-more onClick={onAgain} disabled={short} title={short ? "Not enough Pokédollars" : undefined}>Open another{money !== undefined && another ? ` ${costs({}, another)}` : ""}</button>;
+  const back = !bag ? "Back to the shop" : bag.left ? `Back to your bag (${bag.left.toLocaleString("en-US")})` : "Back to your bag";
   const mine = useBinder(), [phase, setPhase] = useState<Phase>("deal"), [late, setLate] = useState<ReadonlyMap<string, number>>(new Map()), [over, setOver] = useState<{ c: ShowCard; x: number; y: number; on: boolean } | null>(null);
   const root = useRef<HTMLDivElement>(null), table = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), band = useRef<HTMLDivElement>(null), touch = useRef<HTMLDivElement>(null), ballRef = useRef<HTMLImageElement>(null), sumRef = useRef<HTMLSpanElement>(null), plateRef = useRef<HTMLElement>(null), besideRef = useRef<HTMLSpanElement>(null), coinsRef = useRef<HTMLSpanElement>(null), rear = useRef<HTMLDivElement>(null), front = useRef<HTMLDivElement>(null), setCover = useRef<HTMLDivElement>(null), myCover = useRef<HTMLDivElement>(null), inBox = useRef<HTMLParagraphElement>(null), inMine = useRef<HTMLParagraphElement>(null), nameRef = useRef<HTMLParagraphElement>(null);
   const els = useRef<(HTMLButtonElement | null)[]>([]), show = useRef<Show>(null), { worth, star } = verdict;
@@ -143,7 +146,7 @@ export default function PackResult({ resultRef, packs, verdict, ball, price, sel
             <header className={styles.head}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img ref={ballRef} src={ballOf(ball).src} alt={ballOf(ball).name} title={ballOf(ball).name} referrerPolicy="no-referrer" />
-              <div aria-live="polite"><h2>{verdict.title}</h2><p>{verdict.line}</p></div>
+              <div aria-live="polite"><h2>{verdict.title}</h2><p><GameText text={verdict.line} /></p></div>
             </header>
             <p className={styles.sum}><span ref={coinsRef} className={styles.coins} aria-hidden /><strong ref={plateRef} role="img" aria-label={worth ? costs({ guess }, worth) : `${list.length} ${list.length === 1 ? "card" : "cards"}`}><span ref={sumRef} aria-hidden /></strong><span ref={besideRef}>from {many}{cost && <><br />for {cost}</>}{sells && !!worth && <><br />if you sell them all</>}</span></p>
             <dl className={`${styles.facts} ${styles.late}`}>
@@ -155,15 +158,16 @@ export default function PackResult({ resultRef, packs, verdict, ball, price, sel
               <button type="button" onClick={keepAll} disabled={!left.length}><Layers size={20} strokeWidth={2.6} aria-hidden />{left.length ? "Keep all" : "All kept"}</button>
               {pullsKey}
               {more}
-              <button type="button" onClick={onShop}>Back to the shop</button>
+              <button type="button" onClick={onShop}>{back}</button>
             </div>
           </div>
           <div data-on={phase === "done" || undefined} inert={phase !== "done"}>
             <h2>{news ? `${news} new for the set` : "All put away"}</h2>
             <p className={styles.where}>{[...(kept ? [`${kept} ${kept === 1 ? "is" : "are"} in your own binder`] : []), ...(loose ? [`${loose} ${loose === 1 ? "is" : "are"} in your pull box`] : [])].join(", and ")}{kept || loose ? "." : ""}</p>
             <div className={styles.go}>
-              <button type="button" data-main onClick={onShop}>Back to the shop</button>
+              <button type="button" data-main onClick={onShop}>{back}</button>
               {more}
+              {bag && <button type="button" onClick={bag.onShelves}>Keep shopping</button>}
               <button type="button" onClick={() => onVisit("set")}>Go to the binder</button>
               {pullsKey}
             </div>

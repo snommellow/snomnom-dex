@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { NATURES, type Character } from "./characters";
 import characters from "./characters.json";
-import { KNOWN_MORE, MORE, TILL } from "./shopLines";
-import { KNOWN, moodOf, naturesOf, talkOf, TYPE_TALK, VOICES } from "./shopTalk";
+import { CLEARED, HANDOVER, KNOWN_MORE, MORE, PAIRS, TWO_JOBS, TILL, TILL_ALL, TILL_MORE, type Till } from "./shopLines";
+import { KNOWN, moodOf, naturesOf, handover, talkOf, tillLine, TYPE_TALK, VOICES } from "./shopTalk";
 
 const facts = { best: "Umbreon ex", price: "$900", odds: "1,200", special: 5, average: "$3" };
 test("everyone has something to say, and nothing is left open", () => {
@@ -26,4 +26,17 @@ test("every Pokémon there is has plenty to say, of its own and of the packs", (
   }
   assert.ok(new Set(all.values()).size > 1000);
 });
-test("nobody says what another does", () => { const own = [...Object.values(KNOWN).map((k) => k.says), ...Object.values(KNOWN_MORE).flat(), ...Object.values(MORE).flatMap((m) => Object.values(m).flat()), ...Object.values(VOICES).flatMap((v) => Object.values(v).flat()), ...Object.values(TILL).flatMap((v) => Object.values(v).flat())]; assert.equal(new Set(own).size, own.length); });
+test("nobody says what another does", () => { const own = [...Object.values(KNOWN).map((k) => k.says), ...Object.values(KNOWN_MORE).flat(), ...Object.values(MORE).flatMap((m) => Object.values(m).flat()), ...Object.values(VOICES).flatMap((v) => Object.values(v).flat()), ...[...Object.values(TILL), ...Object.values(TILL_MORE), TILL_ALL].flatMap((v) => Object.values(v).flat())]; assert.equal(new Set(own).size, own.length); });
+test("at the till everyone has a line for all that happens, and none is left open", () => {
+  for (const mood of NATURES) for (const of of Object.keys(TILL[mood]) as (keyof Till)[]) {
+    const say = (known: object) => Array.from({ length: 20 }, (_, n) => tillLine(mood, of, n, known, ["I am me."]));
+    for (const line of [...say({ x: "$5" }), ...say({ set: "Scarlet & Violet Black Star Promos", n: "99", sum: "₽1,250,000", who: "Mega Charizard X ex", x: "₽1,250,000" })]) assert.ok(line.length > 2 && line.length <= 96 && !/[{}]|undefined/.test(line), line);
+    if (of !== "short" && of !== "out" && of !== "stuck") assert.ok(new Set(say({ set: "Base Set", n: "3", sum: "$9", who: "Mew" })).size >= 3, `${mood} ${of}`);
+  }
+});
+test("whoever hands over the till has something to say, in every nature", () => {
+  const long = { me: "Mega Charizard X", next: "Alolan Exeggutor", was: "Galarian Obstagoon", set: "Scarlet & Violet Black Star Promos" }, seen = [...Object.values(HANDOVER).flatMap((v) => Object.values(v).flat() as string[]), ...TWO_JOBS, ...Object.values(PAIRS).flat(), ...Object.values(CLEARED).flat()];
+  assert.ok(seen.every((s) => s.length <= 96));
+  assert.equal(new Set(seen).size, seen.length);
+  for (const mood of NATURES) for (const of of ["go", "come", "stay"] as const) for (let n = 0; n < 6; n++) for (const ids of [undefined, [6, 9], [6, 6], [1, 2]] as ([number, number] | undefined)[]) { const line = handover(of, mood, n, long, ids); assert.ok(line.length > 2 && line.length <= 96 && !/[{}]|undefined/.test(line), `${mood} ${of}: ${line}`); }
+});

@@ -2,16 +2,16 @@
 import { account, MONEY } from "./account";
 import { asToday, type DayList } from "./market";
 import type { Listed, PriceList } from "./priceLists";
-import { money, type SetFace, type SetRow } from "./tcgSets";
+import { money, type Told, type SetFace, type SetRow } from "./tcgSets";
 
 export type When = "now" | "then";
-export interface PriceMode { coins: boolean; cards: When; packs: When }
+export interface PriceMode { coins: boolean; /** In Creative: the prices of Adventure, or real ones told in Pokédollars. Nothing for dollars. */ told?: Told; cards: When; packs: When }
 export const USUAL: PriceMode = { coins: false, cards: "now", packs: "now" };
 /** What is shown instead of today's prices, with nothing where those stay. */
-export interface Shown { coins: boolean; cards?: DayList; packs?: PriceList }
+export interface Shown { coins: boolean; told?: Told; cards?: DayList; packs?: PriceList }
 interface State { mode: PriceMode; shown: Shown | null }
 
-const KEYS = { coins: MONEY, cards: "snomnom-price-cards", packs: "snomnom-price-packs" };
+const KEYS = { coins: MONEY, told: "snomnom-price-money", cards: "snomnom-price-cards", packs: "snomnom-price-packs" };
 const FIRST: State = { mode: USUAL, shown: null };
 const listeners = new Set<() => void>(), lists = new Map<string, Promise<PriceList>>();
 let now: State | undefined, asked = 0;
@@ -29,17 +29,20 @@ const listOf = (name: "then" | "coins") => {
   }
   return it;
 };
+const toldOf = (s: string | null): Told | undefined => (s === "game" || s === "real" ? s : undefined);
 function read(): PriceMode {
-  try { const at = (k: string) => (localStorage.getItem(k) === "then" ? "then" : "now"); return { coins: localStorage.getItem(KEYS.coins) === "coins", cards: at(KEYS.cards), packs: at(KEYS.packs) }; } catch { return USUAL; }
+  try { const at = (k: string) => (localStorage.getItem(k) === "then" ? "then" : "now"); return { coins: localStorage.getItem(KEYS.coins) === "coins", told: toldOf(localStorage.getItem(KEYS.told)), cards: at(KEYS.cards), packs: at(KEYS.packs) }; } catch { return USUAL; }
 }
 /** The list for it, once it is there. */
 async function shownFor(mode: PriceMode): Promise<Shown | null> {
   if (mode.coins) { const list = asToday(await listOf("coins")); return { coins: true, cards: list, packs: list }; }
-  if (mode.cards === "now" && mode.packs === "now") return null;
+  if (mode.told === "game") { const list = asToday(await listOf("coins")); return { coins: false, told: "game", cards: list, packs: list }; }
+  const told = mode.told ? { told: mode.told } : {};
+  if (mode.cards === "now" && mode.packs === "now") return mode.told ? { coins: false, ...told } : null;
   const list = await listOf("then");
-  return { coins: false, ...(mode.cards === "then" ? { cards: list } : {}), ...(mode.packs === "then" ? { packs: list } : {}) };
+  return { coins: false, ...told, ...(mode.cards === "then" ? { cards: list } : {}), ...(mode.packs === "then" ? { packs: list } : {}) };
 }
-const show = (state: State) => { now = state; money.coins = !!state.shown?.coins; account.set(state.mode.coins); listeners.forEach((l) => l()); };
+const show = (state: State) => { now = state; money.coins = !!state.shown?.coins; money.told = state.shown?.told; account.set(state.mode.coins); listeners.forEach((l) => l()); };
 export const priceMode = {
   subscribe(l: () => void) { listeners.add(l); return () => { listeners.delete(l); }; },
   get(): State {
@@ -59,7 +62,7 @@ export const priceMode = {
       const shown = await shownFor(mode);
       if (mine !== asked) return true;
       change(() => { if (mine === asked) show({ mode, shown }); });
-      try { localStorage.setItem(KEYS.coins, mode.coins ? "coins" : "dollars"); localStorage.setItem(KEYS.cards, mode.cards); localStorage.setItem(KEYS.packs, mode.packs); } catch { /* just this once */ }
+      try { localStorage.setItem(KEYS.coins, mode.coins ? "coins" : "dollars"); localStorage.setItem(KEYS.told, mode.told ?? "dollars"); localStorage.setItem(KEYS.cards, mode.cards); localStorage.setItem(KEYS.packs, mode.packs); } catch { /* just this once */ }
       return true;
     } catch { return false; }
   },

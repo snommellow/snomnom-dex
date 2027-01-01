@@ -5,6 +5,7 @@ import { Settings } from "lucide-react";
 import { playBook } from "@/lib/bookSounds";
 import { playMode, PLAYS } from "@/lib/playMode";
 import { priceMode, type PriceMode, type When } from "@/lib/priceMode";
+import { RATE, type Told } from "@/lib/tcgSets";
 import { goodbye, goOff } from "./leave";
 import { usePrices } from "./usePrices";
 import shelf from "./Shelf.module.css";
@@ -29,19 +30,20 @@ export default function PriceSettings({ room }: { room: RefObject<HTMLElement | 
     if (!fine) setFailed(true);
     setPicked(null);
   };
-  const pick = <T,>(name: string, value: T, options: readonly (readonly [T, string])[], on: (v: T) => void) => <section role="group" aria-label={name}><h3>{name}</h3><div className={shelf.which} data-two>{options.map(([v, label]) => <button key={label} aria-pressed={value === v} onClick={() => { if (value !== v) on(v); }}>{label}</button>)}</div></section>;
+  const pick = <T,>(name: string, value: T, options: readonly (readonly [T, string])[], on: (v: T) => void) => <section role="group" aria-label={name}><h3>{name}</h3><div className={shelf.which} data-two={options.length === 2 || undefined}>{options.map(([v, label]) => <button key={label} aria-pressed={value === v} onClick={() => { if (value !== v) on(v); }}>{label}</button>)}</div></section>;
   const WHEN = [["now", "Today"], ["then", "Back then"]] as const, old = at.cards === "then" || at.packs === "then";
   return (
     <div className={shelf.drop} ref={ref}>
-      <button className={shelf.tool} data-on={(!at.coins && old) || undefined} onClick={() => { playBook("menu"); setOpen(!open); }} aria-expanded={open} title="Settings" aria-label="Settings"><Settings size={20} aria-hidden /></button>
+      <button className={shelf.tool} data-on={(!at.coins && (old || at.told)) || undefined} onClick={() => { playBook("menu"); setOpen(!open); }} aria-expanded={open} title="Settings" aria-label="Settings"><Settings size={20} aria-hidden /></button>
       {open && (
         <div ref={goodbye} className={`${shelf.menu} ${styles.filter} ${styles.prices}`}>
           {pick("Mode", at.coins, [[true, PLAYS.adventure.name], [false, PLAYS.creative.name]], (coins) => void set({ coins }))}
           <div className={styles.when} data-shut={at.coins || undefined} inert={at.coins}><div>
-            {pick<When>("Cards", at.cards, WHEN, (cards) => void set({ cards }))}
-            {pick<When>("Packs and boxes", at.packs, WHEN, (packs) => void set({ packs }))}
+            {pick<Told | undefined>("Prices in", at.told, [[undefined, "Dollars"], ["real", "Converted"], ["game", "Pokédollars"]], (told) => void set({ told }))}
+            <div className={styles.when} data-shut={at.told === "game" || undefined} inert={at.told === "game"}><div>{pick<When>("Cards", at.cards, WHEN, (cards) => void set({ cards }))}
+            {pick<When>("Packs and boxes", at.packs, WHEN, (packs) => void set({ packs }))}</div></div>
           </div></div>
-          <p role="status">{failed ? "Those prices didn’t load. Try again." : at.coins ? "You pay for packs, boxes and cards with Pokédollars, and can sell what you got that way." : old ? "Cards at their oldest known price, packs at what shops asked when they were new. A * is an estimate." : "Just look through the cards. Prices are what they really sell for now, and a * is an estimate."}</p>
+          <p role="status">{failed ? "Those prices didn’t load. Try again." : at.coins ? "You pay for packs, boxes and cards with Pokédollars, and can sell what you got that way." : at.told === "game" ? "Just look through the cards. Prices are the ones of Adventure, and still nothing costs anything." : old ? "Cards at their oldest known price, packs at what shops asked when they were new. A * is an estimate." : "Just look through the cards. Prices are what they really sell for now, and a * is an estimate."}{!failed && !at.coins && at.told === "real" && ` $1 makes ₽${RATE}.`}</p>
         </div>
       )}
     </div>

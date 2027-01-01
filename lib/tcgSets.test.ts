@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import prices from "./tcg-prices.json";
 import saved from "./tcg-sets.json";
-import { affords, bookFinder, dollars, faceOfSet, pictureAt, seriesInOrder, shelfOf, showCard, stocked, type TcgSet, type TcgSets, withPicture, twins } from "./tcgSets";
+import { affords, bookFinder, costs, dollars, money, shortly, faceOfSet, pictureAt, seriesInOrder, shelfOf, showCard, stocked, type TcgSet, type TcgSets, withPicture, twins } from "./tcgSets";
 
 const all = saved as unknown as TcgSets;
 
@@ -103,4 +103,9 @@ test("the shelf of the shop has every version in places of its own", () => {
 
 test("no more packs than one can pay", () => {
   assert.deepEqual([affords(2657, 2500), affords(2400, 2500), affords(1e6, 2500), affords(undefined, 2500), affords(5, undefined)], [1, 0, 30, 30, 30]);
+});
+test("in Creative a real price can be told in Pokédollars", () => {
+  money.told = "real";
+  try { assert.deepEqual([dollars(4.29), dollars(1250), costs({ price: .07, guess: 1 }), shortly({ price: 1470 })], ["₽429", "₽125,000", "₽7*", "₽147K"]); money.told = "game"; assert.equal(dollars(3500), "₽3,500"); } finally { money.told = undefined; }
+  assert.equal(dollars(4.29), "$4.29");
 });

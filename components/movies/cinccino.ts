@@ -2,22 +2,26 @@
 // A cloud of dust, and it is Minccino's room again. It leaps to the books to tidy up, sneezes, and the sneeze carries it all the way back. Then it grows up, and whirls round the whole room once: where the long white tail has passed, the tidy room is drawn over the untidy one, as with a crayon. What lay about flies along behind it: the brushes into their beaker, and the red wool and the sweet to Marill, who has both of them in its basket on the card.
 // Both rooms, everybody and everything is cut out of the two cards.
 import { bump, clamp, ease, mix, path, rnd, type Kit, type Movie, type Sounds } from "./engine";
-import { ART, frame, HOME as REST, landOf, layHome, soften } from "./hand";
+import { ART, frame, HOME as REST, landOf, layHome, soften, quicker } from "./hand";
 import { posesOf, type Sway } from "./poses";
 import { rigOf, type Cell } from "./strip";
 import { change, kick, piece, piecesOf } from "./worlds";
 
-const CARD = { w: 733, h: 1024 }, END = 11.4, N = 22;
+const CARD = { w: 733, h: 1024 }, END = 13.9, N = 22;
 /* ---------- When ---------- */
-const DUST = 1.65, LEAP = 2.3, PILE = 2.85, SNEEZE = 3.24, BACK = 3.85, GROW = 4.75, WHIRL = 5.1, HOME_AT = 8.55, STILL = END - 1.9;
+const DUST = 1.65, LEAP = 2.3, PILE = 2.85, SNEEZE = 3.24, BACK = 3.85, GROW = 4.75, WHIRL = 5.1, HOME_AT = 8.45, POLISH = 8.9, DONE = 11, STILL = END - 1.9;
 
 const shots = (wide: number) => (wide < 1
-  ? soften([[.95, 367, 451, 386], [DUST + .3, 330, 440, 380], [PILE, 300, 445, 376], [BACK, 340, 440, 378], [5.7, 300, 440, 386], [6.4, 300, 470, 386], [7.1, 410, 470, 386], [7.8, 430, 440, 386], [HOME_AT, 372, 445, 386], [STILL, 367, 451, 386]], .45)
-  : soften([[.95, 367, 330, 640], [DUST + .3, 367, 350, 640], [PILE, 358, 385, 630], [BACK, 362, 350, 630], [GROW, 367, 318, 650], [WHIRL + .05, 367, 285, 664], [5.55, 367, 280, 664], [5.95, 367, 392, 664], [6.3, 367, 585, 664], [6.65, 367, 682, 664], [7.02, 367, 660, 664], [7.38, 367, 470, 664], [7.72, 367, 290, 664], [8.05, 367, 262, 664], [HOME_AT, 367, 320, 660], [STILL, 367, 345, 658]], .3));
+  ? soften([[.95, 367, 451, 386], [DUST + .3, 330, 440, 380], [PILE, 300, 445, 376], [BACK, 340, 440, 378], [5.7, 300, 440, 386], [6.4, 300, 470, 386], [7.1, 410, 470, 386], [7.8, 430, 440, 386], [HOME_AT, 372, 445, 386], [9.5, 430, 440, 386], [10.05, 380, 470, 386], [10.5, 310, 445, 386], [DONE, 372, 445, 386], [STILL, 367, 451, 386]], .45)
+  : soften([[.95, 367, 330, 640], [DUST + .3, 367, 350, 640], [PILE, 358, 385, 630], [BACK, 362, 350, 630], [GROW, 367, 318, 650], [WHIRL + .05, 367, 285, 664], [5.55, 367, 280, 664], [5.95, 367, 392, 664], [6.3, 367, 585, 664], [6.65, 367, 682, 664], [7.02, 367, 660, 664], [7.38, 367, 470, 664], [7.72, 367, 290, 664], [8.05, 367, 262, 664], [HOME_AT, 367, 320, 660], [POLISH + .2, 367, 270, 664], [9.45, 367, 330, 664], [9.72, 367, 530, 664], [9.98, 367, 672, 664], [10.22, 367, 610, 664], [10.48, 367, 400, 664], [10.74, 367, 262, 664], [DONE, 367, 322, 660], [STILL, 367, 345, 658]], .3));
 
 /* ---------- The whirl: once round the room. Its tail draws over the mess wherever it has been ---------- */
 const round = path(soften([[GROW - .4, 392, 385], [GROW + .06, 392, 378], [WHIRL + .05, 384, 296], [5.55, 236, 305], [5.95, 142, 420], [6.3, 180, 625], [6.65, 318, 728], [7.02, 492, 690], [7.38, 596, 500], [7.72, 560, 322], [8.05, 452, 288], [8.35, 396, 318], [HOME_AT, 390, 385], [END, 390, 385]], .13));
 
+/** And once more, quicker and the other way round: now it polishes. */
+const again = path(soften([[POLISH - .1, 390, 385], [POLISH + .02, 390, 388], [POLISH + .24, 430, 292], [9.4, 580, 320], [9.68, 606, 520], [9.95, 462, 700], [10.18, 292, 716], [10.42, 158, 560], [10.64, 172, 360], [10.8, 300, 282], [10.9, 372, 312], [DONE, 390, 385], [END, 390, 385]], .1)), spot = (t: number) => (t < POLISH - .05 ? round(t) : again(t));
+/** When the tail comes by there. */
+const passes = (x: number, y: number) => { let best = 1e9, at = DONE; for (let t = POLISH + .12; t < DONE; t += .02) { const [a, b] = again(t), d = Math.hypot(a - x, (b - y) * .9); if (d < best) { best = d; at = t; } } return at; };
 /* ---------- Who, in places of their own cards ---------- */
 const C: Cell = { part: [0, 0, 785, 780], at: [229.2, 168.1], s: 2.6 }, M: Cell = { part: [800, 0, 781, 606], at: [236.2, 229.2], s: 2.6 }, R: Cell = { part: [0, 800, 718, 579], at: [33.1, 769.2], s: 2.6 }, K: Cell = { part: [800, 640, 856, 424], at: [206.9, 709.6], s: 2.6 }, SHEET: [number, number] = [1720, 1400];
 /** The tulips and the brushes stand in front of it, and the table before who is under it, as long as `seat` and `under` say so. */
@@ -62,6 +66,7 @@ const FLAT = piecesOf(256, 4, [1024, 1024], "a=smoothstep(1.,.2,r)*.5;"), PIECES
 /** The sparkles that are painted on the card: where, how large, and which of the four. */
 const SHINE: number[][] = [[170, 266, 50, 11], [376, 163, 34, 13], [447, 122, 40, 12], [647, 204, 50, 12], [535, 300, 46, 12], [123, 405, 41, 13], [166, 508, 40, 13], [324, 510, 36, 11], [395, 562, 40, 11], [592, 443, 46, 12], [90, 650, 46, 12], [326, 640, 48, 11], [537, 690, 28, 13], [57, 177, 21, 14], [133, 72, 20, 14], [336, 70, 24, 14], [655, 45, 24, 14], [685, 250, 22, 14], [649, 395, 25, 14], [64, 405, 20, 14], [58, 720, 20, 14], [178, 672, 19, 14], [490, 682, 19, 14], [203, 793, 21, 14], [580, 815, 22, 14]];
 
+const LIT = SHINE.map(([x, y]) => passes(x, y));
 /** Minccino: `x`, `y` from where it stands on its own card, and how far the leap is. */
 const small = (t: number) => { const hop = (a: number, b: number, x0: number, x1: number, y0: number, y1: number, high: number) => { const p = clamp((t - a) / (b - a)), q = 4 * p * (1 - p); return [mix(x0, x1, p), mix(y0, y1, p) - high * q, p]; }; return t < SNEEZE ? hop(LEAP, PILE, 0, -178, 0, 34, 92) : hop(SNEEZE, BACK, -178, 0, 34, 0, 120); };
 
@@ -78,7 +83,7 @@ function paint(k: Kit, t: number) {
   k.clear();
 
   /* Skitty and Marill: painted there at the start; and called by the wool and the ball at the end */
-  const before = t < DUST + .8, cheer = bump(t, HOME_AT - .05, HOME_AT + .1, HOME_AT + .14, HOME_AT + .5);
+  const before = t < DUST + .8, cheer = bump(t, HOME_AT - .05, HOME_AT + .1, HOME_AT + .14, HOME_AT + .5) + bump(t, DONE - .02, DONE + .12, DONE + .16, DONE + .5) + .7 * bump(t, DONE + .48, DONE + .6, DONE + .64, DONE + .95) + .8 * bump(t, 9.8, 9.95, 10, 10.35);
   const comes = (a: number, b: number, far: number, high: number) => { if (before) return 0; const p = clamp((t - a) / (b - a)); return far * (1 - ease(p, 0, .62)) - high * Math.sin(clamp((p - .3) / .7) * Math.PI) * (p > .3 ? 1 : 0); };
   if (before || t > 6.5) { const y = comes(6.5, 7.15, 210, 26) - 11 * cheer; SKI.draw(k, programs.ski, 0, 0, 0, { pose: [430, 810 + y, 1 / K.s, .05 * bump(t, 6.8, 7, 7.05, 7.4)], ...more, seat: 1, under: 1, mess_: before ? mess_ : more.mess_ }, (l, j) => env * [.012, .07, .05][l] * Math.sin(t * [1.6, 3, 2][l] - j * .8) + (l === 1 ? -.2 * bump(t, 6.6, 6.95, 7, 7.6) : 0)); }
   if (before || t > 6.2) { const y = comes(6.2, 6.85, 290, 40) - 14 * cheer - 12 * bump(t, 7.12, 7.22, 7.24, 7.5); MAR.draw(k, programs.mar, 0, 0, 0, { pose: [165, 900 + y, 1 / R.s, .03 * env * Math.sin(t * 1.3) - .05 * bump(t, 6.5, 6.8, 6.9, 7.3)], ...more, mess_: before ? mess_ : more.mess_ }, (l, j) => env * [.01, -.05, .05][l] * Math.sin(t * 2.2 - j) + [0, -.16, .16][l] * (bump(t, 6.35, 6.6, 6.65, 7) + .6 * cheer)); }
@@ -97,14 +102,14 @@ function paint(k: Kit, t: number) {
   if (t > 5 && t < 9) { things([[9, 268, 640, -2.2, 500.8, 462.3, 99, 6.22, 7.5, .3, 1], [2, 241, 923, 0, 497, 440, 67, 6.4, 7.46, .42, .6], [0, 331, 852, 0, 60, 452, 97, 6.55, 8.1, .52, .5], [4, 449, 745, 0, 170, 266, 76, 6.78, 8.45, .5, .1], [5, 107, 918, 0, 647, 204, 81, 6.3, 8.15, .66, .1], [3, 513, 600, 0, 447, 122, 47, 7.02, 8.25, .36, .1]]); }
   if (t > 6 && t < 8) things([[1, 417, 871, 0, 150, 905, 35, 6.72, 7.2, 0, .9], [6, 436, 929, 0, 105, 912, 40, 6.86, 7.34, 0, .6]]);
   // Behind the tail there is a trail of light, and that is made of the card's own sparkles.
-  if (t > GROW && t < HOME_AT + 1.6) for (let i = 0; i < 90; i++) { const born = mix(GROW + .05, HOME_AT, i / 90), age = t - born, life = .7 + .7 * rnd(i); if (age < 0 || age > life) continue; const [x, y] = round(born), o = 105 * Math.sqrt(rnd(i + 2)), a = rnd(i + 3) * 6.28; piece(k, x + Math.cos(a) * o, y + 20 + Math.sin(a) * o + 26 * age, (rnd(i + 4) < .3 ? 24 : 12 + 8 * rnd(i + 5)) * bump(age, 0, .16, .3, life), 0, 0, rnd(i + 4) < .3 ? 11 + (i % 3) : 14, gone); }
+  for (const [from, to, n] of [[GROW + .05, HOME_AT, 90], [POLISH + .05, DONE, 110]]) if (t > from && t < to + 1.6) for (let i = 0; i < n; i++) { const born = mix(from, to, i / n), age = t - born, life = .7 + .7 * rnd(i); if (age < 0 || age > life) continue; const [x, y] = spot(born), o = 105 * Math.sqrt(rnd(i + 2)), a = rnd(i + 3) * 6.28; piece(k, x + Math.cos(a) * o, y + 20 + Math.sin(a) * o + 26 * age, (rnd(i + 4) < .3 ? 24 : 12 + 8 * rnd(i + 5)) * bump(age, 0, .16, .3, life), 0, 0, rnd(i + 4) < .3 ? 11 + (i % 3) : 14, gone); }
   // The frame on the wall hangs straight again, after a swing or two.
   if (t > 7.42 && t < HOME_AT + 1.2) { const s = Math.max(0, t - 7.5); piece(k, 579.8, 108.4, 67.2, .42 * Math.exp(-s * 2.6) * Math.cos(s * 8), 0, 10, ease(t, 7.42, 7.55) * (1 - ease(t, HOME_AT + .9, HOME_AT + 1.2)) * gone); }
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); ready();
 
   /* Cinccino: there at the start, and from the moment it has grown up */
   if (t < DUST + .02 || t > GROW - .02) {
-    const first = t < DUST + .02, [x, y] = first ? [390, 385] : round(t), [ax, ay] = first ? [390, 385] : round(t - .07), [bx, by] = first ? [390, 385] : round(t + .05), vx = (bx - ax) / .12, vy = (by - ay) / .12, down = first ? 0 : bump(t, HOME_AT - .02, HOME_AT + .09, HOME_AT + .11, HOME_AT + .5), near = first ? 0 : ease(y, 430, 700) * .16 * (1 - ease(t, 7.6, 8)), wink = first ? .7 * bump(t, .98, 1.25, 1.3, DUST) : 0, seat = first ? 1 : ease(t, HOME_AT - .02, HOME_AT + .06);
+    const first = t < DUST + .02, [x, y] = first ? [390, 385] : spot(t), [ax, ay] = first ? [390, 385] : spot(t - .07), [bx, by] = first ? [390, 385] : spot(t + .05), vx = (bx - ax) / .12, vy = (by - ay) / .12, down = first ? 0 : bump(t, HOME_AT - .02, HOME_AT + .09, HOME_AT + .11, HOME_AT + .5) + .8 * bump(t, POLISH - .22, POLISH - .05, POLISH - .03, POLISH + .1) + bump(t, DONE - .02, DONE + .09, DONE + .11, DONE + .5), near = first ? 0 : ease(y, 430, 700) * .16 * (t > POLISH ? 1 : 1 - ease(t, 7.6, 8)), wink = first ? .7 * bump(t, .98, 1.25, 1.3, DUST) : 0, seat = first ? 1 : ease(t, HOME_AT - .02, HOME_AT + .06) * (1 - ease(t, POLISH, POLISH + .08)) + ease(t, DONE - .02, DONE + .06);
     const back = clamp(vx / 700, -1, 1), rise = clamp(vy / 700, -1, 1), flap = env * Math.sin(t * 2.1);
     const how: Sway = (l, j) => [0, .09 * back + .1 * down - .06 * wink, .24 * rise + .10 * back + .16 * down + .04 * flap, -.24 * rise + .10 * back - .16 * down - .04 * flap, (.75 * rise + .30 * back + .10 * flap + .22 * down) * (j > 1 ? 1.1 : .8), (-.75 * rise + .30 * back - .11 * flap - .22 * down) * (j > 1 ? 1.1 : .8), .4 * back + .3 * rise + .05 * flap, .25 * back][l] * (l === 1 && j > 1 ? .4 : 1);
     CIN.draw(k, programs.cin, 0, 0, 0, { pose: [x, y + 6 * down - 9 * wink, (1 + near) * (first ? 1 : 1 - .34 * Math.exp(-(t - GROW) * 9) * Math.cos((t - GROW) * 13)) / C.s, clamp(vx / 2100, -.34, .34)], ...more, seat }, how);
@@ -118,7 +123,7 @@ function paint(k: Kit, t: number) {
   // It grows up in the light of the card's own sparkles.
   change(k, t, GROW, () => [385, 372], 150, 36, 84, [11, 14, 12, 14, 13], 71, false, gone); change(k, t, GROW, () => [385, 372], 150, 36, 84, [11, 14, 12, 14, 13], 71, true, gone);
   // And when it stands, every sparkle that is painted there comes out, one after the other.
-  SHINE.forEach(([x, y, s, kind], i) => { const at = HOME_AT + .06 + .034 * ((i * 7) % 25), first = t < 4, q = first ? 1 - ease(t, 1.1 + .015 * i, 1.4 + .015 * i) : clamp((t - at) / .5), pop = first ? q : 1 - Math.exp(-5.5 * q) * Math.cos(q * 8) * (1 - q); if (q > 0 && (first ? t < 2 : t > at)) piece(k, x, y, s * pop * (1 + .13 * env * Math.sin(t * 3.1 + i * 1.9)), 0, 0, kind, gone); });
+  SHINE.forEach(([x, y, s, kind], i) => { const at = LIT[i], first = t < 4, q = first ? 1 - ease(t, 1.1 + .015 * i, 1.4 + .015 * i) : clamp((t - at) / .5), pop = first ? q : 1 - Math.exp(-5.5 * q) * Math.cos(q * 8) * (1 - q); if (q > 0 && (first ? t < 2 : t > at)) piece(k, x, y, s * pop * (1 + .13 * env * Math.sin(t * 3.1 + i * 1.9) + .55 * bump(t, DONE + .04 + .012 * i, DONE + .2 + .012 * i, DONE + .26 + .012 * i, DONE + .8 + .012 * i)), 0, 0, kind, gone); });
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); ready();
   layHome(k, t, END, ink, CARD.w);
 }
@@ -133,7 +138,9 @@ function score({ wind, thud, say }: Sounds) {
   say(573, GROW + .02, .8, 1); soft_(GROW - .3, 1, .9);
   brush(WHIRL, 1.1, 1.1, .1, -.6); brush(5.95, 1.2, 1.25, -.6, .2); brush(6.9, 1.2, 1.2, .3, .6); brush(7.7, .95, 1, .5, 0);
   say(183, 6.6, .4, 1.04); thud(7.2, 170, 110, .1, .14); thud(7.48, 190, 120, .1, .2); thud(7.56, 150, 100, .08, .12);
-  thud(HOME_AT, 130, 66, .2, .32); say(573, HOME_AT + .15, .55, 1.12); say(300, HOME_AT + .5, .3, 1.05);
+  thud(HOME_AT, 130, 66, .2, .32); say(300, HOME_AT + .1, .3, 1.05);
+  brush(POLISH, .9, 1.2, 0, .6); brush(9.5, .9, 1.3, .6, -.1); brush(10.05, .9, 1.3, -.2, -.6); thud(DONE, 130, 66, .22, .36); say(573, DONE + .12, .6, 1.12); say(183, DONE + .5, .3, 1.06); wind(DONE, 1.3, { kind: "highpass", tone: [[0, 4200], [.4, 6000], [1, 4600]], loud: [[.15, .1], [.6, .05]], pan: [-.3, .3] });
 }
 
-export const cinccino: Movie = { end: END, card: CARD, art: ART, top: 30, shots, quake: () => 0, files: { land: 0, mask: 1, card: 2, bits: 3, him: 5, years: 6, home: 9 }, voices: [572, 573, 183, 300], net: [56, 64], programs: { home: REST, land: LANDS, cin: CIN.shader, min: MIN.shader, mar: MAR.shader, ski: SKI.shader, bits: PIECES }, paint, score };
+/** Those who come first have cards of their own, so here they are quicker. */
+export const cinccino: Movie = quicker({ end: END, card: CARD, art: ART, top: 30, shots, quake: () => 0, files: { land: 0, mask: 1, card: 2, bits: 3, him: 5, years: 6, home: 9 }, voices: [572, 573, 183, 300], net: [56, 64], programs: { home: REST, land: LANDS, cin: CIN.shader, min: MIN.shader, mar: MAR.shader, ski: SKI.shader, bits: PIECES }, paint, score }, 1.9, 6.1, 1.25);

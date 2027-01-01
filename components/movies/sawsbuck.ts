@@ -2,19 +2,20 @@
 // The wind takes the leaves out of the crown, and carries them into the next autumn. Out of the bushes there leaps Deerling, and runs through the year; its coat is always that of the season it is in. Behind the great green tree it grows up. Then the crown blooms: spring, summer, autumn.
 // The forest, both of them, the leaves and the flowers are cut out of the two cards.
 import { bump, clamp, ease, mix, path, rnd, type Kit, type Movie, type Sounds } from "./engine";
-import { ART, frame, HOME as REST, layHome, soften } from "./hand";
+import { ART, frame, HOME as REST, layHome, soften, quicker } from "./hand";
 import { posesOf, type Sway } from "./poses";
 import { BEHIND, rigOf, rowLand, FAR as WIDE, type Cell } from "./strip";
 import { kick, piece, piecesOf } from "./worlds";
 
-const CARD = { w: 733, h: 1024 }, END = 11.4, YEAR = 2 * WIDE;
+const CARD = { w: 733, h: 1024 }, END = 14, YEAR = 2 * WIDE;
 /* ---------- When ---------- */
-const WIND = 1.0, OUT = 2.3, TREE = 5.5, LAND = 6.55, BLOOM = 7.05, GREEN = 7.95, RED = 8.55, STILL = END - 1.9;
+const WIND = 1.0, OUT = 2.3, TREE = 5.5, LAND = 6.55, BLOOM = 6.85, RUN = 7.5, GREEN = 7.72, RED1 = 8.12, SHED = 8.5, PINK = 9.08, GREEN2 = 9.74, STAND = 10.32, RED = 10.5, STILL = END - 1.9;
 
 /* ---------- The camera: as if it stayed on this card; `along` is how far through the year it is ---------- */
 const shots = (wide: number) => (wide < 1
-  ? soften([[.95, 367, 451, 386], [OUT, 360, 451, 380], [TREE, 352, 451, 376], [LAND, 395, 451, 380], [BLOOM + .8, 420, 440, 384], [STILL, 367, 451, 386]], .4)
-  : soften([[.95, 367, 330, 640], [WIND + .7, 367, 345, 646], [OUT + .3, 367, 440, 655], [3.1, 367, 520, 640], [4.6, 367, 525, 635], [TREE - .25, 367, 455, 655], [TREE + .3, 367, 352, 664], [LAND, 367, 372, 664], [BLOOM + .3, 367, 340, 664], [STILL, 367, 345, 658]], .4));
+  ? soften([[.95, 367, 451, 386], [OUT, 360, 451, 380], [TREE, 352, 451, 376], [LAND, 395, 451, 380], [BLOOM + .5, 420, 440, 384], [RUN + .3, 440, 440, 386], [STAND, 440, 440, 386], [STILL, 367, 451, 386]], .4)
+  : soften([[.95, 367, 330, 640], [WIND + .7, 367, 345, 646], [OUT + .3, 367, 440, 655], [3.1, 367, 520, 640], [4.6, 367, 525, 635], [TREE - .25, 367, 455, 655], [TREE + .3, 367, 352, 664], [LAND, 367, 372, 664], [BLOOM + .3, 367, 340, 664], [RUN + .3, 367, 308, 664], [STAND - .2, 367, 308, 664], [RED + .4, 367, 335, 664], [STILL, 367, 345, 658]], .4));
+const ran = path(soften([[RUN - .1, 0], [RUN, 0], [7.72, 70], [8.38, 455], [8.58, 540], [9.2, 900], [9.4, 985], [10.05, 1300], [STAND, YEAR], [END, YEAR]], .2)), run = (t: number) => (t <= RUN ? 0 : ran(t)[0]);
 const pushed = path(soften([[.8, 0], [WIND + .3, 0], [OUT, 500], [2.95, 590], [3.5, 735], [4.05, 880], [4.6, 1035], [5.15, 1200], [5.75, 1385], [6.35, YEAR], [END, YEAR]], .34)), along = (t: number) => pushed(t)[0];
 
 /* ---------- Who, in places of their own cards ---------- */
@@ -70,6 +71,11 @@ const HOPS = [[OUT, 815, 640, 0], [2.95, 925, 603, 235], [3.5, 1070, 603, 80], [
 const fawn = (t: number) => { const i = clamp(HOPS.findIndex((h) => t < h[0]), 1, HOPS.length - 1), [t0, x0, y0] = HOPS[i - 1], [t1, x1, y1, high] = HOPS[i], p = clamp((t - t0) / (t1 - t0)), q = 4 * p * (1 - p); return [mix(x0, x1, p), mix(y0, y1, p) - high * q, p, i]; };
 /** Sawsbuck's one leap out from behind the tree, to where it stands on the card. `x` and `y` are how far it still is from there. */
 const stag = (t: number) => { const p = clamp((t - TREE + .12) / (LAND - TREE + .12)), q = 4 * p * (1 - p); return [-335 * (1 - p) ** 1.25, 34 * (1 - p) - 74 * q, p]; };
+/** Its three leaps through the year: on the picture it stays where it is, and the year goes by. */
+const LEAPS = [[RUN + .05, 8.4, 56], [8.54, 9.24, 60], [9.38, 10.3, 56]];
+const leapt = (t: number) => { for (const [a, b, high] of LEAPS) if (t > a && t < b) { const p = (t - a) / (b - a); return [0, -high * 4 * p * (1 - p), p]; } return [0, 0, 1]; };
+/** What the crown looks like: how much the wind has taken, from which season to which, how far. */
+const crownAt = (t: number) => (t < GREEN ? [0, 0, 0, 0] : t < RED1 ? [0, 0, 1, ease(t, GREEN, GREEN + .36)] : t < SHED ? [0, 1, 2, ease(t, RED1, RED1 + .34)] : t < PINK ? [ease(t, SHED, SHED + .5), 2, 2, 0] : t < GREEN2 ? [0, 0, 0, 0] : t < RED ? [0, 0, 1, ease(t, GREEN2, GREEN2 + .4)] : t < RED + .7 ? [0, 1, 2, ease(t, RED, RED + .62)] : [0, 2, 2, 0]);
 const kindAt = (X: number, i: number) => { const x = ((X - 30) % YEAR + YEAR) % YEAR + 30; return x < 240 ? [5, 6, 4][i % 3] : x < 460 ? [7, 8, 7][i % 3] : x < 985 ? [0, 1, 2, 9][i % 4] : x < 1236 ? 3 : [5, 6, 4][i % 3]; };
 
 const LANDS = rowLand(CARD, "uniform vec4 glow_, wave;", `/* The wind goes softly through the leaves at the top and the flowers at the bottom. */
@@ -79,38 +85,38 @@ const LANDS = rowLand(CARD, "uniform vec4 glow_, wave;", `/* The wind goes softl
 const PIECES = piecesOf(150, 5, [750, 300], "if(k.x<50.5){ vec2 s=abs(q); a=clamp(1.15-(s.x*s.y*70.+max(s.x,s.y)*1.15),0.,1.); } else { a=smoothstep(1.,.2,r)*.5; }");
 
 function paint(k: Kit, t: number) {
-  const { gl, res, cam, programs } = k, { env, vel, whole, ink, sheen } = frame(t, END, k.shot, true), gone = 1 - whole, c = along(t), scroll = c - YEAR, rush = (along(t + .012) - along(t - .012)) * .5;
-  const waves = [BLOOM + .22, GREEN + .1, RED + .1], last = waves.filter((w) => t > w).pop() ?? 99, age = t - last;
+  const { gl, res, cam, programs } = k, { env, vel, whole, ink, sheen } = frame(t, END, k.shot, true), gone = 1 - whole, whole_ = along(t) + run(t), running = t > RUN, c = running ? whole_ - YEAR : whole_, scroll = c - YEAR, rush = (along(t + .012) + run(t + .012) - along(t - .012) - run(t - .012)) * .5, since = (at: number) => run(t) - run(at);
+  const waves = [BLOOM + .22, PINK + .1, RED + .1], last = waves.filter((w) => t > w).pop() ?? 99, age = t - last;
   gl.disable(gl.BLEND);
   k.quad(programs.land, { L: 0, M: 1, C: 2, O: 6, res, cam, T: t, env, vel, open: 0, ink, whole, sheen, scroll, rush, each: WIDE, glow_: [0, 0, 0, 0], wave: [495, 280, Math.max(0, age) * 640, age > 0 ? bump(age, 0, .08, .35, .95) * (last === waves[2] ? 1.15 : .8) : 0] });
   gl.enable(gl.BLEND); if (whole >= 1) return;
   const usual = () => gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE); usual();
   const more = { M: 1, O: 6, scroll, each: WIDE, T: t };
   /** Nothing flies over its face. */
-  const face = (x: number, y: number) => (t < WIND + 1.6 || t > TREE ? ease(Math.hypot(x + c - (t < 4 ? 0 : YEAR) - 490 - (t < 4 ? 0 : stag(t)[0]), (y - 350 - (t < 4 ? 0 : stag(t)[1])) * .8), 52, 80) : 1);
+  const face = (x: number, y: number) => (t < WIND + 1.6 || t > TREE ? ease(Math.hypot(x + (running ? 0 : c - (t < 4 ? 0 : YEAR)) - 490 - (t < 4 || running ? 0 : stag(t)[0]), (y - 350 - (t < 4 ? 0 : running ? leapt(t)[1] : stag(t)[1])) * .8), 52, 80) : 1);
   /** What is always in the air: leaves in autumn, crystals in winter, blossoms in spring. */
-  const flying = (front: boolean) => { for (let i = front ? 1 : 0; i < 64; i += 2) { const life = 4.5 + 3 * rnd(i), p = ((t + 20 * rnd(i + 1)) % life) / life, X = 30 + (YEAR + 674) * rnd(i + 2) + 70 * p, y = 60 + 600 * p + 220 * rnd(i + 3) - 120, x = X - c, kind = kindAt(X, i); if (x < 10 || x > 724) continue; piece(k, x + 14 * Math.sin(t * 1.1 + i), y, (front ? 12 : 8) + 5 * rnd(i + 4), kind === 3 ? .2 * Math.sin(t + i) : Math.sin(t * .8 + i) + i, t * 1.2 + i, kind, env * bump(p, 0, .12, .8, 1) * (front ? face(x, y) : 1)); } };
+  const flying = (front: boolean) => { for (let i = front ? 1 : 0; i < 46; i += 2) { const life = 4.5 + 3 * rnd(i), p = ((t + 20 * rnd(i + 1)) % life) / life, X = (YEAR * rnd(i + 2) + 70 * p) % YEAR, y = 60 + 600 * p + 220 * rnd(i + 3) - 120, x = X - c < -40 ? X - c + YEAR : X - c, kind = kindAt(X, i); if (x < 10 || x > 724) continue; piece(k, x + 14 * Math.sin(t * 1.1 + i), y, (front ? 12 : 8) + 5 * rnd(i + 4), kind === 3 ? .2 * Math.sin(t + i) : Math.sin(t * .8 + i) + i, t * 1.2 + i, kind, env * bump(p, 0, .12, .8, 1) * (front ? face(x, y) : 1)); } };
   k.clear(); flying(false);
   gl.useProgram(programs.bits.p); if (programs.bits.at.F) gl.uniform1i(programs.bits.at.F, 3);
   k.bits(programs.bits); k.clear(); usual();
 
   /* Sawsbuck: on its card at the start, and out from behind the tree at the end */
-  const before = t < WIND + 1.6, up = before ? 0 : YEAR;
+  const before = t < WIND + 1.6, up = before ? 0 : running ? c : YEAR;
   if (before || t > TREE - .14) {
-    const [dx, dy, p] = before ? [0, 0, 1] : stag(t), air = before ? 0 : 1 - ease(t, LAND - .16, LAND), fold = before ? 0 : bump(p, 0, .12, .62, .97), hit = before ? 0 : bump(t, LAND - .02, LAND + .1, LAND + .13, LAND + .5), proud = before ? .8 * bump(t, WIND, WIND + .4, WIND + .8, WIND + 1.6) : bump(t, BLOOM - .1, BLOOM + .3, RED + .4, STILL - .1), crouch = before ? 0 : bump(t, LAND + .1, BLOOM - .1, BLOOM - .04, BLOOM + .18);
+    const [dx, dy, p] = before ? [0, 0, 1] : running ? leapt(t) : stag(t), air = before ? 0 : running ? bump(p, 0, .1, .86, 1) : 1 - ease(t, LAND - .16, LAND), fold = before ? 0 : bump(p, 0, .12, .62, .97), hit = before ? 0 : bump(t, LAND - .02, LAND + .1, LAND + .13, LAND + .5) + LEAPS.reduce((n, [, b], i) => n + (i < 2 ? .7 * bump(t, b - .02, b + .05, b + .07, b + .16) : bump(t, b - .02, b + .1, b + .13, b + .5)), 0), proud = before ? .8 * bump(t, WIND, WIND + .4, WIND + .8, WIND + 1.6) : bump(t, BLOOM - .1, BLOOM + .2, RUN - .25, RUN) + 1.25 * bump(t, RED - .06, RED + .26, RED + .9, STILL - .1), crouch = before ? 0 : bump(t, LAND + .1, BLOOM - .1, BLOOM - .04, BLOOM + .18) + .8 * bump(t, RUN - .2, RUN - .02, RUN + .02, RUN + .14) + .7 * bump(t, STAND + .02, RED - .1, RED - .04, RED + .16);
     const nod = -.045 * proud + .10 * crouch + .05 * hit, tilt = before ? 0 : mix(-.2, .13, ease(p, .1, .92)) * air, away = before ? 0 : ease(t, LAND - .14, LAND + .06), breath = env * Math.sin(t * 1.5);
     const how: Sway = (l, j) => [
       .012 * breath, (nod - .06 * tilt) * (j === 1 ? 1 : .5), -.16 * fold + .05 * env * Math.sin(t * 3.1) - .22 * crouch, .14 * fold - .05 * env * Math.sin(t * 2.7) + .22 * crouch, .3 * fold + .07 * env * Math.sin(t * 2.2),
       j === 1 ? .42 * fold : .2 * fold, j === 1 ? .5 * fold : .3 * fold, j === 1 ? -.75 * fold : 1.25 * fold, j === 1 ? -.62 * fold : 1.15 * fold][l] * (l === 0 && j === 1 ? 0 : 1);
-    const px = 380 + dx + up - c, py = 490 + dy + 9 * hit + 4 * crouch, place = { alpha: gone, face: 1, ...more, seat: before ? 0 : 1 - away, edge_: [before ? 0 : mix(YEAR + 240, YEAR + 120, away), 9999] };
+    const px = 380 + dx + up - c, py = 490 + dy + 9 * hit + 4 * crouch, place = { alpha: gone, face: 1, ...more, seat: before ? 0 : 1 - away, edge_: [before || running ? 0 : mix(YEAR + 240, YEAR + 120, away), 9999] };
     // The crown sits on the horns, wherever the head is.
     const on = (x: number, y: number) => { const h = nod * 1.75, a = x - 503, b = y - 408, q = [503 + a * Math.cos(h) - b * Math.sin(h) - 380, 408 + a * Math.sin(h) + b * Math.cos(h) - 490]; return [px + q[0] * Math.cos(tilt) - q[1] * Math.sin(tilt), py + q[0] * Math.sin(tilt) + q[1] * Math.cos(tilt)]; };
     const shed = before ? ease(t, WIND + .1, WIND + 1.35) : 0;
-    if ((before && shed < 1) || t > BLOOM) for (const side of [0, 1]) {
-      const late = BLOOM + .07 * side, q = clamp((t - late) / .62), size = before ? 1 : 1 - Math.exp(-6.2 * q) * Math.cos(q * 8.4) * (1 - q), open = before ? 1 : ease(t, late, late + .75), dir = side ? 1 : -1, [hx, hy] = side ? on(531, 278) : on(457, 276), puff = .035 * (bump(t, GREEN, GREEN + .16, GREEN + .2, GREEN + .7) + 1.2 * bump(t, RED, RED + .16, RED + .2, RED + .8));
-      const seasons = before || t > RED + .7 ? [2, 2, 0] : t < GREEN ? [0, 0, 0] : t < RED ? [0, 1, ease(t, GREEN, GREEN + .5)] : [1, 2, ease(t, RED, RED + .62)];
+    const [lost, ...turned] = before ? [shed, 2, 2, 0] : crownAt(t), bud = t > PINK ? PINK : BLOOM;
+    if ((before && shed < 1) || (t > BLOOM && (lost < 1 || t > PINK))) for (const side of [0, 1]) {
+      const late = bud + .07 * side, q = clamp((t - late) / .62), size = before ? 1 : 1 - Math.exp(-6.2 * q) * Math.cos(q * 8.4) * (1 - q), open = before ? 1 : ease(t, late, late + .75), dir = side ? 1 : -1, [hx, hy] = side ? on(531, 278) : on(457, 276), puff = .035 * (bump(t, GREEN, GREEN + .12, GREEN + .16, GREEN + .36) + bump(t, RED1, RED1 + .12, RED1 + .16, RED1 + .36) + bump(t, GREEN2, GREEN2 + .12, GREEN2 + .16, GREEN2 + .5) + 1.2 * bump(t, RED, RED + .16, RED + .2, RED + .8));
       const wave: Sway = (l, j) => (l === 1 ? dir * (-1.1 * (1 - open) * (j === 1 ? 1 : .5)) + env * .045 * Math.sin(t * 1.9 - j * .7 + side) - .1 * dir * puff * 20 * (j === 1 ? .5 : .3) : l === 2 ? env * .05 * Math.sin(t * 2.3 + side) : 0) + (before ? -.10 * bump(t, WIND, WIND + .5, WIND + .8, WIND + 1.4) * (l === 1 ? 1 : .2) : 0);
-      (side ? CROWN_R : CROWN_L).draw(k, side ? programs.right : programs.left, 0, 0, 0, { pose: [hx, hy, Math.max(.001, size + puff) / C.s, tilt + nod * 1.4], crown_: [shed, ...seasons], ...place }, wave);
+      (side ? CROWN_R : CROWN_L).draw(k, side ? programs.right : programs.left, 0, 0, 0, { pose: [hx, hy, Math.max(.001, size + puff) / C.s, tilt + nod * 1.4], crown_: [lost, ...turned], ...place }, wave);
     }
     STAG.draw(k, programs.stag, 0, 0, 0, { pose: [px, py, 1 / S.s, tilt], ...place }, how);
   }
@@ -136,10 +142,11 @@ function paint(k: Kit, t: number) {
   HOPS.slice(0, -1).forEach(([at, X, , ], i) => { const x = X - c, y = i ? 682 : 505, kind = kindAt(X, 0), all = kind === 3 ? [3, 3, 4] : kind === 5 ? [5, 6, 4] : [0, 1, 2]; if (x > -100 && x < 830) kick(k, t, at - .02, x, y, i ? 62 : 90, 15, i ? 18 : 30, all, 40 * i + 5, true); });
   if (t > OUT && t < TREE + .5) for (let i = 0; i < 70; i++) { const born = mix(OUT + .1, TREE + .1, i / 70), age = t - born, life = .7 + .5 * rnd(i + 40); if (age < 0 || age > life) continue; const [X, y] = fawn(born); piece(k, X - c - 60 + 60 * rnd(i + 41) - 30 * age, y - 30 + 95 * rnd(i + 42) + 60 * age * age, (6 + 7 * rnd(i + 43)) * ease(age, 0, .1), i + age * 3, age * 5 + i, kindAt(X - 60, i), (1 - ease(age, life * .5, life)) * gone); }
   // Everything the tree has on it comes out with Sawsbuck.
-  kick(k, t, TREE - .05, 235, 655, 60, 14, 26, [7, 8, 5, 7], 300, true); kick(k, t, LAND - .03, 330, 698, 90, 14, 26, [7, 0, 5], 340, true); kick(k, t, LAND, 480, 700, 80, 14, 26, [0, 2, 7], 380, true);
+  kick(k, t, TREE - .05, 235 - since(TREE), 655, 60, 14, 26, [7, 8, 5, 7], 300, true); kick(k, t, LAND - .03, 330 - since(LAND), 698, 90, 14, 26, [7, 0, 5], 340, true); kick(k, t, LAND, 480 - since(LAND), 700, 80, 14, 26, [0, 2, 7], 380, true);
+  LEAPS.forEach(([a, b], i) => { kick(k, t, a, 330 - since(a), 700, 80, 14, 22, [[7, 0, 1], [0, 1, 3], [5, 6, 4]][i], 420 + 40 * i, true); kick(k, t, b - .02, 430 - since(b), 700, 90, 14, i < 2 ? 26 : 34, [[0, 1, 2], [3, 3, 4], [0, 7, 2]][i], 440 + 40 * i, true); });
   // Each season bursts out of the crown.
-  const burst = (at: number, n: number, seed: number, kinds: number[], much: number) => { const age = t - at; if (age < 0 || age > 2.4) return; for (let i = 0; i < n; i++) { const life = 1 + 1.3 * rnd(i + seed); if (age > life) continue; const side = i % 2 ? 1 : -1, a = -Math.PI / 2 + side * (.15 + 1.9 * rnd(i + seed + 1)), v = (300 + 560 * rnd(i + seed + 2)) * much, d = (1 - Math.exp(-age * 2.7)) / 2.7, x = (side < 0 ? 440 : 560) + (rnd(i + seed + 3) - .5) * 170; piece(k, x + Math.cos(a) * v * d + 22 * Math.sin(age * 2.6 + i) * age, 265 + (rnd(i + seed + 4) - .5) * 90 + Math.sin(a) * v * d + 88 * age * age, (9 + 12 * rnd(i + seed + 5) ** 1.5) * ease(age, 0, .12), i + age * 3 * (rnd(i) - .5), age * (4 + 4 * rnd(i + 5)) + i, kinds[i % kinds.length], (1 - ease(age, life * .6, life)) * gone); } };
-  burst(BLOOM + .12, 74, 500, [5, 6, 6, 4], .95); burst(GREEN + .08, 60, 640, [7, 7, 8], .85); burst(RED + .08, 120, 780, [0, 1, 2, 9], 1.2);
+  const burst = (at: number, n: number, seed: number, kinds: number[], much: number) => { const age = t - at; if (age < 0 || age > 2.4) return; for (let i = 0; i < n; i++) { const life = 1 + 1.3 * rnd(i + seed); if (age > life) continue; const side = i % 2 ? 1 : -1, a = -Math.PI / 2 + side * (.15 + 1.9 * rnd(i + seed + 1)), v = (300 + 560 * rnd(i + seed + 2)) * much, d = (1 - Math.exp(-age * 2.7)) / 2.7, x_ = (side < 0 ? 440 : 560) - since(at) + (rnd(i + seed + 3) - .5) * 170; const x = x_ + Math.cos(a) * v * d + 22 * Math.sin(age * 2.6 + i) * age, y = 265 + (rnd(i + seed + 4) - .5) * 90 + Math.sin(a) * v * d + 88 * age * age; piece(k, x, y, (9 + 12 * rnd(i + seed + 5) ** 1.5) * ease(age, 0, .12), i + age * 3 * (rnd(i) - .5), age * (4 + 4 * rnd(i + 5)) + i, kinds[i % kinds.length], (1 - ease(age, life * .6, life)) * gone * face(x, y)); } };
+  burst(BLOOM + .12, 74, 500, [5, 6, 6, 4], .95); burst(GREEN + .06, 34, 640, [5, 7, 8], .7); burst(RED1 + .06, 40, 700, [7, 0, 1], .7); burst(SHED + .04, 90, 880, [0, 1, 2, 9], .8); burst(PINK + .08, 70, 560, [5, 6, 4], .9); burst(GREEN2 + .06, 40, 610, [5, 7, 8], .75); burst(RED + .08, 120, 780, [0, 1, 2, 9], 1.2);
   k.bits(programs.bits);
   layHome(k, t, END, ink, CARD.w);
 }
@@ -152,8 +159,10 @@ function score({ wind, thud, say }: Sounds) {
   // Leaves, then snow, then grass under its feet.
   HOPS.slice(1, -1).forEach(([at, X], i) => { const snow = X > 985 && X < 1236; thud(at, snow ? 90 : 130, 62, .13, .2); wind(at - .02, .3, snow ? { kind: "highpass", tone: [[0, 2600], [1, 1900]], loud: [[.1, .2], [.4, .08]] } : { kind: "bandpass", tone: [[0, 2100], [1, 900]], loud: [[.1, .2], [.4, .07]], q: .8, pan: [-.1 + .1 * i, 0] }); });
   wind(TREE - .25, 1.1, { kind: "bandpass", tone: [[0, 420], [.5, 1000], [1, 380]], loud: [[.4, .34], [.8, .12]], q: .8 }); rustle(TREE - .05, .8, 1.1, -.4, 0); thud(LAND, 95, 44, .34, .5); thud(LAND + .05, 80, 42, .3, .3);
-  say(586, BLOOM + .02, .85, 1); rustle(BLOOM + .05, 1, 1.2, -.3, .3); rustle(GREEN, .9, 1, .3, -.3); rustle(RED, 1.8, 1.6, -.4, .5);
+  say(586, BLOOM + .02, .85, 1); rustle(BLOOM + .05, 1, 1.2, -.3, .3); rustle(GREEN, .6, .7, .3, -.3); rustle(RED1, .6, .8, -.2, -.5); rustle(SHED, .8, 1.1, 0, -.6); rustle(PINK, .8, 1, .3, -.2); rustle(GREEN2, .7, .8, .3, -.3); say(586, RED + .02, .8, .94);
+  LEAPS.forEach(([a, b], i) => { wind(a, b - a, { kind: "bandpass", tone: [[0, 420], [.5, 950], [1, 400]], loud: [[.4, .28], [.8, .1]], q: .8, pan: [.3, -.3] }); thud(b, 95, 44, i < 2 ? .22 : .34, i < 2 ? .36 : .5); thud(b + .05, 80, 42, .2, .24); }); rustle(RED, 1.8, 1.6, -.4, .5);
   wind(RED - .05, 2.2, { deep: true, kind: "lowpass", tone: [[0, 240], [.35, 850], [1, 220]], loud: [[.25, .5], [.7, .2]] });
 }
 
-export const sawsbuck: Movie = { end: END, card: CARD, art: ART, top: 30, shots, quake: () => 0, files: { land: 0, mask: 1, card: 2, bits: 3, him: 5, years: 6, home: 9 }, voices: [585, 586], net: [56, 64], programs: { home: REST, land: LANDS, stag: STAG.shader, fawn: FAWN.shader, left: CROWN_L.shader, right: CROWN_R.shader, bits: PIECES }, paint, score };
+/** Those who come first have cards of their own, so here they are quicker. */
+export const sawsbuck: Movie = quicker({ end: END, card: CARD, art: ART, top: 30, shots, quake: () => 0, files: { land: 0, mask: 1, card: 2, bits: 3, him: 5, years: 6, home: 9 }, voices: [585, 586], net: [56, 64], programs: { home: REST, land: LANDS, stag: STAG.shader, fawn: FAWN.shader, left: CROWN_L.shader, right: CROWN_R.shader, bits: PIECES }, paint, score }, 2.35, 6.3, 1.2);

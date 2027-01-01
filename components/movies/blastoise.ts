@@ -1,19 +1,20 @@
 // Blastoise ex, 151 200. Squirtle, Wartortle and Blastoise are one picture on three cards: the beach, the water under it, and the deep. So the camera goes up all three, and comes down again with the one who grows up on the way.
 import { BIT, bump, clamp, ease, mix, NOISE, path, rnd, type Kit, type Movie, type Shader, type Sounds } from "./engine";
+import { quicker } from "./hand";
 
-const CARD = { w: 733, h: 1024 }, ART = { x0: 30, y0: 30, x1: 704, y1: 872 }, END = 10.4;
+const CARD = { w: 733, h: 1024 }, ART = { x0: 30, y0: 30, x1: 704, y1: 872 }, END = 12.55;
 /** Where the water begins: over it is Squirtle's card, under it Wartortle's, and this one from about 100 on. */
 const SURFACE = -566, TOP = -1080;
 const HOME = [410, 420], SMALL = [385, -768], MIDDLE = [372, -240];
 /** On the sheet of the three: where from and how large, in dots of the cards (each is there twice as large), and which place on its own card its corner is. */
 const SHEET = [1400, 1212], WHO = { blastoise: { at: [0, 0, 346, 606], from: [244, 139], mid: HOME }, wartortle: { at: [347, 0, 352, 276], from: [197, 322], mid: [372, 460] }, squirtle: { at: [347, 280, 270, 264], from: [250, 284], mid: [385, 442] } };
 
-/* ---------- When: up, in, once, twice, and the cannons ---------- */
-const JUMP = 3.02, IN = 3.52, FIRST = 4.12, SECOND = 6.02, FIRE = 6.95;
+/* ---------- When: up, in, once, twice, one shot of the cannon on his back, and both of them ---------- */
+const JUMP = 3.02, IN = 3.52, FIRST = 4.12, SECOND = 6.02, SHOT = 7.25, FIRE = 9.1;
 /* ---------- Where they are: x, y, size, turned how far ---------- */
 const small = path([[0, ...SMALL, 1, 0], [2.6, ...SMALL, 1, -2], [2.86, SMALL[0] - 4, SMALL[1] + 12, .97, -9], [JUMP, SMALL[0], SMALL[1] + 4, 1, -4], [3.26, 408, -862, 1.06, 40], [IN, 392, -590, .9, 158], [3.78, 376, -400, .7, 300], [FIRST, 372, -262, .5, 500], [END, 372, -262, .5, 500]]);
 const middle = path([[0, 372, -262, .5, -220], [FIRST - .12, 372, -262, .42, -220], [4.4, 374, -244, 1.06, -8], [4.62, MIDDLE[0], MIDDLE[1], 1, 4], [4.86, 384, -246, 1, -3], [5.14, 466, -196, 1.12, 64], [5.4, 430, -40, .84, 190], [5.7, 392, 170, .5, 360], [SECOND, 404, 352, .26, 520], [END, 404, 352, .26, 520]]);
-const large = path([[0, ...HOME, 1, 0], [.5, ...HOME, 1, 0], [1.05, HOME[0], HOME[1] + 5, 1, 1], [1.6, ...HOME, 1, 0], [2.2, ...HOME, 1, 0], [SECOND - .1, 408, 560, .4, -26], [6.45, 406, 436, .63, 3], [6.8, 406, 428, .64, 5], [FIRE, 405, 430, .64, 5], [FIRE + .09, 398, 474, .62, -7], [7.5, 405, 436, .66, 2], [8.4, ...HOME, 1, 0], [END, ...HOME, 1, 0]]);
+const large = path([[0, ...HOME, 1, 0], [.5, ...HOME, 1, 0], [1.05, HOME[0], HOME[1] + 5, 1, 1], [1.6, ...HOME, 1, 0], [2.2, ...HOME, 1, 0], [SECOND - .1, 408, 560, .4, -26], [6.5, 407, 440, .66, 3], [7.05, 408, 418, .74, 5], [SHOT, 407, 424, .74, 5], [SHOT + .1, 404, 462, .73, -2], [7.85, 408, 424, .76, 3], [8.5, 406, 418, .78, 4], [FIRE - .04, 405, 428, .78, 6], [FIRE + .1, 397, 482, .75, -8], [9.8, 404, 440, .8, 2], [10.55, ...HOME, 1, 0], [END, ...HOME, 1, 0]]);
 const isLarge = (t: number) => t < 2.1 || t > SECOND - .1, isMiddle = (t: number) => t > FIRST - .1 && t < SECOND, isSmall = (t: number) => t > 1.6 && t < FIRST;
 const put = ([x, y, s, r]: number[], dx: number, dy: number) => { const a = (r * Math.PI) / 180; return [x + (dx * Math.cos(a) - dy * Math.sin(a)) * s, y + (dx * Math.sin(a) + dy * Math.cos(a)) * s]; };
 /** Which of them the bubbles go with. */
@@ -21,9 +22,9 @@ const diver = (t: number) => (t < FIRST ? small(t) : t < SECOND ? middle(t) : la
 
 /* ---------- The camera ---------- */
 const shots = (wide: number) => (wide < 1
-  ? [[.95, 352, 440, 330], [1.4, 346, 400, 330], [1.8, 320, -40, 330], [2.2, 360, -620, 345], [2.6, 385, -780, 330], [3.05, 392, -800, 330], [3.3, 396, -790, 335], [3.62, 384, -480, 335], [4.1, 374, -272, 320], [4.7, 376, -244, 335], [5.15, 410, -190, 345], [5.5, 414, 30, 340], [5.95, 404, 330, 330], [6.5, 406, 410, 330], [6.9, 406, 414, 315], [7.12, 412, 400, 345], [7.9, 408, 418, 340]]
-  : [[.95, 362, 345, 520], [1.4, 352, 325, 500], [1.8, 320, -70, 600], [2.2, 366, -600, 620], [2.6, 392, -775, 520], [3.05, 396, -800, 530], [3.3, 404, -828, 610], [3.62, 386, -470, 600], [4.1, 374, -270, 500], [4.7, 378, -240, 520], [5.15, 412, -196, 600], [5.5, 414, 20, 590], [5.95, 400, 330, 560], [6.5, 404, 415, 590], [6.9, 404, 425, 560], [7.12, 412, 412, 640], [7.9, 408, 400, 640]]);
-const quake = (t: number) => .5 * (t > IN ? Math.exp(-(t - IN) * 6) : 0) + .4 * (t > FIRST ? Math.exp(-(t - FIRST) * 6) : 0) + .55 * ease(t, 6.45, 6.92) * (1 - ease(t, 6.92, FIRE)) + 2 * (t > FIRE ? Math.exp(-(t - FIRE) * 2.7) : 0);
+  ? [[.95, 352, 440, 330], [1.4, 346, 400, 330], [1.8, 320, -40, 330], [2.2, 360, -620, 345], [2.6, 385, -780, 330], [3.05, 392, -800, 330], [3.3, 396, -790, 335], [3.62, 384, -480, 335], [4.1, 374, -272, 320], [4.7, 376, -244, 335], [5.15, 410, -190, 345], [5.5, 414, 30, 340], [5.95, 404, 330, 330], [6.5, 406, 405, 325], [7.1, 407, 395, 322], [7.4, 408, 378, 345], [8.2, 407, 405, 335], [9.0, 405, 412, 312], [9.27, 412, 398, 348], [10.05, 408, 418, 340]]
+  : [[.95, 362, 345, 520], [1.4, 352, 325, 500], [1.8, 320, -70, 600], [2.2, 366, -600, 620], [2.6, 392, -775, 520], [3.05, 396, -800, 530], [3.3, 404, -828, 610], [3.62, 386, -470, 600], [4.1, 374, -270, 500], [4.7, 378, -240, 520], [5.15, 412, -196, 600], [5.5, 414, 20, 590], [5.95, 400, 330, 560], [6.5, 404, 400, 620], [7.1, 400, 368, 620], [7.42, 395, 348, 656], [8.2, 395, 385, 650], [9.0, 398, 400, 610], [9.27, 412, 405, 648], [10.05, 408, 400, 640]]);
+const quake = (t: number) => .5 * (t > IN ? Math.exp(-(t - IN) * 6) : 0) + .4 * (t > FIRST ? Math.exp(-(t - FIRST) * 6) : 0) + .45 * (t > SHOT ? Math.exp(-(t - SHOT) * 6) : 0) + 1.2 * (t > FIRE ? Math.exp(-(t - FIRE) * 3.6) : 0);
 
 /* ---------- How it is drawn ---------- */
 const WATER = `/* Light that comes through the water, on all that is in it. */
@@ -170,7 +171,7 @@ const bubble = (k: Kit, x: number, y: number, size: number, i: number, a: number
 const slow = (age: number, how: number) => (1 - Math.exp(-age * how)) / how;
 /** The two barrels, as he is then: the one on his back, and the one that looks at you. */
 const barrels = (t: number) => { const h = large(t), kick = recoil(t); return [put(h, -8 + 8 * kick, -258 + 25 * kick), put(h, 108, 43)]; };
-const recoil = (t: number) => (t > FIRE ? Math.exp(-(t - FIRE) * 4.5) * ease(t, FIRE, FIRE + .04) : 0), firing = (t: number) => bump(t, FIRE, FIRE + .05, 7.42, 7.78);
+const back = (t: number, at: number) => (t > at ? Math.exp(-(t - at) * 4.5) * ease(t, at, at + .04) : 0), recoil = (t: number) => back(t, FIRE) + .6 * back(t, SHOT), firing = (t: number) => bump(t, FIRE, FIRE + .05, FIRE + .85, FIRE + 1.25), shooting = (t: number) => bump(t, SHOT, SHOT + .05, SHOT + .2, SHOT + .5);
 /** A ball of bubbles round the one who grows: it comes together, and bursts. */
 function change(k: Kit, at: number, x: number, y: number, r: number, seed: number, front: boolean, out: number) {
   return (t: number) => {
@@ -181,7 +182,7 @@ function change(k: Kit, at: number, x: number, y: number, r: number, seed: numbe
 }
 /** All that flies about, behind them or before them. */
 function scatter(k: Kit, t: number, front: boolean) {
-  k.clear(); const env = ease(t, .5, 1.1) * (1 - ease(t, 8.7, 9.5)), [, camY, camW] = k.cam, tall = camW * k.res[1] / k.res[0];
+  k.clear(); const env = ease(t, .5, 1.1) * (1 - ease(t, 10.85, 11.65)), [, camY, camW] = k.cam, tall = camW * k.res[1] / k.res[0];
   // Bubbles that are always there, wherever one looks under the water.
   for (let i = front ? 1 : 0; i < 54; i += 2) { const size = front && i % 18 === 1 ? 13 + rnd(i) * 9 : 2 + 5.5 * rnd(i + 1) ** 2, y0 = rnd(i + 2) * 900 - t * (50 + size * 9), y = camY - tall * .6 + ((((y0 - camY) % (tall * 1.2)) + tall * 1.2) % (tall * 1.2)); if (y > SURFACE + 34) bubble(k, 40 + rnd(i + 3) * 655 + Math.sin(t * 1.8 + i) * 8, y, size, i, env * .8); }
   // He breathes out, and all of it goes up, and we go with it.
@@ -200,36 +201,38 @@ function scatter(k: Kit, t: number, front: boolean) {
   if (t > IN) for (let i = front ? 1 : 0; i < 330; i += 2) { const born = IN + (i / 330) * (SECOND - IN), age = t - born, quiet = born > 4.35 && born < 4.95; if (age < 0 || age > 1.3 || (quiet && i % 5)) continue; const life = .5 + .8 * rnd(i + 90); if (age > life) continue; const at = diver(born), [x, y] = put(at, (rnd(i + 91) - .5) * 190, (rnd(i + 92) - .5) * 170), p = age / life, X = x + (rnd(i + 93) - .5) * 70 * age, Y = y - age * (50 + 150 * rnd(i + 94)); if (Y < SURFACE + 12) continue; const s = Math.sqrt(at[2]); if (i % 6 < 2 && !quiet) puff(k, X, Y, (9 + 17 * rnd(i + 95)) * s * (1 - p * .6), i + age, i, 1 - ease(p, .5, 1)); else bubble(k, X, Y, (2.5 + 9 * rnd(i + 96) ** 2) * s * 1.2, i, 1 - ease(p, .7, 1)); }
   change(k, FIRST, 372, -262, 92, 3000, front, 560)(t); change(k, SECOND, 404, 356, 74, 3400, front, 430)(t);
   // Everything is drawn into the barrels.
-  if (t > 6.3 && t < 7.05) { const two = barrels(t); for (let i = front ? 1 : 0; i < 210; i += 2) { const p = (t * (1.5 + rnd(i + 110)) + rnd(i + 111)) % 1, [x, y] = two[i % 4 < 2 ? 0 : 1], a = rnd(i + 112) * Math.PI * 2 + p * p * 1.8, d = (1 - p * p) * (110 + 190 * rnd(i + 113)), on = bump(t, 6.3, 6.6, FIRE - .04, FIRE + .02) * Math.sin(p * Math.PI), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; if (i % 3) k.bit(X, Y, 9 + 26 * p, a + .35, .8, .98, 1, on, 1, .05); else bubble(k, X, Y, (3 + 8 * rnd(i + 114)) * (1 - p * .7), i, on); } }
+  if (t > 8 && t < FIRE + .1) { const two = barrels(t); for (let i = front ? 1 : 0; i < 260; i += 2) { const p = (t * (1.5 + rnd(i + 110)) + rnd(i + 111)) % 1, [x, y] = two[i % 4 < 2 ? 0 : 1], a = rnd(i + 112) * Math.PI * 2 + p * p * 1.8, d = (1 - p * p) * (110 + 190 * rnd(i + 113)), on = bump(t, 8, 8.5, FIRE - .04, FIRE + .02) * Math.sin(p * Math.PI), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d, own = large(t), [fx, fy] = put(own, -62, -112); if (Math.hypot(X - fx, Y - fy) < 112 * own[2]) continue; if (i % 3) k.bit(X, Y, 9 + 26 * p, a + .35, .8, .98, 1, on, 1, .05); else bubble(k, X, Y, (3 + 8 * rnd(i + 114)) * (1 - p * .7), i, on); } }
+  // The one shot: straight up, and the water closes after it.
+  if (t > SHOT && t < SHOT + 1.9) for (let i = front ? 1 : 0; i < 150; i += 2) { const born = SHOT + (i / 150) * .24, age = t - born, life = .5 + .85 * rnd(i + 230); if (age < 0 || age > life) continue; const [x, y] = barrels(born)[0], p = age / life, a = -Math.PI / 2 - .17 + (rnd(i + 231) - .5) * .5, d = 1500 * (.1 + .9 * rnd(i + 232)) * slow(age, 2.7), X = x + Math.cos(a) * d + 14 * Math.sin(age * 6 + i), Y = y + Math.sin(a) * d - 110 * age * age - 30 * age; if (i % 5 < 2) puff(k, X, Y, (10 + 16 * rnd(i + 233)) * (1 - p * .5), i + age, i, 1 - ease(p, .55, 1)); else bubble(k, X, Y, 3 + 9 * rnd(i + 234) ** 2, i, 1 - ease(p, .75, 1)); }
   // It fires: along the way of each of them, and out to all sides.
-  if (t > FIRE && t < 10) {
-    for (let i = front ? 1 : 0; i < 420; i += 2) {
-      const born = FIRE + (i / 420) * .62, age = t - born, life = .5 + .85 * rnd(i + 130); if (age < 0 || age > life) continue;
+  if (t > FIRE && t < FIRE + 3.1) {
+    for (let i = front ? 1 : 0; i < 600; i += 2) {
+      const born = FIRE + (i / 600) * 1.02, age = t - born, life = .5 + .85 * rnd(i + 130); if (age < 0 || age > life) continue;
       const up = i % 4 < 2, [x, y] = barrels(born)[up ? 0 : 1], p = age / life, spread = (rnd(i + 131) - .5) * (up ? .62 : 1), a = (up ? -Math.PI / 2 - .17 : .98) + spread, v = (up ? 1750 : 1250) * (.12 + .95 * rnd(i + 132)), d = v * slow(age, 2.5), size = 1 + (up ? .8 : 2) * ease(d, 0, 300), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d - 130 * age * age - 24 * age;
       if (i % 5 < 2) puff(k, X, Y, (11 + 20 * rnd(i + 133)) * size * (1 - p * .55), i + age, i, 1 - ease(p, .55, 1)); else bubble(k, X, Y, (3 + 10 * rnd(i + 134) ** 2) * size, i, 1 - ease(p, .75, 1));
     }
     // And for a while bubbles go up all over.
-    if (t > 7.1) for (let i = front ? 1 : 0; i < 150; i += 2) { const born = 7.1 + (i / 150) * 1.3, age = t - born, life = 1.2 + rnd(i + 150) * .8; if (age < 0 || age > life) continue; const p = age / life; bubble(k, 40 + rnd(i + 151) * 650 + Math.sin(age * 4 + i) * 9, 860 - rnd(i + 152) * 330 - age * (170 + 240 * rnd(i + 153)), 3 + 13 * rnd(i + 154) ** 2, i, Math.min(1, p * 8) * (1 - ease(p, .7, 1)) * (1 - ease(t, 8.9, 9.5))); }
+    if (t > 9.3) for (let i = front ? 1 : 0; i < 150; i += 2) { const born = 9.3 + (i / 150) * 1.3, age = t - born, life = 1.2 + rnd(i + 150) * .8; if (age < 0 || age > life) continue; const p = age / life; bubble(k, 40 + rnd(i + 151) * 650 + Math.sin(age * 4 + i) * 9, 860 - rnd(i + 152) * 330 - age * (170 + 240 * rnd(i + 153)), 3 + 13 * rnd(i + 154) ** 2, i, Math.min(1, p * 8) * (1 - ease(p, .7, 1)) * (1 - ease(t, 11.05, 11.65))); }
   }
 }
 
 function paint(k: Kit, t: number) {
   const { gl, res, cam, shot } = k, { land, swim, bits, jet, spin } = k.programs;
-  const was = shot(t - .012), now = shot(t + .012), env = ease(t, .3, .9) * (1 - ease(t, 8.6, 9.5)), vel = [(now[0] - was[0]) * .55 * env, (now[1] - was[1]) * .55 * env], whole = t < .3 ? 1 : t > 9.55 ? ease(t, 9.55, 9.8) : 1 - ease(t, .3, .42);
-  const open = ease(t, 1, 1.3) * (1 - ease(t, 7.95, 8.25)), fire = firing(t), hold = bump(t, 6.35, 6.88, FIRE - .02, FIRE + .05), two = barrels(t), blast = t > FIRE ? 1.05 * Math.exp(-(t - FIRE) * 2.4) + .2 * fire : 0, gun = [(two[0][0] + two[1][0]) / 2, (two[0][1] + two[1][1]) / 2, .55 * hold + .5 * fire], dim = .95 * ease(t, 5.35, 6) * (1 - ease(t, FIRE, 8.3));
-  const lateFire = t - FIRE, lateGrow = t - FIRST, ring = lateFire > 0 ? [gun[0], gun[1], 30 + 720 * (1 - (1 - clamp(lateFire / 1.05)) ** 2), Math.exp(-lateFire * 2.4) * (1 - ease(lateFire, .8, 1.1))] : lateGrow > 0 ? [372, -262, 30 + 460 * (1 - (1 - clamp(lateGrow / .9)) ** 2), .75 * Math.exp(-lateGrow * 3) * (1 - ease(lateGrow, .6, .9))] : [0, 0, 0, 0];
+  const was = shot(t - .012), now = shot(t + .012), env = ease(t, .3, .9) * (1 - ease(t, 10.75, 11.65)), vel = [(now[0] - was[0]) * .55 * env, (now[1] - was[1]) * .55 * env], whole = t < .3 ? 1 : t > 11.7 ? ease(t, 11.7, 11.95) : 1 - ease(t, .3, .42);
+  const open = ease(t, 1, 1.3) * (1 - ease(t, 10.1, 10.4)), fire = firing(t), shot1 = shooting(t), hold = bump(t, 8.02, 8.85, FIRE - .02, FIRE + .05), two = barrels(t), blast = t > FIRE ? 1.05 * Math.exp(-(t - FIRE) * 2.4) + .2 * fire : t > SHOT ? 1.15 * Math.exp(-(t - SHOT) * 2.3) * ease(t, SHOT, SHOT + .05) : 0, gun = [(two[0][0] + two[1][0]) / 2, (two[0][1] + two[1][1]) / 2, .55 * hold + .5 * fire + .6 * shot1], dim = .95 * ease(t, 5.35, 6) * (1 - .2 * ease(t, SHOT, SHOT + .3)) * (1 - ease(t, FIRE, FIRE + 1.35));
+  const lateFire = t - FIRE, lateGrow = t - FIRST, lateShot = t - SHOT, ring = lateFire > 0 ? [gun[0], gun[1], 30 + 720 * (1 - (1 - clamp(lateFire / 1.05)) ** 2), Math.exp(-lateFire * 2.4) * (1 - ease(lateFire, .8, 1.1))] : lateShot > 0 ? [two[0][0], two[0][1], 20 + 420 * (1 - (1 - clamp(lateShot / .9)) ** 2), .6 * Math.exp(-lateShot * 3) * (1 - ease(lateShot, .6, .9))] : lateGrow > 0 ? [372, -262, 30 + 460 * (1 - (1 - clamp(lateGrow / .9)) ** 2), .75 * Math.exp(-lateGrow * 3) * (1 - ease(lateGrow, .6, .9))] : [0, 0, 0, 0];
   gl.disable(gl.BLEND);
-  k.quad(land, { L: 0, M: 1, C: 2, F: 5, res, cam, T: t, env, vel, open, dim, blast, gun, pull: hold, ring, ink: t < 4 ? 1 - ease(t, .3, .85) : ease(t, 8.45, 9.5), whole, sheen: t > 9.4 ? mix(-.35, 1.7, ease(t, 9.4, 10.35)) : -9 });
+  k.quad(land, { L: 0, M: 1, C: 2, F: 5, res, cam, T: t, env, vel, open, dim, blast, gun, pull: hold, ring, ink: t < 4 ? 1 - ease(t, .3, .85) : ease(t, 10.6, 11.65), whole, sheen: t > 11.55 ? mix(-.35, 1.7, ease(t, 11.55, 12.5)) : -9 });
   gl.enable(gl.BLEND);
   if (whole >= 1) return;
   const over = () => gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const rings = (side: number) => { for (const [at, x, y, R] of [[FIRST, 372, -262, 215], [SECOND, 404, 356, 180]]) { const power = bump(t, at - .45, at - .12, at + .06, at + .4); if (power > 0) { over(); k.quad(spin, { cam, res, mid: [x, y], R: R * mix(.7, 1.25, ease(t, at - .4, at + .4)), T: t, power, side }); } } };
-  const stream = (i: number) => { if (fire <= 0) return; const [x, y] = two[i], a = ((large(t)[3] + (i ? 57 : -98)) * Math.PI) / 180; k.net(jet, { cam, res, from: [x, y], dir: [Math.cos(a), Math.sin(a)], size: i ? [360, 19, 170] : [640, 19, 120], T: t, power: fire, born: ease(t, FIRE - .02, FIRE + .22) * 1.3 }); };
+  const stream = (i: number) => { const power = t < FIRE ? (i ? 0 : .9 * shot1) : fire, since = t < FIRE ? SHOT : FIRE; if (power <= 0) return; const [x, y] = two[i], a = ((large(t)[3] + (i ? 57 : -98)) * Math.PI) / 180; k.net(jet, { cam, res, from: [x, y], dir: [Math.cos(a), Math.sin(a)], size: i ? [360, 19, 170] : t < FIRE ? [560, 15, 74] : [640, 19, 120], T: t, power, born: ease(t, since - .02, since + .22) * 1.3 }); };
   const figure = (who: number, { at, from, mid }: (typeof WHO)["blastoise"], pose: number[], more: Record<string, number | number[]>) => k.net(swim, { H: 3, cam, res, mid, sheet: at, part: [...from, at[2], at[3]], pose: [pose[0], pose[1], pose[2], (pose[3] * Math.PI) / 180], squash: [1, 1], who, T: t, env, open, alpha: 1 - whole, dark: 0, blast, gun, kick: 0, nod: 0, paddle: 0, wade: 0, gather: 0, ...more });
   scatter(k, t, false); k.bits(bits); rings(-1); stream(0);
   if (isSmall(t)) { const p = small(t), dip = bump(t, 2.62, 2.86, JUMP - .04, JUMP + .06), fly = bump(t, JUMP, JUMP + .12, IN - .08, IN); figure(2, WHO.squirtle, [p[0], p[1] + Math.sin(t * 3.4) * 3.5 * (1 - ease(t, 2.7, 2.9)), p[2] * (1 - ease(t, FIRST - .16, FIRST)), p[3]], { squash: [1 + .06 * dip - .05 * fly, 1 - .09 * dip + .07 * fly], nod: -.1 * bump(t, 2.3, 2.5, 2.7, 2.9), paddle: -.16 * fly, wade: 1 - ease(t, JUMP, JUMP + .1) }); }
   if (isMiddle(t)) { const p = middle(t); figure(1, WHO.wartortle, [p[0], p[1] + Math.sin(t * 2.6) * 4, p[2] * ease(t, FIRST - .1, FIRST + .02) * (1 - ease(t, SECOND - .12, SECOND)), p[3]], { nod: -.12 * bump(t, 4.5, 4.7, 4.85, 5), dark: .5 * ease(t, 5.5, 6) }); }
-  if (isLarge(t)) { const p = large(t), float_ = env * (t > 7 ? ease(t, 7.6, 8.2) : 1); figure(0, WHO.blastoise, [p[0] + Math.sin(t * 37) * 1.6 * hold, p[1] + Math.sin(t * 1.5) * 4 * float_ + Math.cos(t * 41) * 1.4 * hold, p[2], p[3]], { dark: t > 4 ? .97 * (1 - ease(t, 6.5, 6.93)) : 0, kick: recoil(t), nod: -.07 * hold + .1 * recoil(t) - .05 * bump(t, .7, 1, 1.15, 1.5), paddle: .5 * recoil(t) - .3 * hold, gather: hold }); }
+  if (isLarge(t)) { const p = large(t), float_ = env * (t > FIRE ? ease(t, 9.8, 10.4) : 1 - hold); figure(0, WHO.blastoise, [p[0], p[1] + Math.sin(t * 1.5) * 4 * float_, p[2], p[3]], { dark: t > 4 ? .97 * (1 - .3 * ease(t, SHOT, SHOT + .12) - (t > SHOT ? .5 * ease(t, SHOT, SHOT + .06) * Math.exp(-(t - SHOT) * 1.7) : 0)) * (1 - ease(t, 8.2, 8.9)) : 0, kick: recoil(t), nod: -.07 * hold + .1 * recoil(t) - .05 * bump(t, .7, 1, 1.15, 1.5), paddle: .5 * recoil(t) - .3 * hold, gather: hold }); }
   stream(1); rings(1); scatter(k, t, true); k.bits(bits);
 }
 
@@ -241,14 +244,16 @@ function score({ wind, thud, say }: Sounds) {
   wind(2.04, 1.6, { tone: [[0, 1800], [.3, 900], [.7, 1500], [1, 700]], loud: [[.05, .4], [.3, .16], [.6, .2]], q: .3, pan: [.3, -.3] });
   wind(JUMP - .02, .4, { tone: [[0, 500], [.5, 1300], [1, 700]], loud: [[.4, .22]] });
   wind(IN - .02, .9, { kind: "bandpass", tone: [[0, 1100], [.12, 2600], [1, 420]], loud: [[.04, .75], [.3, .28]], q: .4 }); thud(IN, 150, 48, .45, .6);
-  wind(IN + .1, 6.4, { deep: true, kind: "lowpass", tone: [[0, 420], [.35, 200], [1, 170]], loud: [[.04, .8], [.35, .6], [.9, .35]] });
+  wind(IN + .1, 8.4, { deep: true, kind: "lowpass", tone: [[0, 420], [.35, 200], [1, 170]], loud: [[.04, .8], [.35, .6], [.9, .35]] });
   for (const at of [FIRST, SECOND]) { wind(at - .42, .5, { kind: "bandpass", tone: [[0, 380], [1, 2100]], loud: [[.9, .32]], q: 1.4 }); wind(at - .02, .8, { kind: "lowpass", tone: [[0, 2600], [1, 260]], loud: [[.04, .5], [.4, .16]] }); thud(at, 130, 52, .5, .55); }
   // Bubbles.
-  for (let i = 0; i < 26; i++) { const at = [1, 3.7, 7.3][i % 3] + rnd(i) * 1.3, f = 380 + rnd(i + 1) * 700; wind(at, .09, { tone: [[0, f], [1, f * 1.8]], loud: [[.3, .16]], q: 9 }); }
+  for (let i = 0; i < 26; i++) { const at = [1, 3.7, 9.4][i % 3] + rnd(i) * 1.3, f = 380 + rnd(i + 1) * 700; wind(at, .09, { tone: [[0, f], [1, f * 1.8]], loud: [[.3, .16]], q: 9 }); }
   wind(5.1, .8, { tone: [[0, 900], [1, 260]], loud: [[.4, .3]], pan: [.4, -.2] });
-  wind(6.3, .7, { deep: true, kind: "lowpass", tone: [[0, 80], [1, 420]], loud: [[.9, 1.5]] });
+  wind(8.05, 1.05, { deep: true, kind: "lowpass", tone: [[0, 80], [1, 420]], loud: [[.9, 1.5]] });
+  thud(SHOT, 120, 42, .6, .6); wind(SHOT - .02, 1, { kind: "lowpass", tone: [[0, 3400], [.4, 1300], [1, 240]], loud: [[.03, .5], [.4, .2]] });
   thud(FIRE, 105, 28, 1.5, 1.15); wind(FIRE - .02, 1.5, { kind: "lowpass", tone: [[0, 4200], [.4, 1700], [1, 260]], loud: [[.02, .8], [.45, .45]] }); wind(FIRE - .02, 2.2, { deep: true, kind: "lowpass", tone: [[0, 1800], [.3, 600], [1, 100]], loud: [[.02, 1.9], [.3, 1], [.7, .3]] });
-  say(7, 2.5, .65, 1); say(8, 4.55, .65, 1); say(9, 7, .85, .95);
+  say(7, 2.5, .65, 1); say(8, 4.55, .65, 1); say(9, 6.45, .5, .9); say(9, FIRE + .05, .85, .95);
 }
 
-export const blastoise: Movie = { end: END, card: CARD, art: ART, top: TOP, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, flow: 5 }, voices: [7, 8, 9], net: [64, 72], programs: { land: LAND, swim: SWIM, bits: BITS, jet: JET, spin: SPIN }, paint, score };
+/** The two who come first have cards of their own: here they take less time than they were given, and he has the rest. */
+export const blastoise: Movie = quicker({ end: END, card: CARD, art: ART, top: TOP, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, flow: 5 }, voices: [7, 8, 9], net: [64, 72], programs: { land: LAND, swim: SWIM, bits: BITS, jet: JET, spin: SPIN }, paint, score }, 1.7, 6, .95);

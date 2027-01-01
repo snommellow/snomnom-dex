@@ -6,10 +6,10 @@ import { withGuesses } from "./guessPrices";
 import { insideWorth } from "./inPrint";
 import { ruleOf } from "./openPack";
 import { asReal, faceAt, rowsAt } from "./priceMode";
-import { byOdds, coinList, INSIDE, newBox, newPack, packCoins, thenList, workedOut, type Listed } from "./priceLists";
+import { byOdds, coinList, INSIDE, SURE, newBox, newPack, packCoins, thenList, workedOut, type Listed } from "./priceLists";
 import type { TcgPrices } from "./tcgPrices";
 import { HIGH, steady } from "./drift";
-import { FULL } from "./sellBack";
+import { floorOf, FULL } from "./sellBack";
 import { money, plusOf, rareName, shortly, showCard, type SetFace, type SetRow, type TcgSets } from "./tcgSets";
 
 const read = (f: string) => JSON.parse(readFileSync(`lib/${f}.json`, "utf8"));
@@ -63,18 +63,20 @@ test("a card always costs less than pulling it, and the harder that is the more,
   }
   assert.ok(byOdds(200) > 2 * byOdds(100) && byOdds(2000) > 6 * byOdds(400));
 });
-test("in every set opening packs costs a little on average, also with all of it at its dearest", () => {
+test("in every set opening packs brings back a little more than it costs on average, and no set is a gold mine", () => {
   const back: number[] = [];
   for (const s of sets) {
     if (!coins.packs[s.id] || s.series === "tk") continue;
     const other = sets.find((o) => o.id === plusOf(s, sets)), all = [...cardsOf(s), ...(other ? cardsOf(other) : [])], rule = ruleOf(all), asks = plain(coins.packs[s.id]);
     if (!rule) continue;
     const inside = insideWorth(all, rule) / asks;
-    assert.ok(inside * WORST < 1, `${s.id} ${inside}`);
+    assert.ok(inside <= INSIDE + .02, `${s.id} ${inside}`);
     if (!/^(P-|mc)/.test(`${s.series === "mc" ? "mc" : s.id}`)) assert.ok(inside > INSIDE - .25, `${s.id} ${inside}`);
     back.push(inside * FULL);
   }
-  assert.ok(back.length > 160 && Math.abs(back.sort((a, b) => a - b)[back.length >> 1] - .85) < .02);
+  assert.ok(back.length > 160 && Math.abs(back.sort((a, b) => a - b)[back.length >> 1] - 1.1) < .01);
+  // Even with a whole set sold down to its floor one gets nearly all of it back.
+  assert.ok(INSIDE * floorOf(1) > .85 && SURE * WORST < 1);
 });
 test("chase cards stand well above the others", () => {
   const of = (set: string, rare: string) => { const own = sets.find((s) => s.id === set)!.cards.filter(([n]) => rareOf(set, n) === rare).map(([n]) => plain(coins.cards[set][n])).sort((a, b) => a - b); return own[own.length >> 1]; };
@@ -113,11 +115,11 @@ test("packs running short in the shops changes nothing in Pokédollars, a card g
   assert.deepEqual(list(short), list(prices));
   assert.ok(plain(list(dear).cards.base1["4"]) > plain(list(prices).cards.base1["4"]));
 });
-test("no box or deck can be bought and sold again card by card with a gain, also with all of it at its dearest", () => {
+test("what lies in a box or deck for sure never sells for what it costs, also with all of it at its dearest, and no box is better than its packs", () => {
   const costs = (set: string, n: string) => plain(coins.cards[set][n]), bad: string[] = [];
   for (const s of sets) for (const b of boxes[s.id] ?? []) {
-    const all = (b.promo ?? []).map(([set, n]: [string, string]) => costs(set, n)), promo = b.all ? all.reduce((x: number, y: number) => x + y, 0) : Math.max(0, ...all), plus = b.plus ? (b.plus[1] * Object.keys(coins.cards[b.plus[0]]).reduce((x, n) => x + costs(b.plus[0], n), 0)) / Object.keys(coins.cards[b.plus[0]]).length : 0, back = (b.packs * plain(coins.packs[s.id] ?? 2500) * INSIDE + promo + plus) * WORST;
-    if (back >= plain(coins.boxes[b.id])) bad.push(`${b.name} ${plain(coins.boxes[b.id])} ${Math.round(back)}`);
+    const all = (b.promo ?? []).map(([set, n]: [string, string]) => costs(set, n)), promo = b.all ? all.reduce((x: number, y: number) => x + y, 0) : Math.max(0, ...all), plus = b.plus ? (b.plus[1] * Object.keys(coins.cards[b.plus[0]]).reduce((x, n) => x + costs(b.plus[0], n), 0)) / Object.keys(coins.cards[b.plus[0]]).length : 0, packs = b.packs * plain(coins.packs[s.id] ?? 2500), box = plain(coins.boxes[b.id]), back = (promo + plus) * WORST;
+    if ((back && back >= box - packs) || (packs * INSIDE + promo + plus) * FULL > box * INSIDE * FULL + 1) bad.push(`${b.name} ${plain(coins.boxes[b.id])} ${Math.round(packs)} ${Math.round(back)}`);
   }
   assert.deepEqual(bad, []);
   for (const s of sets.filter((x) => x.series === "tk" && coins.packs[x.id])) { const other = sets.find((x) => x.id === plusOf(s, sets)), worth = [s, ...(other ? [other] : [])].reduce((n, x) => n + x.cards.reduce((m, [c]) => m + costs(x.id, c), 0), 0); assert.ok(worth * WORST < plain(coins.packs[s.id]), `${s.name} ${worth}`); }

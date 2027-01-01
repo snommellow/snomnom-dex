@@ -49,8 +49,10 @@ const BULK = .001;
 const FEW = 4;
 /** For a card that is in no pack: as if it took so many. */
 const NO_PACK = 60, /** And one of a deck, which anyone who has the kit has. */ DECK = 10;
-/** What is in a pack, bought card by card, comes to this many packs in every set. At 50% (lib/sellBack.ts) that brings some 85% of it back, and also with every card at its dearest never all. So opening costs a little on average, whatever set one likes. */
-export const INSIDE = 1.7;
+/** What is in a pack, bought card by card, comes to this many packs in every set. At 75% (lib/sellBack.ts), less the little that selling many of a kind takes off, that brings back a little more than the packs cost: over time opening fills the wallet slowly, whatever set one likes. */
+export const INSIDE = 1.47;
+/** The decks of a kit are always the same, so there is no luck in it: also at its dearest, all of it sells for less than it costs. */
+export const SURE = 1.15;
 interface Single { asks: number; k: number; packs: number; wanted: number }
 const costOf = ({ asks, packs, wanted }: Single, k: number) => round(asks * Math.min(.8 * packs, BULK * packs + k * byOdds(packs, wanted)));
 function singles({ sets, prices }: Parts, pack: (s: TcgSet) => number | undefined): { priceOf: (set: string, n: string) => number; oddsOf: (set: string, n: string) => number } {
@@ -75,7 +77,7 @@ function singles({ sets, prices }: Parts, pack: (s: TcgSet) => number | undefine
     // The two decks of a kit are always the same, so all of it counts.
     const byCard = new Map(here.map(({ at, it }) => [at, it])), inside = (k: number) => { const priced = cards.map((c) => { const it = byCard.get(`${c.set.id} ${c.number}`); return { ...c, price: it ? costOf(it, k) : 0 }; }); return (rule ? insideWorth(priced, rule) : priced.reduce((n, c) => n + c.price, 0)) / asks; };
     let low = 0, high = 400;
-    for (let i = 0; i < 28; i++) { const k = (low + high) / 2; if (inside(k) > INSIDE) high = k; else low = k; }
+    for (let i = 0; i < 28; i++) { const k = (low + high) / 2; if (inside(k) > (kit ? SURE : INSIDE)) high = k; else low = k; }
     if (rule) ks.push(low);
     for (const { at, it } of here) {
       it.k = low;
@@ -152,7 +154,7 @@ export function thenList(parts: Parts, old: OldPrices, history: TcgHistory, boxe
   return out;
 }
 /** Pokédollars. There is no limit to how many one can have. How old a set is doesn't count, only how popular it is, and that in plain steps:
- *  ₽2,000 a pack for a quiet set, ₽3,500 for one that many want, and up to ₽5,000 for the few that everybody is after. Packs and boxes are the cheap gamble, single cards are what is worth something, and whoever opens them and sells it all gets most of it back, but never all. */
+ *  ₽2,000 a pack for a quiet set, ₽3,500 for one that many want, and up to ₽5,000 for the few that everybody is after. Packs and boxes are the cheap gamble, single cards are what is worth something, and whoever opens many gets a little more out of them than they cost, with good and bad days (INSIDE). */
 export const PACK = 2500;
 /** How popular each set is, from 0 to 1: how many of the twelve that came out nearest to it have cheaper best cards today, and how many had cheaper ones back then. The cards that come along in its packs count too.
  *  What its packs go for doesn't: those get dear when they run short, and here they never do. */
@@ -176,7 +178,7 @@ export const packCoins = (popular: number, series = "") => {
   if (series === "pop" || series === "mc") return 1000;
   return 2000 + Math.round((2000 * popular ** 1.5 + 1000 * popular ** 12) / 500) * 500;
 };
-/** A box costs what its packs do, and the card that lies in it for sure a little less than on its own: no kind of box is a better deal than another, and none can be taken apart and sold with a gain. */
+/** A box costs what its packs do, and the card that lies in it for sure a little less than on its own: no kind of box is a better deal than another, and what lies in it for sure never sells for what it adds. */
 const boxCoins = (pack: number, { packs, promo = [], all, plus }: Boxed, priceOf: (set: string, n: string) => number, mean: (set: string) => number) => {
   const cards = promo.map(([set, n]) => priceOf(set, n)), sure = (all ? cards.reduce((a, b) => a + b, 0) : Math.max(0, ...cards)) + (plus ? plus[1] * mean(plus[0]) : 0), sum = pack * packs + .9 * sure, step = sum < 50_000 ? 500 : 1000;
   return Math.ceil(sum / step) * step;

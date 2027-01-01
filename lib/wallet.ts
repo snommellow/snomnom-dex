@@ -76,23 +76,24 @@ export function sold(w: Wallet, ware: Ware, day: number): Wallet {
   const { [ware.key]: had, ...others } = w.held, held = !had ? w.held : had[0] > 1 ? { ...others, [ware.key]: [had[0] - 1, Math.round(had[1] * (1 - 1 / had[0]))] as [number, number] } : others;
   return { ...earned(w, offerFor(w, ware, day)), stock: plus(w.stock, ware.key, -1), extra: plus(w.extra, ware.key, -1), held, market: after(w, ware, day) };
 }
-/** All that there is more than one of, down to the last one, the dearest first. Those that were bought stay: somebody wanted them. */
-export function withoutDoubles(w: Wallet, copies: Counts, wareOf: (key: string) => Ware | undefined, day: number): { wallet: Wallet; many: number; sum: number } {
-  const all = Object.entries(w.stock).flatMap(([key, n]) => { const it = wareOf(key), over = w.held[key] ? 0 : Math.min(n, (copies[key] ?? n) - 1); return it && over > 0 ? [{ it, over }] : []; }).sort((a, b) => b.it.price - a.it.price);
+/** So many of each of these sold, one after the other, the dearest first. */
+export function soldAll(w: Wallet, pile: { it: Ware; many: number }[], day: number): { wallet: Wallet; many: number; sum: number } {
   let wallet = w, many = 0;
-  for (const { it, over } of all) for (let i = 0; i < over; i++) { wallet = sold(wallet, it, day); many++; }
+  for (const { it, many: n } of pile.toSorted((a, b) => b.it.price - a.it.price)) for (let i = Math.min(n, w.stock[it.key] ?? 0); i > 0; i--) { wallet = sold(wallet, it, day); many++; }
   return { wallet, many, sum: wallet.money - w.money };
 }
+/** How many there are of each beyond the first. Those that were bought stay: somebody wanted them. */
+export const doublesOf = (w: Wallet, copies: Counts): Counts => Object.fromEntries(Object.entries(w.stock).flatMap(([key, n]) => { const over = w.held[key] ? 0 : Math.min(n, (copies[key] ?? n) - 1); return over > 0 ? [[key, over]] : []; }));
 
 const isDay = (x: unknown): x is string => typeof x === "string" && /^\d{4}-\d\d-\d\d$/.test(x);
 const count = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : 0);
 const counts = (x: unknown, least: number): Counts => Object.fromEntries(Object.entries(x && typeof x === "object" ? x : {}).filter(([k, n]) => k.length < 200 && Number.isInteger(n) && n && n >= least)) as Counts;
-/** What was saved, without anything that doesn't belong there. */
+/** What was saved, without anything that doesn't belong there. A part of the price below the lowest floor is from when shops gave half at most: that one starts afresh. */
 export function readWallet(saved: string | null): Wallet {
   try {
     const w = JSON.parse(saved ?? "null") as Partial<Wallet> | null;
     if (!w || typeof w.money !== "number" || !Number.isFinite(w.money)) return NEW_WALLET;
-    const market = Object.fromEntries(Object.entries(w.market ?? {}).filter(([, m]) => Array.isArray(m) && count(m[0]) > .3 && count(m[0]) < FULL && Number.isInteger(m[1]) && typeof m[2] === "string"));
+    const market = Object.fromEntries(Object.entries(w.market ?? {}).filter(([, m]) => Array.isArray(m) && count(m[0]) >= floorOf(1) && count(m[0]) < FULL && Number.isInteger(m[1]) && typeof m[2] === "string"));
     const stock = counts(w.stock, 1), held = Object.fromEntries(Object.entries(w.held ?? {}).filter(([k, h]) => Array.isArray(h) && Number.isInteger(h[0]) && h[0] > 0 && h[0] <= (stock[k] ?? 0) && count(h[1]) >= 0));
     return { money: Math.max(0, Math.round(w.money)), gifts: Array.isArray(w.gifts) && isDay(w.gifts[0]) ? [w.gifts[0], w.gifts[1] === true, w.gifts[2] === true] : NEW_WALLET.gifts, stock, extra: counts(w.extra, -Infinity), held, market, earned: Math.max(0, count(w.earned)), spent: Math.max(0, count(w.spent)) };
   } catch { return NEW_WALLET; }

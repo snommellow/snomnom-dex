@@ -2,23 +2,23 @@
 // So everything hangs on a thread: it twitches, and Spidops feels it. We run down along it to Tarountula, that swings out of the way of the scythes, once, twice. Then, without a sound, somebody comes down behind Scyther. Five turns of the wire, one pull, and up it goes: and that is why its feet stick up into the painting.
 // The tree, all three and the leaves are the paint of the two cards; the thread is drawn as it is painted there, white with a grey side.
 import { bump, clamp, ease, mix, path, rnd, type Kit, type Movie, type Sounds } from "./engine";
-import { ART, frame, HOME as REST, landOf, layHome, soften } from "./hand";
+import { ART, frame, HOME as REST, landOf, layHome, soften, quicker } from "./hand";
 import { posesOf, type Sway } from "./poses";
 import { rigOf, type Cell } from "./strip";
 import { piece, piecesOf } from "./worlds";
 
-const CARD = { w: 733, h: 1024 }, END = 11.4, TALL = 1980;
+const CARD = { w: 733, h: 1024 }, END = 13.7, TALL = 1980;
 /* ---------- When ---------- */
-const TWITCH = 1.0, DOWN = 1.5, CUT1 = 2.92, CUT2 = 3.92, COME = 4.75, THERE = 5.75, WIND = 6.2, TAUT = 7.0, HAUL = 7.18, HOME_ = 8.3, SLIP = 8.62, STILL = END - 1.9;
+const TWITCH = 1.0, DOWN = 1.5, CUT1 = 2.92, CUT2 = 3.92, COME = 4.75, THERE = 5.75, WIND = 6.2, TAUT = 7.0, HAUL = 7.18, HOME_ = 8.3, SLIP = 8.62, CLIMB = 9.05, TOP = 9.95, DROP = 10.12, LOW = 10.42, STILL = END - 1.9;
 
 const shots = (wide: number) => (wide < 1
-  ? soften([[.95, 357, 451, 386], [2.4, 330, 451, 386], [2.8, 270, 451, 386], [3.3, 400, 451, 386], [3.7, 400, 451, 386], [4.2, 290, 451, 386], [COME, 330, 451, 386], [THERE, 340, 451, 386], [HOME_, 357, 451, 386], [STILL, 357, 451, 386]], .32)
-  : soften([[.95, 367, 398, 640], [2.4, 340, 395, 628], [CUT1, 340, 400, 640], [CUT2, 380, 400, 640], [COME, 367, 398, 640], [THERE, 357, 398, 640], [WIND, 357, 398, 636], [TAUT, 357, 400, 610], [HOME_, 367, 398, 640], [STILL, 367, 398, 640]], .3));
+  ? soften([[.95, 357, 451, 386], [2.4, 330, 451, 386], [2.8, 270, 451, 386], [3.3, 400, 451, 386], [3.7, 400, 451, 386], [4.2, 290, 451, 386], [COME, 330, 451, 386], [THERE, 340, 451, 386], [HOME_, 357, 451, 386], [TOP, 357, 440, 386], [STILL, 357, 451, 386]], .32)
+  : soften([[.95, 367, 398, 640], [2.4, 340, 395, 628], [CUT1, 340, 400, 640], [CUT2, 380, 400, 640], [COME, 367, 398, 640], [THERE, 357, 398, 640], [WIND, 357, 398, 636], [TAUT, 357, 400, 610], [HOME_, 367, 398, 640], [CLIMB + .1, 367, 392, 640], [TOP, 364, 284, 626], [DROP - .14, 364, 290, 628], [LOW - .1, 367, 440, 650], [LOW + .2, 367, 410, 648], [LOW + .5, 367, 394, 642], [STILL, 367, 398, 640]], .3));
 const depth = path(soften([[.9, 0], [1.42, 0], [2.3, 862], [4.6, 862], [5.4, 722], [HAUL, 722], [8.06, 60], [HOME_, 0], [END, 0]], .22)), low = (t: number) => (t < 1.15 || t > 8.6 ? 0 : depth(t)[0]);
 /** How far Spidops has let itself down. */
-const line = path(soften([[COME - .1, 0], [THERE - .18, 498], [THERE + .1, 510], [TAUT + .02, 510], [TAUT + .12, 522], [HAUL, 520], [8.08, 26], [HOME_, -9], [HOME_ + .24, 3], [HOME_ + .5, 0], [END, 0]], .13));
+const line = path(soften([[COME - .1, 0], [THERE - .18, 498], [THERE + .1, 510], [TAUT + .02, 510], [TAUT + .12, 522], [HAUL, 520], [8.08, 26], [HOME_, -9], [HOME_ + .24, 3], [HOME_ + .5, 0], [CLIMB, 0], [CLIMB + .28, -34], [CLIMB + .36, -36], [CLIMB + .6, -88], [CLIMB + .68, -90], [TOP, -138], [DROP, -142], [LOW, 74], [LOW + .26, -26], [LOW + .52, 16], [LOW + .8, -5], [LOW + 1.05, 0], [END, 0]], .13));
 /** Scyther: aside, down, and how it leans. What it dives at is where Tarountula was. */
-const hunt = path(soften([[DOWN, 0, 0, 0], [2.3, 0, 0, 0], [2.62, 34, -34, -.12], [CUT1, -112, 176, .30], [3.12, -118, 200, .22], [3.5, 20, 30, .02], [3.66, -20, 24, .1], [CUT2, 118, 168, -.34], [4.12, 124, 190, -.24], [4.62, 4, 150, 0], [5.4, 0, 232, .03], [WIND, 0, 238, 0], [TAUT, 0, 238, 0], [TAUT + .1, 0, 250, 0], [HAUL + .04, 0, 248, 0], [8.14, 0, 30, 0], [HOME_ + .05, 0, -7, 0], [HOME_ + .32, 0, 3, 0], [HOME_ + .6, 0, 0, 0], [END, 0, 0, 0]], .1));
+const hunt = path(soften([[DOWN, 0, 0, 0], [2.3, 0, 0, 0], [2.62, 34, -34, -.12], [CUT1, -112, 176, .30], [3.12, -118, 200, .22], [3.5, 20, 30, .02], [3.66, -20, 24, .1], [CUT2, 118, 168, -.34], [4.12, 124, 190, -.24], [4.62, 4, 150, 0], [5.4, 0, 232, .03], [WIND, 0, 238, 0], [TAUT, 0, 238, 0], [TAUT + .1, 0, 250, 0], [HAUL + .04, 0, 248, 0], [8.14, 0, 30, 0], [HOME_ + .05, 0, -7, 0], [HOME_ + .32, 0, 3, 0], [HOME_ + .6, 0, 0, 0], [LOW - .02, 0, 0, 0], [LOW + .14, 0, 24, .04], [LOW + .36, 0, -9, -.03], [LOW + .62, 0, 5, .01], [LOW + .95, 0, 0, 0], [END, 0, 0, 0]], .1));
 /** Tarountula on its thread: how far it has swung to the right of its painted place. */
 const swing = path(soften([[1, 0], [1.4, .1], [1.9, -.06], [2.4, .03], [2.62, -.03], [CUT1 + .1, .76], [3.4, .82], [3.66, .7], [CUT2 + .1, -.04], [4.36, -.09], [4.9, .14], [5.5, -.02], [6.1, .08], [6.8, 0], [7.3, .06], [END, 0]], .13));
 
@@ -79,7 +79,7 @@ const wire = (a: Pt, b: Pt, to?: Pt, how = 0): Pt[] => { const m: Pt = to ? [mix
 
 function paint(k: Kit, t: number) {
   const { gl, res, cam, programs } = k, { env, vel, whole, ink, sheen } = frame(t, END, k.shot, true), gone = 1 - whole, scroll = low(t), rush = (low(t + .012) - low(t - .012)) * .5;
-  const burst = bump(t, 8.0, 8.16, 8.24, 9.1);
+  const burst = bump(t, 8.0, 8.16, 8.24, 9.1) + 1.3 * bump(t, LOW - .06, LOW + .06, LOW + .16, LOW + 1.1) + .35 * bump(t, CLIMB, CLIMB + .2, TOP - .1, TOP + .1);
   gl.disable(gl.BLEND);
   k.quad(programs.land, { L: 0, M: 1, C: 2, O: 6, res, cam, T: t, env, vel, open: 0, ink, whole, sheen, scroll, rush, rustle: burst + .5 * bump(t, TWITCH + .4, TWITCH + .6, TWITCH + .7, 1.9) });
   gl.enable(gl.BLEND); if (whole >= 1) return;
@@ -92,17 +92,19 @@ function paint(k: Kit, t: number) {
   const a_ = -phi, ball = turn(207, 304 + D, a_), spin = a_ * .8 + .10 * env * Math.sin(t * 3.1) * ease(t, 1.2, 2) * (1 - ease(t, 8.4, 9)), knot: Pt = [ball[0] + 59 * Math.cos(spin) + 31 * Math.sin(spin), ball[1] + 59 * Math.sin(spin) - 31 * Math.cos(spin)];
   const pulse = mix(LAST, -6, ease(t, TWITCH, TWITCH + .62)), pts: Pt[] = [];
   for (let i = 0; i <= LAST; i++) { let [x, y] = THREAD(i); const s = ease(i, 37, 43); if (i > 37) [x, y] = turn(x, y, a_ * s); const wave = 11 * Math.exp(-(((i - pulse) / 3.2) ** 2)) * Math.sin((i - pulse) * 1.1 + 1.2) * bump(t, TWITCH - .02, TWITCH + .06, TWITCH + .5, TWITCH + .66); const bow = i > 38 ? Math.sin((i - 38) / 10 * Math.PI) * 9 * Math.sin(t * 6) * bump(t, 2.6, 2.9, 4.2, 4.8) : 0; pts.push([x + wave, y + wave * .3 + bow]); }
+  // The bounce runs down the whole thread.
+  { const at = mix(-6, LAST + 4, ease(t, LOW, LOW + .7)), how = bump(t, LOW - .02, LOW + .06, LOW + .5, LOW + .8); if (how > 0) pts.forEach((p, i) => { const e = Math.exp(-(((i - at) / 4) ** 2)) * how, w = Math.sin((i - at) * .95 + 1); p[0] += 15 * e * w; p[1] += 6 * e * w; }); }
   pts[LAST] = knot;
   thread(k, pts, 4.4, scroll, gone);
 
   /* Spidops, as far as it hangs behind Scyther */
-  const [fall] = line(t), [hx, hy, lean] = hunt(t), alive = env * (1 - ease(t, STILL - .8, STILL - .1)), feel = bump(t, TWITCH + .42, TWITCH + .56, TWITCH + .8, 1.9), whirl = bump(t, WIND, WIND + .12, TAUT - .12, TAUT + .04), tied = ease(t, TAUT - .06, TAUT + .06), pull = bump(t, HAUL, HAUL + .12, 7.8, HOME_), slip = ease(t, SLIP, SLIP + .24), settle = t > HOME_ - .1 ? Math.exp(-(t - HOME_ + .1) * 4.2) * Math.sin((t - HOME_ + .1) * 12) : 0, ang = (t - WIND) * 38;
+  const [fall] = line(t), [hx, hy, lean] = hunt(t), alive = env * (1 - ease(t, STILL - .8, STILL - .1)), feel = bump(t, TWITCH + .42, TWITCH + .56, TWITCH + .8, 1.9), whirl = bump(t, WIND, WIND + .12, TAUT - .12, TAUT + .04), tied = ease(t, TAUT - .06, TAUT + .06), pull = bump(t, HAUL, HAUL + .12, 7.8, HOME_) + 1.5 * bump(t, CLIMB, CLIMB + .12, TOP - .1, TOP), slip = ease(t, SLIP, SLIP + .24), settle = t > HOME_ - .1 ? Math.exp(-(t - HOME_ + .1) * 4.2) * Math.sin((t - HOME_ + .1) * 12) + (t > LOW ? 1.5 * Math.exp(-(t - LOW) * 3.6) * Math.sin((t - LOW) * 11) : 0) : 0, falls = bump(t, DROP, DROP + .14, LOW - .08, LOW + .06), ang = (t - WIND) * 38;
   const creep = bump(t, COME, COME + .3, THERE - .3, THERE + .05), legs: Sway = (l, j) => {
-    if (l === 0) return 0; if (l === 7) return (.05 * alive * Math.sin(t * 1.3) + .13 * feel + .09 * settle + .10 * bump(t, THERE, THERE + .2, WIND - .1, WIND + .1)) * (j > 1 ? .6 : 1);
+    if (l === 0) return 0; if (l === 7) return (.05 * alive * Math.sin(t * 1.3) + .13 * feel + .09 * settle - .2 * falls + .10 * bump(t, THERE, THERE + .2, WIND - .1, WIND + .1)) * (j > 1 ? .6 : 1);
     const side = l % 2 ? 1 : -1; // l 1, 3, 5 are on the left
     if (l < 3) return side * (.05 * creep * Math.sin(t * 15 + (l > 1 ? 3.1 : 0)) + .06 * pull * Math.sin(t * 17 + (l > 1 ? 3.1 : 0)) + .05 * settle) * (j > 1 ? -1.5 : 1);
-    if (l < 5) return side * (.03 * alive * Math.sin(t * 1.6 + l) - .10 * feel - .12 * creep + .10 * whirl * Math.sin(ang + l) + .10 * settle) * (j > 1 ? -.7 : 1);
-    return side * (-.09 * feel - .14 * creep + .06 * settle + .03 * alive * Math.sin(t * 1.4 + l)) * (j > 1 ? -.8 : 1) + whirl * .24 * Math.sin(ang + (l > 5 ? 2.2 : 0)) * (j > 1 ? 1.1 : .5) + side * .16 * tied * (1 - slip) * (j > 1 ? 1 : -.6);
+    if (l < 5) return side * (.03 * alive * Math.sin(t * 1.6 + l) - .10 * feel - .12 * creep + .3 * falls + .10 * whirl * Math.sin(ang + l) + .10 * settle) * (j > 1 ? -.7 : 1);
+    return side * (-.09 * feel + .28 * falls - .14 * creep + .06 * settle + .03 * alive * Math.sin(t * 1.4 + l)) * (j > 1 ? -.8 : 1) + whirl * .24 * Math.sin(ang + (l > 5 ? 2.2 : 0)) * (j > 1 ? 1.1 : .5) + side * .16 * tied * (1 - slip) * (j > 1 ? 1 : -.6);
   };
   const sway = .028 * alive * Math.sin(t * 1.15) + .05 * settle, sp = [357 + 7 * alive * Math.sin(t * 1.15 + .4) * (fall > 5 ? 1 : .3), 330 + fall, sway];
   const tail = (() => { const c = Math.cos(sway), s = Math.sin(sway); return [sp[0] + 6 * c + 141 * s, sp[1] + 6 * s - 141 * c] as Pt; })();
@@ -149,7 +151,7 @@ function paint(k: Kit, t: number) {
   const leaf = (x: number, y: number, s: number, i: number, a: number, how: number) => { if (y > -30 && y < 905) piece(k, x, y, s, Math.sin(how * 2.2 + i) * .8 + i * 1.7, .55 * Math.sin(how * 2.7 + i * 2), i % 7, a * gone); };
   for (let i = 0; i < 10; i++) { const life = 5 + 3 * rnd(i + 40), p = ((t + 20 * rnd(i + 41)) % life) / life, y = 380 + 1250 * rnd(i + 42) + 330 * p; leaf(40 + 580 * rnd(i + 43) - 60 * p + 22 * Math.sin(t * 1.5 + i), y - scroll, 13 + 5 * rnd(i + 44), i, env * bump(p, 0, .1, .88, 1), t); }
   for (const a0 of [CUT1, CUT2]) for (let i = 0; i < 9; i++) { const age = t - a0 - .1 * rnd(i), life = 1.2; if (age < 0 || age > life) continue; const s = a0 === CUT1 ? -1 : 1; leaf(330 + s * 110 + (rnd(i + 60) * 2 - 1) * (60 + 260 * (1 - Math.exp(-age * 3))), 1230 + 130 * (rnd(i + 61) - .7) - 90 * (1 - Math.exp(-age * 4)) + 110 * age * age - scroll, 13 + 6 * rnd(i + 62), i, bump(age / life, 0, .08, .7, 1), t); }
-  for (let i = 0; i < 74; i++) { const late = .22 * rnd(i + 80), age = t - 8.04 - late, life = 1.1 + .9 * rnd(i + 81); if (age < 0 || age > life || t > STILL + .2) continue; const a = rnd(i + 82) * 6.283, v = 1 - Math.exp(-age * 3.2), d = (70 + 300 * rnd(i + 83)) * v; leaf(357 + Math.cos(a) * (50 + d) + 24 * Math.sin(age * 4 + i), 300 + Math.sin(a) * (60 + d * .8) + 130 * age * age + 30 * age - scroll, 13 + 9 * rnd(i + 84), i, bump(age / life, 0, .06, .72, 1) * (1 - ease(t, STILL - .25, STILL + .05)), t); }
+  for (const from of [8.04, LOW]) for (let i = 0; i < (from > 9 ? 110 : 74); i++) { const late = .22 * rnd(i + 80), age = t - from - late, life = 1.1 + .9 * rnd(i + 81); if (age < 0 || age > life || t > STILL + .2) continue; const a = rnd(i + 82) * 6.283, v = 1 - Math.exp(-age * 3.2), d = (70 + 300 * rnd(i + 83)) * v; const x = 357 + Math.cos(a) * (50 + d) + 24 * Math.sin(age * 4 + i), y = 300 + Math.sin(a) * (60 + d * .8) + 130 * age * age + 30 * age; leaf(x, y - scroll, 13 + 9 * rnd(i + 84), i, bump(age / life, 0, .06, .72, 1) * ease(Math.hypot(x - sp[0], y - 505 - fall), 40, 66) * (1 - ease(t, STILL - .25, STILL + .05)), t); }
   flush();
   layHome(k, t, END, ink, CARD.w);
 }
@@ -165,7 +167,9 @@ function score({ wind, thud, say }: Sounds) {
   for (let i = 0; i < 5; i++) swish(WIND + .02 + i * .145, .5 + i * .06, i % 2 ? .45 : -.45, 1.1 + i * .05);
   thud(TAUT - .03, 150, 62, .24, .8); thud(TAUT + .01, 330, 210, .16, .3); say(123, TAUT + .1, .55, 1.06);
   wind(HAUL, 1.1, { kind: "bandpass", tone: [[0, 380], [.7, 1000], [1, 620]], loud: [[.6, .34], [.9, .1]], q: .8 });
-  leaves(8.02, 1.5, 1.25); thud(8.08, 110, 60, .3, .45); say(918, HOME_ + .1, .9, 1); swish(SLIP, .4, .2, 1.2); leaves(9, .9, .25);
+  leaves(8.02, 1.5, 1.25); thud(8.08, 110, 60, .3, .45); say(918, HOME_ + .1, .9, 1); swish(SLIP, .4, .2, 1.2); leaves(CLIMB, .9, .3);
+  for (let i = 0; i < 3; i++) swish(CLIMB + .04 + i * .32, .3, i % 2 ? .25 : -.25, .9); wind(DROP, .4, { kind: "bandpass", tone: [[0, 1100], [1, 420]], loud: [[.6, .34], [.9, .1]], q: .8 }); thud(LOW, 96, 48, .4, .7); thud(LOW + .02, 250, 170, .2, .24); leaves(LOW - .02, 1.9, 1.6); say(918, LOW + .1, 1, .92); say(123, LOW + .3, .3, 1.1); leaves(11.6, .8, .25);
 }
 
-export const spidops: Movie = { end: END, card: CARD, art: ART, top: 30, shots, quake: (t) => 3 * bump(t, TAUT - .02, TAUT + .01, TAUT + .03, TAUT + .22), files: { land: 0, mask: 1, card: 2, bits: 3, him: 5, years: 6, home: 9 }, voices: [917, 918, 123], net: [64, 56], programs: { home: REST, land: LANDS, spi: SPI.shader, scy: SCY.shader, ball: BALL.shader, bits: PIECES }, paint, score };
+/** Those who come first have cards of their own, so here they are quicker. */
+export const spidops: Movie = quicker({ end: END, card: CARD, art: ART, top: 30, shots, quake: (t) => 3 * bump(t, TAUT - .02, TAUT + .01, TAUT + .03, TAUT + .22), files: { land: 0, mask: 1, card: 2, bits: 3, him: 5, years: 6, home: 9 }, voices: [917, 918, 123], net: [64, 56], programs: { home: REST, land: LANDS, spi: SPI.shader, scy: SCY.shader, ball: BALL.shader, bits: PIECES }, paint, score }, 2.35, 6.15, 1.2);

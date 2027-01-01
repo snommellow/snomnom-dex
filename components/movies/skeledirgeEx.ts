@@ -2,22 +2,22 @@
 // It is the story of growing up: the purple backpack is on all three cards. So at the end its own fire remembers: there little Fuecoco sits in the backpack again, then Crocalor, and then only the one who carries it now.
 // The flames, the petals, the apple and the crumbs are cut out of the three cards.
 import { bump, clamp, ease, NOISE, path, rnd, type Kit, type Movie, type Shader, type Sounds } from "./engine";
-import { ART, frame, landOf, slow } from "./hand";
+import { ART, frame, landOf, slow, roomier, quicker } from "./hand";
 import { drawer, figuresOf, kick, piece, piecesOf, type Figure } from "./worlds";
 
-const CARD = { w: 733, h: 1024 }, END = 13.4, SHEET = [1944, 656], STEP = 674, CART = -2 * STEP, AISLE = -STEP;
+const CARD = { w: 733, h: 1024 }, END = 14.7, SHEET = [1944, 656], STEP = 674, CART = -2 * STEP, AISLE = -STEP;
 /* ---------- When ---------- */
-const BITES = [2.45, 2.85, 3.25], HOPS = 3.62, FLOOR = 4.32, FIRE = 4.86, BLOWS = 5.82, HOME = 6.5, LITTLE = 7.65, BIGGER = 8.95, GROWN = 9.95, SONG = [6.95, GROWN + .12];
+const BITES = [2.45, 2.85, 3.25], HOPS = 3.62, FLOOR = 4.32, FIRE = 4.86, BLOWS = 5.82, HOME = 6.5, LITTLE = 7.65, BIGGER = 8.95, GROWN = 9.95, SONG = [6.95, GROWN + .12], GRAND = 11.02;
 /* ---------- Who: 0 Skeledirge and its trainer, 1 Crocalor, 2 Fuecoco ---------- */
 const WHO: Figure[] = [{ sheet: [0, 0, 716, 596], part: [196, 256, 358, 298], foot: [360, 490] }, { sheet: [722, 0, 820, 656], part: [130, 94, 410, 328], foot: [350, 410] }, { sheet: [1548, 0, 396, 454], part: [308, 257, 198, 227], foot: [420, 470] }];
 
 /* ---------- The camera: as if it stayed on the square, and how far off it is ---------- */
 const away = path([[0, 0], [1.15, 0], [2.2, CART], [HOPS + .06, CART], [FIRE - .1, AISLE], [BLOWS + .04, AISLE], [HOME + .06, 0], [END, 0]]);
 const shots = (wide: number) => (wide < 1
-  ? [[.95, 350, 420, 330], [1.3, 340, 416, 334], [2.3, 400, 400, 262], [3.3, 404, 396, 244], [HOPS, 410, 392, 262], [FLOOR, 372, 420, 330], [FIRE, 392, 300, 318], [5.6, 398, 296, 296], [HOME, 330, 410, 330], [7.15, 318, 404, 300], [LITTLE, 392, 336, 226], [BIGGER, 394, 326, 214], [GROWN - .08, 390, 330, 230], [10.45, 326, 402, 312], [10.98, 350, 420, 342], [11.45, 350, 420, 342]]
-  : [[.95, 360, 384, 470], [1.3, 350, 380, 500], [2.3, 404, 372, 440], [3.3, 408, 368, 404], [HOPS, 414, 352, 440], [FLOOR, 370, 380, 600], [FIRE, 380, 296, 560], [5.6, 388, 290, 520], [HOME, 356, 380, 600], [7.15, 332, 376, 510], [LITTLE, 410, 332, 350], [BIGGER, 412, 322, 330], [GROWN - .08, 408, 326, 350], [10.45, 340, 374, 540], [10.98, 366, 360, 645], [11.45, 366, 360, 645]]);
+  ? [[.95, 350, 420, 330], [1.3, 340, 416, 334], [2.3, 400, 400, 262], [3.3, 404, 396, 244], [HOPS, 410, 392, 262], [FLOOR, 372, 420, 330], [FIRE, 392, 300, 318], [5.6, 398, 296, 296], [HOME, 330, 410, 330], [7.15, 318, 404, 300], [LITTLE, 392, 336, 226], [BIGGER, 394, 326, 214], [GROWN - .08, 390, 330, 230], [10.45, 326, 402, 312], [GRAND - .05, 330, 400, 316], [GRAND + .4, 350, 412, 342], [12.75, 350, 420, 342]]
+  : [[.95, 360, 384, 470], [1.3, 350, 380, 500], [2.3, 404, 372, 440], [3.3, 408, 368, 404], [HOPS, 414, 352, 440], [FLOOR, 370, 380, 600], [FIRE, 380, 296, 560], [5.6, 388, 290, 520], [HOME, 356, 380, 600], [7.15, 332, 376, 510], [LITTLE, 410, 332, 350], [BIGGER, 412, 322, 330], [GROWN - .08, 408, 326, 350], [10.45, 340, 374, 540], [GRAND - .05, 344, 372, 556], [GRAND + .4, 366, 338, 645], [GRAND + 1.1, 366, 338, 645], [12.75, 366, 360, 645]]);
 const hit = (t: number, at: number, how: number) => (t > at ? Math.exp(-(t - at) * how) * ease(t, at, at + .03) : 0);
-const quake = (t: number) => .14 * hit(t, FLOOR, 8) + .7 * hit(t, FIRE, 5) + .45 * hit(t, BLOWS, 4) + SONG.reduce((sum, at) => sum + .7 * hit(t, at, 4), 0);
+const quake = (t: number) => .14 * hit(t, FLOOR, 8) + .7 * hit(t, FIRE, 5) + .45 * hit(t, BLOWS, 4) + SONG.reduce((sum, at) => sum + .7 * hit(t, at, 4), 0) + .9 * hit(t, GRAND, 2.6);
 
 /* ---------- How it is drawn ---------- */
 const LAND = landOf(CARD, 30, `uniform sampler2D O; uniform vec3 shade, warm;
@@ -91,6 +91,7 @@ function fly(k: Kit, t: number, front: boolean, env: number, gone: number) {
   { const age = t - FIRE; if (age > 0 && age < 1.4) for (let i = front ? 1 : 0; i < 70; i += 2) { const life = .6 + .8 * rnd(i + 120); if (age > life) continue; const a = -Math.PI * (-.08 + 1.16 * rnd(i + 121)), d = (220 + 480 * rnd(i + 122)) * slow(age, 2.6); spark(k, AISLE + 440 + Math.cos(a) * d, 190 + Math.sin(a) * d * .8 + 60 * age * age, (4 + 8 * rnd(i + 123)) * (1 - ease(age / life, .55, 1)), i * .3 + Math.sin(age * 5 + i) * .4, 1); } }
   if (t > BLOWS - .1 && t < HOME + .7) for (let i = front ? 1 : 0; i < 70; i += 2) { const born = BLOWS - .06 + .66 * rnd(i + 140), age = t - born, life = .6 + .5 * rnd(i + 141); if (age < 0 || age > life) continue; const [x, y] = gust(born); spark(k, x + (rnd(i + 142) - .5) * 90 + 240 * slow(age, 2.4), y + (rnd(i + 143) - .5) * 120 - 40 * age, (4 + 8 * rnd(i + 145)) * (1 - ease(age / life, .6, 1)), i * .3 + age * 2, 1); }
   for (const at of SONG) { const age = t - at; if (age < 0 || age > 1.6) continue; for (let i = front ? 1 : 0; i < 60; i += 2) { const u = age - .3 * rnd(i + at * 10), life = .7 + .7 * rnd(i + 181); if (u < 0 || u > life) continue; const a = Math.PI * (.95 + .42 * (rnd(i + at * 9) - .5)) + .1, d = (260 + 460 * rnd(i + 183)) * slow(u, 1.9); spark(k, 232 + Math.cos(a) * d, 412 + Math.sin(a) * d - 70 * u * u, (4 + 9 * rnd(i + 184)) * (1 - ease(u / life, .6, 1)), i * .3 + u, gone); } kick(k, t, at, 330, 480, 190, 8, 26, PETALS, 300 + at * 10, front); }
+  { const age = t - GRAND; if (age > 0 && age < 3) { for (let i = front ? 1 : 0; i < 190; i += 2) { const u = age - 1.1 * rnd(i + 700), life = .8 + .8 * rnd(i + 701); if (u < 0 || u > life) continue; const up = i % 3 > 0, a = up ? -Math.PI * (.12 + .76 * rnd(i + 702)) : Math.PI * (.95 + .5 * (rnd(i + 702) - .5)), d = (300 + 520 * rnd(i + 703)) * slow(u, 1.9); spark(k, (up ? 330 : 232) + Math.cos(a) * d, (up ? 330 : 412) + Math.sin(a) * d - 40 * u * u, (4 + 10 * rnd(i + 704)) * (1 - ease(u / life, .6, 1)), i * .3 + u, gone); } for (const [n, at] of [GRAND, GRAND + .5].entries()) kick(k, t, at, 330, 480, 260, 8, 36, PETALS, 900 + n * 60, front); } }
   // And sparks that go up from each puff.
   for (const at of [LITTLE, BIGGER, GROWN]) { const age = t - at + .06; if (age > 0 && age < 1.1) for (let i = front ? 1 : 0; i < 44; i += 2) { const life = .5 + .55 * rnd(i + at * 7), p = age / life; if (p > 1) continue; const a = -Math.PI * rnd(i + at * 8), d = (90 + 190 * rnd(i + 222)) * slow(age, 2.6); spark(k, 386 + Math.cos(a) * d, 296 + Math.sin(a) * d - 34 * age * age, (2.5 + 5 * rnd(i + 223)) * (1 - ease(p, .55, 1)), i * .3 + age, gone); } }
   k.set(programs.bits, { F: 5, open: ease(t, 1.1, 1.2) * (1 - ease(t, HOME + .1, HOME + .2)) }); k.bits(programs.bits); void cam; void res;
@@ -99,7 +100,7 @@ function fly(k: Kit, t: number, front: boolean, env: number, gone: number) {
 function paint(k: Kit, t: number) {
   const { gl, res, programs } = k, off = away(t)[0]; k.cam = [k.cam[0] + off, k.cam[1], k.cam[2]]; const cam = k.cam;
   const { env, vel, whole, ink, sheen } = frame(t, END, (u) => { const [x, y, w] = k.shot(u); return [x + away(u)[0], y, w]; }), open = t > 1.1 && t < HOME + .12 ? 1 : 0, gone = 1 - whole; gl.disable(gl.BLEND);
-  const sings = SONG.reduce((sum, at) => sum + bump(t, at - .08, at + .06, at + .26, at + .5), 0), hot = t < HOME - .2 ? [AISLE + 440, 190, .16 * env + .36 * ease(t, FIRE, FIRE + .08) * (1 - .45 * ease(t, FIRE + .2, BLOWS)) + .1 * Math.sin(t * 23) * ease(t, FIRE, FIRE + .1)] : [290, 380, (.12 + .16 * ease(t, HOME - .2, HOME) * (1 - ease(t, 10.9, 11.5)) + .34 * sings) * env], warm = t > FLOOR - .5 || t < 1.2 ? hot : [0, 0, 0];
+  const sings = SONG.reduce((sum, at) => sum + bump(t, at - .08, at + .06, at + .26, at + .5), 0) + 1.25 * bump(t, GRAND - .12, GRAND + .08, GRAND + 1.05, GRAND + 1.45), grand = bump(t, GRAND - .05, GRAND + .22, GRAND + .95, GRAND + 1.5), hot = t < HOME - .2 ? [AISLE + 440, 190, .16 * env + .36 * ease(t, FIRE, FIRE + .08) * (1 - .45 * ease(t, FIRE + .2, BLOWS)) + .1 * Math.sin(t * 23) * ease(t, FIRE, FIRE + .1)] : [290, 380, (.12 + .16 * ease(t, HOME - .2, HOME) * (1 - ease(t, END - 2.5, END - 1.9)) + .34 * sings) * env], warm = t > FLOOR - .5 || t < 1.2 ? hot : [0, 0, 0];
   const [ax, ay] = apple(t), falls = t > FLOOR - .3 && t < FLOOR + .2 ? .5 * clamp(1 - (616 - ay) / 240) : 0;
   k.quad(programs.land, { L: 0, M: 1, C: 2, O: 6, res, cam, T: t, env, vel, open, ink, whole, sheen, warm, shade: [ax, 624, falls] });
   gl.enable(gl.BLEND); if (whole >= 1) return;
@@ -108,8 +109,10 @@ function paint(k: Kit, t: number) {
   fly(k, t, false, env, gone);
   // Behind them: Crocalor's fire when the apple falls in, and Skeledirge's own.
   const back: Blob[] = [], flares_ = ease(t, FIRE, FIRE + .12) * (1 - ease(t, BLOWS - .06, BLOWS + .2)); if (flares_ > 0) burns(back, t, AISLE + 436, 262, 24, 66 * flares_, 350, 150 * flares_, 100, 1.5);
-  const full = ease(t, HOME - .1, HOME + .2) * (1 - ease(t, 10.9, 11.5)); if (full > 0) { burns(back, t, 332, 372, 13, (22 + 18 * Math.min(1, sings)) * full, 70, (90 + 90 * Math.min(1, sings)) * full, 200, 1.4); burns(back, t, 256, 352, 9, (14 + 10 * Math.min(1, sings)) * full, 44, (60 + 60 * Math.min(1, sings)) * full, 230, 1.5); }
+  const full = ease(t, HOME - .1, HOME + .2) * (1 - ease(t, END - 2.5, END - 1.9)); if (full > 0) { burns(back, t, 332, 372, 13, (22 + 18 * Math.min(1, sings)) * full, 70, (90 + 90 * Math.min(1, sings)) * full, 200, 1.4); burns(back, t, 256, 352, 9, (14 + 10 * Math.min(1, sings)) * full, 44, (60 + 60 * Math.min(1, sings)) * full, 230, 1.5); }
   if (open > .5) for (const wall of [30, 30 - STEP]) blaze([], wall);
+  // The last song: its fire stands up over the whole square.
+  if (grand > 0) { const high: Blob[] = []; burns(high, t, 330, 356, 28, 66 * grand, 300, 330 * grand, 400, 1.25); blaze(high); }
   blaze(back);
   // What the fire remembers: they sit in the backpack that Skeledirge carries, so they are drawn before it.
   if (t > LITTLE && t < BIGGER + .04) { const bite = [LITTLE + .5, LITTLE + .86].reduce((sum, at) => sum + bump(t, at - .12, at, at + .03, at + .15), 0), up = ease(t, LITTLE, LITTLE + .2) + .05 * bump(t, LITTLE + .1, LITTLE + .22, LITTLE + .24, LITTLE + .42); draw(2, { pose: [-31, -157 + 84 * (1 - up), .44, 0], move: [-.05 * bite, bite, 0, 0], shine: [1, .74, .3, .16] }); }
@@ -120,6 +123,7 @@ function paint(k: Kit, t: number) {
   // In front: the gust on its way, and what comes out of that mouth.
   const fore: Blob[] = []; if (t > BLOWS - .1 && t < HOME + .3) for (let i = 0; i < 16; i++) { const u = t - i * .017; if (u < BLOWS - .1) continue; const [x, y, r] = gust(u); fore.push([x, y + Math.sin(u * 26 + i) * 16, r * (1 - i / 17) * ease(t, BLOWS - .1, BLOWS + .02) * (1 - ease(t, HOME, HOME + .2)), 0]); }
   for (const at of SONG) { const age = t - at; if (age < 0 || age > .95) continue; for (let i = 0; i < 14; i++) { const u = age - i * .026; if (u < 0 || u > .55) continue; const p = u / .55, d = 330 * slow(u, 1.2) * 1.5; fore.push([236 - d, 413 + d * .1 + Math.sin(u * 15 + i) * 16 * p, (7 + 46 * p ** .8) * (1 - ease(p, .5, 1)), 0]); } }
+  { const age = t - GRAND; if (age > 0 && age < 1.9) { const long: Blob[] = []; for (let i = 0; i < 30; i++) { const u = (age * 1.15 + i / 30 * .78) % .78, born = age - u / 1.15; if (born < 0 || born > 1.12) continue; const p = u / .78, d = 470 * slow(u, 1) * 1.25; long.push([236 - d, 413 - 26 * p * Math.sin(t * 5) + d * .05 + Math.sin(u * 13 + i) * 20 * p, (10 + 74 * p ** .75) * (1 - ease(p, .6, 1)), 0]); } blaze(long); } }
   // One puff of fire over the backpack for every one of them.
   for (const [n, at] of [LITTLE, BIGGER, GROWN].entries()) { const age = t - at + .2; if (age < 0 || age > .75) continue; for (let i = 0; i < 26; i++) { const a = i * 2.4, u = age - .1 * rnd(i + n * 9), p = u / .5; if (p < 0 || p > 1) continue; const d = 12 + (34 + 34 * rnd(i + 5)) * slow(u, 6) * 3.7; fore.push([386 + Math.cos(a) * d * 1.05, 288 + Math.sin(a) * d * .8 - 60 * p * p, (14 + 17 * rnd(i + 7)) * ease(p, 0, .26) * (1 - ease(p, .4, 1)), 0]); } }
   blaze(fore); fly(k, t, true, env, gone);
@@ -134,7 +138,9 @@ function score({ wind, thud, say }: Sounds) {
   thud(FIRE, 130, 45, .7, .8); fire(FIRE, 1.2, .8); say(910, FIRE + .12, .6, 1); fire(BLOWS - .1, 1, .8); wind(BLOWS - .05, .9, { kind: "bandpass", tone: [[0, 500], [.6, 1500], [1, 500]], loud: [[.5, .4]], q: .8, pan: [-.6, .5] });
   SONG.forEach((at, i) => { fire(at, 1, .55 + .25 * i); thud(at, 110 - 20 * i, 42, .6, .5 + .25 * i); }); say(911, SONG[1] - .02, .95, 1);
   for (const at of [LITTLE, BIGGER, GROWN]) fire(at - .18, .7, .4); say(909, LITTLE + .1, .4, 1.05); for (const at of [LITTLE + .5, LITTLE + .86]) wind(at, .12, { kind: "bandpass", tone: [[0, 1500], [1, 900]], loud: [[.1, .26]], q: .8 }); say(910, BIGGER + .26, .45, 1.05);
-  wind(10.8, 1.6, { tone: [[0, 700], [.4, 1300], [1, 600]], loud: [[.3, .1], [.9, .03]], q: .5, pan: [.4, -.4] });
+  fire(GRAND - .04, 2, 1.25); fire(GRAND + .4, 1.5, .8); thud(GRAND, 76, 30, 1, .9); say(911, GRAND - .02, 1, .88);
+  wind(12.1, 1.6, { tone: [[0, 700], [.4, 1300], [1, 600]], loud: [[.3, .1], [.9, .03]], q: .5, pan: [.4, -.4] });
 }
 
-export const skeledirgeEx: Movie = { end: END, card: CARD, art: ART, top: 122, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, bits: 5, flow: 6 }, voices: [909, 910, 911], net: [56, 56], programs: { land: LAND, body: BODY, fires: FIRES, bits: piecesOf(128, 8, [1024, 256], "float g=abs(q.x)*1.25+abs(q.y), f=fwidth(g); a=1.-smoothstep(1.-f,1.,g); b=mix(b,vec3(.95,.42,.13),smoothstep(.62,.62+f,g));") }, paint, score };
+/** Those who come first have cards of their own, so here they are quicker. */
+export const skeledirgeEx: Movie = quicker(roomier({ end: END, card: CARD, art: ART, top: 122, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, bits: 5, flow: 6 }, voices: [909, 910, 911], net: [56, 56], programs: { land: LAND, body: BODY, fires: FIRES, bits: piecesOf(128, 8, [1024, 256], "float g=abs(q.x)*1.25+abs(q.y), f=fwidth(g); a=1.-smoothstep(1.-f,1.,g); b=mix(b,vec3(.95,.42,.13),smoothstep(.62,.62+f,g));") }, paint, score }, 0.6), 1.5, 6.5, 1.25);

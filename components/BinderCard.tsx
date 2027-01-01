@@ -39,10 +39,10 @@ function everyCard(sets: SetName[], shown: Shown | null) {
 }
 
 /** Null until they are there. */
-export function useEveryCard(sets: SetName[]) {
+export function useEveryCard(sets: SetName[], /** Not before they are needed. */ on = true) {
   const { shown } = usePrices();
   const [index, setIndex] = useState<Map<string, ShownCard> | "failed" | null>(null);
-  useEffect(() => { let on = true; const soon = setTimeout(() => everyCard(sets, shown).then((m) => { if (on) setIndex(m); }, () => { if (on) setIndex("failed"); }), 60); return () => { on = false; clearTimeout(soon); }; }, [sets, shown]);
+  useEffect(() => { if (!on) return; let here = true; const soon = setTimeout(() => everyCard(sets, shown).then((m) => { if (here) setIndex(m); }, () => { if (here) setIndex("failed"); }), 60); return () => { here = false; clearTimeout(soon); }; }, [sets, shown, on]);
   return index;
 }
 

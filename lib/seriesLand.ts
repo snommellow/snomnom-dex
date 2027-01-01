@@ -2,6 +2,7 @@
 // series has its own by itself.
 import { plainName } from "./mascot";
 import { DEX_REGIONS } from "./dexRegions";
+import { GAME_DEXES } from "./gameDexes";
 import { inSetOrder } from "./setBinder";
 import { regionOf } from "./shopPlace";
 import { rarePlace, showCard, type SetFace, type ShownCard } from "./tcgSets";
@@ -25,6 +26,19 @@ export function landsOf(series: Card[][]): string[] {
     }
   }
   return lands;
+}
+
+/** Who stands on the tab of each series: the Pokémon on the box of the games it is named after, or else the best one on the cards of its first
+ * set that no other has yet. The oldest series goes first, so the first ones have the best known. */
+export function facesOf(series: { name: string; /** The newest first. */ sets: SetFace[] }[]): (number | undefined)[] {
+  const words = (text: string) => text.toLowerCase().replaceAll("&", " ").split(/[^a-z0-9]+/).filter((w) => w && w !== "and").join(" "), out: (number | undefined)[] = [], used = new Set<number>();
+  for (const i of series.map((_, at) => at).reverse()) {
+    const { name, sets } = series[i], game = [name, sets.at(-1)?.name ?? ""].map((text) => words(text) && GAME_DEXES.find((g) => words(g.games).replaceAll(" ", "") === words(text).replaceAll(" ", "") || words(g.games).startsWith(`${words(text)} `) && words(text).includes(" "))).find(Boolean);
+    const all = sets.toReversed().flatMap((s) => [...s.best, ...(s.art ?? [])]).map((r) => r[3]).filter((id): id is number => typeof id === "number" && id > 0);
+    out[i] = (game && game.face) || (all.find((id) => !used.has(id)) ?? all[0]);
+    if (out[i]) used.add(out[i]!);
+  }
+  return out;
 }
 
 /** The packs that go for the most, or in the app, which has no prices, those with the rarest cards; and the finest art there is, the dearest

@@ -1,6 +1,6 @@
 // Pikachu ex, Surging Sparks 238, whose ability is called Resolute Heart. Lightning breaks it: it cracks, its colours go, the stones round it drop into the grass. Only in its cheek something still glows. Two heartbeats, and from there it heals; then it sends the lightning back up, and the meadow bursts into crystal.
 import { bump, clamp, ease, mix, rnd, type Kit, type Movie, type Sounds } from "./engine";
-import { ART, bitsOf, figureOf, frame, landOf, slow, soften, stonesOf } from "./hand";
+import { ART, bitsOf, figureOf, frame, landOf, slow, soften, stonesOf, roomier } from "./hand";
 import { limbs, type Bend } from "./limbs";
 
 const CARD = { w: 734, h: 1024 }, END = 10, HIT = 1.95, BEATS = [3.45, 3.98], HEAL = 4.3, BOLT = 5.42, CROWN = [425, 245], CHEEK = [365, 443];
@@ -130,4 +130,4 @@ function score({ wind, thud, say }: Sounds) {
   for (let i = 0; i < 10; i++) wind(6.95 + rnd(i + 5) * .7, .3, { tone: [[0, 3000 + 2400 * rnd(i)], [1, 2600]], loud: [[.05, .07]], q: 24, pan: [rnd(i + 6) - .5, rnd(i + 7) - .5] });
   say(25, HIT + .1, .4, .8); say(25, BOLT - .06, 1, 1);
 }
-export const pikachuEx: Movie = { end: END, card: CARD, art: ART, top: 32, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, fore: 5 }, voices: [25], net: [64, 84], programs: { land: LAND, stones: stonesOf(11, [4, 3], [112, 136]), figure: FIGURE, bits: BITS }, paint, score };
+export const pikachuEx: Movie = roomier({ end: END, card: CARD, art: ART, top: 32, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, fore: 5 }, voices: [25], net: [64, 84], programs: { land: LAND, stones: stonesOf(11, [4, 3], [112, 136]), figure: FIGURE, bits: BITS }, paint, score }, 0.5);

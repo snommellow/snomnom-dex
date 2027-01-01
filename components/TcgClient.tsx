@@ -4,16 +4,20 @@ import { useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useR
 import Link from "next/link";
 import { ArrowLeft, BookImage, Library, Package, Search, X } from "lucide-react";
 import { playBook } from "@/lib/bookSounds";
+import { iconOf } from "@/lib/menuIcons";
 import { inSetOrder, sheetsOf } from "@/lib/setBinder";
 import { costs, showCard, type SetFace, type SetRow, type ShownCard, type TcgSeries } from "@/lib/tcgSets";
-import { shelvesOf, type SeriesShelf } from "@/lib/setShelf";
+import { counted, shelvesOf, type SeriesShelf } from "@/lib/setShelf";
 import type { World } from "@/lib/shopPlace";
 import type { Binder } from "@/lib/binder";
 import { flyCard } from "./flyCard";
+import { useEveryCard } from "./BinderCard";
 import { useBinder } from "./Owned";
+import { useCopies } from "./useWallet";
 import RegionWall from "./RegionWall";
 import LeafBook from "./LeafBook";
 import shelf from "./Shelf.module.css";
+import bar from "./CardBar.module.css";
 import binderStyles from "./BinderClient.module.css";
 import { glideTo, tcgView } from "./shelfMoves";
 import SpineShelf, { tappedSpine } from "./SpineShelf";
@@ -49,7 +53,7 @@ interface Opened { item: SetBook; book?: HTMLElement; spine?: HTMLElement; swap?
 /** What is left on the shelves, the books of it, and their sets. */
 function useSifted(shelves: SeriesShelf[], sieve: Sieve, mine: Binder) {
   return useMemo(() => {
-    const started = new Set(Object.values(mine).map((c) => c.set)), shown = sifted(shelves, sieve, (set) => started.has(set.name)), left = shown.flatMap((x) => x.own);
+    const started = new Set(Object.values(mine).map((c) => c.set)), has = new Set(shelves.flatMap((x) => x.own.flatMap((b) => (b.have ? [b.key] : [])))), shown = sifted(shelves, sieve, (set) => started.has(set.name) || has.has(set.id)), left = shown.flatMap((x) => x.own);
     return { shown, left, some: left.map((b) => b.set) };
   }, [shelves, sieve, mine]);
 }
@@ -63,7 +67,10 @@ export default function TcgClient({ world, series, sets: today, forms, day }: { 
   const { coins } = usePrices().mode, [showPulls, setShowPulls] = useState(false), [gifts, setGifts] = useState(false);
   const mine = useBinder(), room = useRef<HTMLDivElement>(null);
   // As they stand on the shelves, each with its series.
-  const shelves = useMemo(() => shelvesOf(series, sets), [series, sets]);
+  const plain = useMemo(() => shelvesOf(series, sets), [series, sets]);
+  // In the binder, or loose in the pull box: either way one has it.
+  const copies = useCopies(), owned = useMemo(() => [...new Set([...Object.keys(mine), ...Object.keys(copies)])], [mine, copies]), index = useEveryCard(sets, owned.length > 0);
+  const shelves = useMemo(() => (index && index !== "failed" ? counted(plain, owned, (key) => index.get(key)) : plain), [plain, owned, index]);
   const books = useMemo(() => shelves.flatMap((x) => x.own), [shelves]);
   const sieve = useSyncExternalStore(lastSieve.subscribe, lastSieve.get, lastSieve.first), { shown, left, some } = useSifted(shelves, sieve, mine);
   // The books next to the open one are those on the shelves, if it stands there.
@@ -112,7 +119,7 @@ export default function TcgClient({ world, series, sets: today, forms, day }: { 
     <AllSets value={sets}>
     <div ref={room} className={`${shelf.room} ${styles.room}`} style={{ "--wall": around?.color ?? "#2b3f7a" } as CSSProperties}>
       <RegionWall region={around?.s.land ?? "Kanto"} />
-      <header className={shelf.bar}>
+      <header className={`${shelf.bar} ${bar.bar}`}>
         <div data-lines className={`${shelf.row} ${styles.row}`}><div>
           <Link href="/" className={shelf.back} title="Back to menu" aria-label="Back to menu"><ArrowLeft size={22} aria-hidden /></Link>
           <h1>TCG Dex</h1>
@@ -137,7 +144,7 @@ export default function TcgClient({ world, series, sets: today, forms, day }: { 
               {!shown.length && <p className={styles.note}>No set is like that. <button onClick={() => sift(EVERYTHING)}>Reset the filter</button></p>}
               {shown.map(({ s, color, own }, i) => (
                 <section key={s.id} data-series={s.id} aria-label={s.name} style={{ "--c": color } as CSSProperties}>
-                  <SeriesBanner name={s.name} color={color} land={s.land ?? "Kanto"} sets={own.map((b) => b.set)} first={!i} onPick={take} onOpen={openRow} />
+                  <SeriesBanner name={s.name} color={color} land={s.land ?? "Kanto"} books={own} first={!i} onPick={take} onOpen={openRow} />
                   {s.id === "tk" && <BoxShelf sets={left.length === books.length ? sets : some} onOpen={openShop} />}
                   {view === "spines" ? <SpineShelf shelves={[own]} face={sideOf} cover={(item) => <TcgCover item={item} onOpen={(next) => openSet({ ...next, spine: tappedSpine() })} />} opened={!!open} />
                     : view === "covers" ? <div className={shelf.shelf}>{own.map((item, n) => <div key={item.key} className={shelf.place} data-shelf={item.key}><TcgSlot item={item} eager={!i && n < 28} onOpen={openSet} /></div>)}</div>
@@ -181,14 +188,14 @@ function Rail({ shelves, now, onNow: setNow }: { shelves: SeriesShelf[]; now: st
   }, [now]);
   return (
     <nav ref={ref} className={`${shelf.rail} ${styles.rail}`} aria-label="Series">
-      {shelves.map(({ s, color }) => (
+      {shelves.map(({ s, color, own }) => (
         <button key={s.id} aria-current={s.id === now || undefined} style={{ "--r": color } as CSSProperties} onClick={() => {
           const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
           away.current = Date.now() + (calm ? 0 : 900);
           setNow(s.id);
           const target = document.querySelector(`[data-series="${s.id}"]`);
           if (target) glideTo(target);
-        }}>{s.name.replace("Pokémon TCG ", "")}</button>
+        }}>{s.face /* eslint-disable-next-line @next/next/no-img-element */ ? <img src={iconOf(s.face)} alt="" draggable={false} /> : <i aria-hidden><Small card={showCard(own[0].set, own[0].set.best[0])} eager /></i>}{s.name.replace("Pokémon TCG ", "")}</button>
       ))}
     </nav>
   );

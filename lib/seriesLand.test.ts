@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { landsOf, treasuresOf } from "./seriesLand";
+import { facesOf, landsOf, treasuresOf } from "./seriesLand";
 import type { SetFace } from "./tcgSets";
 
 const some = (...ids: number[]) => ids.map((id) => ({ id, name: "x" }));
@@ -13,4 +13,11 @@ test("the dearest packs and cards of a series", () => {
   const { packs, cards } = treasuresOf([set("a", 4, 90), set("b", 200, 5), set("c", undefined, 40), set("d", 9, 1), set("e", 1, 2)]);
   assert.deepEqual(packs.map((s) => s.id), ["b", "d", "a"]);
   assert.deepEqual(cards.map((c) => c.name), ["a", "c", "b"]);
+});
+test("a series has the Pokémon of its games on its tab, and one without games the best of its first set nobody has yet", () => {
+  const set = (id: string, name: string, ...who: number[]): SetFace => ({ id, name, series: "s", day: "2020-01-01", count: 1, packs: [], best: who.map((n) => [id, "x", 0, n, 1]) });
+  assert.deepEqual(facesOf([
+    { name: "Pokémon TCG Pocket", sets: [set("a", "Genetic Apex", 6, 25)] }, { name: "Scarlet & Violet", sets: [set("b", "Scarlet & Violet", 6)] },
+    { name: "XY", sets: [set("g", "XY", 6)] }, { name: "EX", sets: [set("c", "Ruby & Sapphire", 6)] }, { name: "Base", sets: [set("d", "Jungle", 1), set("e", "Base Set", 6, 9)] }, { name: "Energy", sets: [set("f", "Energy")] },
+  ]), [25, 1007, 716, 383, 6, undefined]);
 });

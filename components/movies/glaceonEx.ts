@@ -1,7 +1,7 @@
 // Glaceon ex, Prismatic Evolutions 150. The great star of ice behind it melts into the dusk, and one single snowflake comes down, which is that star in small, and lands on its nose. From there the crystal grows, arm by arm, over everything, till the whole picture is ice and only its eye still lives. Light comes up behind it, the ice breaks chunk by chunk from the rim to the middle, and the arms of the star come back, one after the other, each to the place where it is painted.
 import { bump, ease, NOISE, path, rnd, type Kit, type Shader, type Movie, type Sounds } from "./engine";
 import { CARD, fly, WRITTEN } from "./eevees";
-import { ART, figureOf, frame, landOf, slow, soften, stonesOf } from "./hand";
+import { ART, figureOf, frame, landOf, slow, soften, stonesOf, roomier } from "./hand";
 import { chime, crack, creep, shatter } from "./iceSounds";
 import { limbs, type Bend } from "./limbs";
 
@@ -180,4 +180,4 @@ function score({ wind, thud, make, say }: Sounds) {
   make(BREAK - .01, shatter, 1.4); thud(BREAK, 62, 48, .5, .5); wind(BREAK, 3, { kind: "highpass", tone: [[0, 1800], [.3, 3000], [1, 2500]], loud: [[.12, .14], [.6, .08], [.95, .01]], pan: [-.5, .5] });
   for (let i = 0; i < 16; i += 4) make(home(i), BLOWS[0], .22, Math.sin(i * Math.PI / 8) * .5); make(home(15), chime, .7, .1); say(471, 7.98, .9, 1);
 }
-export const glaceonEx: Movie = { end: END, card: CARD, art: ART, top: 172, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, fore: 5, frost: 7, cut: 6, flake: 8 }, voices: [471], net: [80, 150], programs: { land: LAND, stones: STONE, arms: ARMS, glass: GLASS, crack: CRACK, crystal: CRYSTAL, flakes: FLAKE, figure: FIGURE, bits: BITS }, paint, score };
+export const glaceonEx: Movie = roomier({ end: END, card: CARD, art: ART, top: 172, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, fore: 5, frost: 7, cut: 6, flake: 8 }, voices: [471], net: [80, 150], programs: { land: LAND, stones: STONE, arms: ARMS, glass: GLASS, crack: CRACK, crystal: CRYSTAL, flakes: FLAKE, figure: FIGURE, bits: BITS }, paint, score }, 0.5);

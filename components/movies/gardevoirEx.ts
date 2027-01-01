@@ -1,12 +1,12 @@
 // Gardevoir ex, 245 198. Ralts (211), Kirlia (212) and this one are the same sofa in the same room, with years in between. The red ball of wool slips out of Gardevoir's arms, and wherever it bounces it is earlier: Kirlia and the newborn, then the first day with Ralts. Ralts jumps after it and grows up on the way, Kirlia dances with it, and it is back in Gardevoir's arms; and out of the pictures on the wall the two of them come once more, for the photo.
 // The rooms, the three, the wool and its thread are all from the three cards.
 import { BIT, bump, clamp, ease, mix, NOISE, path, rnd, type Kit, type Movie, type Shader, type Sounds } from "./engine";
-import { ART, figureOf, frame, soften, TURN } from "./hand";
+import { ART, figureOf, frame, soften, TURN, roomier, quicker } from "./hand";
 import { limbs, type Bend, type Limb } from "./limbs";
 
-const CARD = { w: 734, h: 1024 }, END = 11.6;
+const CARD = { w: 734, h: 1024 }, END = 13.6;
 /* ---------- When ---------- */
-const SLIPS = .85, FIRST = 1.62, SECOND = 2.62, SITS = 3.5, JUMP = 4.35, GROWS = 4.86, LANDS = 5.36, BACK = 6.72, CAUGHT = 7.3, COME = 7.5, PHOTO = 8.75, LEAVE = 9.35;
+const SLIPS = .85, FIRST = 1.62, SECOND = 2.62, SITS = 3.5, JUMP = 4.35, GROWS = 4.86, LANDS = 5.36, BACK = 6.72, CAUGHT = 7.3, RUNS = 7.5, COME = 9.35, PHOTO = 10.75, LEAVE = 11.35;
 /* ---------- Who: on the sheet from where and how large, which place of the card its corner is, and what it turns round ---------- */
 const SHEET = [1880, 1250], WHO = [{ at: [0, 0, 864, 1224], from: [100, 134], mid: [300, 400] }, { at: [866, 0, 654, 966], from: [150, 224], mid: [262, 400] }, { at: [1530, 0, 342, 564], from: [370, 196], mid: [425, 340] }], WOOL = [866, 980], R = 17;
 /* ---------- The wool: where it is, and how it flies from here to there ---------- */
@@ -20,7 +20,7 @@ function wool(t: number): number[] {
   if (t < 3.36) return arc(t, [3.12, 536, 360], [3.36, 520, 360], 14);
   if (t < JUMP + .12) return [mix(520, 503, ease(t, 3.2, 3.8)) - 1.5 * bump(t, 3.36, 3.5, 3.5, 3.7), 360];
   const up = arc(t, [JUMP + .12, 503, 360], [LANDS + .2, 330, 330], 170), on = ease(t, GROWS, LANDS + .3), r = ROUND(t), a = [mix(up[0], r[0], on), mix(up[1], r[1], on)], home = ease(t, 6.45, CAUGHT);
-  return [mix(a[0], HAND[0], home), mix(a[1], HAND[1] - 5 * bump(t, CAUGHT - .1, CAUGHT, CAUGHT, CAUGHT + .3), home) - 60 * bump(t, 6.45, 6.85, 6.85, CAUGHT)];
+  return [mix(a[0], HAND[0], home), mix(a[1], HAND[1] - 5 * bump(t, CAUGHT - .1, CAUGHT, CAUGHT, CAUGHT + .3), home) - 60 * bump(t, 6.45, 6.85, 6.85, CAUGHT) - (11 + 2 * Math.sin(t * 3)) * bump(t, RUNS, RUNS + .5, 9.1, 9.8)];
 }
 const behind = (t: number) => t > LANDS - .3 && t < 6.6 && ROUND(t)[2] < 0;
 /* ---------- Where they are: x, y, how large, how far round ---------- */
@@ -32,8 +32,8 @@ const year = (t: number) => { const i = YEARS.filter(([at]) => t >= at).length -
 
 /* ---------- The camera ---------- */
 const shots = (wide: number) => (wide < 1
-  ? soften([[.95, 318, 392, 252], [SLIPS + .4, 316, 394, 254], [FIRST, 306, 414, 270], [2.1, 400, 462, 320], [SECOND, 500, 450, 320], [3.2, 466, 440, 292], [JUMP, 456, 434, 284], [GROWS, 340, 446, 318], [LANDS, 270, 452, 316], [6.3, 268, 448, 312], [BACK, 290, 430, 296], [CAUGHT, 312, 396, 256], [8, 203, 430, 304], [9.1, 206, 430, 306], [9.9, 209, 431, 309]], .24)
-  : soften([[.95, 336, 278, 470], [SLIPS + .4, 330, 290, 500], [FIRST, 320, 404, 560], [2.1, 392, 372, 580], [SECOND, 430, 330, 540], [3.2, 452, 300, 440], [JUMP, 440, 282, 440], [GROWS, 356, 280, 560], [LANDS, 316, 350, 570], [6.3, 300, 340, 540], [BACK, 320, 330, 570], [CAUGHT, 330, 300, 500], [8, 340, 300, 620], [9.1, 342, 300, 622], [9.9, 350, 320, 632]], .24));
+  ? soften([[.95, 318, 392, 252], [SLIPS + .4, 316, 394, 254], [FIRST, 306, 414, 270], [2.1, 400, 462, 320], [SECOND, 500, 450, 320], [3.2, 466, 440, 292], [JUMP, 456, 434, 284], [GROWS, 340, 446, 318], [LANDS, 270, 452, 316], [6.3, 268, 448, 312], [BACK, 290, 430, 296], [CAUGHT, 312, 396, 256], [8.3, 424, 400, 318], [9, 330, 400, 318], [10, 203, 430, 304], [11.1, 206, 430, 306], [11.9, 209, 431, 309]], .24)
+  : soften([[.95, 336, 278, 470], [SLIPS + .4, 330, 290, 500], [FIRST, 320, 404, 560], [2.1, 392, 372, 580], [SECOND, 430, 330, 540], [3.2, 452, 300, 440], [JUMP, 440, 282, 440], [GROWS, 356, 280, 560], [LANDS, 316, 350, 570], [6.3, 300, 340, 540], [BACK, 320, 330, 570], [CAUGHT, 330, 300, 500], [8.3, 392, 288, 560], [9.2, 346, 292, 610], [10, 340, 300, 620], [11.1, 342, 300, 622], [11.9, 350, 320, 632]], .24));
 const hit = (t: number, at: number, how: number) => (t > at ? Math.exp(-(t - at) * how) * ease(t, at, at + .03) : 0);
 const quake = (t: number) => .18 * hit(t, FIRST, 8) + .14 * hit(t, SECOND, 8) + .3 * hit(t, LANDS, 7);
 
@@ -136,8 +136,8 @@ const does = (who: Folk, t: number, env: number): Bend => {
   const s = (f: number, o = 0) => Math.sin(t * f + o) * env, laugh = Math.max(0, Math.sin(t * 15)) * env;
   if (who === "girl") { const wow = bump(t, 2.9, 3.15, 3.4, 3.9), up = bump(t, JUMP - .05, JUMP + .16, GROWS + .3, GROWS + .9), near = .5 * bump(t, 3.5, 3.8, 4, JUMP), joy = up * Math.sin(t * 17) * .5; return (l, j) => (l === 0 ? [.02 * s(1.7) + .05 * near - .035 * up, .025 * s(1.7, -.5) + .06 * near - .05 * up + .03 * joy, 0][j] : l === 1 ? (j ? .012 * s(2.3) : .05 * s(1.3, 1) + .1 * wow + .1 * near - .2 * up + .05 * joy) : j ? .06 * s(3.4) - .1 * up + .16 * joy : -.13 * up + .03 * s(1.7)); }
   if (who === "mum") { const rock = s(2.1), after = bump(t, 1.9, 2.2, 2.4, 2.9) + bump(t, 5.3, 5.7, 6.3, 6.9); return (l, j) => (l === 0 ? [.022 * rock, .03 * Math.sin(t * 2.1 - .5) * env, 0][j] : l === 1 ? (j ? .01 * rock : .045 * s(1.05, .6) - .075 * after) : j ? .03 * Math.sin(t * 2.1 - .7) * env : -.075 * rock); }
-  if (who === "knit") { const see = .8 * bump(t, .7, 1, 1.4, 1.9) + bump(t, BACK + .3, CAUGHT, CAUGHT + .3, 8.1), joy = bump(t, 7.9, 8.2, 9, 9.7), work = env * (1 - .7 * joy), n = t * 7.4; return (l, j) => (l === 0 ? [.014 * s(1.6), .02 * s(1.6, -.5) + .02 * joy + .014 * laugh * joy, 0][j] : l === 1 ? (j ? .012 * s(2) : .05 * s(1.15) - .11 * see + .11 * joy + .035 * laugh * joy) : l === 2 ? (j ? .2 * Math.sin(n) * work : .1 * Math.sin(n + 1) * work) : j ? -.12 * Math.sin(n + .6) * work : -.06 * Math.sin(n + 1.6) * work); }
-  const joy = bump(t, 7.5, 7.9, 8.4, 8.7), aim = bump(t, 8.4, PHOTO - .05, PHOTO + .15, 9.7); return (l, j) => (l === 0 ? [.012 * s(1.5) - .02 * aim, .016 * s(1.5, -.5) - .035 * aim + .012 * laugh * joy, 0][j] : j ? 0 : .035 * s(1.2, 2) + .06 * joy + .03 * laugh * joy - .1 * aim);
+  if (who === "knit") { const see = .8 * bump(t, .7, 1, 1.4, 1.9) + bump(t, BACK + .3, CAUGHT, 8.6, 9.5), joy = bump(t, 9.8, 10.2, 11, 11.7), work = env * (1 - .7 * joy), n = t * 7.4; return (l, j) => (l === 0 ? [.014 * s(1.6), .02 * s(1.6, -.5) + .02 * joy + .014 * laugh * joy, 0][j] : l === 1 ? (j ? .012 * s(2) : .05 * s(1.15) - .11 * see + .11 * joy + .035 * laugh * joy) : l === 2 ? (j ? .2 * Math.sin(n) * work : .1 * Math.sin(n + 1) * work) : j ? -.12 * Math.sin(n + .6) * work : -.06 * Math.sin(n + 1.6) * work); }
+  const joy = bump(t, 9.3, 9.8, 10.4, 10.7), aim = bump(t, 10.4, PHOTO - .05, PHOTO + .15, 11.7); return (l, j) => (l === 0 ? [.012 * s(1.5) - .02 * aim, .016 * s(1.5, -.5) - .035 * aim + .012 * laugh * joy, 0][j] : j ? 0 : .035 * s(1.2, 2) + .06 * joy + .03 * laugh * joy - .1 * aim);
 };
 /* The thread: two strands, one round the other. */
 const POINTS = 24, THREAD: Shader = [`#version 300 es
@@ -166,6 +166,15 @@ function thread(k: Kit, t: number, alpha: number) {
   k.gl.blendFuncSeparate(k.gl.SRC_ALPHA, k.gl.ONE_MINUS_SRC_ALPHA, k.gl.ONE, k.gl.ONE); k.net(k.programs.thread, { cam: k.cam, res: k.res, "V[0]": V, thick: 4.6, alpha });
 }
 
+/* ---------- Its other end: from the wool past the three pictures on the wall, behind Gardevoir, and round the place where the two come back ---------- */
+const LAID = (() => { const P = [[355, 296], [405, 268], [470, 246], [552, 226], [612, 196], [618, 152], [578, 128], [530, 150], [482, 172], [438, 152], [396, 130], [340, 128], [280, 136], [214, 168], [150, 152], [92, 168], [62, 230], [84, 300], [150, 326], [214, 300], [236, 246], [200, 206]], at = [0]; P.forEach((p, i) => { if (i) at.push(at[i - 1] + Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1])); }); return { way: path(P.map((p, i) => [at[i], ...p])), far: at[at.length - 1] }; })();
+const gets = (t: number) => ease(t, RUNS, COME + .3) * (1 - ease(t, LEAVE - .1, LEAVE + .95));
+function looks(k: Kit, t: number, alpha: number) {
+  const much = gets(t) * LAID.far; if (much < 3) return; const V: number[] = [], [hx, hy] = wool(t);
+  for (let i = 0; i < POINTS; i++) { const s = (i / (POINTS - 1)) * much, [x, y] = LAID.way(s), near = ease(s, 0, 60), live = near * ease(much - s, 0, 50); V.push(mix(hx, x, near) + 3.5 * Math.sin(t * 3.1 - s * .021) * live, mix(hy, y, near) + 5 * Math.sin(t * 2.6 - s * .027 + 1) * live, s, 1); }
+  k.gl.blendFuncSeparate(k.gl.SRC_ALPHA, k.gl.ONE_MINUS_SRC_ALPHA, k.gl.ONE, k.gl.ONE); k.net(k.programs.thread, { cam: k.cam, res: k.res, "V[0]": V, thick: 4.6, alpha });
+}
+
 /* ---------- What flies about ---------- */
 const FRAMES = [[395, 160], [482, 146], [578, 160]], KIR = [187, 392], RAL = [101, 215];
 const ROLL = path([[0, 0], [SLIPS, 0], [SECOND, 9], [SITS, 11], [JUMP + .1, 10.6], [CAUGHT, 2 * Math.PI], [END, 2 * Math.PI]]);
@@ -180,6 +189,8 @@ function lights(k: Kit, t: number, env: number, front: boolean) {
   if (front) for (const [at, x, y] of [[FIRST, 300, 546], [SECOND, 566, 447], [3.12, 536, 376]]) { const age = t - at; if (age < 0 || age > .9) continue; for (let i = 0; i < 16; i++) { const a = Math.PI * (1 + rnd(i + at)), v = 60 + 130 * rnd(i + 7), far = v * (1 - Math.exp(-age * 4)) / 2; k.bit(x + Math.cos(a) * far * 1.5, y + Math.sin(a) * far + 26 * age * age, 1.4 + 2 * rnd(i + 9), 0, .98, .5, .55, (1 - age / .9) * .9, 1, .5); } }
   // The wool is held up by nobody, while Kirlia dances with it.
   if (t > GROWS && t < CAUGHT + .3) for (let i = front ? 1 : 0; i < 90; i += 2) { const age = (t * 1.3 + rnd(i + 30)) % 1, was = t - age * .75; if (was < GROWS + .1 || was > CAUGHT) continue; const [x, y] = wool(was); k.bit(x + (rnd(i + 31) - .5) * 26, y + (rnd(i + 32) - .5) * 24 + 16 * age, (1.4 + 2.6 * rnd(i + 33)) * (1 - age * .6), 0, 1, .62 + .3 * rnd(i), .82, Math.sin(Math.min(1, age * 5) * Math.PI / 2) * (1 - age), 1, .5); }
+  // The end of the thread glitters where it goes, and each picture lights up as it passes.
+  if (t > RUNS && t < COME + .9) for (let i = front ? 1 : 0; i < 110; i += 2) { const age = (t * 1.1 + rnd(i + 60)) % 1, was = t - age * .9; if (was < RUNS + .05 || was > COME + .3) continue; const [x, y] = LAID.way(gets(was) * LAID.far); k.bit(x + (rnd(i + 61) - .5) * 30, y + (rnd(i + 62) - .5) * 26 + 18 * age, (1.5 + 2.7 * rnd(i + 63)) * (1 - .6 * age), 0, 1, .93, .66, Math.sin(Math.min(1, age * 5) * Math.PI / 2) * (1 - age), 1, .5); }
   // Out of the pictures on the wall, and back into them.
   for (let i = front ? 1 : 0; i < 260; i += 2) {
     const [fx, fy] = FRAMES[i % 3], small = i % 5 < 2, [tx, ty] = small ? RAL : KIR, x = tx + (rnd(i + 41) - .5) * (small ? 84 : 150), y = ty + (rnd(i + 42) - .5) * (small ? 130 : 270), sx = fx + (rnd(i + 43) - .5) * 44, sy = fy + (rnd(i + 44) - .5) * 40;
@@ -198,16 +209,17 @@ function paint(k: Kit, t: number) {
   const alpha = 1 - whole, draw = (who: number, pose: number[], how: Record<string, number | number[]>) => { const { at, from: corner, mid } = WHO[who]; gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE); k.net(programs.grow, { H: 3, M: 1, cam, res, mid, sheet: at, part: [...corner, at[2] / 3, at[3] / 3], pose, squash: [1, 1], who, T: t, env, face: 1, dance: 0, nod: 0, lift: 0, skirt: 0, ring, flash, only: 0, behind: 0, lit: 0, seen: 1, warm, alpha, ...how }); };
   // The people, in their year.
   const folk = (who: Folk, y: number) => { const only = now ? (to === y ? 1 : from === y ? -1 : 9) : to === y ? 0 : 9; if (only > 1) return; gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE); k.net(programs[who], { H: 6, M: 1, cam, res, mid: [0, 0], pose: [0, 0, 1, 0], squash: [1, 1], face: 1, T: t, env, open: 0, alpha, ring, flash, only, warm, ...FOLK[who].body.pose(does(who, t, env)) }); };
+  looks(k, t, alpha);
   folk("girl", 2); folk("mum", 1); folk("knit", 0); folk("man", 0);
   const seen = (who: number) => (now ? (to === who ? 1 : from === who ? -1 : 9) : to === who ? 0 : 9), hidden = behind(t), hop = (at: number) => bump(t, at, at + .16, at + .17, at + .36);
   lights(k, t, env, false);
   // The two of them, as they were.
   if (there > 0) {
-    const kh = hop(8.15) + hop(PHOTO + .1), rh = hop(8.28) + hop(PHOTO);
+    const kh = hop(10.15) + hop(PHOTO + .1), rh = hop(10.28) + hop(PHOTO);
     draw(2, [101, 272 - 15 * rh, .84, .03 * Math.sin(t * 3)], { seen: there, face: -1, nod: -.09 + .07 * Math.sin(t * 3.1), skirt: rh, squash: [1 - .05 * rh, 1 + .06 * rh], lit: .1 });
-    draw(1, [KIR[0], 400 - 12 * kh, 1, 0], { seen: there, behind: 1, nod: .25 * Math.sin(t * 2.2), dance: .22 * bump(t, 8, 8.5, 9, 9.4), skirt: kh * .7, lit: .1 });
+    draw(1, [KIR[0], 400 - 12 * kh, 1, 0], { seen: there, behind: 1, nod: .25 * Math.sin(t * 2.2), dance: .22 * bump(t, 10, 10.5, 11, 11.4), skirt: kh * .7, lit: .1 });
   }
-  if (seen(0) < 9) draw(0, [300, 400, 1, 0], { only: seen(0), behind: 1, nod: bump(t, .6, SLIPS + .1, 1.1, 1.7) + .7 * bump(t, CAUGHT - .2, CAUGHT + .1, CAUGHT + .2, 7.9) - .7 * bump(t, 7.9, 8.3, 9.1, 9.7), lift: bump(t, .5, .74, .78, 1) - .8 * bump(t, CAUGHT - .06, CAUGHT + .08, CAUGHT + .1, CAUGHT + .5), skirt: .9 * bump(t, .7, 1.1, 1.2, 1.9) + 1 * bump(t, BACK, BACK + .4, BACK + .5, 8.1) + .4 * bump(t, PHOTO - .1, PHOTO + .2, PHOTO + .2, 9.6), lit: .2 * bump(t, BACK, BACK + .3, BACK + .5, CAUGHT + .6) });
+  if (seen(0) < 9) draw(0, [300, 400, 1, 0], { only: seen(0), behind: 1, nod: bump(t, .6, SLIPS + .1, 1.1, 1.7) + .7 * bump(t, CAUGHT - .2, CAUGHT + .1, CAUGHT + .2, 7.9) - .8 * bump(t, RUNS + .1, RUNS + .6, 8.3, 9.1) - .7 * bump(t, 9.7, 10.2, 11.1, 11.7), lift: bump(t, .5, .74, .78, 1) - .8 * bump(t, CAUGHT - .06, CAUGHT + .08, CAUGHT + .1, CAUGHT + .5) + 1.15 * bump(t, RUNS, RUNS + .5, 9, 9.7), skirt: .9 * bump(t, .7, 1.1, 1.2, 1.9) + 1 * bump(t, BACK, BACK + .4, BACK + .5, 8.1) + .8 * bump(t, RUNS + .3, 8.4, 9, 10) + .4 * bump(t, PHOTO - .1, PHOTO + .2, PHOTO + .2, 11.6), lit: .2 * bump(t, BACK, BACK + .3, BACK + .5, CAUGHT + .6) + .16 * bump(t, RUNS, RUNS + .5, 9.1, 9.8) });
   if (t < GROWS && seen(2) < 9) { const crouch = bump(t, JUMP - .22, JUMP - .06, JUMP - .04, JUMP + .05), up = bump(t, JUMP, JUMP + .1, 4.8, 5.3); draw(2, ralts(t), { only: seen(2), nod: -.13 * bump(t, 2.9, 3.1, 3.2, 3.5) + .2 * bump(t, 3.3, 3.62, 3.9, JUMP) - .1 * up, skirt: up + bump(t, 3.02, 3.12, 3.14, 3.4), squash: [1 + .1 * crouch - .06 * up, 1 - .15 * crouch + .08 * up] }); }
   if (t >= GROWS && seen(2) < 9) draw(2, ralts(t), { only: seen(2), skirt: 1, nod: -.1, squash: [.94, 1.08] });
   if (hidden) { thread(k, t, alpha); ball(k, t, alpha); }
@@ -224,8 +236,9 @@ function score({ wind, thud, say }: Sounds) {
   for (const at of [FIRST, SECOND, GROWS, BACK]) wind(at, 1.05, { tone: [[0, 380], [.5, 1500], [1, 700]], loud: [[.3, .24], [.7, .12]], q: .7, pan: at === SECOND ? [.5, -.5] : [-.2, .3] });
   say(280, 3.15, .6, 1.05); rustle(JUMP - .1, .3, .16); thud(JUMP, 190, 110, .18, .24); wind(JUMP, .6, { tone: [[0, 500], [.6, 1400], [1, 700]], loud: [[.4, .2]] });
   say(281, LANDS + .1, .6, 1); thud(LANDS, 170, 90, .2, .28); for (const at of [5.6, 6.05, 6.5]) wind(at, .5, { tone: [[0, 700], [.5, 1900], [1, 900]], loud: [[.45, .14]], q: 1.1, pan: [-.6, .6] });
-  thud(CAUGHT, 160, 100, .16, .22); say(282, CAUGHT + .12, .62, 1); wind(COME - .3, 1.4, { tone: [[0, 1400], [.5, 2600], [1, 1700]], loud: [[.5, .1]], q: 1.4 });
+  thud(CAUGHT, 160, 100, .16, .22); say(282, CAUGHT + .12, .62, 1); wind(RUNS, 2.1, { tone: [[0, 700], [.5, 1900], [1, 1100]], loud: [[.2, .12], [.8, .14]], q: 1.3, pan: [.5, -.6] }); rustle(RUNS, 1.6, .07); say(282, RUNS + .25, .45, 1.06); wind(COME - .3, 1.4, { tone: [[0, 1400], [.5, 2600], [1, 1700]], loud: [[.5, .1]], q: 1.4 });
   wind(PHOTO - .02, .06, { tone: [[0, 3200], [1, 1600]], loud: [[.2, .34]], q: 2 }); wind(PHOTO + .07, .07, { tone: [[0, 1800], [1, 900]], loud: [[.2, .26]], q: 2 }); wind(LEAVE, 1.4, { tone: [[0, 1700], [.5, 2400], [1, 1200]], loud: [[.4, .08]], q: 1.4 });
 }
 
-export const gardevoirEx: Movie = { end: END, card: CARD, art: ART, top: 118, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, years: 5, folk: 6 }, voices: [280, 281, 282], net: [64, 72], programs: { land: LAND, grow: GROW, girl: FOLK.girl.shader, mum: FOLK.mum.shader, knit: FOLK.knit.shader, man: FOLK.man.shader, thread: THREAD, bits: BITS }, paint, score };
+/** Those who come first have cards of their own, so here they are quicker. */
+export const gardevoirEx: Movie = quicker(roomier({ end: END, card: CARD, art: ART, top: 118, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, years: 5, folk: 6 }, voices: [280, 281, 282], net: [64, 72], programs: { land: LAND, grow: GROW, girl: FOLK.girl.shader, mum: FOLK.mum.shader, knit: FOLK.knit.shader, man: FOLK.man.shader, thread: THREAD, bits: BITS }, paint, score }, 0.65), 1.2, 6.5, 1.3);

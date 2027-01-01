@@ -33,7 +33,7 @@ export default function PriceSettings({ room }: { room: RefObject<HTMLElement | 
   const WHEN = [["now", "Today"], ["then", "Back then"]] as const, old = at.cards === "then" || at.packs === "then";
   return (
     <div className={shelf.drop} ref={ref}>
-      <button className={shelf.tool} data-on={at.coins || old || undefined} onClick={() => { playBook("menu"); setOpen(!open); }} aria-expanded={open} title="Settings" aria-label="Settings"><Settings size={20} aria-hidden /></button>
+      <button className={shelf.tool} data-on={(!at.coins && old) || undefined} onClick={() => { playBook("menu"); setOpen(!open); }} aria-expanded={open} title="Settings" aria-label="Settings"><Settings size={20} aria-hidden /></button>
       {open && (
         <div ref={goodbye} className={`${shelf.menu} ${styles.filter} ${styles.prices}`}>
           {pick("Mode", at.coins, [[true, PLAYS.adventure.name], [false, PLAYS.creative.name]], (coins) => void set({ coins }))}

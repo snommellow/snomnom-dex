@@ -1,7 +1,7 @@
 // Lillie's Clefairy ex, Journey Together 184. Clefairy wags its finger to a beat of its own, and sways with it; then it bounces like the round ball it is, higher every time, and the flowers bounce along. Before the last leap all of them hold their breath. It comes down so hard with joy that every flower of the meadow flies up, and they sail down again to the places where they are painted. Lillie follows it with her head, clenches both fists when it crouches, and comes up from the knees when it has done it.
 // The meadow, both of them and every single flower are the card's own paint.
 import { bump, clamp, ease, mix, rnd, type Kit, type Movie, type Shader, type Sounds } from "./engine";
-import { ART, frame, HOME as REST, landOf, layHome, soften } from "./hand";
+import { ART, frame, HOME as REST, landOf, layHome, soften, spread } from "./hand";
 import { posesOf, type Sway } from "./poses";
 import { rigOf, type Cell } from "./strip";
 import { piece, piecesOf } from "./worlds";
@@ -45,7 +45,7 @@ const LANDS = landOf(CARD, 30, "uniform sampler2D O; uniform vec4 foot_, wave[3]
   /* The wind goes over the grass; every time it lands a wave runs out from its feet. The painted shadow lies there as long as it stands in it. */
   float low=smoothstep(230.,420.,p.y); vec2 q=p+env*low*3.2*(vec2(fb(vec2(p.x*.012-T*.6,p.y*.012)),fb(vec2(p.x*.012+7.,p.y*.012-T*.4)))-.5); float crest=0.;
   for(int i=0;i<3;i++){ if(wave[i].z<=0.) continue; vec2 d=(p-wave[i].xy)*vec2(1.,1.9); float r=length(d), k=(r-wave[i].w)/46.; float w=exp(-k*k)*wave[i].z*smoothstep(150.,260.,p.y); crest+=w; q+=vec2(d.x/max(r,1.)*7.,9.)*w; }
-  vec3 a=land(q), b=texture(O,inLand(q)).rgb; vec3 c=mix(a,b,p.x<296.?1.:foot_.z);
+  vec3 a=land(q), b=texture(O,inLand(q)).rgb; vec3 c=p.x<32.||p.x>702.?a:mix(a,b,p.x<296.?1.:foot_.z);
   vec2 d=(p-foot_.xy)/vec2(foot_.w,foot_.w*.24); float sh=(1.-foot_.z)*smoothstep(1.25,.45,length(d)); c=mix(c,c*vec3(.18,.62,.52),sh*.62);
   c+=c*(1.-c)*crest*vec3(.75,.7,.3); return c;`, "vec3(.12,.22,.12)");
 const PIECES = piecesOf(160, 8, [1280, 640], "a=smoothstep(1.,.2,r);");
@@ -99,4 +99,4 @@ function score({ wind, thud, say, make }: Sounds) {
   say(35, JUMPS[2][0] + .1, .8, 1.12); wind(LAND, 2, { kind: "highpass", tone: [[0, 2600], [.3, 4200], [1, 3000]], loud: [[.1, .26], [.6, .07]] }); [0, 4, 7, 12, 16, 19].forEach((n, i) => make(LAND + .04 + i * .12, chime(523.25 * 2 ** (n / 12)), .1, (i % 2 ? 1 : -1) * .35));
 }
 
-export const lillieClefairy: Movie = { end: END, card: CARD, art: ART, top: 30, shots, quake: () => 0, files: { land: 0, mask: 1, card: 2, bits: 3, him: 5, shady: 6, home: 9 }, voices: [35], net: [84, 110], programs: { home: REST, land: LANDS, fairy: FAIRY_S, lillie: LILLIE_S, bits: PIECES }, paint, score };
+export const lillieClefairy: Movie = spread({ end: END, card: CARD, art: ART, top: 30, shots, quake: () => 0, files: { land: 0, mask: 1, card: 2, bits: 3, him: 5, shady: 6, home: 9 }, voices: [35], net: [84, 110], programs: { home: REST, land: LANDS, fairy: FAIRY_S, lillie: LILLIE_S, bits: PIECES }, paint, score }, 1.5);

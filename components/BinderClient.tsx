@@ -24,6 +24,7 @@ import { useCopies } from "./useWallet";
 import RegionWall from "./RegionWall";
 import PullBox, { looseCards } from "./PullBox";
 import shelf from "./Shelf.module.css";
+import bar from "./CardBar.module.css";
 import styles from "./Collect.module.css";
 
 const TABS = ["yours", "sets", "box"] as const;
@@ -54,7 +55,7 @@ export default function BinderClient({ world, series, sets: today, day, forms }:
   return (
     <div data-room className={`${shelf.room} ${styles.room}`} style={{ "--wall": "#6b2a2f" } as CSSProperties}>
       <RegionWall region="Kanto" />
-      <header className={shelf.bar}>
+      <header className={`${shelf.bar} ${bar.bar}`}>
         <div data-lines className={`${shelf.row} ${styles.row}`}><div>
           <Link href="/" className={shelf.back} title="Back to menu" aria-label="Back to menu"><ArrowLeft size={22} aria-hidden /></Link>
           <h1>Binder</h1>

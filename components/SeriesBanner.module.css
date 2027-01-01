@@ -1,25 +1,35 @@
-/* The banner of a series: that of a region, with the dearest packs and cards standing on it. */
-.banner { --tall: clamp(118px, 14.6vw, 226px); display: flex; justify-content: flex-end; align-items: flex-end; }
-.slab { width: min(42%, 600px); }
-.slab h2 { font-size: clamp(40px, 5.6vw, 88px); text-wrap: balance; }
-.slab h2[data-long] { padding-right: 44px; font-size: clamp(28px, 3.5vw, 54px); line-height: .95; letter-spacing: -.015em; }
-.best { position: relative; display: flex; gap: clamp(16px, 2.6vw, 44px); padding: 0 max(24px, calc((100vw - 1512px) / 2)) 8px 0; }
+/* The banner of a series: that of a region but lower, with the dearest packs and cards standing on it. */
+.banner { --tall: clamp(120px, 12vw, 184px); display: flex; justify-content: flex-end; align-items: flex-end; height: calc(var(--tall) + 40px); }
+.slab { width: min(38%, 560px); padding-bottom: 18px; }
+.slab h2 { font-size: clamp(36px, 4.6vw, 72px); text-wrap: balance; }
+.slab h2[data-long] { padding-right: 44px; font-size: clamp(25px, 2.9vw, 44px); line-height: .95; letter-spacing: -.015em; }
+/* The logo on its packs. */
+.slab h2 img { display: block; width: min(100%, 320px); height: clamp(56px, 6vw, 92px); object-fit: contain; object-position: 0 100%; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 3px 3px rgb(10 5 30 / .45)); }
+.slab p { display: flex; flex-wrap: wrap; gap: 3px 16px; margin-top: 10px; padding-right: 30px; font-size: clamp(15px, 1.2vw, 18px); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* As the line of experience in the games: white, in a dark frame. */
+.far { display: block; width: min(300px, 78%); height: 14px; margin-top: 9px; border: 3px solid var(--line); border-radius: 7px; background: #fff; overflow: hidden; }
+.far::before { content: ""; display: block; height: 100%; min-width: 5px; background: #2f9df4; width: calc(var(--full) * 100%); transition: width .6s cubic-bezier(.2, .8, .3, 1); }
+.best { position: relative; display: flex; align-items: flex-end; gap: clamp(16px, 2.4vw, 40px); padding: 0 max(24px, calc((100vw - 1512px) / 2)) 8px 0; }
 .best ol { display: flex; align-items: flex-end; gap: clamp(5px, .7vw, 11px); }
-.best button { position: relative; display: grid; place-items: end center; height: var(--tall); transition: translate .28s cubic-bezier(.3, 1.6, .5, 1); }
-.best button:hover { translate: 0 -10px; }
-.pack { --pw: calc(var(--tall) / 1.8); width: var(--pw); }
+.pack, .card { position: relative; display: grid; place-items: end center; height: var(--tall); transition: translate .28s cubic-bezier(.3, 1.6, .5, 1); }
+.pack:hover, .card:hover { translate: 0 -8px; }
+.pack { --pw: calc(var(--tall) / 1.8); flex: none; width: var(--pw); }
 .card { aspect-ratio: .716; }
 .card img { width: 100%; height: 100%; object-fit: fill; border-radius: 4.5% / 3.2%; box-shadow: 0 5px 8px rgb(20 8 0 / .5); }
-@media (max-width: 1040px) { .banner { --tall: clamp(100px, 12.4vw, 128px); } .slab { width: 36%; } }
+@media (max-width: 1040px) { .slab { width: 33%; } .slab h2[data-long] { padding-right: 30px; } }
+@media (max-width: 900px) and (min-width: 761px) { .best > :last-child li:nth-child(3) { display: none; } }
 /* On a phone the name lies over the two of them. */
 @media (max-width: 760px) {
-  .banner { --tall: min(25vw, 128px); display: block; height: auto; }
-  .slab { position: relative; width: 82%; padding: 12px 60px 14px 12px; }
-  .slab h2 { font-size: 38px; } .slab h2[data-long] { padding: 0; font-size: 28px; }
-  .best { justify-content: space-between; gap: 10px; padding: 16px 12px 10px; }
+  .banner { --tall: min(24vw, 128px); display: block; height: auto; }
+  .slab { position: relative; width: 84%; padding: 11px 56px 12px 12px; }
+  .slab h2 { font-size: 34px; } .slab h2[data-long] { padding: 0; font-size: 27px; }
+  .slab p { margin-top: 7px; padding: 0; } .far { margin-top: 7px; }
+  .best { justify-content: space-between; gap: 8px; padding: 14px 12px 10px; }
   .best ol { gap: 4px; }
+  .best ol { flex: none; }
   .pack { width: calc(var(--pw) * .92); }
-  .card { height: calc(var(--tall) * .92) !important; }
-  .card + .card { margin-left: -10px; }
+  .best .card { height: calc(var(--tall) * .88); }
+  .best li + li .card { margin-left: -12px; }
+  .slab h2 img { width: min(100%, 220px); height: 50px; }
 }
-@media (prefers-reduced-motion: reduce) { .best button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pack, .card, .far::before { transition: none; } }

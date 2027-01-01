@@ -4,7 +4,7 @@ import type { TcgPrices } from "./tcgPrices";
 
 /** In hundredths of what a card usually costs, for each of the days, the last one today. Those that didn't move are left out. */
 export interface Drift { days: string[]; sets: Record<string, Record<string, number[]>> }
-/** No card is ever cheaper or dearer than this. A shop gives half at most (lib/sellBack.ts), and half of 114 is far less than 88: what is bought on the best day can never be sold for more on any other. */
+/** No card is ever cheaper or dearer than this. A shop gives three quarters at most (lib/sellBack.ts), and that of 114 is still less than 88: what is bought on the best day can never be sold for more on any other. */
 export const LOW = 88, HIGH = 114;
 /** And from one day to the next it goes no further than this, whatever the feed says. */
 export const STEP = .1;

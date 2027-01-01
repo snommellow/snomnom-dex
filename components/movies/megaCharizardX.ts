@@ -1,7 +1,7 @@
 // Mega Charizard X ex, 125 94. All it ever was is painted inside this card: Charmander, Charmeleon and Charizard, small and orange, under the blue one. The blue fire goes out, and the painting is only ink. One flame is left, on Charmander's tail. It is handed on, from the smallest to the next, and whoever has it gets the colours back; the three give theirs away together, it turns blue on the way up, and lights the last of them.
 // Every flame that flies is cut out of the card.
 import { BIT, bump, clamp, ease, mix, NOISE, path, rnd, type Kit, type Movie, type Shader, type Sounds } from "./engine";
-import { ART, frame, soften } from "./hand";
+import { ART, frame, soften, roomier } from "./hand";
 
 const CARD = { w: 733, h: 1024 }, END = 11.9;
 /* ---------- When ---------- */
@@ -124,4 +124,4 @@ function score({ wind, thud, say }: Sounds) {
   say(6, ROAR, 1.25, .74); fire(ROAR, 2.1, 1.5); wind(ROAR, 1.9, { tone: [[0, 700], [.2, 1900], [.8, 1500], [1, 400]], loud: [[.12, .6], [.7, .4]], pan: [-.2, .5] }); thud(ROAR, 70, 30, 1.2, .8); crack(ROAR + .2, 2, .26); fire(9.6, 1.5, .3);
 }
 
-export const megaCharizardX: Movie = { end: END, card: CARD, art: ART, top: 30, shots, quake, files: { land: 0, mask: 1, card: 2, fire: 3, who: 5 }, voices: [4, 5, 6], net: [2, 2], programs: { land: LAND, bits: BITS }, paint, score };
+export const megaCharizardX: Movie = roomier({ end: END, card: CARD, art: ART, top: 30, shots, quake, files: { land: 0, mask: 1, card: 2, fire: 3, who: 5 }, voices: [4, 5, 6], net: [2, 2], programs: { land: LAND, bits: BITS }, paint, score }, 0.55);

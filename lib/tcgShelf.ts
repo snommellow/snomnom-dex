@@ -12,7 +12,7 @@ import type { Place } from "./places";
 import { cardKey } from "./fullArtCards";
 import { artOf, frontOf } from "./scenery";
 import { scenes } from "./sceneryKeys";
-import { landsOf } from "./seriesLand";
+import { facesOf, landsOf } from "./seriesLand";
 import { shelvesOf } from "./setShelf";
 import { photosOf, viewsOf, withViews } from "./setViews";
 import { shopPlaces } from "./shopPlace";
@@ -53,5 +53,6 @@ export function tcgShelf() {
   }), grains = new Map(about.map(({ set, types }) => [set.id, grainOf(set.name, types) ?? "leather"]));
   const views = viewsOf(about, photosOf(pokemon.map((x) => ({ place: lives[x.id], types: types[x.id] })), withViews(more, read("region-views.json"))));
   const viewOf = new Map(shelved.map((set, i) => [set.id, views[i]])), nthOf = new Map(shelved.map((set, i) => [set.id, i]));
-  return { world, series: [...order.map((s, i) => ({ ...s, land: lands[i] })), ...bare], sets: sets.map((s) => { const view = viewOf.get(s.id), main = s.series === "tk" ? undefined : sets.find((x) => x.plus === s.id); return { ...s, grain: grains.get(s.id), ...(view ? { view, nth: nthOf.get(s.id) } : {}), ...(main ? { with: { ...main, best: [], boxes: undefined } } : {}) }; }), forms, day: prices.day };
+  const shown = shelvesOf(order, sets), who = facesOf(shown.map((x) => ({ name: x.s.name, sets: x.own.map((b) => b.set) }))), faceOf = new Map(shown.map((x, i) => [x.s.id, who[i]]));
+  return { world, series: [...order.map((s, i) => { const face = faceOf.get(s.id); return { ...s, land: lands[i], ...(face ? { face } : {}) }; }), ...bare], sets: sets.map((s) => { const view = viewOf.get(s.id), main = s.series === "tk" ? undefined : sets.find((x) => x.plus === s.id); return { ...s, grain: grains.get(s.id), ...(view ? { view, nth: nthOf.get(s.id) } : {}), ...(main ? { with: { ...main, best: [], boxes: undefined } } : {}) }; }), forms, day: prices.day };
 }

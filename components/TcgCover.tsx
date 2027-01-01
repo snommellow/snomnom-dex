@@ -60,8 +60,10 @@ function Front({ set }: { set: SetFace }) {
 }
 
 export const TcgCover = memo(function TcgCover({ item, onOpen }: { item: SetBook; onOpen?: OpenSet }) {
-  const { set, series, color, mine } = item, title = series.replace("Pokémon TCG ", "").toUpperCase(), many = `${set.count} ${set.count === 1 ? "card" : "cards"}`;
-  const head = <div className={styles.head}><b data-long={set.name.length > 26 || undefined}>{set.name}</b><small>{many}{set.price ? <span className={styles.price}>{costs(set)}</span> : null}</small></div>;
+  const { set, series, color, mine, have = 0 } = item, title = series.replace("Pokémon TCG ", "").toUpperCase(), many = `${set.count} ${set.count === 1 ? "card" : "cards"}`, year = set.day.slice(0, 4);
+  // On the shelf of its own series that needs no saying on every book.
+  const among = !set.shelf, far = have >= set.count ? `All ${set.count}` : `${have} / ${set.count}`;
+  const head = <div className={styles.head}><b data-long={set.name.length > 26 || undefined}>{set.name}</b><small>{among ? null : have ? far.replace(" / ", " of ") : many}{set.price ? <span className={styles.price}>{costs(set)}</span> : null}</small></div>;
   return (
     <BookCover
       id={set.id} color={color}
@@ -69,8 +71,8 @@ export const TcgCover = memo(function TcgCover({ item, onOpen }: { item: SetBook
       onOpen={onOpen && ((it) => onOpen({ item, book: it }))}
       onHover={() => { load(set.id).catch(() => {}); }}
       grain={grainStyle(set.grain, set.id)}
-      masthead={mine ? "BINDER" : <span style={title.length > 13 ? { letterSpacing: ".02em" } : undefined}>{title.length > 16 ? title.split(" ")[0] : title}</span>}
-      corner={<span className="text-white font-black tabular-nums leading-none" style={{ fontSize: 9, letterSpacing: ".06em" }}>{set.day.slice(0, 4)}</span>}
+      masthead={mine ? "BINDER" : among ? year : <span style={title.length > 13 ? { letterSpacing: ".02em" } : undefined}>{title.length > 16 ? title.split(" ")[0] : title}</span>}
+      corner={<span className="text-white font-black tabular-nums leading-none" style={{ fontSize: among && have ? 10 : 9, letterSpacing: ".04em", ...(among && have && !mine ? { color: "#ffe27a" } : {}) }}>{mine || !among ? year : have ? far : many}</span>}
       {...(mine ? {
         plain: true, name: null,
         art: <Fan urls={mine.best.map((c) => c.url)} view={set.view}><div className={styles.title}><Logo set={set}><b>{set.name}</b></Logo></div></Fan>,

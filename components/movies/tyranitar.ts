@@ -2,7 +2,7 @@
 // The evening is quiet, the birds circle. It stamps, and the ground jumps; it stamps again, harder, and the needle of rock at the left sinks into the mist. Then it bends down and draws its breath, every stone lifts off the ground and waits - and with its roar the clouds are blown apart, and the needle comes up again, out of the ground, where it stood.
 // Everything is the card's own paint: it, the birds, the stones, the rocks in front of it, the dust. Only the evening behind it had to be filled in where it stands.
 import { bump, ease, path, rnd, type Kit, type Movie, type Sounds } from "./engine";
-import { ART, frame, HOME as REST, landOf, layHome, slow, soften } from "./hand";
+import { ART, frame, HOME as REST, landOf, layHome, slow, soften, spread } from "./hand";
 import { posesOf, type Sway } from "./poses";
 import { rigOf, type Cell } from "./strip";
 import { figuresOf, piece, piecesOf, type Figure } from "./worlds";
@@ -119,4 +119,4 @@ function score({ wind, thud, say }: Sounds) {
   rumble(NEEDLE - .2, .9, 1.1, -.4); thud(NEEDLE + .3, 74, 40, .45, .5); for (let i = 0; i < 14; i++) thud(ROAR + 1.2 + .1 * i + .06 * rnd(i), 170 + 160 * rnd(i + 4), 100, .06, .1 * (1 - i / 18), );
 }
 
-export const tyranitar: Movie = { end: END, card: CARD, art: ART, top: 30, shots, quake: (t) => .55 * bump(t, ONE, ONE + .03, ONE + .08, ONE + .5) + .95 * bump(t, TWO, TWO + .03, TWO + .12, TWO + .8) + .45 * bump(t, ROAR, ROAR + .08, ROAR + .5, ROAR + 1.1) + .4 * bump(t, NEEDLE - .1, NEEDLE + .1, NEEDLE + .3, NEEDLE + .8), files: { land: 0, mask: 1, card: 2, bits: 3, him: 5, home: 9 }, voices: [248], net: [44, 50], programs: { home: REST, land: LANDS, tyr: TYR.shader, bird: BIRD, front: FRONT, bits: PIECES }, paint, score };
+export const tyranitar: Movie = spread({ end: END, card: CARD, art: ART, top: 30, shots, quake: (t) => .55 * bump(t, ONE, ONE + .03, ONE + .08, ONE + .5) + .95 * bump(t, TWO, TWO + .03, TWO + .12, TWO + .8) + .45 * bump(t, ROAR, ROAR + .08, ROAR + .5, ROAR + 1.1) + .4 * bump(t, NEEDLE - .1, NEEDLE + .1, NEEDLE + .3, NEEDLE + .8), files: { land: 0, mask: 1, card: 2, bits: 3, him: 5, home: 9 }, voices: [248], net: [44, 50], programs: { home: REST, land: LANDS, tyr: TYR.shader, bird: BIRD, front: FRONT, bits: PIECES }, paint, score }, 1.6);

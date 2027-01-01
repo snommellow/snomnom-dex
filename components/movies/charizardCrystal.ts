@@ -1,7 +1,7 @@
 // Charizard ex, Obsidian Flames 223. Charizard terastallizes: the colour runs out of the picture, spears of crystal grow in from its edges and shut it away, and all that is left is a light in there that beats. Then it breaks out: the spears fly, the colour comes back like light through a prism, the wings go up and the neck goes back, and it breathes fire that is cut like glass.
 // The spears are filled with the silver crystal of the painting, and the fire with the orange of its own neck.
 import { BIT, bump, ease, mix, NOISE, rnd, type Kit, type Movie, type Shader, type Sounds } from "./engine";
-import { ART, frame, landOf, slow, soften } from "./hand";
+import { ART, frame, landOf, slow, soften, roomier } from "./hand";
 import { limbs } from "./limbs";
 import { figuresOf, softly, type Figure } from "./worlds";
 
@@ -137,4 +137,4 @@ function score({ wind, thud, say }: Sounds) {
   for (let i = 0; i < 7; i++) wind(STAR - .1 + i * .1, .7, { kind: "bandpass", tone: [[0, 1700 * 1.12 ** i], [1, 1690 * 1.12 ** i]], loud: [[.02, .22], [.4, .06]], q: 30 }); wind(STAR + .62, 1.6, { kind: "bandpass", tone: [[0, 3800], [1, 3780]], loud: [[.02, .34], [.5, .08]], q: 30 });
 }
 
-export const charizardCrystal: Movie = { end: END, card: CARD, art: ART, top: 30, shots, quake, files: { land: 0, mask: 1, card: 2 }, voices: [6], net: [68, 84], programs: { land: LAND, body: WHOLE, spears: SPEARS, flame: FLAME, bits: BITS }, paint, score };
+export const charizardCrystal: Movie = roomier({ end: END, card: CARD, art: ART, top: 30, shots, quake, files: { land: 0, mask: 1, card: 2 }, voices: [6], net: [68, 84], programs: { land: LAND, body: WHOLE, spears: SPEARS, flame: FLAME, bits: BITS }, paint, score }, 0.6);

@@ -64,7 +64,7 @@ export default function Trade({ card }: { card: ShownCard }) {
       <p className={styles.now}>{usual ? <Mood price={ware.price} usual={usual} /> : null}{had ? <span>You paid {dollars(Math.round(had[1] / had[0]))}</span> : null}</p>
       <button data-sure={sure === "buy" || undefined} disabled={short} onClick={() => (sure === "buy" ? buy() : ask("buy"))}><small>{sure === "buy" ? "Tap again to buy" : short ? `${dollars(ware.price - w.money)} short` : "Buy for"}</small><b>{dollars(ware.price)}</b></button>
       {have > 0 && <button data-sure={sure === "sell" || undefined} onClick={() => (sure === "sell" ? sell() : ask("sell"))}><small>{sure === "sell" ? "Tap again to sell" : have > 1 ? `Sell 1 of ${have} for` : "Sell for"}</small><b>{dollars(offer)}</b></button>}
-      {have > 0 && !full && <div className={styles.rate}><i aria-hidden style={{ "--full": rate / FULL } as CSSProperties} /><p><b>Pays {Math.round(rate * 100)}% now.</b> Sell cards of another set or rarity to bring it back to 50%.</p></div>}
+      {have > 0 && !full && <div className={styles.rate}><i aria-hidden style={{ "--full": rate / FULL } as CSSProperties} /><p><b>Pays {Math.round(rate * 100)}% now.</b> Sell cards of another set or rarity to bring it back to {Math.round(FULL * 100)}%.</p></div>}
     </div>
   );
 }

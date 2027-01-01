@@ -1,7 +1,7 @@
 // Snom, Temporal Forces 168. The last cold hour of the night: it hangs under its branch and sways like jelly. A lump of snow comes down on its head. It bears it for a moment, shakes itself, and the powder flies: and just then the sun comes up through it all, through the icicles and through Snom.
 // The wood, the branch, the icicles and Snom are the painting itself, taken apart; the lump is made of the snow on the branch.
 import { BIT, bump, clamp, ease, mix, NOISE, rnd, type Kit, type Movie, type Shader, type Sounds } from "./engine";
-import { ART, frame, landOf, soften } from "./hand";
+import { ART, frame, landOf, soften, spread } from "./hand";
 
 const CARD = { w: 733, h: 1024 }, END = 10.8;
 const FALL = 2.95, HIT = 3.42, SHAKE = 4.95, RISE = 5.2;
@@ -102,4 +102,4 @@ function score({ wind, thud, say }: Sounds) {
   wind(SHAKE + .1, 2.8, { kind: "highpass", tone: [[0, 1800], [.4, 3600], [1, 5200]], loud: [[.08, .4], [.35, .16], [.8, .05]], pan: [-.3, .3] }); wind(RISE, 3.6, { deep: true, kind: "lowpass", tone: [[0, 160], [.5, 520], [1, 220]], loud: [[.35, .4], [.8, .2]] }); say(872, RISE + 1.5, .75, 1.05);
 }
 
-export const snomBranch: Movie = { end: END, card: CARD, art: ART, top: 30, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3 }, voices: [872], net: [26, 26], programs: { land: LAND, piece: PIECE, bits: BITS }, paint, score };
+export const snomBranch: Movie = spread({ end: END, card: CARD, art: ART, top: 30, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3 }, voices: [872], net: [26, 26], programs: { land: LAND, piece: PIECE, bits: BITS }, paint, score }, 1.5);

@@ -1,7 +1,7 @@
 // Flareon ex, Prismatic Evolutions 146. The ring is a forge. Its fire burns down, one stone after the other goes cold and grey, and in the dark there is only Flareon's own warm breath. Then it breathes in, and out: its fire runs once round the ring, melts every stone back into its colour, and the ring turns, a wheel of fire.
 import { bump, clamp, ease, mix, path, rnd, type Kit, type Movie, type Sounds } from "./engine";
 import { CARD, cutsOf, WRITTEN } from "./eevees";
-import { ART, figureOf, frame, landOf, slow, soften, stonesOf } from "./hand";
+import { ART, figureOf, frame, landOf, slow, soften, stonesOf, roomier } from "./hand";
 import { limbs, type Bend } from "./limbs";
 
 const END = 11.2, GO = 5.35, SHUT = 6.85, MOUTH = [531, 505], RING = [368, 436], CHEST = [430, 560];
@@ -115,4 +115,4 @@ function score({ wind, thud, say }: Sounds) {
   wind(GO - .02, 1.9, { deep: true, kind: "lowpass", tone: [[0, 900], [.3, 1500], [1, 700]], loud: [[.08, 1], [.6, .8], [.95, .2]], pan: [.5, .5] }); wind(GO + .2, SHUT - GO, { kind: "bandpass", tone: [[0, 700], [.9, 1900]], loud: [[.3, .25], [.9, .4]], pan: [.8, -.8] });
   thud(SHUT, 110, 32, 1.3, .9); wind(SHUT - .05, 3, { deep: true, kind: "lowpass", tone: [[0, 2300], [.2, 1200], [1, 240]], loud: [[.05, 1.4], [.4, .75], [.8, .15]], pan: [-.4, .4] }); crackle(GO + .3, 8.6, 26, .17); say(136, SHUT + .02, .95, .96);
 }
-export const flareonEx: Movie = { end: END, card: CARD, art: ART, top: 172, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, fore: 5, bits: 7 }, voices: [136], net: [120, 120], programs: { land: LAND, stones: STONE, figure: FIGURE, bits: BITS }, paint, score };
+export const flareonEx: Movie = roomier({ end: END, card: CARD, art: ART, top: 172, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, fore: 5, bits: 7 }, voices: [136], net: [120, 120], programs: { land: LAND, stones: STONE, figure: FIGURE, bits: BITS }, paint, score }, 0.5);

@@ -1,6 +1,6 @@
 // Latias ex, 239 191. Latios (203) flies in the same evening, a little further down the river: his sun is the light on her face. Latias leaves her card and flies to where he comes out of the sun; they greet, chase each other round in one ring, and come home together. Then he goes back into his sun, and she looks after him.
 import { BIT, bump, clamp, ease, mix, NOISE, path, rnd, type Kit, type Movie, type Shader, type Sounds } from "./engine";
-import { ART, frame, soften, TURN } from "./hand";
+import { ART, frame, soften, TURN, spread } from "./hand";
 
 const CARD = { w: 733, h: 1024 }, END = 11.7;
 /** How far to the left his card is, and where the sun is there. */
@@ -101,9 +101,9 @@ precision highp float; in vec2 u, w; out vec4 o; uniform sampler2D H; uniform fl
 ${NOISE}
 ${AIR}
 void main(){
-  vec4 c=texture(H,u); if(c.a<.004||(open<.5&&(w.x<30.||w.x>704.||w.y<118.))||w.y>872.||w.x>704.) discard;
+  vec4 c=texture(H,u); if(c.a<.004||(open<.5&&(w.x<30.||w.x>704.||w.y<118.))||w.y>872.||(ajar<.004&&w.x>704.)) discard;
   float sun=ns(vec2(w.x*.008+w.y*.004+T*.12,w.y*.005-T*.05)); c.rgb*=1.+env*(smoothstep(.45,.85,sun)*.14-.04); c.rgb+=(c.rgb*.5+vec3(.16,.09,.04))*glow(w)*env*.32; c.rgb=mix(c.rgb,vec3(1.,.83,.58),haze); c.rgb+=(c.rgb*.4+vec3(.1,.07,.05))*lit; o=vec4(c.rgb,c.a*alpha);
-}`];
+ if(w.x>704.) o.a*=ajar/max(.004,max(ajar,open)); }`];
 /* What they leave behind in the air: a stroke of the brush, dry at its end. */
 const POINTS = 24, TRAIL: Shader = [`#version 300 es
 in vec2 a; uniform vec2 res; uniform vec3 cam; uniform vec4 V[${POINTS}]; uniform float thick; out vec2 u, w; out float on;
@@ -112,12 +112,12 @@ void main(){ float f=a.x*${POINTS - 1}., n=min(floor(f),${POINTS - 2}.), t=f-n; 
   u=vec2(mix(V[i].z,V[i+1].z,t),a.y*2.-1.); p+=vec2(-d.y,d.x)*(a.y-.5)*thick*(.35+.65*on); w=p; vec2 z=(p-cam.xy)/cam.z*2.; gl_Position=vec4(z.x,-z.y*res.x/res.y,0,1); }`, `#version 300 es
 precision highp float; in vec2 u, w; in float on; out vec4 o; uniform float alpha, open; uniform vec3 hue;
 ${NOISE}
-void main(){ if((open<.5&&(w.x<30.||w.x>704.||w.y<118.))||w.y>872.||w.x>704.) discard; float r=abs(u.y), hair=ns(vec2(u.x*.012,u.y*7.+3.))*.6+ns(vec2(u.x*.03,u.y*17.))*.4, a=smoothstep(1.,.55,r)*smoothstep(1.-on-.12,1.-on+.3,hair)*on; o=vec4(mix(hue,vec3(1.,.95,.84),smoothstep(.5,0.,r)*.75),a*alpha); }`];
+void main(){ if((open<.5&&(w.x<30.||w.x>704.||w.y<118.))||w.y>872.||(ajar<.004&&w.x>704.)) discard; float r=abs(u.y), hair=ns(vec2(u.x*.012,u.y*7.+3.))*.6+ns(vec2(u.x*.03,u.y*17.))*.4, a=smoothstep(1.,.55,r)*smoothstep(1.-on-.12,1.-on+.3,hair)*on; o=vec4(mix(hue,vec3(1.,.95,.84),smoothstep(.5,0.,r)*.75),a*alpha);  if(w.x>704.) o.a*=ajar/max(.004,max(ajar,open)); }`];
 const BITS: Shader = [BIT, `#version 300 es
 precision highp float; in vec2 q, w; in vec4 c; in vec2 k; out vec4 o; uniform float open;
-void main(){ if((open<.5&&(w.x<30.||w.x>704.||w.y<118.))||w.y>872.||w.x>704.) discard; float r=length(q), a=0.;
+void main(){ if((open<.5&&(w.x<30.||w.x>704.||w.y<118.))||w.y>872.||(ajar<.004&&w.x>704.)) discard; float r=length(q), a=0.;
   if(k.x<.5){ float e=fwidth(r); a=1.-smoothstep(.9-e-k.y,.9,r); } else { vec2 d=abs(q); a=max(0.,1.-r)*(exp(-d.y*22.)*(1.-d.x)+exp(-d.x*22.)*(1.-d.y))+exp(-r*r*26.); a=min(a,1.); }
-  o=vec4(c.rgb,1.)*a*c.a; }`];
+  o=vec4(c.rgb,1.)*a*c.a;  if(w.x>704.) o*=ajar/max(.004,max(ajar,open)); }`];
 
 function trail(k: Kit, t: number, where: (t: number) => number[], from: number, open: number, hue: number[], thick: number, alpha: number) {
   if (alpha <= .01 || t < from) return; const V: number[] = []; let long = 0, last = where(t);
@@ -167,4 +167,4 @@ function score({ wind, thud, say }: Sounds) {
   wind(LEAVE, 1.2, { tone: [[0, 600], [.3, 2100], [1, 900]], loud: [[.25, .4], [.8, .08]], pan: [.4, -.7] }); say(380, LEAVE + .55, .6, 1.02); flap(9.6, .22);
 }
 
-export const latiasEx: Movie = { end: END, card: CARD, art: ART, top: 118, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, river: 5 }, voices: [380, 381], net: [64, 72], programs: { land: LAND, fly: FLY, trail: TRAIL, bits: BITS }, paint, score };
+export const latiasEx: Movie = spread({ end: END, card: CARD, art: ART, top: 118, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, river: 5 }, voices: [380, 381], net: [64, 72], programs: { land: LAND, fly: FLY, trail: TRAIL, bits: BITS }, paint, score }, 1.42, 6.55);

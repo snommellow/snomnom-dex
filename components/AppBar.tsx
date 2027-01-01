@@ -3,8 +3,9 @@
 // The apps that belong to the cards, in the first line of the bar: on a phone they stand at the bottom, within reach of the thumb.
 import { useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
-import { BookOpen, Gift, Layers, PackageOpen, Store } from "lucide-react";
 import { playBook } from "@/lib/bookSounds";
+import { APPS } from "@/lib/apps";
+import { iconOf } from "@/lib/menuIcons";
 import { giftLeft } from "@/lib/gift";
 import { dayName } from "@/lib/market";
 import { usePulls } from "./PullBox";
@@ -16,6 +17,10 @@ import styles from "./AppBar.module.css";
 const never = () => () => {}, noDay = () => "";
 /** Empty until the page is there: when it was built it was another day. */
 export const useToday = () => useSyncExternalStore(never, dayName, noDay);
+/** Each has its Pokémon, as on the menu. Kecleon keeps the shop, Delibird brings presents, and Togepi brings luck. */
+const hostOf = (href: string) => APPS.find((a) => a.href === href)!.host;
+// eslint-disable-next-line @next/next/no-img-element
+const face = (id: number) => <img src={iconOf(id)} alt="" draggable={false} />;
 type App = "cards" | "binder" | "market";
 /** `onGift` and `onPulls` are for the page they open on; from the others they lead there. */
 export default function AppBar({ at, onGift, onPulls }: { at: App; onGift?: () => void; onPulls?: () => void }) {
@@ -26,11 +31,11 @@ export default function AppBar({ at, onGift, onPulls }: { at: App; onGift?: () =
   return (
     <nav data-apps className={styles.apps} aria-label="Card apps">
       <ul>
-        {page("cards", "/tcg", <Layers aria-hidden />, "Cards")}
-        {page("binder", "/binder", <BookOpen aria-hidden />, "Binder", mine)}
-        {coins && page("market", "/market", <Store aria-hidden />, "Market")}
-        {coins && here(onGift, "/tcg#gift", <><Gift aria-hidden /><span>Daily gift</span>{waits && <i role="img" aria-label="Something is waiting" />}</>)}
-        {(coins || packs > 0) && here(onPulls, "/tcg#pulls", <><PackageOpen aria-hidden /><span>Your pulls</span></>)}
+        {page("cards", "/tcg", face(hostOf("/tcg")), "Cards")}
+        {page("binder", "/binder", face(hostOf("/binder")), "Binder", mine)}
+        {coins && page("market", "/market", face(352), "Market")}
+        {coins && here(onGift, "/tcg#gift", <>{face(225)}<span>Daily gift</span>{waits && <i role="img" aria-label="Something is waiting" />}</>)}
+        {(coins || packs > 0) && here(onPulls, "/tcg#pulls", <>{face(175)}<span>Your pulls</span></>)}
       </ul>
     </nav>
   );

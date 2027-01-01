@@ -13,7 +13,7 @@ const ROOT = "https://assets.tcgdex.net/en/";
 /** Its number, its name, and where its picture is when that isn't the usual place: "" when there is none anywhere. */
 export type SetCard = [number: string, name: string, picture?: string];
 export interface TcgSet { id: string; name: string; series: string; day: string; logo?: string; cards: SetCard[]; /** The numbers of its best cards. */ top?: string[]; /** Pictures of its booster packs, in the app. */ packs?: string[] }
-export interface TcgSeries { id: string; name: string; /** The region whose map hangs behind it. */ land?: string }
+export interface TcgSeries { id: string; name: string; /** The region whose map hangs behind it. */ land?: string; /** The Pokémon on its tab. */ face?: number }
 export interface TcgSets { series: TcgSeries[]; sets: TcgSet[] }
 
 /** What the shelf shows of one. */

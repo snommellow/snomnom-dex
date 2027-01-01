@@ -1,5 +1,5 @@
 // What the movies made by hand share: the card itself, its writing and the last light over it. What happens in the picture is each one's own.
-import { BIT, ease, mix, NOISE, path, type Kit, type Shader } from "./engine";
+import { BIT, ease, mix, NOISE, path, type Kit, type Movie, type Shader } from "./engine";
 
 /** The picture on every card that is all picture. */
 export const ART = { x0: 30, y0: 30, x1: 704, y1: 872 };
@@ -90,4 +90,53 @@ export function soften(keys: number[][], about: number): number[][] {
     for (let j = -N; j <= N; j++) { const w = 1 + Math.cos((j / (N + 1)) * Math.PI); all += w; way(t + (j / N) * about).forEach((v, c) => { sum[c] += v * w; }); }
     return [t, ...sum.map((v) => v / all)];
   });
+}
+
+/** For a movie whose place goes on beside the card, so that the camera can stand further back than the card is wide: the land (made with `sideways`) lets go of the card's frame, and takes it back, as softly as `open` says. Below the picture there is nothing more. */
+export const beyond = ([v, f]: Shader): Shader => [v, f.replace("on=max(open,", "on=max(open*step(p.y,ART.w),").replace("max(open,step(ART.y,p.y)*step(p.y,ART.w))", "max(open*step(p.y,ART.w),step(ART.y,p.y)*step(p.y,ART.w))").replace("print=mix(a,print,max(written,whole));", "float in_=step(ART.x,p.x)*step(p.x,ART.z)*step(ART.y,p.y)*step(p.y,ART.w); print=mix(mix(print,a,max(max(in_,open),step(0.,d))),print,max(written,whole));")];
+/** And whoever is in it is no longer cut off at the card's sides. */
+export const unbound = ([v, f]: Shader): Shader => [v, f.replace("w.x<30.||w.x>704.", "(open<.01&&(w.x<30.||w.x>704.))").replace("void main(){", "uniform float open; void main(){")];
+/** The card's sides, doubled: what is painted there goes on as in a mirror. */
+export const FOLD = "float fold(float x){ x=x<32.?64.-x:x; return x>702.?1404.-x:x; }";
+
+/** The same movie with more of its place to be seen on a wide screen: left and right of the card the painting goes on for 224, in `sides.webp`. The camera stands `much` further back, from `from` on (before that as it was) until it goes home.
+ * Every shader that cut off at the card's sides lets go of them, as softly as `ajar` says. What is on the card stays the card's own picture. */
+export const spread = (movie: Movie, much: number, from = 0): Movie => {
+  const SIDE = 224, UNIT = 11, upright = (wide: number) => wide <= 1, programs: Movie["programs"] = {};
+  for (const [name, [v, f]] of Object.entries(movie.programs)) {
+    let g = f.replaceAll(/texture\(L,(inLand|inArt)\((?=[^;]*?\)\)\.rgb)/g, "far((");
+    const first = f.includes("vec3 one(vec2 p)") ? "vec3 one(vec2 p)" : "vec3 land(vec2 q)", on = f.includes("vec2 inLand(") ? "inLand" : "inArt";
+    if (g !== f) g = g.replaceAll(/far\(\(([^;]*?)\)\)\.rgb/g, "far($1)").replace(first, `uniform sampler2D sides;
+vec3 far(vec2 q){ vec3 c=texture(L,${on}(q)).rgb; if(ajar<.004||(q.x>42.&&q.x<692.)) return c; float r=step(367.,q.x); return mix(c,textureLod(sides,vec2((clamp(mix(q.x+${SIDE - 30}.,q.x-694.,r),1.,233.)+234.*r)/468.,(clamp(q.y,31.,871.)-30.)/842.),0.).rgb,r>.5?smoothstep(694.,702.,q.x):smoothstep(40.,32.,q.x)); }
+${first}`).replace("on=max(open,", "here=ajar*step(-194.,p.x)*step(p.x,928.), on=max(max(open,here*step(ART.y,p.y)*step(p.y,ART.w)),").replace("step(ART.x,p.x)*step(p.x,ART.z)*", "max(here,step(ART.x,p.x)*step(p.x,ART.z))*")
+      .replace("print=mix(a,print,max(written,whole));", "float in_=max(open,step(ART.x,p.x)*step(p.x,ART.z)); print=mix(mix(print,a,max(max(in_,here),step(0.,d))),print,max(written*in_,whole));");
+    if (g.includes("w.x<30.||w.x>704.")) { g = g.replaceAll("w.x<30.||w.x>704.", "(ajar<.004&&(w.x<30.||w.x>704.))"); g = `${g.slice(0, g.lastIndexOf("}"))} if(w.x<30.||w.x>704.) o${name === "bits" ? "" : ".a"}*=${/uniform float [^;]*\bopen\b/.test(g) ? "max(ajar,open)" : "ajar"}; }`; }
+    if (g.split("uniform sampler2D sides;").length > 2) { const i = g.lastIndexOf("uniform sampler2D sides;"); g = g.slice(0, i) + g.slice(i + 24); }
+    programs[name] = [v, g === f || g.includes("uniform float ajar") ? g : g.replace(/uniform /, "uniform float ajar; uniform ")];
+  }
+  const to = movie.shots(2).at(-1)![0], opened = (t: number) => ease(t, from || .76, (from || .66) + .5) * (1 - ease(t, to - .05, to + .5));
+  return { ...movie, programs, files: { ...movie.files, sides: UNIT }, art: { ...movie.art, x0: movie.art.x0 - SIDE, x1: movie.art.x1 + SIDE },
+    shots: (wide) => {
+      const keys = movie.shots(wide); if (upright(wide)) return keys;
+      const at = path(keys), further = (t: number) => { const [x, y, w] = at(t); return [t, x, y, w * much]; };
+      return from ? [...keys.filter(([t]) => t < from - .1), [from, ...at(from).slice(0, 2), Math.min(656, at(from)[2])], ...keys.filter(([t]) => t > from + .5).map(([t]) => further(t))] : keys.map(([t]) => further(t));
+    },
+    paint: (k, t) => {
+      const ajar = upright(k.res[0] / k.res[1]) ? 0 : opened(t);
+      for (const { p, at } of Object.values(k.programs)) { if (!at.ajar) continue; k.gl.useProgram(p); k.gl.uniform1f(at.ajar, ajar); if (at.sides) k.gl.uniform1i(at.sides, UNIT); }
+      movie.paint(k, t);
+    } };
+};
+
+/** The same movie, with the camera further back where it came near: on a wide screen one sees little of a card's height, and a face soon fills all of it. `much` is how much of the way to the widest view. A phone held upright sees enough as it is. */
+export const roomier = (movie: Movie, much: number): Movie => ({ ...movie, shots: (wide) => movie.shots(wide).map(([t, x, y, w]) => [t, x, y, wide > 1 && w < 656 ? w + (656 - w) * much : w]) });
+
+/** The same movie with its part from `from` to `to` told quicker, so that it takes `less` seconds less: picture, camera and sound keep together, and the clock speeds up and slows down softly. What a movie says about its own times stays as it is written there. */
+export function quicker(movie: Movie, from: number, to: number, less: number): Movie {
+  const soft = .2, done = (u: number) => { const p = Math.min(1, Math.max(0, u)), k = 1 / (1 - soft); return p < soft ? k * p * p / (2 * soft) : p > 1 - soft ? 1 - k * (1 - p) ** 2 / (2 * soft) : k * (p - soft / 2); };
+  const real = (own: number) => own - less * done((own - from) / (to - from)), own = (t: number) => { if (t <= from) return t; if (t >= to - less) return t + less; let a = from, b = to; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (real(m) < t) a = m; else b = m; } return (a + b) / 2; };
+  return { ...movie, end: movie.end - less, quake: (t) => movie.quake(own(t)),
+    shots: (wide) => { const keys = movie.shots(wide), last = keys[keys.length - 1][0], way = path(keys), dense = keys.filter(([t]) => t <= from || t >= to); for (let t = from + .06; t < Math.min(to, last) - .03; t += .06) dense.push([t, ...way(t)]); return dense.sort((p, q) => p[0] - q[0]).filter(([t], i, all) => !i || t - all[i - 1][0] > .02).map(([t, ...rest]) => [real(t), ...rest]); },
+    paint: (k, t) => movie.paint({ ...k, shot: (a) => k.shot(real(a)) }, own(t)),
+    score: (s) => movie.score({ ...s, wind: (at, ...rest) => s.wind(real(at), ...rest), thud: (at, ...rest) => s.thud(real(at), ...rest), say: (who, at, ...rest) => s.say(who, real(at), ...rest), make: (at, ...rest) => s.make(real(at), ...rest) }) };
 }

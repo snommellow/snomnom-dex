@@ -75,6 +75,13 @@ const MADE: Record<string, () => Promise<Movie>> = {
   "sv2-260": () => import("./quaquavalEx").then((m) => m.quaquavalEx),
   "sv2-262": () => import("./tinkatonEx").then((m) => m.tinkatonEx),
   "sv3-223": () => import("./charizardCrystal").then((m) => m.charizardCrystal),
+  "sv3-225": () => import("./pidgeot").then((m) => m.pidgeot),
+  "sv4-193": () => import("./cheer").then((m) => m.plusle),
+  "sv4-194": () => import("./cheer").then((m) => m.minun),
+  "sv4-252": () => import("./gholdengo").then((m) => m.gholdengo),
+  "sv6-181": () => import("./photo").then((m) => m.growlithe),
+  "sv6-220": () => import("./photo").then((m) => m.perrin),
+  "sv8-236": () => import("./durant").then((m) => m.durant),
   "rsv10pt5-166": () => import("./reshiramEx").then((m) => m.reshiramEx),
 };
 export interface ReadyMovie { movie: Movie; stage: Stage }

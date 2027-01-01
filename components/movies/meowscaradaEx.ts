@@ -1,12 +1,12 @@
 // Meowscarada ex, Paldea Evolved 256. Sprigatito (196) sleeps down among the flower pots, Floragato (197) sits on the branch over the wall, and this one stands in the crown of the tree: here it is one garden, one place above the other. A leaf comes loose from the cloak and falls all the way down, onto an ear. Up it goes, in petals: to the branch, and home, where the cloak opens and the flower bomb goes off.
 // Every petal and every leaf is cut out of the three cards, and so is the flower bomb.
 import { bump, clamp, ease, mix, path, rnd, type Kit, type Movie, type Sounds } from "./engine";
-import { ART, frame, landOf, slow } from "./hand";
+import { ART, frame, landOf, slow, roomier, quicker } from "./hand";
 import { change, drawer, figuresOf, kick, piece, piecesOf, type Figure } from "./worlds";
 
-const CARD = { w: 733, h: 1024 }, END = 11.2, SHEET = [2504, 1146], STEP = 750, WALL = STEP, POTS = 2 * STEP;
+const CARD = { w: 733, h: 1024 }, END = 13.5, SHEET = [2504, 1146], STEP = 750, WALL = STEP, POTS = 2 * STEP;
 /* ---------- When ---------- */
-const LOOSE = 1.05, LANDS = 2.75, WAKES = 3.35, JUMP = 3.95, FIRST = 4.26, BRANCH = 4.6, LEAP = 5.75, SECOND = 6.06, HOME = 6.42, OPENS = 6.46, THROW = 7.35, BOOM = 7.85;
+const LOOSE = 1.05, LANDS = 2.75, WAKES = 3.35, JUMP = 3.95, FIRST = 4.26, BRANCH = 4.6, LEAP = 5.75, SECOND = 6.06, HOME = 6.42, OPENS = 6.46, THROW = 7.35, GONE = 7.85, BEHIND = 8.55, BOOM = 10.15;
 /* ---------- Who: 0 Meowscarada, 1 Floragato, 2 Sprigatito, 3 the flower bomb ---------- */
 const WHO: Figure[] = [{ sheet: [0, 0, 1070, 1146], part: [154, 171, 535, 573], foot: [400, 735] }, { sheet: [1076, 0, 466, 856], part: [395, 82, 233, 428], foot: [545, 505] }, { sheet: [1548, 0, 780, 634], part: [254, 223, 390, 317], foot: [450, 530] }, { sheet: [2334, 0, 170, 172], part: [130, 174, 85, 86], foot: [172, 217] }];
 /* Where the first two are on their way: x, y, how large, how far round. */
@@ -17,10 +17,10 @@ const large = path([[0, 0, 0, 1, 0], [SECOND - .1, 0, 0, 1, 0], [SECOND - .099, 
 /* ---------- The camera: as if it stayed in the crown, and how far down it is ---------- */
 const down = path([[0, 0], [1.3, 0], [2.62, POTS], [JUMP - .03, POTS], [FIRST, POTS - 440], [BRANCH + .02, WALL], [LEAP - .03, WALL], [SECOND, WALL - 420], [HOME + .02, 0], [END, 0]]);
 const shots = (wide: number) => (wide < 1
-  ? [[.95, 420, 430, 330], [1.35, 414, 450, 334], [2.65, 462, 420, 290], [WAKES, 462, 400, 256], [JUMP, 460, 400, 266], [FIRST, 470, 440, 330], [BRANCH, 500, 330, 296], [5.3, 496, 310, 262], [LEAP, 498, 320, 270], [SECOND, 470, 420, 332], [HOME, 420, 440, 334], [7.3, 414, 430, 322], [BOOM, 360, 420, 334], [9.2, 400, 440, 343]]
-  : [[.95, 420, 322, 520], [1.35, 410, 372, 550], [2.65, 466, 400, 520], [WAKES, 464, 392, 430], [JUMP, 462, 396, 450], [FIRST, 466, 440, 620], [BRANCH, 480, 310, 510], [5.3, 484, 290, 440], [LEAP, 484, 300, 450], [SECOND, 460, 420, 630], [HOME, 400, 400, 620], [7.3, 400, 350, 560], [BOOM, 372, 340, 610], [9.2, 380, 360, 645]]);
+  ? [[.95, 420, 430, 330], [1.35, 414, 450, 334], [2.65, 462, 420, 290], [WAKES, 462, 400, 256], [JUMP, 460, 400, 266], [FIRST, 470, 440, 330], [BRANCH, 500, 330, 296], [5.3, 496, 310, 262], [LEAP, 498, 320, 270], [SECOND, 470, 420, 332], [HOME, 420, 440, 334], [7.3, 414, 430, 322], [GONE, 372, 410, 326], [BEHIND, 384, 420, 318], [9.5, 340, 410, 332], [BOOM, 336, 420, 338], [11.5, 400, 440, 343]]
+  : [[.95, 420, 322, 520], [1.35, 410, 372, 550], [2.65, 466, 400, 520], [WAKES, 464, 392, 430], [JUMP, 462, 396, 450], [FIRST, 466, 440, 620], [BRANCH, 480, 310, 510], [5.3, 484, 290, 440], [LEAP, 484, 300, 450], [SECOND, 460, 420, 630], [HOME, 400, 400, 620], [7.3, 400, 350, 560], [GONE, 380, 336, 590], [BEHIND, 392, 346, 570], [9.5, 368, 340, 620], [BOOM, 366, 336, 640], [11.5, 380, 360, 645]]);
 const hit = (t: number, at: number, how: number) => (t > at ? Math.exp(-(t - at) * how) * ease(t, at, at + .03) : 0);
-const quake = (t: number) => .3 * hit(t, BRANCH, 7) + .7 * hit(t, HOME, 5) + .9 * hit(t, BOOM, 4);
+const quake = (t: number) => .3 * hit(t, BRANCH, 7) + .7 * hit(t, HOME, 5) + 1.1 * hit(t, BOOM, 4);
 
 /* ---------- How it is drawn ---------- */
 const LAND = landOf(CARD, 30, `uniform sampler2D O; uniform vec4 blast; uniform vec3 shade;
@@ -74,6 +74,14 @@ function flies(k: Kit, t: number, front: boolean, env: number, gone: number, ope
   kick(k, t, HOME - .01, 400, 735, 170, 15, 40, LEAVES, 1500, front);
   // The cloak throws leaves as it opens.
   { const age = t - OPENS; if (age > 0 && age < 1.8) for (let i = front ? 1 : 0; i < 70; i += 2) { const life = .8 + rnd(i + 60); if (age > life) continue; const s = rnd(i + 61), a = Math.PI * (.86 + .5 * (rnd(i + 62) - .5)), d = (120 + 420 * rnd(i + 63)) * slow(age, 2.4); piece(k, mix(340, 170, s) + Math.cos(a) * d, mix(330, 400, s * s) + Math.sin(a) * d - 40 * age + 120 * age * age, (8 + 12 * rnd(i + 64)) * ease(age, 0, .1), i + age * 3, age * 7 + i, LEAVES[i % 6], 1 - ease(age / life, .7, 1)); } }
+  // Gone: a puff of petals where it hung.
+  { const age = t - GONE; if (age > 0 && age < 1.1) for (let i = front ? 1 : 0; i < 34; i += 2) { const life = .5 + .5 * rnd(i + 180); if (age > life) continue; const a = rnd(i + 181) * Math.PI * 2, d = (60 + 190 * rnd(i + 182)) * slow(age, 3.4); piece(k, 172 + Math.cos(a) * d, 217 + Math.sin(a) * d + 50 * age * age, (6 + 7 * rnd(i + 183)) * ease(age, 0, .06), i + age * 3, age * 8 + i, FLOWERS[i % 9], 1 - ease(age / life, .6, 1)); } }
+  // It was behind us all the time: petals come past us on all sides, into the picture, and wind themselves up to the flower again.
+  if (t > BEHIND && t < BOOM + .05) for (let i = front ? 1 : 0; i < 230; i += 2) {
+    const born = BEHIND + .75 * rnd(i + 190), p = clamp((t - born) / (BOOM - .12 - born)); if (t < born || p >= 1) continue;
+    const a0 = rnd(i + 191) * Math.PI * 2, in_ = ease(p, 0, 1), a = a0 + 3.4 * p * p + .8 * p, wide = .62 * Math.hypot(cw, tall) * (1 - in_) ** 1.15, X = mix(cx, 172, ease(p, .1, .85)) + Math.cos(a) * (wide + 34 * (1 - ease(p, .75, 1))), Y = mix(cy, 217, ease(p, .1, .85)) + Math.sin(a) * (wide * .8 + 34 * (1 - ease(p, .75, 1)));
+    piece(k, X, Y, mix(front ? 40 : 30, 10, ease(p, 0, .7)) * (.7 + .5 * rnd(i + 192)), a + 1.57, t * (4 + 4 * rnd(i + 193)) + i, MIX[i % 10], ease(p, 0, .1) * (1 - ease(p, .93, 1)));
+  }
   // The flower bomb goes off: a wreath of petals, and a rain of them.
   { const age = t - BOOM; if (age > 0 && age < 3.2) for (let i = front ? 1 : 0; i < 260; i += 2) { const ring = i < 90, life = ring ? .9 + .3 * rnd(i + 80) : 1.4 + 1.7 * rnd(i + 80); if (age > life) continue; const p = age / life, a = ring ? (i / 90) * Math.PI * 2 : rnd(i + 81) * Math.PI * 2, d = (ring ? 620 : 200 + 760 * rnd(i + 82)) * slow(age, 2.7); piece(k, 172 + Math.cos(a) * d + (ring ? 0 : Math.sin(age * 2.6 + i) * 14 * p), 217 + Math.sin(a) * d + (ring ? 0 : 60 * age * age + 20 * age), (ring ? 15 : 7 + 12 * rnd(i + 83)) * (front ? 1.2 : .95) * ease(age, 0, .08), a + 1.57 + age * 2 * (rnd(i) - .5), age * (3 + 4 * rnd(i + 84)) + i, FLOWERS[i % 9], (1 - ease(p, .7, 1)) * gone); } }
   k.set(programs.bits, { F: 5, open }); k.bits(programs.bits);
@@ -88,10 +96,10 @@ function paint(k: Kit, t: number) {
   const draw = drawer(k, "body", WHO, { T: t, live: env, ink, open, alpha: gone });
   flies(k, t, false, env, gone, open);
   if (t < 2.4 || t > SECOND) {
-    const [x, y, size, turn] = large(t), sit = bump(t, HOME - .01, HOME + .06, HOME + .1, HOME + .45), opened = t < 4 ? 1 : mix(.05, 1, ease(t, OPENS, OPENS + .36)) + .1 * bump(t, OPENS + .2, OPENS + .4, OPENS + .44, OPENS + .85), flick = bump(t, .95, 1.12, 1.16, 1.5) + bump(t, THROW - .22, THROW - .04, THROW, THROW + .4);
-    draw(0, { pose: [x, y, size, turn], stretch: [1 + .05 * sit, 1 - .07 * sit], move: [opened, flick, bump(t, OPENS + .1, OPENS + .3, OPENS + .4, OPENS + 1) + .8 * bump(t, BOOM, BOOM + .1, BOOM + .2, BOOM + .9), 0] });
+    const [x, y, size, turn] = large(t), sit = bump(t, HOME - .01, HOME + .06, HOME + .1, HOME + .45), opened = t < 4 ? 1 : mix(.05, 1, ease(t, OPENS, OPENS + .36)) + .1 * bump(t, OPENS + .2, OPENS + .4, OPENS + .44, OPENS + .85), flick = bump(t, .95, 1.12, 1.16, 1.5) + bump(t, THROW - .22, THROW - .04, THROW, THROW + .4) + .8 * bump(t, GONE - .14, GONE - .02, GONE + .02, GONE + .35) - .7 * bump(t, BEHIND - .2, BEHIND, BEHIND + .5, BEHIND + .9) + 1.1 * bump(t, BOOM - .24, BOOM - .05, BOOM, BOOM + .45);
+    draw(0, { pose: [x, y, size, turn], stretch: [1 + .05 * sit, 1 - .07 * sit], move: [opened, flick, bump(t, OPENS + .1, OPENS + .3, OPENS + .4, OPENS + 1) + .35 * bump(t, BEHIND, BEHIND + .3, BEHIND + .6, BEHIND + 1.1) + .9 * bump(t, BOOM, BOOM + .1, BOOM + .2, BOOM + .9), 0] });
     // The flower bomb: it hangs in the air where it is painted; on the way back it is thrown there.
-    const far = t < 4 ? 1 : ease(t, THROW, BOOM - .1), there = t < 4 ? 1 : ease(t, THROW - .3, THROW - .1), burst = bump(t, BOOM - .1, BOOM, BOOM + .04, BOOM + .3);
+    const far = t < 4 ? 1 : ease(t, THROW, GONE - .1), there = t < 4 ? 1 : ease(t, THROW - .3, THROW - .1) * (1 - ease(t, GONE - .05, GONE + .07)) + ease(t, BOOM - .5, BOOM - .1), burst = bump(t, BOOM - .1, BOOM, BOOM + .04, BOOM + .3);
     draw(3, { alpha: gone * (there > 0 ? 1 : 0), pose: [mix(648 - 172, 0, far), mix(330 - 217, 0, far) - 150 * Math.sin(far * Math.PI) + 4 * Math.sin(t * 1.9) * env, there * (1 + .5 * burst) * mix(.7, 1, far), t < 4 ? .12 * Math.sin(t * 1.4) * env : (1 - far) * -11 - 6.2832 * .5 * 0 + .12 * Math.sin(t * 1.4) * env], shine: [1, 1, .8, .7 * burst] });
   }
   if (t > 1.2 && t < 2.6 || t > FIRST && t < SECOND) { const [x, y, size, turn] = t < 4 ? [0, WALL, 1, 0] : middle(t), low = bump(t, BRANCH - .01, BRANCH + .06, BRANCH + .09, BRANCH + .4) + bump(t, LEAP - .22, LEAP - .06, LEAP - .03, LEAP + .04); draw(1, { pose: [x, y, size, turn], stretch: [1 + .07 * low, 1 - .1 * low], move: [.07 * bump(t, 4.95, 5.15, 5.35, 5.55) - .05 * low, 0, bump(t, BRANCH, BRANCH + .1, BRANCH + .14, BRANCH + .6), 0] }); }
@@ -107,7 +115,8 @@ function score({ wind, thud, say }: Sounds) {
   for (const at of [FIRST, SECOND]) { rustle(at - .1, .5, .34); wind(at - .35, .85, { kind: "bandpass", tone: [[0, 380], [.45, 2200], [1, 600]], loud: [[.4, .34]], q: 1.2 }); }
   thud(BRANCH, 150, 70, .3, .5); rustle(BRANCH, .3, .26); say(907, BRANCH + .3, .6, 1); thud(LEAP, 170, 80, .22, .4);
   thud(HOME, 130, 48, .7, .8); wind(OPENS, .8, { deep: true, kind: "lowpass", tone: [[0, 300], [.3, 1300], [1, 260]], loud: [[.3, .9], [.8, .1]], pan: [.2, -.5] }); say(908, OPENS + .15, .85, 1);
-  wind(THROW, .5, { kind: "bandpass", tone: [[0, 700], [.5, 1900], [1, 1100]], loud: [[.4, .3]], q: 1.6, pan: [.5, -.5] }); thud(BOOM, 120, 38, .8, .9); wind(BOOM, 1.4, { kind: "lowpass", tone: [[0, 2600], [.3, 900], [1, 260]], loud: [[.03, .9], [.4, .3]] }); rustle(BOOM, 1.4, .34);
+  wind(THROW, .5, { kind: "bandpass", tone: [[0, 700], [.5, 1900], [1, 1100]], loud: [[.4, .3]], q: 1.6, pan: [.5, -.5] }); wind(GONE - .02, .3, { kind: "bandpass", tone: [[0, 2100], [1, 700]], loud: [[.1, .22]], q: 1.4, pan: [-.5, -.2] }); rustle(GONE, .3, .2); wind(BEHIND - .1, 1.7, { tone: [[0, 500], [.4, 1700], [1, 2600]], loud: [[.3, .34], [.8, .3], [1, .03]], q: .6, pan: [.8, -.5] }); rustle(BEHIND, 1.3, .24); say(908, BEHIND + .1, .45, 1.1); thud(BOOM, 120, 38, .8, .9); wind(BOOM, 1.4, { kind: "lowpass", tone: [[0, 2600], [.3, 900], [1, 260]], loud: [[.03, .9], [.4, .3]] }); rustle(BOOM, 1.4, .34);
 }
 
-export const meowscaradaEx: Movie = { end: END, card: CARD, art: ART, top: 122, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, bits: 5, flow: 6 }, voices: [906, 907, 908], net: [60, 64], programs: { land: LAND, body: BODY, bits: piecesOf(128, 8, [1024, 256]) }, paint, score };
+/** Those who come first have cards of their own, so here they are quicker. */
+export const meowscaradaEx: Movie = quicker(roomier({ end: END, card: CARD, art: ART, top: 122, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, bits: 5, flow: 6 }, voices: [906, 907, 908], net: [60, 64], programs: { land: LAND, body: BODY, bits: piecesOf(128, 8, [1024, 256]) }, paint, score }, 0.65), 1.25, 6.2, 1.2);

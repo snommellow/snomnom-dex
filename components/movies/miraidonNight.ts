@@ -4,7 +4,7 @@
 import { bump, clamp, ease, mix, rnd, type Kit, type Movie, type Sounds } from "./engine";
 import { beforeOf } from "./before";
 import { dabbing, DABS, layDabs } from "./dabs";
-import { ART, frame, HOME as REST, landOf, layHome, slow, soften } from "./hand";
+import { ART, frame, HOME as REST, landOf, layHome, slow, soften, roomier } from "./hand";
 import { posesOf, type Sway } from "./poses";
 import { rigOf, type Cell } from "./strip";
 
@@ -106,4 +106,4 @@ function score({ wind, thud, say, make }: Sounds) {
   [.50, .98, 1.44].forEach((s, i) => thud(GO + s, 150, 90, .06, .16 - .04 * i));
 }
 
-export const miraidonNight: Movie = { end: END, card: CARD, art: ART, top: 30, shots, quake: (t) => .10 * bump(t, FULL - .4, GO - .2, GO - .1, GO) + .75 * bump(t, GO, GO + .05, GO + .15, GO + .9), files: { land: 0, mask: 1, card: 2, him: 5, home: 9 }, voices: [1008], net: [52, 46], programs: { home: REST, land: LANDS, mir: MIR.shader, pup: PUP.shader, front: FRONT, dabs: DABS }, paint, score };
+export const miraidonNight: Movie = roomier({ end: END, card: CARD, art: ART, top: 30, shots, quake: (t) => .10 * bump(t, FULL - .4, GO - .2, GO - .1, GO) + .75 * bump(t, GO, GO + .05, GO + .15, GO + .9), files: { land: 0, mask: 1, card: 2, him: 5, home: 9 }, voices: [1008], net: [52, 46], programs: { home: REST, land: LANDS, mir: MIR.shader, pup: PUP.shader, front: FRONT, dabs: DABS }, paint, score }, 0.6);

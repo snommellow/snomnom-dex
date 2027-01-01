@@ -1,6 +1,6 @@
 // Gengar, Lost Origin TG06. It melts into its own shadow, and the shadow goes from one of the camp to the next, until there is only a grin left in the dark. Then the fire turns violet and it comes laughing out of the pot.
 import { bump, clamp, ease, path, rnd, type Kit, type Movie, type Sounds } from "./engine";
-import { ART, bitsOf, figureOf, frame, landOf, slow, soften } from "./hand";
+import { ART, bitsOf, figureOf, frame, landOf, slow, soften, roomier } from "./hand";
 
 const CARD = { w: 734, h: 1024 }, END = 10.2, HOME = [257, 435], POT = [330, 650], OUT = 5.85, SHOUT = 6.75;
 /* Where, how large, how far round, how wide and how high it is pulled. */
@@ -86,4 +86,4 @@ function score({ wind, thud, say }: Sounds) {
   thud(SHOUT, 96, 30, 1.2, .9); for (let i = 0; i < 5; i++) thud(7.35 + i * .13 + rnd(i) * .08, 300 + 160 * rnd(i + 4), 150, .09, .2);
   say(94, 4.95, .4, .8); say(94, SHOUT - .1, .9, .95);
 }
-export const gengar: Movie = { end: END, card: CARD, art: ART, top: 126, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3 }, voices: [94], net: [64, 70], programs: { land: LAND, figure: FIGURE, bits: BITS }, paint, score };
+export const gengar: Movie = roomier({ end: END, card: CARD, art: ART, top: 126, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3 }, voices: [94], net: [64, 70], programs: { land: LAND, figure: FIGURE, bits: BITS }, paint, score }, 0.55);

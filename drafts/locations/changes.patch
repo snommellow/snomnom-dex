@@ -1,0 +1,971 @@
+diff --git a/app/locations/page.tsx b/app/locations/page.tsx
+index 4f0b27f..76e76a1 100644
+--- a/app/locations/page.tsx
++++ b/app/locations/page.tsx
+@@ -1,5 +1,15 @@
+-import ComingSoon from "@/components/ComingSoon";
++import fs from "fs";
++import path from "path";
++import type { Metadata } from "next";
++import LocationsClient from "@/components/LocationsClient";
++import { gameFont } from "@/lib/bookFont";
++import { allLocals } from "@/lib/locals";
++import { makeAtlas } from "@/lib/locations";
++
++export const metadata: Metadata = { title: "Locations — Snomnom Dex" };
++
++const read = (file: string) => JSON.parse(fs.readFileSync(path.join(process.cwd(), "lib", file), "utf-8"));
+ 
+ export default function LocationsPage() {
+-  return <ComingSoon href="/locations" />;
++  return <div className={gameFont.variable}><LocationsClient atlas={makeAtlas(allLocals(read("pokemon-data.json")), read("habitats.json"), read("places.json"), read("place-photos.json"), read("location-photos.json"))} /></div>;
+ }
+diff --git a/components/LocationsClient.module.css b/components/LocationsClient.module.css
+new file mode 100644
+index 0000000..78f2238
+--- /dev/null
++++ b/components/LocationsClient.module.css
+@@ -0,0 +1,104 @@
++/* The Locations app. The room takes the colour and the map of the region. */
++.room { --font-book: var(--font-game); font-family: var(--font-game); color: #fff; }
++.rail button img { width: 44px; height: 44px; margin: -4px 2px -2px 0; object-fit: contain; }
++/* All of them at once, where there is the room. */
++@media (min-width: 1180px) { .rail.rail.rail button { flex: 1 1 0; flex-direction: column; gap: 1px; height: 66px; padding: 2px 0 7px; font-size: 13.5px; white-space: nowrap; } .rail.rail button img { width: 38px; height: 38px; margin: 2px 0 -1px; } }
++.main { max-width: 1320px; margin: 0 auto; padding: 22px 24px 70px; }
++.top { display: grid; grid-template: "map visit" auto "keys keys" auto / minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px 24px; align-items: start; scroll-margin-top: 145px; }
++.top[data-bare] { grid-template: "visit" auto "keys" auto / minmax(0, 760px); justify-content: center; }
++
++/* ---------- the map ---------- */
++.chart, .visit { border: 4px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--line); box-shadow: 0 6px 0 rgb(10 5 30 / .35); }
++.chart { grid-area: map; } .visit { grid-area: visit; } .keys { grid-area: keys; }
++/* A tall map stands in the middle, whole. */
++.frame { --least: 1.2; --zoom: 1; position: relative; aspect-ratio: max(var(--ratio), var(--least)); overflow: hidden; container-type: size; background: color-mix(in srgb, var(--deep) 55%, var(--line)); }
++.frame[data-close] { --zoom: 2.2; }
++.sides { position: absolute; inset: -5%; width: 110%; height: 110%; max-width: none; object-fit: cover; filter: blur(14px) brightness(.75); opacity: 0; transition: opacity .25s; } .sides[data-here] { opacity: 1; }
++.map {
++  --w0: min(100cqw, 100cqh * var(--ratio)); --h0: min(100cqh, 100cqw / var(--ratio)); --w: calc(var(--w0) * var(--zoom)); --h: calc(var(--h0) * var(--zoom));
++  position: absolute; left: 0; top: 0; width: var(--w0); height: var(--h0); transform-origin: 0 0; transition: transform .7s cubic-bezier(.3, .1, .2, 1);
++  transform: translate(calc((100cqw - var(--w0)) / 2), calc((100cqh - var(--h0)) / 2)) scale(1);
++}
++.map[data-open] { cursor: pointer; }
++/* As near the middle as its edges allow. */
++.frame[data-close] .map { transform: translate(clamp(100cqw - var(--w), 50cqw - var(--w) * var(--x), 0px), clamp(100cqh - var(--h), 50cqh - var(--h) * var(--y), 0px)) scale(var(--zoom)); }
++.map > img { display: block; width: 100%; height: 100%; max-width: none; opacity: 0; transition: opacity .25s; } .map > img[data-here] { opacity: 1; }
++.pin { position: absolute; width: 22px; height: 22px; margin: -11px; scale: calc(1 / var(--zoom)); transition: scale .7s cubic-bezier(.3, .1, .2, 1); }
++.pin i { position: absolute; inset: 3px; border: 3px solid var(--line); border-radius: 50%; background: var(--sun); animation: drop .4s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(var(--i) * 16ms); transition: background .15s; }
++.pin[data-on] { z-index: 1; } .pin[data-on] i { inset: 0; background: #ff4b3e; box-shadow: 0 0 0 3px #fff; }
++.pin b { position: absolute; z-index: 3; left: 50%; top: 24px; translate: -50% 0; padding: 4px 9px 5px; border-radius: 7px; background: var(--line); color: #fff; font: 700 15px/1.1 var(--font-game); white-space: nowrap; pointer-events: none; opacity: 0; }
++.pin[data-low] b { top: auto; bottom: 24px; }
++@media (hover: hover) { .pin:hover { z-index: 4; } .pin:hover i { background: #fff; } .pin:hover b { opacity: 1; } }
++/* A sheet as large as the map, so that going along it by percent is going along the map. */
++.ride { position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: transform .85s cubic-bezier(.45, .05, .3, 1); }
++.ride > div { position: absolute; left: 0; top: 0; width: 0; height: 0; scale: calc(1 / var(--zoom)); transition: scale .7s cubic-bezier(.3, .1, .2, 1); }
++.ride > div > div { position: absolute; left: -40px; bottom: 8px; width: 80px; height: 72px; animation: hop .85s cubic-bezier(.45, .05, .3, 1); }
++/* At the top of the map there is no room over the pin. */
++.ride > div > div[data-under] { bottom: auto; top: 12px; }
++.ride img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: 0; filter: drop-shadow(0 4px 0 rgb(10 5 30 / .3)); } .ride img[data-here] { opacity: 1; }
++.ride [data-right] img { scale: -1 1; }
++.zoom { position: absolute; z-index: 5; right: 10px; top: 10px; display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid var(--line); border-radius: 12px; background: #f1eff8; color: var(--line); transition: background .15s, scale .15s; }
++.zoom[aria-pressed="true"] { background: var(--sun); } .zoom:active { scale: .95; }
++
++/* ---------- the place ---------- */
++.visit { display: flex; flex-direction: column; height: 100%; }
++.stage { position: relative; flex: 1 0 auto; aspect-ratio: 16 / 10; overflow: hidden; container-type: size; background: #28304a; }
++.views img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s; /* Some have a thin edge of paper. */ scale: 1.05; } .views img[data-here] { opacity: 1; }
++.views img[data-left] { object-position: 0 50%; }
++.local { position: absolute; right: 7cqw; bottom: 5cqh; width: 46cqw; height: 62cqh; animation: fromRight .45s cubic-bezier(.2, .8, .3, 1); }
++.local img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: 0; transition: opacity .18s; filter: drop-shadow(0 1cqh 0 rgb(10 5 30 / .28)); } .local img[data-here] { opacity: 1; }
++.sign { position: absolute; left: 2.6cqw; top: 0; max-width: 78cqw; padding: 12px 16px 10px; border: 4px solid var(--line); border-top: 0; border-radius: 0 0 12px 12px; background: #f8f7fc; color: var(--line); font: 800 clamp(18px, 4.4cqw, 25px)/1.1 var(--font-game); text-wrap: balance; animation: down .5s .1s cubic-bezier(.3, 1.3, .5, 1) backwards; }
++.sign::after { content: ""; display: block; height: 5px; margin-top: 7px; border-radius: 3px; background: var(--deep); }
++.says { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 10px 12px 12px 18px; border-top: 4px solid var(--line); background: #24405f; font: 700 20px/1.25 var(--font-game); }
++.says p { flex: 1; min-width: 0; }
++.says button { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border: 3px solid var(--line); border-radius: 12px; background: var(--sun); color: var(--line); transition: background .15s, scale .15s; }
++.says button:active { scale: .95; } .says button:disabled { background: #b9b4c8; color: #55516b; }
++
++/* ---------- where to ---------- */
++.keys { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 24px; }
++.step { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 7px; }
++.key { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; height: 48px; border: 3px solid var(--line); border-radius: 12px; background: #f1eff8; color: var(--line); font: 700 17px/1.05 var(--font-game); transition: background .15s, scale .15s; }
++.key span { min-width: 0; text-wrap: balance; } .key svg { flex: none; transition: rotate .25s; }
++.key[aria-expanded="true"] { background: var(--sun); } .key[aria-expanded="true"] svg { rotate: 180deg; }
++.key:disabled { background: #b9b4c8; color: #55516b; } .key:active { scale: .97; }
++.game > div { margin: 0; } .game > div > button:first-child { height: 48px; border-radius: 12px; background: #f1eff8; } .game > div > button:first-child > span { overflow: hidden; white-space: normal; text-align: left; line-height: 1.05; }
++.tray { grid-column: 1 / -1; display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .28s cubic-bezier(.3, .8, .3, 1), opacity .2s; }
++.tray[data-open] { grid-template-rows: 1fr; opacity: 1; }
++.tray > div { min-height: 0; overflow: hidden; border-radius: 14px; background: #f1eff8; color: var(--line); }
++.tray[data-open] > div { box-shadow: inset 0 0 0 4px var(--line); } .tray { margin-top: 12px; margin-bottom: -12px; }
++.tray section { padding: 14px 16px 0; } .tray section:last-child { padding-bottom: 16px; }
++.tray h3 { margin-bottom: 8px; font: 800 17px/1.1 var(--font-game); }
++.tray ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
++.tray li button { min-height: 44px; padding: 0 13px; border-radius: 9px; background: #d6d2e4; font: 700 15px/1.1 var(--font-game); transition: background .15s; }
++.tray li button[aria-pressed="true"] { background: var(--sun); box-shadow: inset 0 0 0 3px var(--line); }
++@media (hover: hover) { .key:not(:disabled, [aria-expanded="true"]):hover, .zoom:not([aria-pressed="true"]):hover, .tray li button:not([aria-pressed="true"]):hover, .says button:not(:disabled):hover { background: #fff3bd; } }
++
++/* ---------- everybody ---------- */
++.all { display: grid; gap: 30px; margin-top: 34px; animation: fade .25s ease-out; }
++.all h2 { width: fit-content; max-width: 100%; margin-bottom: 14px; padding: 9px 18px 10px; border: 4px solid var(--line); border-radius: 12px; background: var(--deep); font: 800 22px/1.1 var(--font-game); text-shadow: 0 2px 0 rgb(10 5 30 / .5); }
++.all h2[data-only] { background: var(--sun); color: var(--line); text-shadow: none; }
++.all ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: 14px; list-style: none; }
++.all li { content-visibility: auto; contain-intrinsic-size: 142px 172px; }
++.all a { display: block; height: 172px; border: 3px solid var(--line); border-radius: 13px; overflow: hidden; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50.2%); text-align: center; }
++.all img { width: 112px; height: 112px; margin: 10px auto 6px; object-fit: contain; opacity: 0; transition: opacity .2s, translate .2s cubic-bezier(.3, 1.6, .5, 1); } .all img[data-here] { opacity: 1; }
++.all b { display: grid; place-items: center; height: 44px; padding: 0 6px 2px; border-top: 3px solid var(--line); background: #f8f7fc; color: var(--line); font: 700 15px/1.05 var(--font-game); }
++@media (hover: hover) { .all a:hover img { translate: 0 -5px; } }
++.room :is(a, button):focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
++
++@keyframes fade { from { opacity: 0; } }
++@keyframes drop { from { opacity: 0; transform: translateY(-22px); } }
++@keyframes hop { 50% { transform: translateY(-26px); } }
++@keyframes down { from { transform: translateY(-110%); } }
++@keyframes fromRight { from { opacity: 0; transform: translateX(30%); } }
++@media (max-width: 900px) { .top { grid-template: "map" auto "visit" auto "keys" auto / minmax(0, 1fr); gap: 12px; } }
++@media (max-width: 760px) {
++  .main { padding: 12px 10px 90px; } .top { scroll-margin-top: 116px; }
++  .frame { --least: .95; } .pin { width: 16px; height: 16px; margin: -8px; } .pin i { inset: 2px; border-width: 2.5px; }
++  .ride > div > div { left: -29px; width: 58px; height: 52px; bottom: 6px; } .ride > div > div[data-under] { bottom: auto; top: 9px; }
++  .stage { aspect-ratio: 2 / 1; } .sign { padding: 8px 12px 7px; border-width: 3px; border-top: 0; } .sign::after { height: 4px; margin-top: 5px; }
++  .says { min-height: 68px; padding: 8px 9px 10px 13px; font-size: 17px; }
++  .keys { grid-template-columns: minmax(0, 1fr); gap: 8px 0; } .tray { margin: 2px 0 -8px; } .tray section { padding-inline: 11px; } .key { font-size: 16px; }
++  .all { margin-top: 24px; gap: 24px; } .all h2 { font-size: 19px; padding: 8px 14px 9px; }
++  .all ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .all a { height: 148px; } .all li { contain-intrinsic-size: 118px 148px; } .all img { width: 88px; height: 88px; } .all b { font-size: 13.5px; }
++}
++@media (prefers-reduced-motion: reduce) { .map, .map > img, .pin, .pin i, .ride, .ride > div, .ride > div > div, .zoom, .views img, .local, .local img, .sign, .says button, .key, .key svg, .tray, .all, .all img { animation: none; transition: none; } }
+diff --git a/components/LocationsClient.tsx b/components/LocationsClient.tsx
+new file mode 100644
+index 0000000..751ab19
+--- /dev/null
++++ b/components/LocationsClient.tsx
+@@ -0,0 +1,190 @@
++"use client";
++
++// The Locations app: the map of a region, the place one has flown to on it, and everybody who lives there, in any game or in one.
++import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type RefObject, type SyntheticEvent } from "react";
++import Link from "next/link";
++import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Shuffle, ZoomIn, ZoomOut } from "lucide-react";
++import { playHit } from "@/lib/bookSounds";
++import { gameOf } from "@/lib/games";
++import { addressOf, gamesAt, homesCount, livingAt, nearest, readAddress, spotsIn, viewsOf, type Area, type Atlas, type Local, type Spot } from "@/lib/locations";
++import { homePicture, iconOfLook, menuIcon, movingPicture } from "@/lib/menuIcons";
++import { MAPS } from "@/lib/regionMaps";
++import { TYPE_COLOR } from "@/lib/typeColors";
++import { cryUrl } from "@/lib/typeWorlds";
++import Creature from "./Creature";
++import GameSwitch from "./GameSwitch";
++import GameText from "./GameText";
++import { goodbye } from "./leave";
++import { MusicButton } from "./Music";
++import { playCry } from "./play/cries";
++import { calm } from "./ready";
++import RegionWall from "./RegionWall";
++import shelf from "./Shelf.module.css";
++import bar from "./CardBar.module.css";
++import styles from "./LocationsClient.module.css";
++
++// Where one is stands in the address, so coming back from a book finds it again.
++const subscribe = (tell: () => void) => { addEventListener("hashchange", tell); return () => removeEventListener("hashchange", tell); };
++const go = (address: string) => { history.replaceState(null, "", address); dispatchEvent(new HashChangeEvent("hashchange")); };
++// Somebody else is there on every visit, but never while the page is being built.
++let luck = 0;
++const never = () => () => {}, roll = () => (luck ||= Math.random() || .5), none = () => 0;
++/** The address of its picture on its book: a form has its own. */
++const bookOf = (f: Local) => `/pokedex#${f.id}${f.slug ? ` ${f.slug}` : ""}`;
++
++const isRoute = (s: Spot) => /^Route \d/.test(s.name), inside = (s: Spot) => (isRoute(s) ? "on" : "in");
++/** Shows a picture once it is there. One that came before the page was awake has no "load" left to tell of it. */
++const arrived = { ref: (img: HTMLImageElement | null) => { if (img?.complete && img.naturalWidth) img.dataset.here = ""; }, onLoad: (e: SyntheticEvent<HTMLImageElement>) => { e.currentTarget.dataset.here = ""; } };
++
++/** Small on the map, so the light picture of it that moves will do. */
++function Flyer({ look }: { look: number }) {
++  const [bad, setBad] = useState(false);
++  // eslint-disable-next-line @next/next/no-img-element
++  return <img src={bad ? homePicture(look) : movingPicture(`${look}.ogg`)} alt="" draggable={false} {...arrived} onError={() => setBad(true)} />;
++}
++
++/** The map, with everybody's places on it. A tap anywhere flies to the nearest. */
++function RegionMap({ area, open, spot, ride, onPick }: { area: Area; open: Spot[]; spot: Spot; ride?: Local; onPick: (s: Spot) => void }) {
++  const map = MAPS[area.name], ratio = map ? map.w / map.h : 1.4, [close, setClose] = useState(false), at = spot.at;
++  const pins = useMemo(() => [...new Map(open.filter((s) => s.at).map((s) => [s.at!.join(), s])).values()], [open]);
++  // Which way it flies: it looks where it is going.
++  const [[to, right], setWay] = useState<[typeof at, boolean]>([at, false]);
++  if (at && at.join() !== to?.join()) setWay([at, !!to && at[0] > to[0]]);
++  const tap = (e: MouseEvent<HTMLDivElement>) => {
++    const box = e.currentTarget.getBoundingClientRect(), next = nearest(open, [((e.clientX - box.left) / box.width) * 100, ((e.clientY - box.top) / box.height) * 100], ratio, spot.name);
++    if (next && next !== spot) onPick(next);
++  };
++  if (!map) return null;
++  return (
++    <section className={styles.chart} aria-label={`Map of ${area.name}`}>
++      <div className={styles.frame} data-close={(close && !!at) || undefined} style={{ "--ratio": ratio, "--x": (at?.[0] ?? 50) / 100, "--y": (at?.[1] ?? 50) / 100 } as CSSProperties}>
++        {/* What is left beside a tall one is filled with more of it. */}
++        {/* eslint-disable-next-line @next/next/no-img-element */}
++        {ratio < 1.2 && <img key={`${area.name} sides`} className={styles.sides} src={map.url} alt="" referrerPolicy="no-referrer" {...arrived} />}
++        <div key={area.name} className={styles.map} onClick={pins.length ? tap : undefined} data-open={pins.length > 0 || undefined}>
++          {/* eslint-disable-next-line @next/next/no-img-element */}
++          <img src={map.url} alt={`Map of ${area.name}`} referrerPolicy="no-referrer" draggable={false} {...arrived} />
++          {pins.map((p, i) => <span key={p.at!.join()} className={styles.pin} data-on={p.at!.join() === at?.join() || undefined} data-low={p.at![1] > 85 || undefined} style={{ left: `${p.at![0]}%`, top: `${p.at![1]}%`, "--i": Math.min(i, 24) } as CSSProperties} aria-hidden><i /><b>{p.name}</b></span>)}
++          {ride && at && (
++            <div className={styles.ride} style={{ transform: `translate(${at[0]}%, ${at[1]}%)` }} aria-hidden>
++              <div><div key={at.join()} data-right={right || undefined} data-under={at[1] < 24 || undefined}><Flyer look={ride.look} /></div></div>
++            </div>
++          )}
++        </div>
++        {at && <button className={styles.zoom} onClick={() => setClose(!close)} aria-pressed={close} aria-label={close ? "Whole map" : "Closer"} title={close ? "Whole map" : "Closer"}>{close ? <ZoomOut size={22} strokeWidth={2.6} aria-hidden /> : <ZoomIn size={22} strokeWidth={2.6} aria-hidden />}</button>}
++      </div>
++    </section>
++  );
++}
++
++/** The best picture of a place that loads. The one before stays until it is there. */
++function View({ spot }: { spot: Spot }) {
++  const [bad, setBad] = useState(0), urls = viewsOf(spot);
++  // eslint-disable-next-line @next/next/no-img-element
++  return <img src={urls[Math.min(bad, urls.length - 1)]} alt="" data-left={(spot.left && bad < urls.length - 1) || undefined} referrerPolicy="no-referrer" draggable={false} {...arrived} onError={() => setBad((b) => Math.min(urls.length - 1, b + 1))} />;
++}
++
++function Visit({ area, spot, one, more, onNext }: { area: Area; spot: Spot; one?: Local; more: boolean; onNext: () => void }) {
++  const key = `${area.name}/${spot.name}`, [[now, before], setShown] = useState<[{ key: string; spot: Spot }, { key: string; spot: Spot } | null]>([{ key, spot }, null]);
++  if (now.key !== key) setShown([{ key, spot }, now]);
++  return (
++    <section className={styles.visit} aria-label={spot.name}>
++      <div className={styles.stage}>
++        <div className={styles.views}>{[before, now].map((v) => v && <View key={v.key} spot={v.spot} />)}</div>
++        {one && <button key={`${key} ${one.look}`} ref={goodbye} className={styles.local} onClick={() => playCry(cryUrl(null, one.look))} aria-label={`Hear ${one.name}`}><Creature who={{ id: one.id, look: one.look }} flies={!!one.flies} /></button>}
++        {/* As the games do it when one comes somewhere new. */}
++        <h2 key={key} className={styles.sign}>{spot.name}</h2>
++      </div>
++      <div className={styles.says}>
++        <p role="status"><GameText text={one ? `You spotted ${one.name} ${inside(spot)} ${spot.name}!` : `Nobody is here right now.`} /></p>
++        <button disabled={!more} onClick={onNext} aria-label="Who else is here" title="Who else is here"><Shuffle size={21} strokeWidth={2.6} aria-hidden /></button>
++      </div>
++    </section>
++  );
++}
++
++function Locals({ them }: { them: Local[] }) {
++  return (
++    <ul>
++      {them.map((f) => (
++        <li key={f.slug ?? f.id}><Link href={bookOf(f)} prefetch={false} style={{ "--a": TYPE_COLOR[f.types[0]], "--b": TYPE_COLOR[f.types[1] ?? f.types[0]] } as CSSProperties}>
++          {/* eslint-disable-next-line @next/next/no-img-element */}
++          <img src={homePicture(f.look)} alt="" loading="lazy" draggable={false} {...arrived} onError={(e) => { const img = e.currentTarget, next = iconOfLook(f); if (img.src !== next) img.src = next; }} />
++          <b>{f.name}</b>
++        </Link></li>
++      ))}
++    </ul>
++  );
++}
++
++/** Keeps the tab that is on in view, without moving the page. */
++function useInView(rail: RefObject<HTMLElement | null>, on: string) {
++  useEffect(() => {
++    const el = rail.current, tab = el?.querySelector<HTMLElement>("[aria-current]");
++    if (el && tab) el.scrollTo({ left: tab.offsetLeft - (el.clientWidth - tab.offsetWidth) / 2, behavior: calm() ? "auto" : "smooth" });
++  }, [rail, on]);
++}
++
++export default function LocationsClient({ atlas }: { atlas: Atlas }) {
++  const hash = useSyncExternalStore(subscribe, () => location.hash, () => ""), { area, spot, game } = useMemo(() => readAddress(hash, atlas), [hash, atlas]);
++  const seed = useSyncExternalStore(never, roll, none), [turn, setTurn] = useState(0), [listing, setListing] = useState(false);
++  const open = useMemo(() => spotsIn(area, game), [area, game]), games = useMemo(() => gamesAt(area), [area]), homes = useMemo(() => homesCount(atlas, game), [atlas, game]);
++  const here = useMemo(() => livingAt(spot, game), [spot, game]), { locals } = atlas;
++  const n = here.length, whoAt = (t: number) => locals[here[(Math.floor(seed * n) + t) % n]], one = seed && n ? whoAt(turn) : undefined;
++  const only = here.filter((k) => homes.get(k) === 1), rest = here.filter((k) => homes.get(k) !== 1), at = open.indexOf(spot);
++  const rail = useRef<HTMLElement>(null), top = useRef<HTMLDivElement>(null);
++  useInView(rail, area.name);
++
++  const visit = (s: Spot, from?: "list") => {
++    go(addressOf(area.name, s.name, game));
++    setListing(false);
++    playHit("soft", { size: .35, hard: .35 });
++    if (from && top.current && top.current.getBoundingClientRect().top < 100) top.current.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
++  };
++  const travel = (a: Area) => { go(addressOf(a.name, a.start, game && gamesAt(a).has(game) ? game : undefined)); setListing(false); };
++  const groups = [["Places", open.filter((s) => !isRoute(s))], ["Routes", open.filter(isRoute)]] as const;
++
++  return (
++    <div className={`${shelf.room} ${styles.room}`} style={{ "--wall": area.color, "--deep": area.color } as CSSProperties}>
++      <RegionWall region={area.name} />
++      <header className={`${shelf.bar} ${bar.bar}`}>
++        <div data-keys className={shelf.row}>
++          <Link href="/" className={shelf.back} title="Back to menu" aria-label="Back to menu"><ArrowLeft size={22} aria-hidden /></Link>
++          <h1>Locations</h1>
++          <MusicButton />
++        </div>
++        <nav ref={rail} className={`${shelf.rail} ${styles.rail}`} aria-label="Regions">
++          {atlas.areas.map((a) => (
++            <button key={a.name} style={{ "--r": a.color } as CSSProperties} aria-current={a === area || undefined} onClick={() => travel(a)}>
++              {/* eslint-disable-next-line @next/next/no-img-element */}
++              <img src={menuIcon(a.host)} alt="" />{a.name}
++            </button>
++          ))}
++        </nav>
++      </header>
++      <main className={styles.main}>
++        <div ref={top} className={styles.top} data-bare={!MAPS[area.name] || undefined}>
++          <RegionMap area={area} open={open} spot={spot} ride={area.ride ? locals[area.ride] : undefined} onPick={(s) => visit(s)} />
++          <Visit area={area} spot={spot} one={one} more={n > 1} onNext={() => { playCry(cryUrl(null, whoAt(turn + 1).look)); setTurn(turn + 1); }} />
++          <div className={styles.keys}>
++            <div className={styles.step}>
++              <button className={styles.key} disabled={open.length < 2} onClick={() => visit(open[(at - 1 + open.length) % open.length])} aria-label="Place before"><ChevronLeft size={24} strokeWidth={3} aria-hidden /></button>
++              <button className={styles.key} aria-expanded={listing} onClick={() => setListing(!listing)}><span>{spot.name}</span><ChevronDown size={20} strokeWidth={3} aria-hidden /></button>
++              <button className={styles.key} disabled={open.length < 2} onClick={() => visit(open[(at + 1) % open.length])} aria-label="Next place"><ChevronRight size={24} strokeWidth={3} aria-hidden /></button>
++            </div>
++            <div className={styles.game}><GameSwitch inPage game={game} available={games} reset="Every game" onPick={(code) => go(addressOf(area.name, spot.name, code ?? undefined))} onClosed={() => {}} /></div>
++            <div className={styles.tray} data-open={listing || undefined} inert={!listing}>
++              <div>{groups.map(([name, list]) => list.length > 0 && (
++                <section key={name}><h3>{name}</h3><ul>{list.map((s) => <li key={s.name}><button aria-pressed={s === spot} onClick={() => visit(s, "list")}>{s.name}</button></li>)}</ul></section>
++              ))}</div>
++            </div>
++          </div>
++        </div>
++        <div key={`${area.name}/${spot.name}/${game}`} className={styles.all}>
++          {only.length > 0 && <section><h2 data-only>Only found here{game ? ` in ${gameOf(game)!.name}` : ""}</h2><Locals them={only.map((k) => locals[k])} /></section>}
++          {rest.length > 0 && <section><h2>{rest.length} {only.length ? "more " : ""}Pokémon {inside(spot)} {spot.name}</h2><Locals them={rest.map((k) => locals[k])} /></section>}
++        </div>
++      </main>
++    </div>
++  );
++}
+diff --git a/lib/locals.ts b/lib/locals.ts
+new file mode 100644
+index 0000000..c21b154
+--- /dev/null
++++ b/lib/locals.ts
+@@ -0,0 +1,21 @@
++// Everybody the Locations app knows, by the keys of lib/habitats.json: "19", or "19-alola" for the one from Alola. Made while the site is built.
++import { canFly } from "./fliers";
++import { landEnding } from "./lands";
++import type { Local } from "./locations";
++import { formNumber } from "./places";
++import type { PokemonSummary } from "./pokeapi";
++import { formatName } from "./pokemonNames";
++
++export function allLocals(pokemon: PokemonSummary[]): Record<string, Local> {
++  const out: Record<string, Local> = {};
++  for (const p of pokemon) {
++    const might = (p.stats ?? []).reduce((n, s) => n + s.value, 0);
++    out[p.id] = { id: p.id, look: p.id, name: formatName(p.name), types: p.types, might, ...(canFly(p) && { flies: true }) };
++    for (const f of p.altForms) {
++      const land = f.displayCategory === "regional" && landEnding(f.slug), types = f.types?.length ? f.types : p.types;
++      // The first of them where a region has several, like Paldean Tauros.
++      if (land && f.artworkUrl) out[p.id + land] ??= { id: p.id, look: formNumber(f.artworkUrl, p.id), slug: f.slug, name: f.displayName, types, might, ...(canFly({ ...p, types }) && { flies: true }) };
++    }
++  }
++  return out;
++}
+diff --git a/lib/location-photos.json b/lib/location-photos.json
+new file mode 100644
+index 0000000..e48fffd
+--- /dev/null
++++ b/lib/location-photos.json
+@@ -0,0 +1,263 @@
++{
++ "Abundant Shrine, Unova": "4/4d/Autel_Abondance_anim%C3%A9.png",
++ "Académie Étoile, Kalos": "2/23/Institut_Nivers_LPZA.png",
++ "Accumula Town, Unova": "a/ac/PE04_-_Arabelle.png",
++ "Alabaster Icelands, Hisui": "7/7b/Terres_Immacul%C3%A9es_LPA.png",
++ "Alfornada Cavern, Paldea": "f/f2/Grotte_d%27Alforneira_EV.png",
++ "Ancient Poni Path, Alola": "a/ab/Vieille_Route_anim%C3%A9.png",
++ "Apple Hills, Kitakami": "1/11/Coteau_Pommes_EV.png",
++ "Area Zero Underdepths, Paldea": "f/f0/Ab%C3%AEme_Z%C3%A9ro_EV.png",
++ "Area Zero, Paldea": "d/d8/Zone_Z%C3%A9ro_EV.png",
++ "Asado Desert, Paldea": "4/4d/D%C3%A9sert_R%C3%B4tissable_EV.png",
++ "Aspertia City, Unova": "6/61/Pavonnay_anim%C3%A9.png",
++ "Autumnal Avenue, Kalos": "a/a4/Avenue_Vend%C3%A9miaire_LPZA.png",
++ "Axew's Eye, Galar": "0/0d/%C5%92il_du_Lac_EB.png",
++ "Aymlis Park, Kalos": "d/d1/Parc_Montpr%C3%A9lasse_LPZA.png",
++ "Ballimere Lake, Crown Tundra": "d/d5/Lac_Pok%C3%A9_Ball_EB.png",
++ "Blackthorn City, Johto": "e/e6/EP252_-_%C3%89b%C3%A8nelle.png",
++ "Bleu Street, Kalos": "d/d2/Avenue_Cyan_LPZA.png",
++ "Brawlers' Cave, Isle of Armor": "f/f9/Grotte_du_Pugilat_EB.png",
++ "Burned Tower, Johto": "0/03/PG06_-_Tour_Cendr%C3%A9e.png",
++ "Cabo Poco, Paldea": "3/3e/Cuchalaga_EV.png",
++ "Café Soleil, Kalos": "4/4c/Caf%C3%A9_Soleil_LPZA.png",
++ "Camphrier Town, Kalos": "b/b5/Fort_Vanitas_-_Dessin_anim%C3%A9.png",
++ "Canyon Biome, Terarium": "c/c5/Zone_Canyon_EV.png",
++ "Cascarrafa, Paldea": "5/54/Jarramanca_EV.png",
++ "Casseroya Lake, Paldea": "6/61/Lac_Asrol_EV.png",
++ "Celestic Town, Sinnoh": "f/f5/C%C3%A9lestia_anim%C3%A9.png",
++ "Centrico Plaza, Kalos": "0/07/Place_Centrale_LPZA.png",
++ "Challenge Beach, Isle of Armor": "7/79/Plage_de_l%27%C3%89preuve_EB.png",
++ "Challenge Road, Isle of Armor": "5/5f/Route_de_l%27%C3%89preuve_EB.png",
++ "Chargestone Cavern, Terarium": "4/4e/Caverne_%C3%89lectrolithe_EV.png",
++ "Cherrygrove City, Johto": "0/02/Ville_Griotte_anim%C3%A9.png",
++ "Chilling Waterhead, Kitakami": "9/97/Grotte_Douche_Froide_EV.png",
++ "Cianwood City, Johto": "d/df/Irisia_anim%C3%A9.png",
++ "Circhester, Galar": "e/ee/Ludester_EB.png",
++ "Coastal Biome, Terarium": "e/ef/Zone_C%C3%B4ti%C3%A8re_EV.png",
++ "Cobalt Coastlands, Hisui": "5/57/C%C3%B4te_Lazuli_LPA.png",
++ "Coronet Highlands, Hisui": "a/aa/Contrefort_Couronn%C3%A9_LPA.png",
++ "Cortondo, Paldea": "1/18/Sevaro_EV.png",
++ "Coulant Waterway, Kalos": "7/7f/Canal_Lacoul%C3%A9e_LPZA.png",
++ "Coumarine City, Kalos": "c/ce/Port_Temp%C3%A8res_anim%C3%A9.png",
++ "Courageous Cavern, Isle of Armor": "0/05/Caverne_Pugnacit%C3%A9_EB.png",
++ "Couriway Town, Kalos": "d/db/Mozheim_anim%C3%A9.png",
++ "Crimson Mirelands, Hisui": "1/16/Marais_Carmin_LPA.png",
++ "Crown Shrine, Crown Tundra": "6/6a/Temple_Couronne_EB.png",
++ "Crystal Pool, Kitakami": "f/f0/Lac_Cristallin_EV.png",
++ "Cyllage City, Kalos": "a/a6/Relifac-le-Haut_anim%C3%A9.png",
++ "Dalizapa Passage, Paldea": "6/6f/Tunnel_Mezcla-Pincho_EV.png",
++ "Dappled Grove, Galar": "a/ae/Bois_de_Clairjour_EB.png",
++ "Dewford Town, Hoenn": "1/13/Myokara_anim%C3%A9.png",
++ "Dragon's Den, Johto": "9/97/Antre_du_Dragon_anim%C3%A9.png",
++ "Dreaded Den, Kitakami": "d/d9/Antre_Interdit_EV.png",
++ "Driftveil City, Unova": "2/21/LV072_-_Port_Yoneuve.png",
++ "Dyna Tree Hill, Crown Tundra": "a/a6/Butte_du_Dynarbre_EB.png",
++ "East Paldean Sea, Paldea": "1/13/Mer_de_l%27Est_de_Paldea_EV.png",
++ "East Province (Area One), Paldea": "2/2d/Zone_Est_n%C2%B0_1_EV.png",
++ "East Province (Area Three), Paldea": "0/09/Zone_Est_n%C2%B0_3_EV.png",
++ "East Province (Area Two), Paldea": "6/60/Zone_Est_n%C2%B0_2_EV.png",
++ "Ecruteak City, Johto": "8/86/PE07_-_Rosalia.png",
++ "Espace Vide, Kalos": "c/cc/All%C3%A9e_Ranavoir_LPZA.png",
++ "Estival Avenue, Kalos": "0/0b/Avenue_Thermidor_LPZA.png",
++ "Eterna City, Sinnoh": "0/03/Vestigion_anim%C3%A9.png",
++ "Fellhorn Gorge, Kitakami": "4/43/Gorge_de_la_Corne_EV.png",
++ "Fields of Honor, Isle of Armor": "4/4f/Plaine_Salutation_EB.png",
++ "Floaroma Meadow, Sinnoh": "5/5c/Pr%C3%A9_de_Floraville_DEPS.png",
++ "Floaroma Town, Sinnoh": "7/73/Floraville_anim%C3%A9.png",
++ "Floccesy Town, Unova": "8/83/Amaillide_anim%C3%A9.png",
++ "Flower Paradise, Sinnoh": "e/e8/Paradis_Fleuri_DEPS.png",
++ "Forest of Focus, Isle of Armor": "e/ed/For%C3%AAt_Flexion_EB.png",
++ "Fortree City, Hoenn": "c/c0/Cimetronelle_anim%C3%A9.png",
++ "Freezington, Crown Tundra": "d/d0/Hameau_Gel%C3%A9_EB.png",
++ "Frigid Sea, Crown Tundra": "2/2e/Mer_Banquise_EB.png",
++ "Frostpoint Field, Crown Tundra": "e/e6/Plaine_Granfroy_EB.png",
++ "Galar Mine No. 2, Galar": "d/d0/Mine_de_Galar_n%C2%B0_2_EB.jpg",
++ "Galar Mine, Galar": "3/35/Mine_de_Galar_EB.png",
++ "Giant's Bed, Crown Tundra": "1/19/Repos_du_G%C3%A9ant_EB.png",
++ "Giant's Foot, Crown Tundra": "6/62/Empreinte_du_G%C3%A9ant_EB.png",
++ "Giant's Seat, Galar": "3/38/Si%C3%A8ge_du_G%C3%A9ant_EB.png",
++ "Glaseado Mountain, Paldea": "f/f7/Mont_Napp%C3%A9_EV.png",
++ "Haina Desert, Alola": "b/b6/D%C3%A9sert_Haina_anim%C3%A9.png",
++ "Hall of Origin, Sinnoh": "0/00/Salle_Originelle_DEPS.png",
++ "Hammerlocke Hills, Galar": "6/63/Plateau_de_Kickenham_EB.png",
++ "Hammerlocke, Galar": "9/9b/Kickenham_EB.png",
++ "Hearthome City, Sinnoh": "a/ae/Unionpolis_anim%C3%A9.png",
++ "Hibernal Avenue, Kalos": "d/d3/Avenue_Vent%C3%B4se_LPZA.png",
++ "Honeycalm Island, Isle of Armor": "a/ab/%C3%8Elot_Calm%C3%A9ole_EB.png",
++ "Honeycalm Sea, Isle of Armor": "f/f6/Mer_Calm%C3%A9ole_EB.png",
++ "Hotel Z, Kalos": "e/eb/H%C3%B4tel_Z_LPZA.png",
++ "Hulbury, Galar": "0/09/Skifford_EB.png",
++ "Humilau City, Unova": "6/6e/Papeloa_anim%C3%A9.png",
++ "Iceberg Ruins, Crown Tundra": "f/f0/Ruines_Iceberg_EB.png",
++ "Indigo Plateau, Kanto": "e/e3/Plateau_Indigo_ext%C3%A9rieur_LGPE.png",
++ "Infernal Pass, Kitakami": "4/48/Val_Infernal_EV.png",
++ "Inlet Grotto, Paldea": "7/7c/Caverne_de_la_Crique_EV.png",
++ "Insular Sea, Isle of Armor": "b/b7/Mer_Isol%27%C3%8Elots_EB.png",
++ "Iron Ruins, Crown Tundra": "a/ad/Ruines_de_Fer_EB.png",
++ "Jaune Street, Kalos": "1/1f/Avenue_Jaune_LPZA.png",
++ "Kitakami Hall, Kitakami": "3/3d/Septemplion_EV.png",
++ "Kitakami Road, Kitakami": "a/aa/Route_de_Septentria_EV.png",
++ "Kitakami Wilds, Kitakami": "a/a5/Terres_Vierges_de_Septentria_EV.png",
++ "Lake of Rage, Johto": "6/68/Lac_Col%C3%A8re_anim%C3%A9.png",
++ "Lakeside Cave, Crown Tundra": "2/2c/Grotte_du_Lac_EB.png",
++ "Lavaridge Town, Hoenn": "c/c5/LV064_-_Vermilava.png",
++ "Lavender Town, Kanto": "0/0a/PO02_-_Lavanville.png",
++ "Laverre City, Kalos": "1/1f/PE03_-_Romant-sous-Bois.png",
++ "Levincia, Paldea": "c/c6/Levalendura_EV.png",
++ "Lilycove City, Hoenn": "d/dd/LV063_-_N%C3%A9nucrique.png",
++ "Loop Lagoon, Isle of Armor": "3/3e/Lagune_Circulaire_EB.png",
++ "Lost Hotel, Kalos": "d/da/H%C3%B4tel_D%C3%A9solation_anim%C3%A9.png",
++ "Lost Tower, Sinnoh": "e/e7/Tour_Perdue_DEPS.png",
++ "Loyalty Plaza, Kitakami": "1/14/Parc_Adorami_EV.png",
++ "Lumiose Museum, Kalos": "5/53/Mus%C3%A9e_d%27Illumis_-_Ext%C3%A9rieur_LPZA.png",
++ "Lumiose Sewers, Kalos": "0/00/%C3%89gouts_d%27Illumis_%28Valcyan%2C_int%C3%A9rieur%29_LPZA.png",
++ "Lysandre Labs, Kalos": "5/5a/Labos_Lysandre_LPZA.png",
++ "Magenta Plaza, Kalos": "6/65/Place_Rose_LPZA.png",
++ "Magenta Street, Kalos": "e/e5/Avenue_Rose_LPZA.png",
++ "Magma Hideout, Hoenn": "f/f8/PG07_-_Planque_Magma.png",
++ "Mahalo Trail, Alola": "7/7d/PE02_-_Sentier_de_Mahalo.png",
++ "Malie City, Alola": "7/7c/Mali%C3%A9_anim%C3%A9.png",
++ "Maniac Tunnel, Sinnoh": "a/ab/Grotte_du_Ruinophile_DEPS.png",
++ "Master Dojo, Isle of Armor": "a/af/Dojo_de_la_Ma%C3%AEtrise_EB.png",
++ "Max Lair, Crown Tundra": "a/ad/Grand_Antre_Dynamax_EB.png",
++ "Meetup Spot, Galar": "f/f7/Sentier_de_la_Gare_EB.png",
++ "Melemele Meadow, Alola": "6/69/Jardin_de_Mele-Mele_anim%C3%A9.png",
++ "Mesagoza, Paldea": "7/7d/Mesaledo_EV.png",
++ "Mossfell Confluence, Kitakami": "5/54/Rives_du_Confluent_EV.png",
++ "Mossui Town, Kitakami": "b/be/Jaderaude_EV.png",
++ "New Moon Island, Sinnoh": "f/f4/LV074_-_%C3%8Ele_Nouvellune.png",
++ "Nimbasa City, Unova": "e/ed/M%C3%A9anville_anim%C3%A9.png",
++ "North Boulevard, Kalos": "3/3a/Rue_Septentrionale_LPZA.png",
++ "North Paldean Sea, Paldea": "f/f4/Mer_du_Nord_de_Paldea_EV.png",
++ "North Province (Area One), Paldea": "f/f8/Zone_Nord_n%C2%B0_1_EV.png",
++ "North Province (Area Three), Paldea": "6/67/Zone_Nord_n%C2%B0_3_EV.png",
++ "North Province (Area Two), Paldea": "6/6d/Zone_Nord_n%C2%B0_2_EV.png",
++ "Obsidian Fieldlands, Hisui": "4/49/Plaines_Obsidiennes_LPA.png",
++ "Old Building, Kalos": "d/d3/Immeuble_de_bureaux_LPZA.png",
++ "Old Cemetery, Crown Tundra": "c/c6/Cimeti%C3%A8re_Ancien_EB.png",
++ "Olivine City, Johto": "b/b2/LH077_-_Oliville.png",
++ "Oni Mountain, Kitakami": "e/e9/Mont_Strueux_EV.png",
++ "Oni's Maw, Kitakami": "4/4c/Gueule_du_Monstre_EV.png",
++ "Oreburgh Gate, Sinnoh": "3/34/Entr%C3%A9e_de_Charbourg_DEPS.png",
++ "Oreburgh Mine, Sinnoh": "0/01/Mine_de_Charbourg_DEPS.png",
++ "Pacifidlog Town, Hoenn": "4/46/PE06_-_Pacifiville.png",
++ "Paniola Ranch, Alola": "7/76/SL070_-_Ranch_Ohana.png",
++ "Paniola Town, Alola": "0/01/Ohana_anim%C3%A9.png",
++ "Paradise Barrens, Kitakami": "9/9c/Lande_de_la_Qui%C3%A9tude_EV.png",
++ "Parfum Palace, Kalos": "4/48/Palais_Chaydeuvre_anim%C3%A9.png",
++ "Passage du Palais, Kalos": "b/bd/Passage_du_Palais_LPZA.png",
++ "Pastoria City, Sinnoh": "c/ce/Verchamps_anim%C3%A9.png",
++ "Pastoria Great Marsh, Sinnoh": "f/fd/Grand_Marais_anim%C3%A9.png",
++ "Path to the Peak, Crown Tundra": "5/5a/Sentier_Blanche-Cime_EB.png",
++ "Pikachu Valley, Alola": "5/5d/Plaine_des_Pikachu_anim%C3%A9.png",
++ "Poco Path, Paldea": "e/e4/Route_de_Cuchalaga_EV.png",
++ "Pokémon Lab, Kalos": "2/2a/Laboratoire_Pok%C3%A9mon_Platane_Ext%C3%A9rieur_LPZA.png",
++ "Pokémon League, Paldea": "f/ff/Ligue_Pok%C3%A9mon_EV.png",
++ "Pokémon League, Sinnoh": "6/68/Ligue_Pok%C3%A9mon_DEPS.png",
++ "Pokémon Mansion, Sinnoh": "8/89/Manoir_Pok%C3%A9mon_DEPS.png",
++ "Polar Biome, Terarium": "5/5b/Zone_Polaire_EV.png",
++ "Poni Breaker Coast, Alola": "4/4d/R%C3%A9cif_de_Poni_anim%C3%A9.png",
++ "Potbottom Desert, Isle of Armor": "9/9d/Sables_de_Kudsac_EB.png",
++ "Quasartico Inc., Kalos": "7/78/Soci%C3%A9t%C3%A9_Quazar_LPZA.png",
++ "Ravaged Path, Sinnoh": "8/83/Chemin_Rocheux_DEPS.png",
++ "Resort Area, Sinnoh": "8/8e/LV024_-_Aire_de_D%C3%A9tente.png",
++ "Reveler's Road, Kitakami": "c/c0/Sentier_de_la_Liesse_EV.png",
++ "Roaring-Sea Caves, Crown Tundra": "7/7b/Cavernes_Gronde-Mer_EB.png",
++ "Rock Peak Ruins, Crown Tundra": "a/a8/Ruines_Pic_Roche_EB.png",
++ "Rolling Fields, Galar": "2/27/Plaine_Verdoyante_EB.png",
++ "Rouge Plaza, Kalos": "3/3d/Place_Rouge_LPZA.png",
++ "Rouge Street, Kalos": "4/4d/Avenue_Rouge_LPZA.png",
++ "Route 12, Kalos": "1/1e/PE03_-_Route_12_%28Kalos%29.png",
++ "Route 201, Sinnoh": "8/82/Route_201_anime.png",
++ "Route 205, Sinnoh": "c/c0/Route_205_DEPS.png",
++ "Route 208, Sinnoh": "2/20/Route_208_DEPS.png",
++ "Route 210, Sinnoh": "f/f2/Route_210_DEPS.png",
++ "Route 211, Sinnoh": "1/12/Route_211_DEPS.png",
++ "Route 212, Sinnoh": "0/0d/Route_212_DEPS.png",
++ "Route 214, Sinnoh": "5/5e/Route_214_DEPS.png",
++ "Route 215, Sinnoh": "e/e0/Route_215_DEPS.png",
++ "Route 219, Sinnoh": "5/58/Route_219_DEPS.png",
++ "Route 220, Sinnoh": "c/c6/Chenal_220_DEPS.png",
++ "Route 223, Sinnoh": "f/fd/Chenal_223_DEPS.png",
++ "Route 224, Sinnoh": "c/cb/Route_224_DEPS.png",
++ "Route 225, Sinnoh": "c/c7/Route_225_DEPS.png",
++ "Route 226, Sinnoh": "8/81/Chenal_226_DEPS.png",
++ "Route 227, Sinnoh": "4/43/Route_227_DEPS.png",
++ "Route 228, Sinnoh": "c/cb/Route_228_DEPS.png",
++ "Route 229, Sinnoh": "4/42/Route_229_DEPS.png",
++ "Route 230, Sinnoh": "c/ce/Chenal_230_DEPS.png",
++ "Route 9, Galar": "4/4d/Route_9_EB.png",
++ "Saison Canal, Kalos": "c/cb/Canal_des_Saisons_LPZA.png",
++ "Saison Canalside, Kalos": "d/df/Quai_du_Canal_des_Saisons_LPZA.png",
++ "Savanna Biome, Terarium": "9/9a/Zone_Savane_EV.png",
++ "Sea Mauville, Hoenn": "a/a5/LV110_-_Lavandia_Sea.png",
++ "Seafloor Cavern, Hoenn": "6/68/PG08_-_Caverne_Fondmer.png",
++ "Sendoff Spring, Sinnoh": "a/a4/Source_des_Adieux_DEPS.png",
++ "Slippery Slope, Crown Tundra": "4/47/Plateau_Beau-Gant_EB.png",
++ "Snowbelle City, Kalos": "8/8f/PE03_-_Auffrac-les-Cong%C3%A8res.png",
++ "Snowpoint City, Sinnoh": "b/b8/Frimapic_anime.png",
++ "Snowslide Slope, Crown Tundra": "f/f6/Pente_Enneig%C3%A9e_EB.png",
++ "Socarrat Trail, Paldea": "0/0d/For%C3%AAt_Toast%C3%A9e_EV.png",
++ "Solaceon Ruins, Sinnoh": "5/50/Ruines_de_Bonville_DEPS.png",
++ "Soothing Wetlands, Isle of Armor": "d/d0/Lande_Boldair_EB.png",
++ "Sootopolis City, Hoenn": "9/98/Atalanopolis_anim%C3%A9.png",
++ "South Boulevard, Kalos": "f/ff/Rue_M%C3%A9ridionale_LPZA.png",
++ "South Paldean Sea, Paldea": "3/31/Mer_du_Sud_de_Paldea_EV.png",
++ "South Province (Area Five), Paldea": "f/fa/Zone_Sud_n%C2%B0_5_EV.png",
++ "South Province (Area Four), Paldea": "e/ee/Zone_Sud_n%C2%B0_4_EV.png",
++ "South Province (Area One), Paldea": "2/2d/Zone_Sud_n%C2%B0_1_EV.png",
++ "South Province (Area Six), Paldea": "0/0f/Zone_Sud_n%C2%B0_6_EV.png",
++ "South Province (Area Three), Paldea": "4/4d/Zone_Sud_n%C2%B0_3_EV.png",
++ "South Province (Area Two), Paldea": "2/26/Zone_Sud_n%C2%B0_2_EV.png",
++ "Spikemuth, Galar": "a/ad/Smashings_EB.png",
++ "Split-Decision Ruins, Crown Tundra": "0/06/Ruines_du_Choix_EB.png",
++ "Stepping-Stone Sea, Isle of Armor": "f/f3/Mer_Align%27%C3%8Elots_EB.png",
++ "Stow-on-Side, Galar": "7/77/Old_Chister_EB.png",
++ "Tagtree Thicket, Paldea": "3/30/Bosquet_Tagu%C3%A9_EV.png",
++ "Three-Point Pass, Crown Tundra": "a/a2/Crois%C3%A9e_Trois-Voies_EB.png",
++ "Timeless Woods, Kitakami": "f/f7/For%C3%AAt_Ternelle_EV.png",
++ "Torchlit Labyrinth, Terarium": "a/a5/D%C3%A9dale_des_Torches_EV.png",
++ "Tower of Mastery, Kalos": "9/99/Tour_Ma%C3%AEtrise_anim%C3%A9.png",
++ "Training Lowlands, Isle of Armor": "d/d9/Plaine_des_Efforts_EB.png",
++ "Tunnel to the Top, Crown Tundra": "3/33/Galeries_Monte-Pic_EB.png",
++ "Turffield, Galar": "6/60/Greenbury_EB.png",
++ "Twinleaf Town, Sinnoh": "7/73/Bonaugure_anim%C3%A9.png",
++ "Undella Town, Unova": "e/e0/Vaguelone_anim%C3%A9.png",
++ "Valor Lakefront, Sinnoh": "9/98/Rive_du_Lac_Courage_DEPS.png",
++ "Veilstone City, Sinnoh": "5/5c/Voilaroc_anim%C3%A9.png",
++ "Vert Street, Kalos": "2/2a/Avenue_Verte_LPZA.png",
++ "Victory Road, Sinnoh": "1/1f/Route_Victoire_DEPS.png",
++ "Virbank City, Unova": "4/4c/Ondes-sur-Mer_anim%C3%A9.png",
++ "Virbank Complex, Unova": "c/c8/Z.I._d%27Ondes-sur-Mer_anim%C3%A9.png",
++ "Warm-Up Tunnel, Isle of Armor": "0/0f/Voie_des_%C3%89tirements_EB.png",
++ "Wayward Cave, Sinnoh": "9/9b/Grotte_des_%C3%89gar%C3%A9s_DEPS.png",
++ "Wedgehurst, Galar": "6/62/Brasswick_EB.png",
++ "West Lake Axewell, Galar": "8/80/Lac_Coupenotte_Ouest_EB.png",
++ "West Paldean Sea, Paldea": "4/41/Mer_de_l%27Ouest_de_Paldea_EV.png",
++ "West Province (Area One), Paldea": "d/d2/Zone_Ouest_n%C2%B0_1_EV.png",
++ "West Province (Area Three), Paldea": "c/c2/Zone_Ouest_n%C2%B0_3_EV.png",
++ "West Province (Area Two), Paldea": "a/a7/Zone_Ouest_n%C2%B0_2_EV.png",
++ "Wild Zone 1, Kalos": "8/8c/Zone_sauvage_n%C2%B0_1_LPZA.png",
++ "Wild Zone 10, Kalos": "3/32/Zone_sauvage_n%C2%B0_10_LPZA.png",
++ "Wild Zone 11, Kalos": "1/1b/Zone_sauvage_n%C2%B0_11_LPZA.png",
++ "Wild Zone 12, Kalos": "3/3c/Zone_sauvage_n%C2%B0_12_LPZA.png",
++ "Wild Zone 13, Kalos": "b/ba/Zone_sauvage_n%C2%B0_13_LPZA.png",
++ "Wild Zone 14, Kalos": "d/dc/Zone_sauvage_n%C2%B0_14_LPZA.png",
++ "Wild Zone 15, Kalos": "5/55/Zone_sauvage_n%C2%B0_15_LPZA.png",
++ "Wild Zone 16, Kalos": "e/e7/Zone_sauvage_n%C2%B0_16_LPZA.png",
++ "Wild Zone 17, Kalos": "0/0f/Zone_sauvage_n%C2%B0_17_LPZA.png",
++ "Wild Zone 18, Kalos": "b/b0/Zone_sauvage_n%C2%B0_18_LPZA.png",
++ "Wild Zone 19, Kalos": "7/7d/Zone_sauvage_n%C2%B0_19_LPZA.png",
++ "Wild Zone 2, Kalos": "5/59/Zone_sauvage_n%C2%B0_2_LPZA.png",
++ "Wild Zone 20, Kalos": "0/0e/Zone_sauvage_n%C2%B0_20_LPZA.png",
++ "Wild Zone 3, Kalos": "c/cc/Zone_sauvage_n%C2%B0_3_LPZA.png",
++ "Wild Zone 4, Kalos": "9/9d/Zone_sauvage_n%C2%B0_4_LPZA.png",
++ "Wild Zone 5, Kalos": "5/50/Zone_sauvage_n%C2%B0_5_LPZA.png",
++ "Wild Zone 6, Kalos": "d/da/Zone_sauvage_n%C2%B0_6_LPZA.png",
++ "Wild Zone 7, Kalos": "1/13/Zone_sauvage_n%C2%B0_7_LPZA.png",
++ "Wild Zone 8, Kalos": "f/f5/Zone_sauvage_n%C2%B0_8_LPZA.png",
++ "Wild Zone 9, Kalos": "c/ca/Zone_sauvage_n%C2%B0_9_LPZA.png",
++ "Wistful Fields, Kitakami": "8/89/Plaine_des_Glycines_EV.png",
++ "Workout Sea, Isle of Armor": "2/24/Mer_Eau-Hisse_EB.png",
++ "Wyndon, Galar": "f/f3/Winscor_EB.png"
++}
+diff --git a/lib/locationPhotos.ts b/lib/locationPhotos.ts
+new file mode 100644
+index 0000000..b7362b8
+--- /dev/null
++++ b/lib/locationPhotos.ts
+@@ -0,0 +1,31 @@
++// Which of the pictures on the page about a place shows the place itself. scripts/generate-location-photos.ts asks for them, so a new
++// place, and one that gets its first picture, comes along by itself.
++export interface WikiFile { file: string; path: string; w: number; h: number }
++
++const bare = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\(.*?\)|[^a-z0-9]+/g, " ").trim();
++/** Plans, signs and the like, and anything that is only about somebody in it. */
++const NOT = /\b(carte|plan|localisation|logo|artwork|concept|badge|panneau|embleme|sprite|miniature|tcg|jcc|interieur|arene|combat|dresseur|champion|avant|nuit|schema|icone|drapeau|manga|methode|charme)\b/;
++/** The games one walks through at eye level, by how their pictures end there; the newest first. Older ones only have plans from above. */
++const SHARP = ["LPZA", "EV", "LPA", "EB", "LGPE", "DEPS"];
++/** Looked at: somebody talks in it, something is being picked up, or there is little of the place to see. */
++const SKIP = new Set(["Égouts de Volucité animé", "Éternara animé", "PG03 - Plateau Indigo", "PG04 - Lac Colère", "PG01 - Centre Météo", "New Lavandia animé"].map(bare));
++
++/** How a place is called in lib/habitats.json, by the name of its page and the English one it gives. */
++export function placeNamed(page: string, english?: string): string | undefined {
++  const road = page.match(/^(?:Route|Chenal) (\d+)/), name = english?.trim() || (road ? `Route ${road[1]}` : undefined);
++  return name?.replace(/’/g, "'").replace(/^(Sinnoh|Johto|Kanto|Hoenn|Unova|Kalos|Alola|Galar) (?=Route|Sea|Victory)/, "").replace(/^(Sea|Water) Route/, "Route").replace(/ \((town|city|Hoenn|Sinnoh|Unova|Kanto|Johto|Kalos|Galar)\)$/i, "").trim();
++}
++
++/** The finest: a landscape out of a game of today, then out of the anime. `box` is the one on top of its page. */
++export function pickPhoto(page: string, files: WikiFile[], box?: string): string | undefined {
++  const own = bare(page), worth = (f: WikiFile) => {
++    const name = f.file.replace(/\.\w+$/, ""), plain = bare(name), ratio = f.w / f.h;
++    if (f.w < 480 || ratio < 1.25 || ratio > 2.5 || NOT.test(plain) || SKIP.has(plain) || (f.file !== box && !plain.includes(own))) return 0;
++    const code = SHARP.find((c) => name.endsWith(` ${c}`)), exact = bare(name.replace(/ \w+$/, "")) === own, anime = /^[A-Z]{1,3}\d{1,4}\b/.test(name) || / anim[ée]/i.test(name);
++    // Seen from high up, the anime shows more of a place than Brilliant Diamond does.
++    // With more in its name it is mostly about something that is picked up there.
++    if (code) return exact || f.file === box || /\bexterieur\b/.test(plain) ? (code === "DEPS" ? 60 : 100) - SHARP.indexOf(code) : 0;
++    return anime ? 80 : 0;
++  };
++  return files.map((f) => ({ f, n: worth(f) })).filter((x) => x.n).sort((a, b) => b.n - a.n || b.f.w - a.f.w)[0]?.f.path;
++}
+diff --git a/lib/locations.test.ts b/lib/locations.test.ts
+new file mode 100644
+index 0000000..29eac4d
+--- /dev/null
++++ b/lib/locations.test.ts
+@@ -0,0 +1,76 @@
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++import { test } from "node:test";
++import { allLocals } from "./locals";
++import { pickPhoto, placeNamed } from "./locationPhotos";
++import { addressOf, gamesAt, homesCount, livingAt, makeAtlas, nearest, readAddress, spotsIn, viewsOf } from "./locations";
++
++const read = (file: string) => JSON.parse(readFileSync(join(import.meta.dirname, file), "utf-8"));
++const habitats = read("habitats.json"), atlas = makeAtlas(allLocals(read("pokemon-data.json")), habitats, read("places.json"), read("place-photos.json"), read("location-photos.json"));
++const area = (name: string) => atlas.areas.find((a) => a.name === name)!, spot = (region: string, name: string) => area(region).spots.find((s) => s.name === name)!;
++
++test("every region anybody lives in is there, in order, with somewhere to begin", () => {
++  const regions = new Set(Object.values(habitats as Record<string, object>).flatMap((h) => Object.keys(h)));
++  assert.equal(atlas.areas.length, regions.size);
++  assert.deepEqual(atlas.areas.slice(0, 3).map((a) => a.name), ["Kanto", "Johto", "Hoenn"]);
++  for (const a of atlas.areas) { assert.ok(a.spots.some((s) => s.name === a.start), a.name); assert.ok(a.ride && atlas.locals[a.ride], a.name); }
++  assert.equal(area("Kanto").start, "Pallet Town");
++});
++
++test("nobody gets lost on the way from the list of homes", () => {
++  const known = Object.keys(habitats).filter((k) => !atlas.locals[k]);
++  assert.deepEqual(known, []);
++  assert.equal(atlas.locals["19-alola"].name, "Alolan Rattata");
++  assert.notEqual(atlas.locals["19-alola"].look, 19);
++});
++
++test("a game only shows who lives there in it", () => {
++  const forest = spot("Kanto", "Viridian Forest");
++  assert.ok(livingAt(forest, "RB").includes("25"));
++  assert.ok(livingAt(forest).length > livingAt(forest, "RB").length);
++  assert.deepEqual(gamesAt(area("Paldea")), new Set(["SV"]));
++  assert.ok(gamesAt(area("Kanto")).has("LGPE") && !gamesAt(area("Kanto")).has("SV"));
++  assert.ok(spotsIn(area("Kanto"), "RB").length < area("Kanto").spots.length);
++});
++
++test("says who is found nowhere else", () => {
++  const count = homesCount(atlas, "RB");
++  assert.equal(count.get("150"), 1);
++  assert.ok(count.get("16")! > 5);
++});
++
++test("the map finds the place next to a finger, and those at one spot take turns", () => {
++  const kanto = area("Kanto"), forest = spot("Kanto", "Viridian Forest");
++  assert.equal(nearest(kanto.spots, [forest.at![0] + .4, forest.at![1]], 1.4)?.name, "Viridian Forest");
++  const two = [{ ...forest, name: "A" }, { ...forest, name: "B" }];
++  assert.equal(nearest(two, forest.at!, 1, "A")?.name, "B");
++  assert.equal(nearest(two, forest.at!, 1, "B")?.name, "A");
++  assert.equal(nearest([], [1, 1], 1), undefined);
++});
++
++test("every place has a picture, and an address that leads back to it", () => {
++  for (const a of atlas.areas) for (const s of a.spots) {
++    assert.ok(viewsOf(s).length && viewsOf(s).every((u) => u.startsWith("https://")), s.name);
++    assert.equal(readAddress(addressOf(a.name, s.name), atlas).spot, s);
++  }
++  assert.equal(readAddress("#Kanto/Viridian%20Forest/RB", atlas).game, "RB");
++  assert.equal(readAddress("#Kanto/Viridian%20Forest/SV", atlas).game, undefined);
++  assert.equal(readAddress("#%E0%A4%A", atlas).area.name, "Kanto");
++});
++
++test("takes the picture that shows the place, and no plan of it", () => {
++  const file = (name: string, w = 1280, h = 720) => ({ file: `${name}.png`, path: `a/ab/${name}.png`, w, h });
++  assert.equal(pickPhoto("Cuchalaga", [file("Cuchalaga CT EV"), file("Cuchalaga EV")]), "a/ab/Cuchalaga EV.png");
++  assert.equal(pickPhoto("Vestigion", [file("Vestigion DEPS"), file("Vestigion animé")]), "a/ab/Vestigion animé.png");
++  assert.equal(pickPhoto("Myokara", [file("Myokara ROSA"), file("Carte Myokara EV"), file("Myokara RS"), file("Autre EV")]), undefined);
++  assert.equal(pickPhoto("Myokara", [file("Myokara EV", 400, 300), file("Myokara LPA", 900, 1600)]), undefined);
++  assert.equal(placeNamed("Route 12 (Kalos)"), "Route 12");
++  assert.equal(placeNamed("Cramois'Île", "Cinnabar Island"), "Cinnabar Island");
++});
++
++test("most places have a picture of their own", () => {
++  const all = atlas.areas.flatMap((a) => a.spots);
++  assert.ok(all.filter((s) => s.photo).length > all.length * .65);
++  for (const s of all) if (s.photo) assert.match(s.photo, /^(thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/.+\.(png|jpe?g)$/i);
++});
+diff --git a/lib/locations.ts b/lib/locations.ts
+new file mode 100644
+index 0000000..6189988
+--- /dev/null
++++ b/lib/locations.ts
+@@ -0,0 +1,109 @@
++// What the Locations app knows: every place of every region, where it lies on the map, and who lives there in which games.
++// All of it comes from lists that are brought up to date by themselves (habitats, places, regions and games).
++import { DEX_REGIONS } from "./dexRegions";
++import { GAME_DEXES } from "./gameDexes";
++import { bitOf, GAMES } from "./games";
++import { REGION_ORDER } from "./habitats";
++import { spotAt, type Point } from "./regionMaps";
++import { homePictures, sceneUrl, type Scene } from "./places";
++
++/** Somebody who lives somewhere. */
++export interface Local { id: number; /** The number its pictures and its cry go by. */ look: number; /** Of a form from another region. */ slug?: string; name: string; types: string[]; might: number; flies?: boolean }
++export interface Spot { name: string; at?: Point; scene: Scene; photo?: string; /** Somebody stands in the middle of the picture. */ left?: true; /** Who lives here: by key, and the games it does in (bits, see games.ts). */ who: [key: string, games: number][] }
++export interface Area { name: string; color: string; /** Who stands for it on its tab. */ host: number; /** Who flies you around. */ ride?: string; /** The place to begin at. */ start: string; spots: Spot[] }
++export interface Atlas { areas: Area[]; locals: Record<string, Local> }
++
++/** What a place looks like by its name, when nobody was first found there. The first that fits counts. */
++const LOOKS: [RegExp, Scene][] = [
++  [/underwater|seafloor|undersea|underdepths/i, "deepsea"],
++  [/\b(ice|icy|iceberg|snow\w*|frost\w*|alabaster|polar|glaseado|freezington|slippery)\b/i, "icecave"],
++  [/desert|sand|savanna|dust|canyon/i, "orasdesert"],
++  [/cemetery|graveyard|memorial|old chateau/i, "darkmeadow"],
++  [/peak|summit|pillar|spire|highlands|shrine|temple/i, "skypillar"],
++  [/cave|cavern|tunnel|mine|grotto|ruins|labyrinth|victory road|mt\.|mount|volcan|passage|den\b|depths/i, "earthycave"],
++  [/forest|woods|jungle|garden|grove|thicket|tangle|weald|marsh|bog|wetlands|mirelands|park/i, "forest"],
++  [/beach|shore|coast\w*|bay|lagoon|island|cape|cabo/i, "beach"],
++  [/\bsea\b|lake|ocean|waterway|sewers|canal|falls/i, "orassea"],
++  [/lab\b|labs|laborator|hotel|museum|mansion|plant|hideout|\bhq\b|tower|hall|inc\.|building|lair|dojo|palace|café|académie|league/i, "library"],
++  [/city|street|avenue|boulevard|plaza|district|wild zone/i, "city"],
++  [/town|village/i, "aquacordetown"],
++];
++export const looksLike = (name: string): Scene => LOOKS.find(([words]) => words.test(name))?.[1] ?? "meadow";
++
++/** Who stands for a region, and its colour: its first partners, or for a part of one whoever its game put there. */
++function faceOf(region: string): { host: number; color: string } | undefined {
++  const own = DEX_REGIONS.find((r) => r.name === region);
++  if (own) return { host: own.hosts[0], color: own.color };
++  for (const dex of GAME_DEXES) { const part = dex.parts.find((p) => p.map === region); if (part) return { host: part.hosts[0], color: dex.color }; }
++}
++
++const inNumbers = (a: string, b: string) => a.localeCompare(b, "en", { numeric: true });
++const number = (key: string) => parseInt(key);
++
++/** Chosen by hand. `more` has those that were found for the other places (lib/location-photos.json). */
++interface Photos { places: Record<string, { file: string; left?: boolean }> }
++type Habitats = Record<string, Record<string, Record<string, number>>>;
++export function makeAtlas(locals: Record<string, Local>, habitats: Habitats, homes: Record<string, { scene: Scene; name: string }>, photos: Photos, more: Record<string, string> = {}): Atlas {
++  const found = new Map<string, Map<string, Spot["who"]>>(), used: Record<string, Local> = {};
++  for (const [key, regions] of Object.entries(habitats)) {
++    if (!locals[key]) continue;
++    for (const [region, spots] of Object.entries(regions)) for (const [spot, games] of Object.entries(spots)) {
++      const there = found.get(region) ?? found.set(region, new Map()).get(region)!;
++      (there.get(spot) ?? there.set(spot, []).get(spot)!).push([key, games]);
++      used[key] = locals[key];
++    }
++  }
++  // The look most of those had who were first found there.
++  const looks = new Map<string, Map<Scene, number>>();
++  for (const { name, scene } of Object.values(homes)) { const n = looks.get(name) ?? looks.set(name, new Map()).get(name)!; n.set(scene, (n.get(scene) ?? 0) + 1); }
++  const sceneFor = (spot: string, region: string) => [...(looks.get(`${spot}, ${region}`) ?? [])].sort((a, b) => b[1] - a[1])[0]?.[0] ?? looksLike(spot);
++
++  const order = (r: string) => (REGION_ORDER.indexOf(r) + 1 || 99);
++  const areas = [...found].sort(([a], [b]) => order(a) - order(b)).map(([region, there]): Area => {
++    const spots = [...there].sort(([a], [b]) => inNumbers(a, b)).map(([name, who]): Spot => {
++      const photo = photos.places[`${name}, ${region}`] ?? (more[`${name}, ${region}`] ? { file: more[`${name}, ${region}`] } : undefined), at = spotAt(region, name);
++      return { name, ...(at && { at }), scene: sceneFor(name, region), ...(photo && { photo: photo.file }), ...(photo?.left && { left: true as const }), who: who.sort((a, b) => number(a[0]) - number(b[0]) || inNumbers(a[0], b[0])) };
++    });
++    const face = faceOf(region), all = [...new Set(spots.flatMap((s) => s.who.map(([key]) => key)))], own = DEX_REGIONS.find((r) => r.name === region);
++    const wings = all.filter((k) => locals[k].types.includes("flying")).sort((a, b) => locals[b].might - locals[a].might);
++    const ride = wings.find((k) => own && number(k) >= own.from && number(k) <= own.to) ?? wings[0];
++    // Where its first partner is from if there is a picture of it, or else the place with a picture that most call home.
++    const first = homes[face?.host ?? 0]?.name, home = spots.find((s) => s.photo && `${s.name}, ${region}` === first), full = spots.toSorted((a, b) => Number(!!b.at) - Number(!!a.at) || Number(!!b.photo) - Number(!!a.photo) || b.who.length - a.who.length)[0];
++    return { name: region, color: face?.color ?? "#21425c", host: face?.host ?? locals[all[0]].id, ...(ride && { ride }), start: (home ?? full).name, spots };
++  });
++  return { areas, locals: used };
++}
++
++/** Everybody at a place, in one game or in any of them. */
++export const livingAt = (spot: Spot, game?: string): string[] => { const bit = game ? bitOf(game) : -1; return spot.who.filter(([, games]) => games & bit).map(([key]) => key); };
++/** The places of a region where somebody lives in that game. */
++export const spotsIn = (area: Area, game?: string): Spot[] => (game ? area.spots.filter((s) => livingAt(s, game).length) : area.spots);
++/** The games one can go to this region in. */
++export function gamesAt(area: Area): Set<string> {
++  const bits = area.spots.reduce((all, s) => s.who.reduce((n, [, games]) => n | games, all), 0);
++  return new Set(GAMES.filter((g) => bits & bitOf(g.code)).map((g) => g.code));
++}
++/** In how many places of the whole world each of them lives, in one game or in any. */
++export function homesCount(atlas: Atlas, game?: string): Map<string, number> {
++  const count = new Map<string, number>();
++  for (const area of atlas.areas) for (const spot of area.spots) for (const key of livingAt(spot, game)) count.set(key, (count.get(key) ?? 0) + 1);
++  return count;
++}
++/** The place next to where the map was touched. More than one at the same spot take turns. */
++export function nearest(spots: Spot[], [x, y]: Point, ratio: number, now?: string): Spot | undefined {
++  const far = (s: Spot) => Math.hypot((s.at![0] - x) * ratio, s.at![1] - y);
++  const close = spots.filter((s) => s.at).sort((a, b) => far(a) - far(b));
++  if (!close.length) return;
++  const same = close.filter((s) => s.at!.join() === close[0].at!.join());
++  return same[(same.findIndex((s) => s.name === now) + 1) % same.length];
++}
++/** Its pictures: of the place itself, and the field of the games that looks most like it. */
++export const viewsOf = (spot: Spot): string[] => (spot.photo ? homePictures(`${spot.photo}|${spot.scene}`).urls : [sceneUrl(spot.scene)]);
++
++/** "#Kanto/Route 1/RB" */
++export const addressOf = (region: string, spot: string, game?: string) => `#${[region, spot, ...(game ? [game] : [])].map(encodeURIComponent).join("/")}`;
++export function readAddress(hash: string, atlas: Atlas): { area: Area; spot: Spot; game?: string } {
++  const [region, name, code] = hash.replace(/^#/, "").split("/").map((s) => { try { return decodeURIComponent(s); } catch { return ""; } });
++  const area = atlas.areas.find((a) => a.name === region) ?? atlas.areas[0], game = code && gamesAt(area).has(code) ? code : undefined, open = spotsIn(area, game);
++  return { area, spot: open.find((s) => s.name === name) ?? open.find((s) => s.name === area.start) ?? open[0], ...(game && { game }) };
++}
+diff --git a/package.json b/package.json
+index 92f5502..3eb496d 100644
+--- a/package.json
++++ b/package.json
+@@ -14,6 +14,7 @@
+     "generate:all": "tsx scripts/generate-all.ts",
+     "generate:series": "tsx scripts/generate-series.ts",
+     "generate:places": "tsx scripts/generate-places.ts",
++    "generate:location-photos": "tsx scripts/generate-location-photos.ts",
+     "generate:region-views": "tsx scripts/generate-region-views.ts",
+     "generate:foils": "tsx scripts/generate-foils.ts",
+     "generate:frames": "tsx scripts/generate-frames.ts",
+diff --git a/scripts/generate-all.ts b/scripts/generate-all.ts
+index 4898853..c82902e 100644
+--- a/scripts/generate-all.ts
++++ b/scripts/generate-all.ts
+@@ -11,7 +11,7 @@ export const STEPS: string[][] = [
+   ["series"],
+   ["pokemon-data", "trainer-data"],
+   ["genders", "moves", "places", "region-views", "habitats", "sprites", "models", "covers", "form-texts"],
+-  ["go", "champions", "sleep", "trainer-facts"],
++  ["go", "champions", "sleep", "trainer-facts", "location-photos"],
+   // These look at the ones before.
+   ["game-dexes", "game-facts", "trainer-figures", "nicknames"],
+   ["full-art", "adventures", "plain-cards"],
+diff --git a/scripts/generate-location-photos.ts b/scripts/generate-location-photos.ts
+new file mode 100644
+index 0000000..8113487
+--- /dev/null
++++ b/scripts/generate-location-photos.ts
+@@ -0,0 +1,72 @@
++// Builds lib/location-photos.json: a picture of every place somebody lives in that has none chosen by hand (lib/place-photos.json),
++// out of the games or the anime, from its page on Poképédia. Run: npm run generate:location-photos
++import { existsSync, readFileSync, writeFileSync } from "node:fs";
++import { join } from "node:path";
++import { pickPhoto, placeNamed, type WikiFile } from "../lib/locationPhotos";
++import type { NewSeries } from "../lib/series";
++
++const read = (file: string) => JSON.parse(readFileSync(join(process.cwd(), "lib", file), "utf-8"));
++const OUT = join(process.cwd(), "lib/location-photos.json"), headers = { "User-Agent": "fan-site-data/1.0" }, wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
++/** The lists of places there, by the region they are in here. */
++const LISTS: [list: string, region: string][] = [
++  ["de Kanto", "Kanto"], ["des Îles Sevii", "Kanto"], ["de Johto", "Johto"], ["de Hoenn", "Hoenn"], ["de Sinnoh", "Sinnoh"], ["d'Unys", "Unova"], ["de Kalos", "Kalos"], ["d'Illumis", "Kalos"], ["d'Alola", "Alola"], ["de Galar", "Galar"],
++  ["d'Isolarmure", "Isle of Armor"], ["de Couronneige", "Crown Tundra"], ["de Hisui", "Hisui"], ["de Paldea", "Paldea"], ["de Septentria", "Kitakami"], ["de l'Institut Myrtille", "Terarium"], ["du Terra-Dôme", "Terarium"],
++  ...(read("new-series.json") as NewSeries).regions.map((r): [string, string] => [`${/^[AEIOUYÉÎ]/.test(r.french) ? "d'" : "de "}${r.french}`, r.name]),
++];
++type Page = { title: string; images?: { title: string }[]; revisions?: { slots: { main: { content: string } } }[]; imageinfo?: { url: string; width: number; height: number }[] };
++type Answer = { query?: { pages: Page[] }; continue?: Record<string, string> };
++async function ask(query: Record<string, string>, again = 4): Promise<Answer> {
++  try {
++    const res = await fetch(`https://www.pokepedia.fr/api.php?${new URLSearchParams({ action: "query", format: "json", formatversion: "2", ...query })}`, { headers, signal: AbortSignal.timeout(40_000) });
++    if (!res.ok) throw new Error(`Poképédia: ${res.status}`);
++    return await res.json();
++  } catch (e) { if (!again) throw e; await wait(2500); return ask(query, again - 1); }
++}
++const plain = (file: string) => file.replace(/^[^:]+:/, "").replace(/_/g, " ").trim();
++
++async function main() {
++  const habitats = read("habitats.json") as Record<string, Record<string, Record<string, number>>>, chosen = read("place-photos.json").places as Record<string, unknown>;
++  const wanted = new Set(Object.values(habitats).flatMap((h) => Object.entries(h).flatMap(([region, spots]) => Object.keys(spots).map((s) => `${s}, ${region}`))).filter((n) => !chosen[n]));
++  const pages = new Map<string, { page: string; box?: string; files: Set<string> }[]>();
++  await Promise.all(LISTS.map(async ([list, region]) => {
++    const seen = new Map<string, { page: string; box?: string; text?: string; files: Set<string> }>();
++    let next: Record<string, string> | undefined = {};
++    while (next) {
++      const answer: Answer = await ask({ generator: "categorymembers", gcmtitle: `Catégorie:Lieu ${list}`, gcmlimit: "50", prop: "images|revisions", imlimit: "500", rvprop: "content", rvslots: "main", ...next });
++      for (const p of answer.query?.pages ?? []) {
++        const one = seen.get(p.title) ?? { page: p.title, files: new Set<string>() };
++        seen.set(p.title, one);
++        for (const { title } of p.images ?? []) one.files.add(plain(title));
++        one.text ??= p.revisions?.[0].slots.main.content;
++      }
++      next = answer.continue;
++    }
++    for (const one of seen.values()) {
++      const name = placeNamed(one.page, one.text?.match(/\|\s*nomen\s*=\s*([^\n|{}<]*)/)?.[1]), key = `${name}, ${region}`;
++      if (!name || !wanted.has(key)) continue;
++      const box = one.text?.match(/\|\s*image\s*=\s*([^\n|{}<\]]+\.(?:png|jpe?g))/i)?.[1];
++      if (box) one.files.add(plain(box));
++      pages.set(key, [...(pages.get(key) ?? []), { ...one, ...(box && { box: plain(box) }) }]);
++    }
++  }));
++  const all = [...new Set([...pages.values()].flat().flatMap((p) => [...p.files]))].filter((f) => /\.(png|jpe?g)$/i.test(f) && !/^(Badge|Miniature|Sprite|Icône|Pokéball)/i.test(f)), info = new Map<string, WikiFile>();
++  const parts = Array.from({ length: Math.ceil(all.length / 50) }, (_, i) => all.slice(i * 50, i * 50 + 50));
++  let at = 0;
++  await Promise.all(Array.from({ length: 4 }, async () => {
++    while (at < parts.length) {
++      const { query } = await ask({ prop: "imageinfo", iiprop: "url|size", titles: parts[at++].map((f) => `Fichier:${f}`).join("|") });
++      for (const p of query?.pages ?? []) { const x = p.imageinfo?.[0]; if (x) info.set(plain(p.title), { file: plain(p.title), path: x.url.replace(/^.*\/images\//, ""), w: x.width, h: x.height }); }
++    }
++  }));
++  const old = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf-8")) as Record<string, string> : {}, out: Record<string, string> = {};
++  for (const key of [...wanted].sort()) {
++    const found = (pages.get(key) ?? []).map((p) => pickPhoto(p.page, [...p.files].flatMap((f) => info.get(f) ?? []), p.box)).find(Boolean) ?? (pages.has(key) ? undefined : old[key]);
++    // A page that can't be reached today takes nothing away.
++    if (found) out[key] = found;
++  }
++  writeFileSync(OUT, `${JSON.stringify(out, null, 1)}\n`);
++  console.log(`${Object.keys(out).length} of ${wanted.size} places without a picture have one`);
++  const missing = [...wanted].filter((k) => !out[k]);
++  console.log("None for:", missing.join("; "));
++}
++main().catch((e) => { console.error(e); process.exit(1); });
+diff --git a/lib/apps.ts b/lib/apps.ts
+index a0c70d7..a6be7f8 100644
+--- a/lib/apps.ts
++++ b/lib/apps.ts
+@@ -23,4 +23,4 @@
+-  { label: "Locations", href: "/locations", host: 131, color: "#8fd0ee" },
++  { label: "Locations", href: "/locations", host: 131, color: "#8fd0ee", ready: true },
+   // Its ability changes how it looks.
+   { label: "Abilities", href: "/abilities", host: 351, color: "#d5d9e4" },
+   { label: "Bag", href: "/bag", host: 820, color: "#dcae7c" },

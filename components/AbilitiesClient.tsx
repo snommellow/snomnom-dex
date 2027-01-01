@@ -169,7 +169,7 @@ export default function AbilitiesClient({ rows, who }: { rows: AbilityRow[]; who
   const words = query.toLowerCase().split(/[\s-]+/).filter(Boolean), called = words.length ? rows.filter((r) => words.every((w) => r.name.toLowerCase().includes(w))) : null, does = words.length ? rows.filter((r) => !called!.includes(r) && words.every((w) => r.says.toLowerCase().includes(w))) : [];
   const own = useMemo(() => rows.filter((r) => r.gen === row.gen), [rows, row.gen]), panel = useRef<HTMLDivElement>(null), strip = useRef<HTMLDivElement>(null), watch = useRef<HTMLDivElement>(null), region = regionOfGen(row.gen), world = DEX_REGIONS.find((r) => r.name === region)?.color ?? "#3d4454";
   const behavior = () => (calm() ? "auto" : "smooth") as ScrollBehavior;
-  const pick = (to: string) => { goHash(to); const top = watch.current?.getBoundingClientRect().top ?? 200; if (top < 100 || top > innerHeight * .5) watch.current?.scrollIntoView({ block: "start", behavior: behavior() }); };
+  const pick = (to: string) => { goHash(to); const top = watch.current?.getBoundingClientRect().top ?? 200; if (top < 170 || top > innerHeight * .5) watch.current?.scrollIntoView({ block: "start", behavior: behavior() }); };
   const search = (text: string) => { setQuery(text); setSide("list"); if (text && matchMedia("(max-width: 900px)").matches) panel.current?.scrollIntoView({ block: "start" }); };
   useEffect(() => {
     const el = strip.current, on = el?.querySelector<HTMLElement>("[aria-pressed=true]");

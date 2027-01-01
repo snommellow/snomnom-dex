@@ -1,6 +1,7 @@
 "use client";
 
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { bag as myBag, putIn, takeOut } from "@/lib/bag";
 import { asReal } from "@/lib/priceMode";
 import { useRouter } from "next/navigation";
 import { flushSync } from "react-dom";
@@ -11,8 +12,8 @@ import { chanceOf, hopeOf, openPack, tierOf, turnsOver, type PackRule } from "@/
 import { worldOf } from "@/lib/typeWorlds";
 import { signsOf, type Sign } from "@/lib/packSign";
 import { pulls, withPack } from "@/lib/pulls";
-import { costs, dollars, everyPack, mixed, showCard, type SetFace, type ShownCard } from "@/lib/tcgSets";
-import { binder } from "@/lib/binder";
+import { costs, dollars, everyPack, showCard, type SetFace, type ShownCard } from "@/lib/tcgSets";
+import { binder, type Binder } from "@/lib/binder";
 import { putGoodOnesIn } from "@/lib/autoBinder";
 import { goInside } from "./BagInside";
 import type { Facts } from "@/lib/shopTalk";
@@ -205,7 +206,6 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
     setSaid(saidRef.current);
     setPile([]);
     const inside = list.map((k) => openPack(cards, rule, k));
-    if (owed.current) owed.current = () => enter(inside);
     setSigns(signsIn(inside));
     flushSync(() => { setBox(of); setKinds(list); setPacks(inside); setTurn(0); setLaid(null); setTorn(false); setAt("tear"); setRoom(undefined); setMood({ tier: 0, up: true }); });
     playBook("packDown");
@@ -321,11 +321,10 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
     }, ms);
   };
   const rest = useRef<() => void>(undefined), { shown } = usePrices(), coins = !!shown?.coins;
-  /** The packs of a box that was paid for and that nobody tore yet: whoever leaves now still gets what is in them. */
-  const owed = useRef<() => void>(undefined);
+  /** The packs of an open box. Until they are torn they are in the bag, and whatever happens to the page they stay there. */
+  const loose = useRef<number[]>(undefined);
   const enter = (list: ShownCard[][], hope = hopeOf(cards, rule), hopeTop = hopeOf(cards, rule, 3)) => {
     const day = today();
-    owed.current = undefined;
     if (coins) gain(list.flat());
     pulls.set(list.reduce((book, pack) => withPack(book, { set: really ? { ...set, price: really / box!.packs } : asReal(set), hope, hopeTop, day, cards: pack.map((c) => (tierOf(c.rare) ? { ...asReal(c), chance: chanceOf(c, cards, rule) } : asReal(c))) }), pulls.get()));
   };
@@ -339,6 +338,7 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
     setVerdict(how);
     setBall(next);
     new Image().src = ballOf(next).src;
+    if (loose.current) { myBag.set(takeOut(myBag.get(), set.id, loose.current)); loose.current = undefined; }
     if (free) { gift?.(kinds); setFree(false); }
     else if (coins && !box) pay((shelf.price ?? 0) * list.length);
     enter(list, hope, hopeTop);
@@ -367,9 +367,9 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
     draw(next, COME + NEXT, COME + slips(NEXT + 60), () => setPulling(false));
   };
   const finish = () => { rest.current?.(); look(false); then(() => { setAt("all"); setMood({ tier: 0, up: true, sky: verdict ? skyFor(verdict.star) : undefined }); if (verdict) setRoom(verdict.star.thumb || verdict.star.url); }); };
-  const again = () => { owed.current?.(); then(() => { setAt("shop"); setMood({ tier: 0, up: true }); setRoom(undefined); playBook("packDown"); }, "translateY(8vh)"); };
+  const again = () => { loose.current = undefined; then(() => { setAt("shop"); setMood({ tier: 0, up: true }); setRoom(undefined); playBook("packDown"); }, "translateY(8vh)"); };
   /** Another one like the last, straight into the hand: it comes up from below. */
-  const another = () => { owed.current?.(); then(() => { const h = innerHeight * .5; take([kinds[kinds.length - 1]], [new DOMRect(innerWidth / 2 - h * .28, innerHeight + 30, h * .56, h)]); }, "translateY(-8vh)"); };
+  const another = () => { loose.current = undefined; then(() => { const h = innerHeight * .5; take([kinds[kinds.length - 1]], [new DOMRect(innerWidth / 2 - h * .28, innerHeight + 30, h * .56, h)]); }, "translateY(-8vh)"); };
   // Out of the bag they come from where they were seen in it.
   useLayoutEffect(() => { if (bag && !first) return flyIn(Array.from({ length: kinds.length }, (_, i) => bag.from[i % bag.from.length]), kinds.length); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- only as it opens
   /** The next of this set out of the bag, as many again. */
@@ -377,9 +377,20 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
   const fromBag = () => then(() => { setFree(true); const h = innerHeight * .5; take(nextOut, nextOut.map(() => new DOMRect(innerWidth / 2 - h * .28, innerHeight + 30, h * .56, h))); }, "translateY(-8vh)");
   /** Where the box stood on the shelf that is on the table now. */
   const stood = useRef<DOMRect>(first && bag?.from[0]);
-  const boxPaid = (many: number) => { const inside = mixed(shelf.packs.length, many, `${Math.random()}`).map((k) => openPack(cards, rule, k)); owed.current = () => enter(inside); };
+  const boxPaid = (list: number[]) => { loose.current = list; myBag.set(list.reduce((all, k) => putIn(all, set.id, k), myBag.get())); };
   // Also when the page itself is closed in the middle of it.
-  useEffect(() => { const r = rest, o = owed, end = () => { o.current?.(); r.current?.(); }; addEventListener("pagehide", end); return () => { removeEventListener("pagehide", end); end(); }; }, []);
+  useEffect(() => {
+    const r = rest, end = () => r.current?.();
+    let was: Binder | undefined;
+    // A phone may never come back to a page that was left, and says nothing then. So all is put away as one leaves; whoever does come back goes on sorting where they were.
+    const away = () => {
+      if (document.hidden) { const all = r.current; if (!all) return; was = binder.get(); all(); r.current = all; }
+      else if (was) { if (r.current) binder.set(was); was = undefined; }
+    };
+    addEventListener("pagehide", end);
+    document.addEventListener("visibilitychange", away);
+    return () => { removeEventListener("pagehide", end); document.removeEventListener("visibilitychange", away); end(); };
+  }, []);
   // A box can go back. With packs in the hand there is no way out but through them: no button, and no Esc either.
   const fresh = at === "box", hands = at === "tear" || at === "cards";
   // Pressed twice, a browser shuts a window without asking, and a third time would reach the book behind it. What lies over this one still closes.
@@ -405,7 +416,7 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
         {sky !== "none" && <Weather sky={mood.sky ?? sky} hush={(!mood.up && mood.tier > 0) || !!sign} burst={mood.burst} power={gustOf(mood.tier)} soon={packs.flat().flatMap((c) => skyFor(c) ?? [])} era={style.era} />}
       </div>
       {at === "shop" && <PackShop set={shelf} first={pack} keepers={keepers} facts={facts} cards={cards} types={world.types} fliers={world.fliers} onTake={(list, from) => take(list, from)} onBox={(b, from) => { stood.current = from; setBox(b); setAt("box"); }} side={box ? "boxes" : "packs"} onInfo={() => setSheet("info")} onClose={close} />}
-      {at === "box" && box && <BoxOpen key={box.id} owned={!!(gift && first)} box={box} set={set} shelf={shelf} from={() => { const was = stood.current; stood.current = undefined; return was; }} promos={promos} extra={box.plus && cards.filter((c) => c.url && c.set.id === box.plus![0])} onPaid={() => { if (gift && first) gift([first.id]); if (coins || !gift) boxPaid(box.packs); }} onPacks={(list, from) => take(list, from, box)} />}
+      {at === "box" && box && <BoxOpen key={box.id} owned={!!(gift && first)} box={box} set={set} shelf={shelf} from={() => { const was = stood.current; stood.current = undefined; return was; }} promos={promos} extra={box.plus && cards.filter((c) => c.url && c.set.id === box.plus![0])} onPaid={(list) => { if (gift && first) gift([first.id]); if (coins) boxPaid(list); }} onPacks={(list, from) => take(list, from, box)} />}
       <CardSleeve spread={sheet === "sleeves"} sleeveRef={sleeve} pile={pile.map(sleeved)} gone={at !== "cards"} onOpen={openTray} />
       <CardFloor floorRef={floor} gone={at !== "cards"} onLook={() => { const down = !ref.current!.hasAttribute("data-down"); look(down); /* The cards get the keys back. */ if (!down) ref.current!.querySelector<HTMLElement>("[data-pile]")?.focus({ preventScroll: true }); }} onInfo={onInfo} onSleeve={(id) => { say(id, true); setPile((p) => (p.includes(id) ? p : [...p, id])); }} />
       {(at === "tear" || at === "cards") && (

@@ -4,7 +4,7 @@
 .top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 
 /* ---------- the battle ---------- */
-.arena { scroll-margin-top: 130px; border: 4px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--line); box-shadow: 0 6px 0 rgb(10 5 30 / .35); }
+.arena { scroll-margin-top: calc(var(--bar) + 12px); border: 4px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--line); box-shadow: 0 6px 0 rgb(10 5 30 / .35); }
 
 /* ---------- what is picked ---------- */
 .keys { display: flex; gap: 10px; margin-top: 14px; --tall: 48px; --side: 42px; --font-book: var(--font-game); }

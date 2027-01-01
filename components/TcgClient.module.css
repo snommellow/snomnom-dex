@@ -5,7 +5,7 @@
 .room :is(a, button):focus-visible { outline: 4px solid var(--sun); outline-offset: 2px; }
 
 .shelves { max-width: 1560px; margin: 0 auto; padding: 10px 24px 50px; }
-.shelves section { scroll-margin-top: 118px; padding-top: 18px; }
+.shelves section { scroll-margin-top: var(--bar); padding-top: 18px; }
 /* All of them run the whole width, each under its banner. */
 .shelves[data-all] { max-width: none; padding: 0 0 50px; }
 .shelves[data-all] section { scroll-margin-top: var(--bar); padding-top: 0; }

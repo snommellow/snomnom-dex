@@ -59,7 +59,7 @@ function TheBox({ box, off, packs = [] }: { box: BoxFace; off: boolean; /** Thos
 }
 
 /** A trainer box or a bundle on the table: its lid comes off, its packs stand up in it, and the card that comes along is the first out of it. */
-export default function BoxOpen({ box, set, shelf, from, promos, extra, owned, onPacks, onPaid }: { /** It was paid for at the till. */ owned?: boolean; /** It was paid for: from now on its packs are one's own. */ onPaid: () => void; box: BoxFace; set: SetFace; /** With all of its designs. */ shelf: SetFace; /** Where it stood in the shop. */ from: () => DOMRect | undefined; /** It has one of these, or all of them. */ promos: ShownCard[]; /** The cards its extra pack is filled from. */ extra?: ShownCard[]; /** Which packs are in it, and where each is. */ onPacks: (kinds: number[], from: DOMRect[]) => void }) {
+export default function BoxOpen({ box, set, shelf, from, promos, extra, owned, onPacks, onPaid }: { /** It was paid for at the till. */ owned?: boolean; /** It was paid for: from now on its packs are one's own. */ onPaid: (packs: number[]) => void; box: BoxFace; set: SetFace; /** With all of its designs. */ shelf: SetFace; /** Where it stood in the shop. */ from: () => DOMRect | undefined; /** It has one of these, or all of them. */ promos: ShownCard[]; /** The cards its extra pack is filled from. */ extra?: ShownCard[]; /** Which packs are in it, and where each is. */ onPacks: (kinds: number[], from: DOMRect[]) => void }) {
   const [come] = useState(() => { const any = (of: ShownCard[], n: number) => { const left = [...of]; return Array.from({ length: Math.min(n, of.length) }, () => left.splice(Math.floor(Math.random() * left.length), 1)[0]); }; return [...(box.all ? promos : any(promos, 1)), ...any(extra ?? [], box.plus?.[1] ?? 0)]; }), card = come[0] as ShownCard | undefined, many = come.length > 1, [off, setOff] = useState(false), [open, setOpen] = useState(false), it = useRef<HTMLButtonElement>(null), out = useRef<HTMLDivElement>(null), busy = useRef(false), mine = useBinder();
   const [kinds] = useState(() => mixed(shelf.packs.length, box.packs, `${Math.random()}`));
   const money = useMoney(), short = !owned && !off && money !== undefined && (box.price ?? 0) > money;
@@ -72,7 +72,7 @@ export default function BoxOpen({ box, set, shelf, from, promos, extra, owned, o
     el.animate([{ transform: `translate(${x}px, ${y}px) scale(${size})` }, { transform: `translate(${x * .42}px, ${y * .42 - 34}px) scale(${size + (1 - size) * .66})`, offset: .45, easing: "cubic-bezier(.3, .3, .3, 1)" }, { transform: "none" }], { duration: 460, easing: "cubic-bezier(.4, 0, .8, .7)" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- only as it comes
   /** Paid the moment it is opened. */
-  const buy = () => { if (owned) return onPaid(); if (money === undefined) return; pay(box.price ?? 0); onPaid(); };
+  const buy = () => { if (owned) return onPaid(kinds); if (money === undefined) return; pay(box.price ?? 0); onPaid(kinds); };
   const left = come.filter((c) => !mine[cardKey(c.url)]);
   const packsOut = () => { const all = [...it.current!.querySelectorAll<HTMLElement>("[data-in] > span")].map((p) => p.getBoundingClientRect()); onPacks(kinds, kinds.map((_, i) => all[i % all.length] ?? it.current!.getBoundingClientRect())); };
   const go = async () => {

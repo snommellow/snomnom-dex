@@ -120,7 +120,7 @@ export default function MovesClient({ rows, who }: { rows: MoveRow[]; who: Recor
   const words = query.toLowerCase().split(/[\s-]+/).filter(Boolean), panel = useRef<HTMLDivElement>(null), strip = useRef<HTMLDivElement>(null), watch = useRef<HTMLDivElement>(null);
   const hits = words.length ? rows.filter(([n]) => { const own = formatTerm(n).toLowerCase(); return words.every((w) => own.includes(w)); }) : null, own = useMemo(() => rows.filter((r) => r[1] === type), [rows, type]);
   const behavior = () => (calm() ? "auto" : "smooth") as ScrollBehavior;
-  const see = (el: HTMLElement | null) => { const top = el?.getBoundingClientRect().top ?? 200; if (top < 100 || top > innerHeight * .5) el?.scrollIntoView({ block: "start", behavior: behavior() }); };
+  const see = (el: HTMLElement | null) => { const top = el?.getBoundingClientRect().top ?? 200; if (top < 170 || top > innerHeight * .5) el?.scrollIntoView({ block: "start", behavior: behavior() }); };
   const pick = (to: string) => { goHash(to); see(watch.current); };
   const search = (text: string) => { setQuery(text); setSide("list"); if (text && matchMedia("(max-width: 900px)").matches) panel.current?.scrollIntoView({ block: "start" }); };
   useEffect(() => {

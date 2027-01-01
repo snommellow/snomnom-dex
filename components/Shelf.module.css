@@ -127,9 +127,7 @@
 @media (max-width: 900px) and (min-width: 761px) { .tally small { display: none; } .tool span { display: none; } .tool { width: 44px; padding: 0; justify-content: center; } }
 @media (max-width: 900px) and (min-width: 761px) { .row { gap: 8px; padding-inline: 12px; } .row h1 { margin-right: 2px; font-size: 21px; } }
 @media (max-width: 760px) {
-  /* The first line scrolls away; the search and the regions stay. */
-  .room { --bar: 104px; }
-  .bar { top: -64px; }
+  .room { --bar: 176px; }
   .row { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
   /* The search starts the second line. */
   .row::before { content: ""; order: 4; flex: 0 0 100%; }
@@ -168,4 +166,6 @@
 @media (max-width: 760px) { .row[data-lines] { display: flex; } .row[data-lines] > div { display: contents; } .row[data-lines] .back { order: -2; } }
 /* With two lines the bar is higher; on a phone the apps stand at the bottom. */
 .room:has([data-apps]) { --bar: 170px; }
-@media (max-width: 760px) { .room:has([data-apps]) { --bar: 104px; padding-bottom: 70px; } }
+@media (max-width: 760px) { .room:has([data-apps]) { --bar: 176px; padding-bottom: 70px; } }
+/* All of the bar stays, but for a phone on its side: there its first line goes, or nothing would be left to see. */
+@media (max-width: 760px) and (max-height: 430px) { .room, .room:has([data-apps]) { --bar: 112px; } .bar { top: -64px; } }

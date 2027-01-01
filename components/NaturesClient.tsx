@@ -119,7 +119,7 @@ export default function NaturesClient({ who, stats }: { who: Record<number, Figh
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean), hit = (text: string) => words.every((w) => text.toLowerCase().includes(w));
   const called = words.length ? NATURES.filter((x) => hit(x.name) || (x.up && hit(x.up))) : null, them = words.length ? Object.values(who).filter((f) => stats[f.look] && hit(f.name)).sort((a, b) => Number(!a.name.toLowerCase().startsWith(words[0])) - Number(!b.name.toLowerCase().startsWith(words[0])) || a.id - b.id) : [];
-  const toTop = () => { const top = watch.current?.getBoundingClientRect().top ?? 200; if (top < 100 || top > innerHeight * .5) watch.current?.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" }); };
+  const toTop = () => { const top = watch.current?.getBoundingClientRect().top ?? 200; if (top < 170 || top > innerHeight * .5) watch.current?.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" }); };
   const pick = (to: string) => { goHash(to); toTop(); };
   const search = (text: string) => { setQuery(text); setSide("list"); if (text && matchMedia("(max-width: 900px)").matches) panel.current?.scrollIntoView({ block: "start" }); };
 

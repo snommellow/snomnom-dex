@@ -105,7 +105,7 @@ export default function TypesClient({ all }: { all: Fighter[] }) {
   const team = useMemo(() => teamOf(types, all), [types, all]), them = useMemo(() => allOf(types, all), [types, all]), mine = seed && team.length ? team[(Math.floor(seed * team.length) + turn) % team.length] : undefined;
   const pick = (next: string[]) => { goHash(next.join("+")); setAdding(false); setHit(null); };
   const on = hit && hits.some((h) => h.type === hit.type && h.times === hit.times) ? hit.type : undefined;
-  const fight = (h: Hit) => { setHit({ ...h, n: (hit?.n ?? 0) + 1 }); const stage = document.querySelector(`.${styles.arena}`); if (stage && stage.getBoundingClientRect().top < 100) stage.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" }); };
+  const fight = (h: Hit) => { setHit({ ...h, n: (hit?.n ?? 0) + 1 }); const stage = document.querySelector(`.${styles.arena}`); if (stage && stage.getBoundingClientRect().top < 130) stage.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" }); };
 
   return (
     <div className={`${shelf.room} ${styles.room}`} style={{ "--type": TYPE_COLOR[first], "--deep": worldOf(first).deep } as CSSProperties}>

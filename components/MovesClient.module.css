@@ -1,7 +1,7 @@
 /* The Moves app: the clip on the left, what there is to choose on the right. On a phone one comes under the other. */
 .room { background: var(--deep); transition: background .35s; font-family: var(--font-game); color: #fff; }
 .main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; max-width: 1400px; margin: 0 auto; padding: 22px 24px 50px; }
-.watch, .side { scroll-margin-top: 130px; }
+.watch, .side { scroll-margin-top: calc(var(--bar) + 12px); }
 
 /* ---------- the move ---------- */
 .tv { container-type: inline-size; border: 4px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--line); box-shadow: 0 6px 0 rgb(10 5 30 / .35); }

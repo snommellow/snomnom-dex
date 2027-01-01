@@ -1,0 +1,10 @@
+/* Every font is two files: one for everyday letters, and one with the rest, where the ₽ is. */
+.fBook { --font-book: var(--font-book-ext), var(--font-book-latin); }
+.fGame { --font-game: var(--font-game-ext), var(--font-game-latin); }
+.fGeistSans { --font-geist-sans: var(--font-geist-sans-ext), var(--font-geist-sans-latin); }
+.fGeistMono { --font-geist-mono: var(--font-geist-mono-ext), var(--font-geist-mono-latin); }
+.fGb { --font-gb: var(--font-gb-ext), var(--font-gb-latin); }
+.fDs { --font-ds: var(--font-ds-ext), var(--font-ds-latin); }
+.f3ds { --font-3ds: var(--font-3ds-ext), var(--font-3ds-latin); }
+.fHd { --font-hd: var(--font-hd-ext), var(--font-hd-latin); }
+.fSv { --font-sv: var(--font-sv-ext), var(--font-sv-latin); }

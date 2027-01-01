@@ -128,10 +128,10 @@ export default function TcgBook({ item, book, spine, swap, part: now, shop, gift
   // Sent here for its shop: that opens as soon as the book lies there.
   const sent = useRef(false);
   useEffect(() => {
-    if (!shop || sent.current || !ready || !rule) return;
+    if (!shop || sent.current || !ready || !(rule || kit)) return;
     const soon = setTimeout(() => { sent.current = true; setOpening(gift ? { pack: gift.pack, gift: gift.onTorn } : { pack: 0, box: set.boxes?.find((b) => b.id === shop) }); }, 120);
     return () => clearTimeout(soon);
-  }, [shop, gift, ready, rule, set]);
+  }, [shop, gift, ready, rule, kit, set]);
   /** Puts the cards in again another way, and each goes to its new pocket. From the front page it leafs on to them. */
   const change = (book: HTMLElement, put: () => void, next: ShownCard[], to: number, from: number) => {
     if (tab === "0" || !shown) { put(); return goToTab("1"); }

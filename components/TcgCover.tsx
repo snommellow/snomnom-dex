@@ -28,7 +28,7 @@ export function TcgSide({ item: { set, color }, className }: { item: SetBook; cl
 }
 
 /** Where it is from, behind the cards on its cover. Until it is there, and without one, that is the colour of the book. */
-function Place({ view }: { view?: string }) {
+export function Place({ view }: { view?: string }) {
   // Not every picture is there in a smaller size as well.
   const [whole, setWhole] = useState(false), [ready, setReady] = useState(false);
   if (!view) return null;

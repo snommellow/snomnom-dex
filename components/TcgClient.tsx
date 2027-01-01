@@ -22,7 +22,7 @@ import { glideTo, tcgView } from "./shelfMoves";
 import SpineShelf, { tappedSpine } from "./SpineShelf";
 import TcgBook, { type Part } from "./TcgBook";
 import HeldCard, { type HeldRef } from "./HeldCard";
-import { TcgCover, TcgSide, TcgSlot, type OpenSet, type SetBook } from "./TcgCover";
+import { Place, TcgCover, TcgSide, TcgSlot, type OpenSet, type SetBook } from "./TcgCover";
 import { AllSets, load, Logo, Pack, Small, Worth, type PickCard } from "./TcgParts";
 import TcgFilter from "./TcgFilter";
 import ModeStart from "./ModeStart";
@@ -34,7 +34,7 @@ import { usePricedSets, usePrices } from "./usePrices";
 import { goOff } from "./leave";
 import { EVERYTHING, lastSieve, sifted, type Sieve } from "@/lib/setSieve";
 import TcgPulls from "./TcgPulls";
-import BoxShelf from "./BoxShelf";
+import Bundles from "./Bundles";
 import SeriesBanner from "./SeriesBanner";
 import ViewSwitch from "./ViewSwitch";
 import { MusicButton } from "./Music";
@@ -142,8 +142,8 @@ export default function TcgClient({ world, series, sets: today, forms, day }: { 
               {shown.map(({ s, color, own }, i) => (
                 <section key={s.id} data-series={s.id} aria-label={s.name} style={{ "--c": color } as CSSProperties}>
                   <SeriesBanner name={s.name} color={color} land={s.land ?? "Kanto"} books={own} first={!i} onPick={take} onOpen={openRow} />
-                  {s.id === "tk" && <BoxShelf sets={left.length === books.length ? sets : some} onOpen={openShop} />}
-                  {view === "spines" ? <SpineShelf shelves={[own]} face={sideOf} cover={(item) => <TcgCover item={item} onOpen={(next) => openSet({ ...next, spine: tappedSpine() })} />} opened={!!open} />
+                  {s.id === "tk" ? <Bundles sets={left.length === books.length ? sets : some} kits={own} onOpen={openShop} onRow={openRow} books={view === "spines" ? <SpineShelf shelves={[own]} face={sideOf} cover={(item) => <TcgCover item={item} onOpen={(next) => openSet({ ...next, spine: tappedSpine() })} />} opened={!!open} /> : undefined} />
+                    : view === "spines" ? <SpineShelf shelves={[own]} face={sideOf} cover={(item) => <TcgCover item={item} onOpen={(next) => openSet({ ...next, spine: tappedSpine() })} />} opened={!!open} />
                     : view === "covers" ? <div className={shelf.shelf}>{own.map((item, n) => <div key={item.key} className={shelf.place} data-shelf={item.key}><TcgSlot item={item} eager={!i && n < 28} onOpen={openSet} /></div>)}</div>
                       : <ul className={styles.sets}>{own.map(({ set }) => <li key={set.id}><SetLine set={set} onPick={take} onOpen={openRow} /></li>)}</ul>}
                 </section>
@@ -213,15 +213,17 @@ function SetLine({ set, onPick, onOpen }: { set: SetFace; onPick: PickCard; onOp
   useEffect(() => deal(row.current!), []);
   return (
     <article ref={row} data-shelf={set.id} className={styles.line} style={color ? { "--k": color } as CSSProperties : undefined}>
+      <span className={styles.scene} aria-hidden><Place view={set.view} /></span>
       <button className={styles.set} onClick={() => onOpen(set.id)} title={set.name} aria-label={`${set.name}, ${set.day.slice(0, 4)}`}>
         <Pack set={set} spot />
-        <Logo set={set}><b>{set.name}</b></Logo>
-        <small>{set.day.slice(0, 4)}</small>
+        <span className={styles.head}><Logo set={set}><b>{set.name}</b></Logo><small>{set.day.slice(0, 4)}</small></span>
+        {!!set.price && <em className={styles.each}>{costs(set)}</em>}
       </button>
       <ol className={styles.best} aria-label={`Top cards of ${set.name}`}>
         {best.map((c, i) => (
           <li key={c.number} style={{ "--i": i } as CSSProperties}>
-            <button onClick={(e) => onPick(best, i, e.currentTarget)} title={c.name} aria-label={`${c.name}, ${c.number}${c.price ? `, ${costs(c)}` : c.rare ? `, ${c.rare}` : ""}`}><Small card={c} /><Worth card={c} marks /></button>
+            <button onClick={(e) => onPick(best, i, e.currentTarget)} title={c.name} aria-label={`${c.name}, ${c.number}${c.price ? `, ${costs(c)}` : c.rare ? `, ${c.rare}` : ""}`}><Small card={c} /></button>
+            <span className={styles.worth} aria-hidden><Worth card={c} marks silent /></span>
           </li>
         ))}
       </ol>

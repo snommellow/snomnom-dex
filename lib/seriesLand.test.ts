@@ -9,10 +9,12 @@ test("a series shows its own region, and two alike next to each other don't show
   assert.deepEqual(landsOf([some(1), some(2)]), ["Kanto", "Kanto"], "with nothing else in either they stay");
 });
 test("the dearest packs and cards of a series", () => {
-  const set = (id: string, price: number | undefined, worth: number): SetFace => ({ id, name: id, series: "s", day: "2020-01-01", count: 1, packs: ["p"], best: [["1", id, 0, 0, worth]], ...(price ? { price } : {}) });
+  const set = (id: string, price: number | undefined, worth: number): SetFace => ({ id, name: id, series: "s", day: "2020-01-01", count: 1, packs: [id], best: [["1", id, 0, 0, worth]], ...(price ? { price } : {}) });
   const { packs, cards } = treasuresOf([set("a", 4, 90), set("b", 200, 5), set("c", undefined, 40), set("d", 9, 1), set("e", 1, 2)]);
   assert.deepEqual(packs.map((s) => s.id), ["b", "d", "a"]);
   assert.deepEqual(cards.map((c) => c.name), ["a", "c", "b"]);
+  // The two halves of a trainer kit come in one box.
+  assert.deepEqual(treasuresOf([{ ...set("k", 7, 1), packs: ["box"] }, { ...set("l", 7, 1), packs: ["box"] }, set("m", 3, 1)]).packs.map((s) => s.id), ["k", "m"]);
 });
 test("a series has the Pokémon of its games on its tab, and one without games the best of its first set nobody has yet", () => {
   const set = (id: string, name: string, ...who: number[]): SetFace => ({ id, name, series: "s", day: "2020-01-01", count: 1, packs: [], best: who.map((n) => [id, "x", 0, n, 1]) });

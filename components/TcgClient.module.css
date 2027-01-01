@@ -9,20 +9,26 @@
 /* All of them run the whole width, each under its banner. */
 .shelves[data-all] { max-width: none; padding: 0 0 50px; }
 .shelves[data-all] section { scroll-margin-top: var(--bar); padding-top: 0; }
-.shelves[data-all] .sets { max-width: 1560px; margin: 0 auto; padding: 18px 24px 40px; }
 .shelves > section > h2 { display: flex; align-items: center; gap: 12px; width: fit-content; margin-bottom: 18px; padding: 8px 18px 9px; border: 4px solid var(--line); border-radius: 12px; background: var(--c, var(--line)); color: #fff; font: 800 25px/1.1 var(--font-game); }
 .shelves > section > h2 small { font: 500 17px/1 var(--font-game); }
-.sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 8px 22px; }
-/* Everything in a row grows with it. The pack stands out at the top. */
-.sets > li { container-type: inline-size; min-width: 0; padding: 20px 0 12px; }
-.line { position: relative; border: 4px solid var(--line); border-radius: 16px; background: linear-gradient(104deg, transparent 58%, rgb(255 255 255 / .13) 58.2% 78%, transparent 78.2%) var(--k, var(--c, #2b62c9)); color: #fff; }
-.set { width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 7.6cqw; padding: 1.4cqw 2.6cqw 0 25cqw; }
-/* Its logo stands out at the top, like the pack. */
-.set .logo { flex: 0 1 auto; align-self: flex-end; min-width: 0; max-width: 46cqw; height: 11cqw; margin-bottom: -.3cqw; object-position: 0 100%; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 2px 3px rgb(10 5 30 / .55)); }
-.set::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
-.set b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 800 clamp(16px, 3.4cqw, 22px)/1.25 var(--font-game); }
-.set small { flex: none; font: 600 clamp(13px, 2.5cqw, 16px)/1.2 var(--font-game); font-variant-numeric: tabular-nums; }
-.set .pack { --pw: 21.6cqw; position: absolute; z-index: 7; left: 2cqw; bottom: 2cqw; }
+/* Every set in a frame of its own, well apart from the next: its pack in front of the place its book has, and its best cards. What they cost is under them, on its colour. */
+.sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 30px 26px; }
+.shelves[data-all] .sets { max-width: 1560px; margin: 0 auto; padding: 34px 24px 54px; }
+@media (min-width: 1280px) { .sets { grid-template-columns: repeat(auto-fill, minmax(590px, 1fr)); } }
+@media (max-width: 760px) { .shelves[data-all] .sets { padding-inline: 12px; row-gap: 24px; } }
+/* Everything in it grows with it. */
+.sets > li { container-type: inline-size; min-width: 0; }
+.line { --b: 46px; --pw: 20cqw; --from: 25.5cqw; position: relative; padding-bottom: var(--b); border: 4px solid var(--line); border-radius: 14px; background: var(--k, var(--c, #2b62c9)); color: #fff; box-shadow: 0 6px 0 rgb(10 5 30 / .35); }
+.scene { position: absolute; inset: 0 0 var(--b); overflow: hidden; border-radius: 10px 10px 0 0; border-bottom: 4px solid var(--line); background: var(--k, var(--c, #2b62c9)); pointer-events: none; }
+.scene img { width: 100%; height: 100%; object-fit: cover; }
+.set { display: block; width: 100%; height: 15cqw; text-align: left; }
+.set::after { content: ""; position: absolute; inset: 0; }
+.head { position: absolute; left: var(--from); right: 3cqw; top: 2.4cqw; height: 11.2cqw; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.set .logo { flex: 0 1 auto; min-width: 0; max-width: 46cqw; height: 11.2cqw; object-position: 0 50%; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 2px 3px rgb(10 5 30 / .55)); }
+.set b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: balance; font: 800 clamp(18px, 3.4cqw, 26px)/1.15 var(--font-game); text-shadow: 0 0 2px var(--line), 0 2px 6px var(--line); }
+.set small { flex: none; padding: 5px 9px 6px; border-radius: 7px; background: var(--line); font: 700 15px/1 var(--font-game); font-variant-numeric: tabular-nums; }
+.set .pack { position: absolute; z-index: 7; left: 3cqw; bottom: calc(var(--b) + 1cqw + 4px); }
+.each { position: absolute; z-index: 7; left: calc(3cqw + var(--pw) / 2); bottom: calc(var(--b) / 2); translate: -50% 50%; padding: 6px 9px 7px; border-radius: 6px; background: var(--sun); color: var(--line); font: 800 16px/1 var(--font-game); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Every pack as big as the next: each is cut out of its photo. */
 /* The one in front, and the others behind it, each a little further out. */
@@ -42,17 +48,25 @@
 .pack > :nth-child(2) { transform: translateY(-3%) rotate(5deg); }
 .pack > :nth-child(3) { transform: translateY(-5%) rotate(12deg); }
 
-/* Each lies a little under the one before it. */
-.best { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 1.6cqw 2.6cqw 2.4cqw 23cqw; }
+.best { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 1cqw; padding: 0 2cqw calc(1cqw + 4px) var(--from); min-height: 18.8cqw; }
 .best li { position: relative; z-index: calc(6 - var(--i)); min-width: 0; }
-.best button { position: relative; display: block; width: calc(100% + 3.4cqw); margin-left: -3.4cqw; aspect-ratio: .716; border-radius: 1cqw; background: #3d3759; box-shadow: 2px 2px 6px rgb(10 5 30 / .45); transition: transform .22s cubic-bezier(.2, .9, .3, 1.2); }
+.best button { position: relative; display: block; width: 100%; aspect-ratio: .716; border-radius: 5%; background: #3d3759; box-shadow: 0 3px 6px rgb(10 5 30 / .5); transform-origin: 50% 100%; transition: transform .22s cubic-bezier(.2, .9, .3, 1.2); }
 .best img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
-/* A price sticker, as in a shop. */
-.best em { position: absolute; right: .7cqw; bottom: .8cqw; display: flex; align-items: center; height: clamp(15px, 3cqw, 18px); padding: 0 clamp(4px, 1.1cqw, 6px); border-radius: 4px; background: var(--sun); color: var(--line); box-shadow: 0 1px 3px rgb(10 5 30 / .5); font: 800 clamp(11px, 2.1cqw, 12.5px)/1 var(--font-game); font-variant-numeric: tabular-nums; }
+.worth { position: absolute; left: 50%; top: calc(100% + 1cqw + 4px + var(--b) / 2); translate: -50% -50%; transition: opacity .2s .3s; }
+.worth em { display: flex; align-items: center; height: 24px; padding: 0 7px; border-radius: 6px; background: var(--sun); color: var(--line); font: 800 13px/1 var(--font-game); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.line[data-shut] .worth { opacity: 0; transition: none; }
+@container (max-width: 719px) { .worth em { font-size: 12px; letter-spacing: -.01em; } }
+@container (max-width: 400px) { .worth em { height: 23px; padding: 0 5px; font-size: 11.5px; } }
+/* With less room, three of them, and those larger. */
+@container (max-width: 560px) {
+  .line { --pw: 23cqw; --from: 30cqw; }
+  .best { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6cqw; } .best li:nth-child(n + 4) { display: none; }
+  .set { height: 14.4cqw; } .set .logo { max-width: 50cqw; }
+}
 @media (hover: hover) {
   .set:hover .pack > :nth-child(1) { transform: translateY(-5%) rotate(-5deg); }
   .best li:hover { z-index: 8; }
-  .best button:hover { transform: translateY(-7%) scale(1.09); }
+  .best button:hover { transform: translateY(-4%) scale(1.06); }
 }
 /* They come out of the pack when the row comes in sight, the furthest first. */
 .best li { transition: transform .5s cubic-bezier(.2, .85, .3, 1) calc((4 - var(--i)) * 35ms); }
@@ -87,7 +101,6 @@
 }
 @media (prefers-reduced-motion: reduce) { .stack > span, .pack > span, .best li, .best button{ transition: none; } }
 @media (prefers-reduced-motion: reduce) { .line[data-shut] .best li { transform: none; } }
-.set:has([data-count="2"], [data-count="3"]) :is(.logo, b) { margin-left: 3.4cqw; }
 
 .filter.prices { gap: 0; }
 .filter.prices > p { margin-top: 16px; font: 500 15px/1.35 var(--font-game); text-wrap: pretty; }

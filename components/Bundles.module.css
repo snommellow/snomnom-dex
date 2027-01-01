@@ -1,0 +1,52 @@
+/* Every set, and every kit, in a frame of its own, as the packs are: its boxes in front of the place of its book, and what they are and cost under them on its colour. */
+.shop { --edge: #1a1630; --high: 156px; max-width: 1560px; margin: 0 auto; padding: 22px 24px 54px; }
+.sides { display: flex; width: fit-content; margin: 0 auto 26px; padding: 4px; gap: 4px; border: 3px solid var(--edge); border-radius: 12px; background: #fff; }
+.sides button { min-height: 44px; padding: 0 20px; border-radius: 7px; color: var(--edge); font: 800 17px/1 var(--font-game); } .sides button[aria-pressed="true"] { background: #ffd21f; }
+.room { animation: in .28s cubic-bezier(.2, .8, .3, 1) backwards; }
+@keyframes in { from { opacity: 0; transform: translateY(14px); } }
+.bays { --one: 130px; display: flex; flex-wrap: wrap; gap: 30px 26px; }
+.bay, .kits > li { position: relative; overflow: clip; border: 4px solid var(--edge); border-radius: 14px; background: var(--k, var(--c, #2b62c9)); box-shadow: 0 6px 0 rgb(10 5 30 / .35); }
+.bay { flex: var(--n) 1 calc(var(--one) * var(--n)); min-width: min(100%, var(--one) * var(--n)); max-width: 100%; } .bay[data-late] { animation: in .3s backwards; }
+.bay { display: flex; flex-direction: column; } .bay ul { flex: 1; }
+/* One that shows all it has is taller than the one next to it, which stays as it is. */
+.bays:has([data-every]) { align-items: flex-start; }
+.scene { position: absolute; inset: 0; pointer-events: none; } .scene img { width: 100%; height: 100%; object-fit: cover; }
+.bay h3 { position: relative; display: flex; align-items: center; height: 64px; margin: 10px 16px 8px; color: #fff; font: 800 24px/1.1 var(--font-game); filter: drop-shadow(0 0 1px #fff) drop-shadow(0 2px 3px rgb(10 5 30 / .55)); }
+.bay h3 img { height: 64px; width: auto; max-width: 190px; object-fit: contain; object-position: 0 50%; }
+.bay ul { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--one), 50%), 1fr)); row-gap: 14px; margin-bottom: -4px; }
+.bay li { position: relative; min-width: 0; display: grid; } .bay li > button { position: relative; display: grid; grid-template-rows: var(--high) 1fr; width: 100%; text-align: center; }
+/* The strip goes on where no box stands any more. */
+.bay li:last-child::after { content: ""; position: absolute; left: calc(100% - 1px); top: var(--high); bottom: 0; width: 100vw; border-block: 4px solid var(--edge); background: var(--k, var(--c, #2b62c9)); }
+.stand, .heap { display: flex; align-items: flex-end; justify-content: center; padding: 0 9px 7px; }
+.stand i { --tall: 142px; display: block; width: min(100%, calc(var(--tall) * var(--wide)), 168px); filter: drop-shadow(0 4px 4px rgb(10 5 30 / .5)); transform-origin: 50% 100%; transition: transform .24s cubic-bezier(.2, .9, .3, 1.35); }
+.stand i[data-kind="mini"] { --tall: 104px; } .stand i[data-kind="tin"] { --tall: 134px; } .stand i[data-kind="bundle"], .stand i[data-kind="build"] { --tall: 126px; }
+/* No seam shows between one and the next. */
+.bay .board { margin-inline: -1px; border-bottom: 4px solid var(--edge); }
+.heap i { display: block; width: 62px; margin: 0 -10px; filter: drop-shadow(0 4px 3px rgb(10 5 30 / .45)); }
+.board { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px 12px; border-top: 4px solid var(--edge); background: var(--k, var(--c, #2b62c9)); color: #fff; font: 700 14.5px/1.2 var(--font-game); text-shadow: 0 1px 2px rgb(10 5 30 / .6); }
+.board b { font-size: 16px; font-weight: 800; line-height: 1.15; text-wrap: balance; } .board small { font-size: 14.5px; text-wrap: balance; }
+.shop em { margin-top: auto; padding: 6px 9px 7px; border-radius: 6px; background: #ffd21f; color: var(--edge); font: 800 16px/1 var(--font-game); font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: none; }
+.more { display: block; min-height: 50px; margin: 40px auto 0; padding: 0 24px; border: 3px solid var(--edge); border-radius: 12px; background: #fff; color: var(--edge); font: 800 17px/1 var(--font-game); } .more:hover, .sides button:hover { background: #ffd21f; }
+
+.kits { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr)); gap: 30px 26px; }
+.kits > li { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+.kit { position: relative; height: 262px; }
+.kit .box { position: absolute; z-index: 2; left: 50%; bottom: 8px; width: min(64%, calc(178px * var(--wide))); translate: -50% 0; filter: drop-shadow(0 5px 4px rgb(10 5 30 / .5)); transform-origin: 50% 100%; transition: transform .24s cubic-bezier(.2, .9, .3, 1.35); }
+.star { position: absolute; left: 50%; bottom: 62px; width: 122px; aspect-ratio: .716; border-radius: 5%; overflow: hidden; box-shadow: 0 5px 10px rgb(10 5 30 / .45); transform-origin: 50% 100%; transition: transform .24s cubic-bezier(.2, .9, .3, 1.35); }
+.star img { width: 100%; height: 100%; object-fit: cover; }
+.star[data-side="left"] { --lean: translateX(-104%) rotate(-9deg); transform: var(--lean); } .star[data-side="right"] { --lean: translateX(4%) rotate(9deg); transform: var(--lean); }
+.kits .board { flex-flow: row wrap; gap: 8px 12px; padding: 11px 14px 14px; } .kits .board b { font-size: 19px; } .kits .board small { font-size: 16px; } .kits em { margin: 0 0 0 auto; }
+.kits .board p { flex: 1 0 100%; display: flex; gap: 8px; }
+.kits .board button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 10px; border: 3px solid var(--edge); border-radius: 9px; background: #fff; color: var(--edge); font: 800 15.5px/1.1 var(--font-game); text-shadow: none; transition: background .15s; }
+@media (hover: hover) {
+  .bay li > button:hover i { transform: translateY(-5px) scale(1.03); } .kit .box:hover { transform: translateY(-4px) scale(1.03); }
+  .star:hover { transform: var(--lean) translateY(-9px); } .kits .board button:hover { background: #ffd21f; }
+}
+.shop button:focus-visible { outline: 4px solid #ffd21f; outline-offset: -4px; }
+@media (max-width: 760px) {
+  .shop { --high: 124px; padding-inline: 12px; } .bays, .kits { row-gap: 24px; }
+  .bays { --one: 112px; } .bay { flex-basis: 100%; } .bay h3 { margin-inline: 12px; } .bay ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stand { padding-inline: 5px; } .stand i { --tall: 112px; } .stand i[data-kind="mini"] { --tall: 86px; } .stand i[data-kind="bundle"], .stand i[data-kind="build"] { --tall: 102px; }
+  .board { padding-inline: 5px; } .board b { font-size: 14.5px; } .board small { font-size: 13.5px; } .heap i { width: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { .room, .bay[data-late] { animation: none; } .stand i, .kit .box, .star { transition: none; } }

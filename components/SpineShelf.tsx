@@ -50,7 +50,8 @@ export default function SpineShelf<T extends ShelfBook>({ shelves, face, cover, 
   }
   function over(e: PointerEvent | FocusEvent) {
     const el = spineOf(e);
-    if (busy.current || !el || ("pointerType" in e && e.pointerType !== "mouse")) return;
+    // By mouse, or going over them with the keys: not when a book that was tapped goes back.
+    if (busy.current || !el || ("pointerType" in e ? e.pointerType !== "mouse" : !el.matches(":focus-visible"))) return;
     clearTimeout(wait.current);
     // Not for every book the pointer only passes.
     wait.current = setTimeout(() => { if (!busy.current) pull(el); }, 70);

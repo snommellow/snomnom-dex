@@ -1,5 +1,7 @@
 /* The same books seen from the side. A board runs the whole width under every row. */
-.shelf { --h: 248px; --row: 296px; position: relative; display: flex; flex-wrap: wrap; gap: calc(var(--row) - var(--h)) 3px; max-width: 1512px; margin: 0 auto; padding: 40px 0 34px; isolation: isolate; }
+.shelf { --h: 248px; --row: 296px; position: relative; display: flex; flex-wrap: wrap; gap: calc(var(--row) - var(--h)) 3px; padding: 40px max(24px, calc((100% - 1512px) / 2)) 34px; isolation: isolate; }
+/* A cover that is out hangs over the banner next to it, not behind it. */
+.shelf:has(> .cover) { z-index: 6; }
 .shelf::before { content: ""; position: absolute; z-index: -1; inset: 40px 0 0;
   background: linear-gradient(transparent var(--h), #a96d35 0 calc(var(--h) + 4px), #7a4a1e 0 calc(var(--h) + 11px), #5b3512 0 calc(var(--h) + 15px), rgb(20 8 0 / .32) 0, transparent calc(var(--h) + 27px)) 0 0 / 100% var(--row) repeat-y; }
 /* The button stays where it is; only the book drawn in it moves. */
@@ -18,6 +20,5 @@
 .cover article::after { display: none; }
 @keyframes out { from { opacity: 0; transform: perspective(700px) rotateY(-75deg) scale(.86); } }
 
-@media (max-width: 1560px) { .shelf { margin: 0 24px; } }
-@media (max-width: 760px) { .shelf { --h: 226px; --row: 270px; margin: 0 12px; gap: calc(var(--row) - var(--h)) 2px; } .spine { width: calc((100% - 12px) / 7); max-width: 56px; } .spine[data-last] { margin-right: 0; } }
+@media (max-width: 760px) { .shelf { --h: 226px; --row: 270px; padding-inline: 12px; gap: calc(var(--row) - var(--h)) 2px; } .spine { width: calc((100% - 12px) / 7); max-width: 56px; } .spine[data-last] { margin-right: 0; } }
 @media (prefers-reduced-motion: reduce) { .spine > span { transition: none; } .cover { animation: none; } }

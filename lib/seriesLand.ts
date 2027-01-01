@@ -45,7 +45,7 @@ export function facesOf(series: { name: string; /** The newest first. */ sets: S
  * first: an illustration before any other, and no Pokémon twice. */
 export function treasuresOf(sets: SetFace[], many = 3): { packs: SetFace[]; cards: ShownCard[] } {
   const rarest = (s: SetFace) => { const c = showCard(s, s.best[0]); return rarePlace(c.rare); };
-  const packs = sets.filter((s) => s.packs.length || s.looks?.some(Boolean)), priced = packs.filter((s) => s.price);
+  const packs = sets.filter((s, i) => (s.packs.length || s.looks?.some(Boolean)) && /* The two halves of a kit are in one box. */ !(s.packs[0] && sets.findIndex((o) => o.packs[0] === s.packs[0]) < i)), priced = packs.filter((s) => s.price);
   const all = (edge: boolean) => inSetOrder(sets.toSorted((a, b) => b.day.localeCompare(a.day)).flatMap((s) => (s.art ?? s.best).filter((_, i) => i < (s.edge ?? 0) === edge).map((r) => showCard(s, r))), "worth"), names = new Set<string>();
   const cards = [...all(true), ...all(false)].filter((c) => { const name = plainName(c.name); return !names.has(name) && names.add(name); }).slice(0, many);
   return {

@@ -2,7 +2,7 @@
 
 import { useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookImage, Library, Package, Search, X } from "lucide-react";
+import { ArrowLeft, BookImage, Library, List, Package, Search, X } from "lucide-react";
 import { playBook } from "@/lib/bookSounds";
 import { wordsOf } from "@/lib/cardSearch";
 import { iconOf } from "@/lib/menuIcons";
@@ -38,13 +38,15 @@ import Bundles from "./Bundles";
 import SeriesBanner from "./SeriesBanner";
 import ViewSwitch from "./ViewSwitch";
 import { MusicButton } from "./Music";
+import PackBag from "./PackBag";
+import PackMall, { BagButton, sells } from "./PackMall";
 import styles from "./TcgClient.module.css";
 
 const fullDate = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
-const LOOKS = { list: ["Packs", Package], covers: ["Books", BookImage], spines: ["Spines", Library] } as const;
+const LOOKS = { list: ["List", List], shop: ["Shop", Package], covers: ["Books", BookImage], spines: ["Spines", Library] } as const;
 const sideOf = (item: SetBook) => <TcgSide item={item} />;
-interface Opened { item: SetBook; book?: HTMLElement; spine?: HTMLElement; swap?: number; part?: Part; shop?: true | number; gift?: { pack: number; onTorn: () => void } }
+interface Opened { item: SetBook; book?: HTMLElement; spine?: HTMLElement; swap?: number; part?: Part; shop?: true | number; gift?: { pack: number; sealed?: number[]; onTorn: () => void } }
 
 /** What is left on the shelves, the books of it, and their sets. */
 function useSifted(shelves: SeriesShelf[], sieve: Sieve, mine: Binder) {
@@ -60,7 +62,7 @@ export default function TcgClient({ world, series, sets: today, forms, day }: { 
   const [query, setQuery] = useState(""), [all, setAll] = useState<Record<string, SetRow[]> | "wait" | "failed" | null>(null);
   const held = useRef<HeldRef>(null);
   const asked = useDeferredValue(query), words = useMemo(() => wordsOf(asked).split(/\s+/).filter(Boolean), [asked]);
-  const { coins } = usePrices().mode, [showPulls, setShowPulls] = useState(false), [gifts, setGifts] = useState(false);
+  const { coins } = usePrices().mode, [showPulls, setShowPulls] = useState(false), [gifts, setGifts] = useState(false), [inside, setInside] = useState(false);
   const mine = useBinder(), room = useRef<HTMLDivElement>(null);
   // As they stand on the shelves, each with its series.
   const plain = useMemo(() => shelvesOf(series, sets), [series, sets]);
@@ -100,9 +102,11 @@ export default function TcgClient({ world, series, sets: today, forms, day }: { 
     const soon = setTimeout(fetchAll);
     return () => { off = true; clearTimeout(soon); };
   }, [sieve.movies]);
+  // In the shop only what is for sale.
+  const stalls = useMemo(() => (view === "shop" ? shown.filter((x) => x.s.id === "tk" || x.own.some(sells)) : shown), [shown, view]);
   const picking = words.length > 0 || sieve.movies;
   // The series in sight: its region is what hangs behind the shelves.
-  const [now, setNow] = useState(series[0]?.id), inSight = shown.some((x) => x.s.id === now) ? now : shown[0]?.s.id, around = shelves.find((x) => x.s.id === inSight);
+  const [now, setNow] = useState(series[0]?.id), inSight = stalls.some((x) => x.s.id === now) ? now : stalls[0]?.s.id, around = shelves.find((x) => x.s.id === inSight);
   const search = (text: string) => {
     setQuery(text);
     if (text && (!all || all === "failed")) { setAll("wait"); load<Record<string, SetRow[]>>("all").then(setAll, () => setAll("failed")); }
@@ -130,20 +134,22 @@ export default function TcgClient({ world, series, sets: today, forms, day }: { 
             {words.length > 0 && !!many && <small role="status">{many.toLocaleString("en-US")} found</small>}
             {query && <button onClick={() => setQuery("")} aria-label="Clear search"><X size={20} aria-hidden /></button>}
           </div>
+          <BagButton sets={sets} always={view === "shop"} onOpen={() => setInside(true)} />
           <ViewSwitch room={room} store={tcgView} looks={LOOKS} />
           <TcgFilter sieve={sieve} found={some.length} cards={many} onSieve={sift} />
         </div></div>
-        {!picking && shown.length > 0 && <Rail shelves={shown} now={inSight ?? ""} onNow={setNow} />}
+        {!picking && stalls.length > 0 && <Rail shelves={stalls} now={inSight ?? ""} onNow={setNow} />}
       </header>
       {picking ? <CardSearch onAll={some.length < sets.length || sieve.movies ? () => sift(EVERYTHING) : undefined} text={asked} words={words} books={left} land={around?.s.land ?? "Kanto"} all={sieve.movies && !moves && all !== "failed" ? "wait" : all} only={sieve.movies ? moves?.has : undefined} onCount={setMany} onPick={take} onRetry={() => search(query)} onOpen={openSet} />
         : (
             <main className={styles.shelves} data-all data-view={view}>
-              {!shown.length && <p className={styles.note}>No set is like that. <button onClick={() => sift(EVERYTHING)}>Reset the filter</button></p>}
-              {shown.map(({ s, color, own }, i) => (
+              {!stalls.length && <p className={styles.note}>No set is like that. <button onClick={() => sift(EVERYTHING)}>Reset the filter</button></p>}
+              {stalls.map(({ s, color, own }, i) => (
                 <section key={s.id} data-series={s.id} aria-label={s.name} style={{ "--c": color } as CSSProperties}>
                   <SeriesBanner name={s.name} color={color} land={s.land ?? "Kanto"} books={own} first={!i} onPick={take} onOpen={openRow} />
                   {s.id === "tk" ? <Bundles sets={left.length === books.length ? sets : some} kits={own} onOpen={openShop} onRow={openRow} books={view === "spines" ? <SpineShelf shelves={[own]} face={sideOf} cover={(item) => <TcgCover item={item} onOpen={(next) => openSet({ ...next, spine: tappedSpine() })} />} opened={!!open} /> : undefined} />
                     : view === "spines" ? <SpineShelf shelves={[own]} face={sideOf} cover={(item) => <TcgCover item={item} onOpen={(next) => openSet({ ...next, spine: tappedSpine() })} />} opened={!!open} />
+                    : view === "shop" ? <PackMall books={own} onSee={openRow} />
                     : view === "covers" ? <div className={shelf.shelf}>{own.map((item, n) => <div key={item.key} className={shelf.place} data-shelf={item.key}><TcgSlot item={item} eager={!i && n < 28} onOpen={openSet} /></div>)}</div>
                       : <ul className={styles.sets}>{own.map(({ set }) => <li key={set.id}><SetLine set={set} onPick={take} onOpen={openRow} /></li>)}</ul>}
                 </section>
@@ -158,6 +164,7 @@ export default function TcgClient({ world, series, sets: today, forms, day }: { 
         />
       )}
       <ModeStart />
+      {inside && <PackBag sets={sets} world={world} forms={forms} onClose={() => setInside(false)} onOpen={(set, sealed, onTorn) => { const item = books.find((b) => b.set.id === set.id); if (item) setOpen({ item, shop: true, gift: { pack: sealed[0], sealed, onTorn } }); }} />}
       {gifts && coins && <DailyGift sets={sets} onClose={() => setGifts(false)} onOpen={(set, pack, onTorn) => { const item = books.find((b) => b.key === set.id || b.set.id === set.id); if (item) setOpen({ item, shop: true, gift: { pack, onTorn } }); }} />}
       {showPulls && <TcgPulls onClose={() => setShowPulls(false)} />}
       <HeldCard ref={held} day={day} forms={forms} />
@@ -212,18 +219,16 @@ function SetLine({ set, onPick, onOpen }: { set: SetFace; onPick: PickCard; onOp
   const best = useMemo(() => set.best.map((r) => showCard(set, r)), [set]), color = set.looks?.[0]?.color, row = useRef<HTMLElement>(null);
   useEffect(() => deal(row.current!), []);
   return (
-    <article ref={row} data-shelf={set.id} className={styles.line} style={color ? { "--k": color } as CSSProperties : undefined}>
+    <article ref={row} data-shelf={set.id} data-frame={set.id} className={styles.line} style={color ? { "--k": color } as CSSProperties : undefined}>
       <span className={styles.scene} aria-hidden><Place view={set.view} /></span>
       <button className={styles.set} onClick={() => onOpen(set.id)} title={set.name} aria-label={`${set.name}, ${set.day.slice(0, 4)}`}>
         <Pack set={set} spot />
-        <span className={styles.head}><Logo set={set}><b>{set.name}</b></Logo><small>{set.day.slice(0, 4)}</small></span>
-        {!!set.price && <em className={styles.each}>{costs(set)}</em>}
+        <span className={styles.head}><Logo set={set}><b>{set.name}</b></Logo><small>{set.day.slice(0, 4)}{!!set.price && <em>{costs(set)}</em>}</small></span>
       </button>
       <ol className={styles.best} aria-label={`Top cards of ${set.name}`}>
         {best.map((c, i) => (
           <li key={c.number} style={{ "--i": i } as CSSProperties}>
-            <button onClick={(e) => onPick(best, i, e.currentTarget)} title={c.name} aria-label={`${c.name}, ${c.number}${c.price ? `, ${costs(c)}` : c.rare ? `, ${c.rare}` : ""}`}><Small card={c} /></button>
-            <span className={styles.worth} aria-hidden><Worth card={c} marks silent /></span>
+            <button onClick={(e) => onPick(best, i, e.currentTarget)} title={c.name} aria-label={`${c.name}, ${c.number}${c.price ? `, ${costs(c)}` : c.rare ? `, ${c.rare}` : ""}`}><Small card={c} /><Worth card={c} marks /></button>
           </li>
         ))}
       </ol>

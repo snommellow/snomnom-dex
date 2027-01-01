@@ -91,7 +91,7 @@
 .results li img { width: 100%; max-width: 116px; aspect-ratio: 1; object-fit: contain; transition: translate .25s cubic-bezier(.3, 1.6, .5, 1); }
 .results li a:hover img { translate: 0 -7px; }
 .results li svg { position: absolute; left: 8px; top: 8px; width: 26px; height: 26px; }
-.main :is(a, button, input):focus-visible, .menu button:focus-visible { outline: 4px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px var(--line); }
+html[data-keys] :is(.main :is(a, button, input), .menu button):focus-visible { outline: 4px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px var(--line); }
 
 @media (max-width: 1180px) and (min-width: 761px) { .row h1 { font-size: 21px; } .switch button { padding: 0 8px; font-size: 14px; } .from > button { max-width: 170px; } }
 @media (max-width: 1060px) and (min-width: 761px) { .room .row { flex-wrap: wrap; } .row > * { flex: none; } .game { gap: 18px; } .names button { padding: 0 11px; font-size: 18px; } .names kbd { display: none; } }

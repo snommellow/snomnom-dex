@@ -66,7 +66,7 @@ export default function TcgBook({ item, book, spine, swap, part: now, shop, gift
   /** Its shop is wanted right away, or one of its boxes. */
   shop?: true | number;
   /** This pack of it is a gift. */
-  gift?: { pack: number; onTorn: () => void };
+  gift?: { pack: number; /** All of these, out of the bag. */ sealed?: number[]; onTorn: () => void };
   /** Its cards come in the packs of another set: that one's shop. */
   onShop: (set: string, swap: number) => void;
   /** It was this very set that lay here, with other cards in it. */
@@ -83,7 +83,7 @@ export default function TcgBook({ item, book, spine, swap, part: now, shop, gift
   const [rows, setRows] = useState<SetRow[] | "failed" | null>(null), [tries, setTries] = useState(0);
   // A tap on its binder at the end of an opening turns it to one's own.
   const [turned, setTurned] = useState(false), show: Show = turned ? "mine" : now?.show ?? "all", [order, setOrder] = useState<SetOrder>(now?.order ?? "number"), [wanted, setTab] = useState(now ? "1" : "0");
-  const [opening, setOpening] = useState<{ pack: number; box?: BoxFace; gift?: () => void } | null>(null);
+  const [opening, setOpening] = useState<{ pack: number; box?: BoxFace; gift?: () => void; sealed?: number[] } | null>(null);
   const [gaps, setGaps] = useGaps(), [across, setAcross] = usePockets(), size = across * across;
   useEffect(() => {
     let on = true;
@@ -129,7 +129,7 @@ export default function TcgBook({ item, book, spine, swap, part: now, shop, gift
   const sent = useRef(false);
   useEffect(() => {
     if (!shop || sent.current || !ready || !(rule || kit)) return;
-    const soon = setTimeout(() => { sent.current = true; setOpening(gift ? { pack: gift.pack, gift: gift.onTorn } : { pack: 0, box: set.boxes?.find((b) => b.id === shop) }); }, 120);
+    const soon = setTimeout(() => { sent.current = true; setOpening(gift ? { pack: gift.pack, gift: gift.onTorn, sealed: gift.sealed } : { pack: 0, box: set.boxes?.find((b) => b.id === shop) }); }, 120);
     return () => clearTimeout(soon);
   }, [shop, gift, ready, rule, kit, set]);
   /** Puts the cards in again another way, and each goes to its new pocket. From the front page it leafs on to them. */
@@ -181,7 +181,7 @@ export default function TcgBook({ item, book, spine, swap, part: now, shop, gift
   const all = cards ?? [], state = all.map((c) => (have(c, mine) ? "mine" : c.url && seen[cardKey(c.url)] ? "seen" : undefined)), met = state.filter(Boolean).length, wide = Math.ceil(Math.sqrt(set.count * 1.72));
   const five = (
     <div className={`${own.sheet} ${own.five}`}>
-      <ul aria-label={priced ? "Worth the most" : ranked ? "The rarest" : "Top cards"}>
+      <ul data-best aria-label={priced ? "Worth the most" : ranked ? "The rarest" : "Top cards"}>
         {best.map((c, i) => <li key={c.number} data-full=""><button onClick={(e) => onPick(best, i, e.currentTarget)} title={`${c.name}, ${c.number}`} aria-label={wordsFor(c)}><Small card={c} sharp={!i} eager /><Corner url={c.url}><Worth whole={!i || (c.price ?? 0) < 1e7} card={c} marks /></Corner></button></li>)}
         <li className={own.got}>
           <span aria-hidden style={{ "--wide": wide } as CSSProperties}>{Array.from({ length: set.count }, (_, i) => <i key={i} data-is={state[i]} />)}</span>
@@ -225,7 +225,7 @@ export default function TcgBook({ item, book, spine, swap, part: now, shop, gift
         ref={bookRef} role="dialog" aria-modal="true" aria-label={set.name} tabIndex={-1} className={`${styles.open} ${own.binder} outline-none`}
         data-ready={ready || undefined} data-shutting={shutting || undefined} onClick={(e) => e.stopPropagation()} {...held}
       >
-        <div className={styles.half}>
+        <div className={styles.half} data-page>
           <div className={styles.marks} role="tablist" aria-label="Pages">
             <button role="tab" aria-selected={tab === "0"} data-passed={pageNo > 0 || undefined} style={{ "--i": 0 } as CSSProperties} onClick={() => goToTab("0")}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -258,7 +258,7 @@ export default function TcgBook({ item, book, spine, swap, part: now, shop, gift
         {coverUp && resting && <button className={styles.flip} data-side={coverUp} onClick={tapCover} aria-label="Put the book back" />}
         <div className={styles.leafs} ref={leafsRef} aria-hidden inert />
         {opening && kit && <KitOpen box={kit} decks={decks} set={set} world={world} onInfo={onPick} onClose={() => { setOpening(null); requestAnimationFrame(() => bookRef.current?.focus({ preventScroll: true })); }} />}
-        {opening && rule && <TcgPack gift={opening.gift} box={opening.box} onFind={(c) => { const at = inSetOrder(cards ?? [], order).findIndex((x) => x.url === c.url); setTurned(true); setGaps(true); setTab(String(Math.floor(Math.max(0, at) / (step * size)) + 1)); }} item={item} onInfo={(c, from) => onPick([{ ...c, opening: true }], 0, from)} pack={opening.pack} set={set} cards={pool!} rule={rule} forms={forms} world={world} home={() => [...bookRef.current?.querySelectorAll<HTMLElement>("[data-packs] [data-design]") ?? []]} more={plus?.name.replace(`${set.name} `, "")} onClose={() => { setOpening(null); requestAnimationFrame(() => bookRef.current?.focus({ preventScroll: true })); }} />}
+        {opening && rule && <TcgPack gift={opening.gift} sealed={opening.sealed} box={opening.box} onFind={(c) => { const at = inSetOrder(cards ?? [], order).findIndex((x) => x.url === c.url); setTurned(true); setGaps(true); setTab(String(Math.floor(Math.max(0, at) / (step * size)) + 1)); }} item={item} onInfo={(c, from) => onPick([{ ...c, opening: true }], 0, from)} pack={opening.pack} set={set} cards={pool!} rule={rule} forms={forms} world={world} home={() => [...bookRef.current?.querySelectorAll<HTMLElement>("[data-packs] [data-design]") ?? []]} more={plus?.name.replace(`${set.name} `, "")} onClose={() => { setOpening(null); requestAnimationFrame(() => bookRef.current?.focus({ preventScroll: true })); }} />}
         {ready && <div hidden>{[...near, ...others].map((c, i) => c && <Small key={`${c.number} ${i}`} card={c} eager />)}</div>}
       </div>
     </div>

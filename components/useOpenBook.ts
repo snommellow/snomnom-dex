@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { flushSync } from "react-dom";
 import { playBook } from "@/lib/bookSounds";
 import { bookSpin, bringUp, copyOf, coverOf, coverTurn, fly, glide, holdsStill, lidTurn, now, phone, playOpen, playShut, sendHome, sendOff, shelved, spineOnShelf, takeOff, useTwoPages, type Cover, type Hand, type Leaf } from "./bookMoves";
+import { FOLDED, UNFOLDED, frameOf, refill } from "./unfold";
 import styles from "./Book.module.css";
 
 /** An open book: it comes off the shelf, its pages turn by tab, arrow or hand, and it goes back where it stood. */
@@ -72,7 +73,7 @@ export function useOpenBook<K extends string>({ name: slotName, book, spine, swa
     setShutting(true);
     // Another book may have replaced this one while it was closing; that one stays open.
     const back = move(true);
-    if (covering.current) playBook("slide"); else playShut(lidTurn(lidRef.current));
+    if (covering.current) playBook("slide"); else if (!book && !spine && frameOf(slotName)) playBook("shut", FOLDED); else playShut(lidTurn(lidRef.current));
     back.then(async () => {
       if (!mounted.current) return;
       // The one on the shelf shows through as this one goes: text is drawn a little softer on something that moves.
@@ -175,13 +176,14 @@ export function useOpenBook<K extends string>({ name: slotName, book, spine, swa
     sendHome();
     const side = spineOnShelf(spine, slotName) ?? undefined;
     const wait = swap && !again ? (gliding ? 340 : 240) : 0;
+    const frame = book || side || swap ? null : frameOf(slotName);
     move(false, wait);
-    if (book || side || swap) playBook("slide");
+    if (book || side || swap || frame) playBook("slide");
     playOpen(lidTurn(lid));
     if (wait) lid?.animate([], { duration: wait }).finished.then(() => [shelved(slotName), side].forEach((el) => takeOff(el, true)), () => {});
     else takeOff(side, true);
     // Counted on the animations' own clock, so on a slow computer nothing pops out of a closed book.
-    const early = lid?.animate([], { duration: again ? 900 : swap ? (side ? 860 : 780) + wait : side ? 740 : book ? 550 : 120 });
+    const early = lid?.animate([], { duration: again ? 900 : swap ? (side ? 860 : 780) + wait : side ? 740 : book ? 550 : frame ? UNFOLDED : 120 });
     early?.finished.then(() => { if (mounted.current && !closing.current) { setReady(true); setBurst((n) => n + 1); } }, () => {});
     return () => {
       mounted.current = false;
@@ -190,6 +192,7 @@ export function useOpenBook<K extends string>({ name: slotName, book, spine, swa
       takeOff(book, false);
       takeOff(shelved(slotName), false);
       takeOff(side, false);
+      refill(slotName);
       [lid, open].forEach((el) => el?.getAnimations().forEach((a) => a.cancel()));
     };
   }, [move, book, spine, swap, again, slotName]);

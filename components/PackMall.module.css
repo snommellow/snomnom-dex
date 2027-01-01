@@ -1,0 +1,38 @@
+/* Nothing but packs on shelves, in front of the land they are from. Each shelf is one of the shops of its game (GameLook.module.css, PackShop.module.css): its board, and under it a
+   front in the colours and letters of that game, all along the row. What a pack costs stays as it was in its own game. */
+.mall { --pw: 138px; --wall: var(--k-flat, var(--k-back)); display: grid; grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); padding: 0 max(24px, calc((100% - 1512px) / 2)) 34px; isolation: isolate; overflow-x: clip; }
+.mall > li { min-width: 0; }
+.one { display: flex; flex-direction: column; height: 100%; }
+.see { display: grid; place-items: end center; width: 100%; height: calc(var(--pw) * 1.9 + 38px); flex: none; }
+.see > span { transform-origin: 50% 100%; transition: transform .28s cubic-bezier(.2, .8, .3, 1); }
+@media (hover: hover) { .see:hover > span { transform: translateY(-3%) scale(1.03); } }
+.front { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 9px; flex: 1; padding: 33px 12px 13px; color: var(--k-ink); font: var(--k-bold) calc(16.5px * var(--k-size))/1.15 var(--k-font); text-shadow: var(--k-shade); }
+.front::before { content: ""; position: absolute; z-index: -1; inset: 0 -100vw; background: var(--board) 0 0 / 100% 18px no-repeat, linear-gradient(rgb(0 0 0 / .26), transparent) 0 18px / 100% 7px no-repeat, var(--wall); box-shadow: inset 0 -4px 0 var(--k-line), 0 12px 14px -5px rgb(10 5 30 / .5); }
+/* Pinned on the edge of the board. */
+.price { position: absolute; left: 50%; top: 2px; translate: -50% 0; filter: drop-shadow(0 2px 2px rgb(14 6 0 / .45)); } .price small, .bag b { animation: sum .2s ease-out; }
+@keyframes sum { from { opacity: 0; translate: 0 5px; } }
+.front h3 { grid-column: 1 / -1; min-width: 0; } .front h3 button { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; padding: 2px 0; font: inherit; text-align: center; text-shadow: inherit; }
+.front h3 span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: balance; } .front h3 svg { flex: none; opacity: .6; transition: opacity .15s; }
+@media (hover: hover) { .front h3 button:hover svg { opacity: 1; } .front h3 button:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; } }
+/* The keys of that game: how many, and the one that goes on. */
+.many, .buy { box-sizing: border-box; height: 48px; border: var(--k-edge); border-radius: var(--k-round); background: var(--k-back) padding-box; border-image: var(--k-frame); box-shadow: var(--k-in); color: var(--k-ink); text-shadow: var(--k-shade); }
+.many { display: flex; align-items: stretch; align-self: end; overflow: hidden; }
+.many button { flex: 1; display: grid; place-items: center; min-width: 0; transition: background .15s; } .many button:disabled { opacity: .35; }
+.many output { flex: none; display: grid; place-items: center; min-width: 30px; font: var(--k-bold) calc(21px * var(--k-size))/1 var(--k-font); font-variant-numeric: tabular-nums; }
+.buy { position: relative; align-self: end; min-width: 84px; padding: 0 16px; border-width: var(--k-main-edge, var(--k-wide)); border-color: var(--k-main-line, var(--k-line)); background: var(--k-main) padding-box; border-image: var(--k-main-frame, var(--k-frame)); box-shadow: var(--k-main-in, var(--k-in)); color: var(--k-main-ink); font: var(--k-bold) calc(18px * var(--k-size))/1 var(--k-font); text-shadow: var(--k-main-shade, var(--k-shade)); transition: scale .12s; }
+.buy:active { scale: .95; }
+/* On the front of a shelf that is as light or as dark as they are they stand out a little. */
+.mall:not([data-dots]) .many { box-shadow: var(--k-in), 0 0 0 2px color-mix(in srgb, var(--k-ink) 30%, transparent); }
+@media (hover: hover) { .many button:hover:not(:disabled) { background: var(--k-lit); color: var(--k-lit-ink, var(--k-ink)); } .buy:hover { background: var(--k-main-lit) padding-box; }
+  .mall[data-look="XY"] .buy:hover::before { content: ""; position: absolute; inset: -9px; border: 18px solid transparent; border-image: var(--k-corners); pointer-events: none; }
+  .mall[data-dots] .buy { padding: 0 11px 0 19px; }
+  .mall[data-dots] .buy:hover::before { content: ""; position: absolute; left: 3px; top: 50%; width: 8px; height: 14px; translate: 0 -50%; background: var(--k-main-tip, var(--k-tip)) center / 100% 100% no-repeat; } }
+.bag.bag.bag.bag { position: relative; display: flex; flex: none; align-items: center; justify-content: center; gap: 6px; width: auto; min-width: 44px; height: 44px; padding: 0 12px 0 6px; border-radius: 12px; background: var(--paper, #f1eff8); box-shadow: inset 0 0 0 3px #1a1630; color: #1a1630; font: 700 17px/1 var(--font-game); transition: background .15s, scale .15s; }
+@media (hover: hover) { .bag.bag.bag.bag:hover { background: #fff3bd; } }
+.bag b { font: 800 16px/1 var(--font-game); font-variant-numeric: tabular-nums; } .bag img { width: 34px; height: 34px; object-fit: contain; } .bag small { min-width: 22px; padding: 3px 6px 4px; border-radius: 7px; background: #1a1630; color: #fff; font: 700 14px/1 var(--font-game); font-variant-numeric: tabular-nums; text-align: center; }
+@media (max-width: 760px) {
+  .mall { --pw: min(31vw, 150px); grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 4px 26px; }
+  .front { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 6px; padding: 33px 6px 11px; font-size: calc(15px * var(--k-size)); } .buy.buy.buy { min-width: 66px; padding: 0 9px; } .mall .buy.buy:hover::before { content: none; } .many output { min-width: 22px; }
+  .bag.bag.bag.bag { padding: 0; } .bag.bag.bag.bag:has(b) { gap: 2px; padding: 0 9px 0 2px; } .bag > span { display: none; } .bag small { position: absolute; right: -5px; top: -5px; }
+}
+@media (prefers-reduced-motion: reduce) { .see > span, .front h3 svg, .many button, .buy { transition: none; } .price small, .bag b { animation: none; } }

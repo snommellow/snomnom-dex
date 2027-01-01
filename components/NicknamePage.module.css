@@ -15,7 +15,7 @@
 .letters span { display: grid; place-items: center; height: 42px; border-bottom: 4px solid var(--line); border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--bright) 22%, #fff); font: 800 23px/1 var(--font-book); }
 .letters input { position: absolute; inset: 0; width: 100%; border: 0; background: none; color: transparent; caret-color: transparent; font-size: 16px; outline: none; cursor: text; }
 .letters input::selection { background: rgb(255 210 31 / .5); }
-.letters:focus-within { outline: 3px solid #ffd21f; outline-offset: 3px; border-radius: 4px; }
+html[data-keys] .letters:focus-within { outline: 3px solid #ffd21f; outline-offset: 3px; border-radius: 4px; }
 .letters:focus-within span[data-next] { background: #ffd21f; animation: wait 1s steps(1) infinite; }
 @keyframes wait { 50% { background: color-mix(in srgb, var(--bright) 22%, #fff); } }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 10px; }

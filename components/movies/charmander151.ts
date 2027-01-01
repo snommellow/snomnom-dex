@@ -2,7 +2,7 @@
 // It holds on. Then the flame is back, higher than ever, and the light goes up the canyon from one flat rock to the next, as they are painted.
 // The squares of dust and the torn flames are the card's own.
 import { bump, ease, rnd, type Kit, type Shader } from "./engine";
-import { figureOf, landOf, slow } from "./hand";
+import { figureOf, landOf, quicker, slow } from "./hand";
 import { CARD, clear, fly, young } from "./young";
 
 const END = 10.3, MID = [240, 475], FACE = [262, 444, 36], TIP = [206, 484], OUT = 4.15, BACK = 6.1;
@@ -18,15 +18,15 @@ const LAND = landOf(CARD, 30, GLSL, `float sky=smoothstep(.56,.72,land(p).g); ve
 const HIM: Shader = figureOf([150, 400, 180, 150], "uniform float size, wind, air, look;", `
   float f=smoothstep(218.,212.,b.x)*smoothstep(491.,481.,b.y), up=max(0.,${TIP[1]}.-b.y)/52., tail=smoothstep(246.,206.,b.x)*(1.-f*0.);
   vec2 g=b-vec2(${TIP[0]}.,${TIP[1]}.); vec2 zs=vec2(mix(min(size,1.),pow(max(size,1.),.62),step(1.,size)),size); vec2 h=g*zs; h.x+=sin(T*11.-up*3.2)*up*up*3.4*env*min(size,1.6)+sin(T*17.3-up*5.)*up*1.1*env; h.x-=wind*up*up*(16.+6.*sin(T*23.))*min(1.,size*1.4);
-  p+=f*(h-g); p+=tail*vec2(-wind*5.+sin(T*2.1)*2.2*env,sin(T*1.7+1.)*2.*env-air*3.);
-  float head=smoothstep(480.,452.,b.y)*(1.-tail); p.y-=(534.-b.y)*.035*air*(1.-tail); p=mix(p,turn(p,vec2(266.,474.),-look*.13-wind*.05),head*(1.-tail)); p.x-=wind*(534.-b.y)*.035*(1.-tail); p.x+=(b.x-262.)*.03*air*round_(b,vec2(262.,505.),vec2(50.,34.));`, `
+  p+=f*(h-g); p+=tail*vec2(-wind*8.+sin(T*2.1)*2.2*env,sin(T*1.7+1.)*2.*env-air*3.);
+  float head=smoothstep(480.,452.,b.y)*(1.-tail); p.y-=(534.-b.y)*.035*air*(1.-tail); p=mix(p,turn(p,vec2(266.,474.),-look*.15-wind*.075),head*(1.-tail)); p.x-=wind*(534.-b.y)*.075*(1.-tail); p.x+=(b.x-262.)*.03*air*round_(b,vec2(262.,505.),vec2(50.,34.));`, `
   vec3 day=c.rgb; float flame=smoothstep(218.,213.,own.x)*smoothstep(489.,483.,own.y), l=step(.02,fire.y)*smoothstep(.0,.06,fire.y), e=fire.z*near(w,70.+60.*fire.w);
   vec3 dark=night(day)+day*vec3(1.05,.62,.34)*e*.95; vec3 lo=mix(day,mix(dark,day*1.12,l),fire.x); lo+=day*vec3(.3,.16,.05)*fire.w*near(w,110.); c.rgb=mix(lo,day*(1.+.25*fire.w)+vec3(.06,.02,0.)*fire.w,flame);`, GLSL);
 
 /** How big its flame is: 1 as on the card. */
-const flame = (t: number) => { const small = 1 - .32 * bump(t, 1.7, 2.1, 2.35, 2.8) - .55 * bump(t, 2.75, 3.15, 3.4, 3.8) - .84 * bump(t, 3.72, OUT + .1, BACK - .5, BACK); return Math.max(.14, small + .1 * bump(t, 4.9, 5.1, 5.15, 5.35) + .16 * bump(t, 5.45, 5.7, 5.8, 6) + 1.75 * bump(t, BACK - .02, BACK + .2, BACK + .75, BACK + 2)); };
-const wind = (t: number) => .55 * bump(t, 1.55, 2, 2.3, 2.7) + .8 * bump(t, 2.65, 3.05, 3.35, 3.7) + 1.1 * bump(t, 3.6, 3.95, 4.2, 4.9);
-const dark = (t: number) => .16 * bump(t, 1.8, 2.1, 2.3, 2.8) + .42 * bump(t, 2.8, 3.15, 3.35, 3.8) + ease(t, 3.75, OUT + .25) * (1 - ease(t, BACK + 1.65, BACK + 2));
+const flame = (t: number) => { const small = 1 - .5 * bump(t, 1.5, 1.85, 2.2, 2.65) - .55 * bump(t, 2.75, 3.15, 3.4, 3.8) - .84 * bump(t, 3.72, OUT + .1, BACK - .5, BACK); return Math.max(.14, small + .1 * bump(t, 4.9, 5.1, 5.15, 5.35) + .16 * bump(t, 5.45, 5.7, 5.8, 6) + 2.3 * bump(t, BACK - .02, BACK + .2, BACK + .75, BACK + 2)); };
+const wind = (t: number) => .95 * bump(t, 1.25, 1.65, 2.05, 2.6) + 1.1 * bump(t, 2.65, 3.05, 3.35, 3.7) + 1.4 * bump(t, 3.6, 3.95, 4.2, 4.9);
+const dark = (t: number) => .34 * bump(t, 1.5, 1.85, 2.2, 2.65) + .42 * bump(t, 2.8, 3.15, 3.35, 3.8) + ease(t, 3.75, OUT + .25) * (1 - ease(t, BACK + 1.65, BACK + 2));
 const fire = (t: number) => { const s = flame(t), up = Math.max(0, s - 1) / 2.5; return [Math.min(1, dark(t)), t < BACK ? 0 : 1.15 * Math.min(1, (t - BACK) / 1.85) ** 1.15, Math.min(1, .2 + s * .8) * (.94 + .06 * Math.sin(t * 19)), up]; };
 const shots = (wide: number) => (wide < 1
   ? [[.95, 262, 470, 292], [2.2, 256, 468, 262], [4.2, 250, 468, 244], [BACK, 248, 466, 236], [BACK + .5, 262, 452, 290], [BACK + 1.5, 300, 440, 338], [END - 2, 306, 446, 342]]
@@ -37,7 +37,7 @@ function bits(k: Kit, t: number, front: boolean) {
   k.clear(); const d = fire(t), sky = 1 - .8 * d[0] * (1 - ease(d[1], .3, 1)), w = wind(t);
   // Dust on the wind.
   for (let i = front ? 1 : 0; i < 150; i += 2) {
-    const from = 1.3 + 3 * rnd(i + 2), g = t - from, life = 1.1 + .7 * rnd(i + 3); if (g < 0 || g > life) continue; const x = 740 - 720 * (g / life) ** 1.15, y = 300 + 340 * rnd(i) + 26 * Math.sin(g * 4 + i) + 20 * g;
+    const from = 1.05 + 3.1 * rnd(i + 2), g = t - from, life = 1.1 + .7 * rnd(i + 3); if (g < 0 || g > life) continue; const x = 740 - 720 * (g / life) ** 1.15, y = 300 + 340 * rnd(i) + 26 * Math.sin(g * 4 + i) + 20 * g;
     fly(k, i % 2, x, y, (1.4 + 2.6 * rnd(i + 4) ** 2) * (front ? 1.25 : .8), i + g * 5, .9 * Math.min(1, w * 2.2 + .15) * ease(g, 0, .2) * (1 - ease(g, life - .25, life)) * clear(x, y, FACE), Math.cos(g * 6 + i), [sky, sky, sky]);
   }
   // Sparks out of the flame, and pieces of it.
@@ -49,7 +49,7 @@ function bits(k: Kit, t: number, front: boolean) {
   if (!front) for (let i = 0; i < 16; i++) { const g = g0 - .1 - .05 * i, life = .55 + .3 * rnd(i + 90); if (g < 0 || g > life) continue; const p = g / life; fly(k, 2, TIP[0] - 1 + (rnd(i + 91) - .5) * 44 * slow(g, 3), TIP[1] - 60 - (120 + 110 * rnd(i + 92)) * slow(g, 2.6), (30 - 22 * p) * (.6 + .5 * rnd(i + 93)) * ease(g, 0, .08), (rnd(i + 94) - .5) * .7, 1 - ease(p, .55, 1)); }
 }
 
-export const charmander151 = young({
+export const charmander151 = quicker(young({
   end: END, shots, quake, voice: 4, bits: 3, programs: { land: LAND, him: HIM }, land: (t, env) => ({ fire: fire(t), gust: wind(t) * env }),
   draw: (k, t, { env, over, put }) => {
     bits(k, t, false); put(); over();
@@ -57,10 +57,10 @@ export const charmander151 = young({
     bits(k, t, true); put();
   },
   score: ({ wind: blow, thud, say }) => {
-    for (const [at, long, how] of [[1.5, 1.2, .5], [2.6, 1.1, .75], [3.55, 1.5, 1.15]]) { blow(at, long, { tone: [[0, 380], [.4, 1200], [1, 420]], loud: [[.4, .36 * how], [.7, .2 * how]], q: 1.1, pan: [.6, -.5] }); blow(at, long, { deep: true, kind: "lowpass", tone: [[0, 120], [.5, 360], [1, 140]], loud: [[.45, .7 * how]] }); }
+    for (const [at, long, how] of [[1.2, 1.3, .75], [2.6, 1.1, .9], [3.55, 1.5, 1.2]]) { blow(at, long, { tone: [[0, 380], [.4, 1200], [1, 420]], loud: [[.4, .36 * how], [.7, .2 * how]], q: 1.1, pan: [.6, -.5] }); blow(at, long, { deep: true, kind: "lowpass", tone: [[0, 120], [.5, 360], [1, 140]], loud: [[.45, .7 * how]] }); }
     const fizz = (at: number, n: number, how: number) => { for (let i = 0; i < n; i++) blow(at + i * .11 + .07 * rnd(i + at), .05 + .05 * rnd(i), { tone: [[0, 1500 + 1500 * rnd(i + 2)], [1, 700]], loud: [[.1, how * (.4 + .6 * rnd(i + 3))]], q: 1.2 }); };
     fizz(.4, 22, .1); fizz(4.3, 15, .07); blow(OUT - .1, .5, { kind: "highpass", tone: [[0, 3800], [1, 2000]], loud: [[.1, .12]] }); blow(5.3, .75, { kind: "bandpass", tone: [[0, 260], [1, 900]], loud: [[.85, .22]], q: 1 });
     thud(BACK, 120, 36, 1.1, 1); blow(BACK, 1.9, { deep: true, kind: "lowpass", tone: [[0, 260], [.1, 1500], [1, 170]], loud: [[.05, 1.3], [.4, .6]] }); blow(BACK, 1.6, { tone: [[0, 700], [.2, 1900], [1, 500]], loud: [[.08, .4], [.5, .16]], q: .5 }); fizz(BACK + .1, 26, .16); say(4, BACK + .35, .62, 1);
     for (let i = 0; i < 5; i++) blow(BACK + .15 + i * .2, .06, { tone: [[0, 1900], [1, 500]], loud: [[.1, .3 - .04 * i]], q: 1, pan: [.6 - i * .25, .6 - i * .25] });
   },
-});
+}), 4.3, 5.5, 0.45);

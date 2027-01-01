@@ -2,9 +2,16 @@
 .stage { gap: 16px; }
 .table { display: flex; align-items: center; justify-content: center; gap: 34px; height: min(58dvh, 560px); }
 .box { --tall: min(50dvh, 470px); display: block; width: min(calc(var(--tall) * var(--wide)), 86vw, 640px); filter: drop-shadow(0 18px 16px rgb(10 5 30 / .5)); animation: come .42s cubic-bezier(.2, .9, .3, 1.15) backwards; }
-.box > span { transition: transform .26s cubic-bezier(.2, .9, .3, 1.35); }
-@media (hover: hover) { .box:hover > span { transform: translateY(-2%) scale(1.02); } }
+/* Its packs stand in it behind its front, and come out above it once the lid is off. */
+.box { position: relative; container-type: inline-size; aspect-ratio: var(--wide); isolation: isolate; }
+.body { position: relative; z-index: 1; display: block; } .body[data-cut] { clip-path: inset(var(--cut) 0 0 0); }
+.box { --cut: 17%; } .lid { position: absolute; z-index: 2; inset: 0; clip-path: inset(0 0 calc(100% - var(--cut)) 0); transform-origin: 50% 0; }
+.inside { --t: calc(100cqw / var(--wide)); --pw: min(calc(var(--t) * .34), 40cqw); position: absolute; inset: 0; z-index: 0; clip-path: inset(-100% -50% 6% -50%); } .inside:has(+ [data-cut]) { clip-path: polygon(-50% -100%, 150% -100%, 150% var(--cut), 92% var(--cut), 92% 94%, 8% 94%, 8% var(--cut), -50% var(--cut)); }
+.inside > span { position: absolute; left: 50%; top: calc(var(--t) * -.13); width: var(--pw); margin-left: calc(var(--pw) / -2); transform-origin: 50% 100%; transform: translate(calc(var(--d) * min(var(--pw) * .44, (80cqw - var(--pw)) / 4)), calc(max(var(--d), -1 * var(--d)) * 3%)) rotate(calc(var(--d) * 5deg)); }
+.box > .body { transition: transform .26s cubic-bezier(.2, .9, .3, 1.35); }
+@media (hover: hover) { .stage:not([data-open]) .box:hover > .body:only-child { transform: translateY(-2%) scale(1.02); } }
 @keyframes come { from { opacity: 0; transform: translateY(7vh) scale(.86); } }
+@media (prefers-reduced-motion: reduce) { .box { animation: none; } .box > .body { transition: none; } .lid { display: none; } }
 /* Open, it makes room for the card. */
 .stage[data-open] .box { --tall: min(30dvh, 280px); animation: none; }
 .promos { --high: min(58dvh, 560px); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 16px; }

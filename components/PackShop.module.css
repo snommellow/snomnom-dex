@@ -8,7 +8,7 @@
 .sign button:hover { background: rgb(255 255 255 / .24); }
 .floor { grid-area: 2 / 2; display: grid; place-items: end center; min-height: 0; padding: 0 18px var(--base); }
 /* Three boards between two posts, and the dark wood behind them. Every board throws its shade on what stands below. */
-.shop { --board: linear-gradient(#c98a4b 0 3px, #a96d35 3px 7px, #7a4a1e 7px 14px, #5b3512 14px 18px); }
+.shop, .goods { --board: linear-gradient(#c98a4b 0 3px, #a96d35 3px 7px, #7a4a1e 7px 14px, #5b3512 14px 18px); }
 .rack { --shelf: calc(var(--pw) * 2.02); position: relative; display: grid; grid-template-columns: repeat(10, var(--pw)); column-gap: calc(var(--pw) * .06); padding: 0 calc(var(--pw) * .16); }
 /* The wood comes up behind the packs, that are on their way from the book. */
 .case { position: relative; margin-top: 84px; }
@@ -158,11 +158,11 @@ p.many { justify-content: center; align-items: center; padding: 0 12px; font: va
 .keeper img[data-old] { object-fit: contain; width: auto; height: 100%; aspect-ratio: 1; margin: 0 auto; }
 .keeper[data-here] img[data-old=""] { animation: bob 1s steps(2, jump-none) 1s infinite alternate; }
 @keyframes bob { from { translate: 0 0; } to { translate: 0 6px; } }
-.shop:is([data-era="gb"], [data-era="gbc"]) { --dark: #181818; --mid: #6f6f6f; --lite: #c8c8c0; --page: #f8f8f0; }
-.shop[data-era="gbc"] { --dark: #20183a; --mid: #a4602c; --lite: #f0b860; --page: #f8f8f0; }
-.shop[data-era="gba"] { --dark: #4a3420; --mid: #b07840; --lite: #e8b878; --page: #fbfbf4; }
-.shop[data-era="ds"] { --dark: #28303c; --mid: #7c8ca0; --lite: #c4d0dc; --page: #f7fafc; }
-.shop[data-era]:not([data-era="now"]) { --board: linear-gradient(var(--dark) 0 3px, var(--lite) 3px 9px, var(--mid) 9px 15px, var(--dark) 15px 18px); }
+:is(.shop, .goods):is([data-era="gb"], [data-era="gbc"]) { --dark: #181818; --mid: #6f6f6f; --lite: #c8c8c0; --page: #f8f8f0; }
+:is(.shop, .goods)[data-era="gbc"] { --dark: #20183a; --mid: #a4602c; --lite: #f0b860; --page: #f8f8f0; }
+:is(.shop, .goods)[data-era="gba"] { --dark: #4a3420; --mid: #b07840; --lite: #e8b878; --page: #fbfbf4; }
+:is(.shop, .goods)[data-era="ds"] { --dark: #28303c; --mid: #7c8ca0; --lite: #c4d0dc; --page: #f7fafc; }
+:is(.shop, .goods)[data-era]:not([data-era="now"]) { --board: linear-gradient(var(--dark) 0 3px, var(--lite) 3px 9px, var(--mid) 9px 15px, var(--dark) 15px 18px); }
 .shop[data-era]:not([data-era="now"]) .rack::before, .shop[data-era]:not([data-era="now"]) .rack::after, .shop[data-era]:not([data-era="now"]) .plank::before { background: linear-gradient(90deg, var(--dark) 0 3px, var(--lite) 3px 9px, var(--mid) 9px 15px, var(--dark) 15px); }
 .shop[data-era]:not([data-era="now"]) .rack li::after { background: linear-gradient(rgb(0 0 0 / .3) 0 9px, transparent 9px); }
 .shop[data-era]:not([data-era="now"]) .rack > li:first-child::after { background: var(--board) 0 0 / 100% 18px no-repeat, linear-gradient(rgb(0 0 0 / .3) 0 9px, transparent 9px) 0 18px / 100% 26px no-repeat; }
@@ -170,21 +170,21 @@ p.many { justify-content: center; align-items: center; padding: 0 12px; font: va
 .shop[data-era="gba"] .case > i { background: repeating-linear-gradient(90deg, #7d5230 0 45px, #68421f 45px 48px); box-shadow: 9px 9px 0 rgb(0 0 0 / .3); }
 .shop[data-era="ds"] .case > i { background: repeating-linear-gradient(#4a586a 0 21px, #425062 21px 24px); box-shadow: 9px 9px 0 rgb(0 0 0 / .3); }
 /* The price tags, made like the windows of those games, with a mark in the colour of the set's own packs. */
-:is(.rack, .boxes) small { display: flex; align-items: center; gap: 4px; white-space: nowrap; padding: 4px 10px 5px 15px; border: 2px solid var(--k-line); border-radius: 5px; background: linear-gradient(90deg, var(--c) 6px, var(--k-flat, var(--k-back)) 6px); color: var(--k-ink); font: 800 14px/1 var(--font-game); }
+:is(.rack, .boxes, .tag) small { display: flex; align-items: center; gap: 4px; white-space: nowrap; padding: 4px 10px 5px 15px; border: 2px solid var(--k-line); border-radius: 5px; background: linear-gradient(90deg, var(--c) 6px, var(--k-flat, var(--k-back)) 6px); color: var(--k-ink); font: 800 14px/1 var(--font-game); }
 /* The Game Boy: a double line, and corners a dot less. */
-.shop:is([data-era="gb"], [data-era="gbc"]) :is(.rack, .boxes) small { padding: 7px 9px 5px; border: 0; border-radius: 0; background: var(--page); box-shadow: inset 0 0 0 2px var(--dark), inset 0 0 0 4px var(--page), inset 0 0 0 5px var(--dark); color: #181818; font: 400 10.5px/1.2 var(--font-gb); clip-path: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px); }
-.shop[data-era="gbc"] :is(.rack, .boxes) small { padding: 6px 9px 7px; background: linear-gradient(var(--page) calc(100% - 7px), var(--c) calc(100% - 7px)); box-shadow: inset 0 0 0 3px #b03050; }
+:is(.shop, .goods):is([data-era="gb"], [data-era="gbc"]) :is(.rack, .boxes, .tag) small { padding: 7px 9px 5px; border: 0; border-radius: 0; background: var(--page); box-shadow: inset 0 0 0 2px var(--dark), inset 0 0 0 4px var(--page), inset 0 0 0 5px var(--dark); color: #181818; font: 400 10.5px/1.2 var(--font-gb); clip-path: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px); }
+:is(.shop, .goods)[data-era="gbc"] :is(.rack, .boxes, .tag) small { padding: 6px 9px 7px; background: linear-gradient(var(--page) calc(100% - 7px), var(--c) calc(100% - 7px)); box-shadow: inset 0 0 0 3px #b03050; }
 /* The Advance: the frame of its windows. The DS: a flat one with a bar on top. */
-.shop[data-era="gba"] :is(.rack, .boxes) small { padding: 4px 9px 5px; border-width: 3px; border-radius: 5px; background: var(--page); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--k-line) 40%, #fff), 0 2px 0 var(--c); font: 400 21px/.8 var(--font-ds); }
-.shop[data-era="ds"] :is(.rack, .boxes) small { padding: 8px 9px 4px; border-width: 2px; border-radius: 3px; background: linear-gradient(var(--c) 5px, var(--k-flat, var(--k-back)) 5px); font: 400 21px/.8 var(--font-ds); }
+:is(.shop, .goods)[data-era="gba"] :is(.rack, .boxes, .tag) small { padding: 4px 9px 5px; border-width: 3px; border-radius: 5px; background: var(--page); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--k-line) 40%, #fff), 0 2px 0 var(--c); font: 400 21px/.8 var(--font-ds); }
+:is(.shop, .goods)[data-era="ds"] :is(.rack, .boxes, .tag) small { padding: 8px 9px 4px; border-width: 2px; border-radius: 3px; background: linear-gradient(var(--c) 5px, var(--k-flat, var(--k-back)) 5px); font: 400 21px/.8 var(--font-ds); }
 /* X & Y cut two corners round, Sun & Moon all of them; Sword & Shield is a slanted ticket, Scarlet & Violet a dark one with a notch. */
-[data-look="XY"] :is(.rack, .boxes) small { border-radius: 3px 11px; }
-[data-look="SM"] :is(.rack, .boxes) small { padding: 4px 12px 5px 9px; border-radius: 99px; background: var(--k-back); } [data-look="SM"] :is(.rack, .boxes) small::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
-[data-look="SWSH"] :is(.rack, .boxes) small { padding: 5px 13px 6px 17px; border: 0; border-radius: 0; background: linear-gradient(101deg, var(--c) 11px, #16161c 11px); color: #fff; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); box-shadow: none; }
-[data-look="SV"] :is(.rack, .boxes) small { padding: 5px 10px 6px 16px; border: 0; border-radius: 4px; clip-path: polygon(6px 0, 100% 0, 100% 100%, 6px 100%, 0 50%); background: linear-gradient(90deg, var(--c) 9px, #1c1c22 9px); color: #fff; }
+[data-look="XY"] :is(.rack, .boxes, .tag) small { border-radius: 3px 11px; }
+[data-look="SM"] :is(.rack, .boxes, .tag) small { padding: 4px 12px 5px 9px; border-radius: 99px; background: var(--k-back); } [data-look="SM"] :is(.rack, .boxes, .tag) small::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+[data-look="SWSH"] :is(.rack, .boxes, .tag) small { padding: 5px 13px 6px 17px; border: 0; border-radius: 0; background: linear-gradient(101deg, var(--c) 11px, #16161c 11px); color: #fff; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); box-shadow: none; }
+[data-look="SV"] :is(.rack, .boxes, .tag) small { padding: 5px 10px 6px 16px; border: 0; border-radius: 4px; clip-path: polygon(6px 0, 100% 0, 100% 100%, 6px 100%, 0 50%); background: linear-gradient(90deg, var(--c) 9px, #1c1c22 9px); color: #fff; }
 /* Legends: Z-A: a white slip with a lime edge. The app: a soft white pill. */
-[data-look="ZA"] :is(.rack, .boxes) small { padding: 5px 10px 7px 15px; border: 0; border-radius: 2px; background: linear-gradient(#a8f020, #a8f020) 0 100% / 100% 3px no-repeat, linear-gradient(90deg, var(--c) 8px, #fff 8px); color: #14203c; }
-[data-look="TCGP"] :is(.rack, .boxes) small { padding: 4px 12px 5px 9px; border: 0; border-radius: 99px; background: linear-gradient(#fff, #edf2f9); color: #4c5c74; } [data-look="TCGP"] :is(.rack, .boxes) small::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+[data-look="ZA"] :is(.rack, .boxes, .tag) small { padding: 5px 10px 7px 15px; border: 0; border-radius: 2px; background: linear-gradient(#a8f020, #a8f020) 0 100% / 100% 3px no-repeat, linear-gradient(90deg, var(--c) 8px, #fff 8px); color: #14203c; }
+[data-look="TCGP"] :is(.rack, .boxes, .tag) small { padding: 4px 12px 5px 9px; border: 0; border-radius: 99px; background: linear-gradient(#fff, #edf2f9); color: #4c5c74; } [data-look="TCGP"] :is(.rack, .boxes, .tag) small::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
 /* What it says stands in the box that game talks in. */
 .shop[data-era]:not([data-era="now"]) .says { border-radius: 0; background: var(--page); color: #202020; text-align: left; }
 .shop[data-era]:not([data-era="now"]) .says::after { left: auto; right: 14px; bottom: 9px; width: 0; height: 0; margin: 0; border: solid transparent; border-width: 9px 7px 0; border-top-color: #202020; background: none; transform: none; animation: blink 1s steps(2, jump-none) infinite; }

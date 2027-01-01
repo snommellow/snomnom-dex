@@ -43,7 +43,7 @@
 .bars [data-full] i { background-image: linear-gradient(#f0566c 0 0); }
 .bars input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .bars input:focus-visible { outline: none; }
-.bars label:has(:focus-visible) i { outline: 3px solid #ffd21f; }
+html[data-keys] .bars label:has(:focus-visible) i { outline: 3px solid #ffd21f; }
 
 .page { display: grid; gap: 11px; }
 .page h3 { font: 800 19px/1.1 var(--font-book); }

@@ -49,6 +49,12 @@ in vec2 a; uniform vec2 res; uniform vec3 cam; uniform float front; uniform vec4
 void main(){ int i=gl_InstanceID; vec4 g=G[i], n=K[i]; vec2 q=a*vec2(${(w / 2).toFixed(1)},${(h / 2).toFixed(1)})*g.z*vec2(n.x,1.); float r=g.w; q=vec2(q.x*cos(r)-q.y*sin(r),q.x*sin(r)+q.y*cos(r)); w=g.xy+q; k=n.yz; int c=i%${kinds}; u=(vec2(float(c%${across}),float(c/${across}))+a*.5+.5)/vec2(${across}.,${down}.); vec2 s=(w-cam.xy)/cam.z*2.; gl_Position=abs(n.w-front)>.5||g.z<=0.?vec4(3.,3.,0,1):vec4(s.x,-s.y*res.x/res.y,0,1); }`, `#version 300 es
 precision highp float; in vec2 u, w; flat in vec2 k; out vec4 o; uniform sampler2D F; uniform float alpha;
 void main(){ vec4 c=texture(F,u); if(c.a<.004||w.x<30.||w.x>704.||w.y>872.||w.y<30.) discard; float l=dot(c.rgb,vec3(.3,.5,.2)); vec3 out_=mix(vec3(.05,.05,.12)+vec3(.17,.18,.32)*l*l*1.6,c.rgb,k.x); o=vec4(mix(out_,min(vec3(1.),c.rgb*1.3+.3),k.y),c.a*alpha); }`];
+/** Dark over everything drawn so far: each colour times `tint`, as much as `deep`, and less round `at` (x, y, how far). Laid on with `dusk`. */
+export const DUSK: Shader = [`#version 300 es
+in vec2 a; uniform vec2 res; uniform vec3 cam; out vec2 w; void main(){ w=cam.xy+a*vec2(.5,-.5)*cam.z*vec2(1.,res.y/res.x); gl_Position=vec4(a,0,1); }`, `#version 300 es
+precision highp float; in vec2 w; out vec4 o; uniform vec3 tint, at; uniform float deep;
+void main(){ if(w.x<30.||w.x>704.||w.y<30.||w.y>872.) discard; float r=length(w-at.xy)/max(at.z,1.), m=deep*(1.-.85*exp(-r*r)); o=vec4(mix(vec3(1.),tint,m),1.); }`];
+export const dusk = (k: Kit, deep: number, tint: number[], at: number[] = [0, 0, 1]) => { if (deep <= .003) return; const { gl } = k; gl.blendFuncSeparate(gl.ZERO, gl.SRC_COLOR, gl.ZERO, gl.ONE); k.quad(k.programs.dusk, { res: k.res, cam: k.cam, tint, deep, at }); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE); };
 export const TURN = `vec2 turn(vec2 p, vec2 c, float r){ p-=c; return c+vec2(p.x*cos(r)-p.y*sin(r),p.x*sin(r)+p.y*cos(r)); }
 float round_(vec2 p, vec2 c, vec2 r){ return smoothstep(1.,.4,length((p-c)/r)); }`;
 /** Who it is about, on a net: `bend` moves `p` (a place on the card, `b` where it was printed), `look` changes the colour `c` at `w` (where it is now) and `own` (where it was printed). `part` is which piece of the card it is. */

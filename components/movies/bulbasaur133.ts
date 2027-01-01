@@ -1,18 +1,18 @@
-// Bulbasaur, Mega Evolution 133. In the painting it runs through the dark with its vines flung wide, and round it the night is all coloured strokes. So these strokes are its own: the garden goes out, and with the ends of its vines it paints it back. First one vine on the left, then the other on the right, and at last a great leap with both of them whirling, until nothing black is left that was not painted so.
-import { bump, ease, mix, path, rnd, type Kit, type Shader } from "./engine";
+// Bulbasaur, Mega Evolution 133. In the painting it runs through the dark with its vines flung wide, and round it the night is all coloured strokes. The garden goes out; and wherever the end of a vine strikes, one of these painted strokes lights up and the light runs along it. First with the vine on the left, then with the other on the right, and at last a great leap with both of them whirling, and every flower below comes on.
+// When which part of the painting lights up is written in when.webp.
+import { bump, ease, path, rnd, type Kit, type Shader } from "./engine";
 import { figureOf, landOf } from "./hand";
 import { CARD, clear, fly, young } from "./young";
 import { EDGE, flat, LEFT, RIGHT, swing, vineOf } from "./vines";
 
-const END = 11.5, MID = [405, 400], DRAW = 2.95, LEAP = 5.35, FULL = 6.35, DOTS = 84;
-const LAND = landOf(CARD, 30, `uniform vec4 V[${DOTS}]; uniform float dark_, blow, many; float round_(vec2 p, vec2 c, vec2 r){ return smoothstep(1.,.4,length((p-c)/r)); }`, `
+const END = 11.5, MID = [405, 400], DRAW = 2.95, LEAP = 5.35, FULL = 6.35;
+const LAND = landOf(CARD, 30, "uniform sampler2D W; uniform float dark_, blow, clock;", `
   /* The swirls of the night turn a little, the flowers below nod. */
   float in_=smoothstep(30.,110.,p.x)*smoothstep(704.,620.,p.x)*smoothstep(30.,110.,p.y); vec2 q=p; float sky=in_*smoothstep(660.,560.,p.y), low=smoothstep(620.,760.,p.y)*smoothstep(872.,800.,p.y);
-  q+=sky*vec2(5.*sin(p.y*.016+T*1.1),4.*cos(p.x*.014+T*.9))*(env+blow*1.6); q.x+=low*in_*(4.*sin(T*1.5+p.y*.02+p.x*.01)*env+9.*blow*sin(T*4.+p.x*.02));
+  float born=texture(W,(p-30.)/vec2(674.,842.))  .r*4.5+2.95+(h1(gl_FragCoord.xy)-.5)*.02, g=clock-born, live=exp(-max(g,0.)*2.2)*step(0.,g)*dark_;
+  q+=sky*vec2(5.*sin(p.y*.016+T*1.1),4.*cos(p.x*.014+T*.9))*(env+blow*1.6+live*1.6); q.x+=low*in_*(4.*sin(T*1.5+p.y*.02+p.x*.01)*env+9.*(blow+live)*sin(T*4.+p.x*.02));
   vec3 c=land(q); float l=dot(c,vec3(.3,.55,.15)); vec3 deep=c*c*vec3(.05,.06,.10)+vec3(.004,.004,.014)+vec3(.012,.016,.05)*l;
-  float s=900.; if(dark_>0.) { s=length(p-V[${DOTS - 1}].xy)-V[${DOTS - 1}].z; if(V[${DOTS - 1}].z<=0.) s=900.; /* Strokes: from each point to the next, thin where they are fresh. */ if(s>-50.) for(int i=0;i<int(many);i++){ vec4 v=V[i], n=V[i+2]; if(n.z<=0.) continue; vec2 e=n.xy-v.xy, r=p-v.xy; float h=clamp(dot(r,e)/(dot(e,e)+.01),0.,1.); s=min(s,length(r-e*h)-mix(v.z,n.z,h)); } }
-  float in2=smoothstep(3.,-3.,s), rim=smoothstep(4.,0.,abs(s+1.)), wet=smoothstep(-46.,-4.,s)*in2; vec3 ink_=mix(vec3(.93,.10,.50),vec3(.99,.70,.30),smoothstep(.25,.75,ns(p*.010+vec2(T*.15,0.))));
-  vec3 fresh=mix(c,mix(ink_,c+ink_*.35,.45),wet*.62); fresh=mix(fresh,vec3(.62,.93,.95),rim*.85); return mix(c,mix(deep,fresh,max(in2,rim*.85)),dark_);`, "vec3(.07,.07,.12)");
+  float on=smoothstep(0.,mix(1.5,.28,smoothstep(.05,.22,l)),g), flash=on*live; vec3 fresh=c+c*flash*.32+vec3(1.,.55,.45)*flash*smoothstep(.12,.55,l)*.16; return mix(c,mix(deep,fresh,on),dark_);`, "vec3(.07,.07,.12)");
 const HIM: Shader = figureOf([271.2, 283.1, 262.9, 230], "uniform float run_, nod, seed, night, stretch;", `
   float hind=smoothstep(352.,332.,b.x)*smoothstep(425.,462.,b.y), mid_=smoothstep(345.,362.,b.x)*smoothstep(430.,412.,b.x)*smoothstep(470.,488.,b.y), fore=smoothstep(480.,500.,b.x)*smoothstep(385.,402.,b.y), paw=round_(b,vec2(425.,430.),vec2(44.,48.))*step(b.x,470.);
   p=turn(p,vec2(338.,436.),hind*run_*.55); p.x-=mid_*run_*15.; p=turn(p,vec2(486.,412.),-fore*run_*.34); p.y-=paw*run_*7.; p.x+=paw*run_*5.;
@@ -29,17 +29,6 @@ const shape = (rest: [number, number][], turn: (t: number) => number[], t: numbe
   return swing(rest, [x, y], (f) => (round ? 0 : turn(t - .17 * f)[0] + (turn(t - .17 * f)[0] - turn(t - .17 * f - .12)[0]) * -.28 * f) + env * (.075 * Math.sin(t * 1.9 - f * 3.4 + side) * f + .03 * Math.sin(t * 2.7 - f * 6 + side)));
 };
 const tip = (rest: [number, number][], turn: (t: number) => number[], t: number, side: number) => shape(rest, turn, t, side)[26];
-/** What the two ends draw: the line each of them runs along, in even steps, and when it is there. */
-const LINES: [number, number, number][][] = [];
-const line = (left: boolean) => LINES[left ? 0 : 1] ??= (() => {
-  const from = left ? DRAW : DRAW + .82, n = (DOTS - 2) / 2, fine: [number, number, number, number][] = []; let far = 0;
-  for (let t = from; t <= (left ? 6.25 : 6.1); t += 1 / 90) { const [x, y] = left ? tip(LEFT, turnL, t, 0) : tip(RIGHT, turnR, t, 2), b = fine.at(-1); if (b) far += Math.hypot(x - b[0], y - b[1]); fine.push([x, y, t, far]); }
-  return Array.from({ length: n }, (_, i) => { const d = far * i / (n - 1), [x, y, t] = fine.find((p) => p[3] >= d - 1e-6) ?? fine.at(-1)!; return [x, y, t]; });
-})();
-/** What is drawn by now: where, and how wide the colour has run. */
-const drawn = (t: number) => {
-  const out: number[] = []; for (let i = 0; i < DOTS; i++) { const left = i % 2 === 0, k = i >> 1, [x, y, born] = line(left)[k] ?? [0, 0, 99], g = t - born; if (i === DOTS - 1) { const u = t - FULL; out.push(405, 320, u > 0 ? 880 * ease(u, 0, 1.25) ** 1.4 : 0, 0); continue; } if (g < 0 || t > 8.4) { out.push(0, 0, 0, 0); continue; } out.push(x, y, 1.5 + 24 * ease(g, 0, .55) + (34 + 10 * Math.sin(k * .45)) * ease(g, .35, 1.9), 0); } return out;
-};
 const night = (t: number) => ease(t, 1.5, 2.6) * (1 - ease(t, 7.75, 8.3));
 const shots = (wide: number) => (wide < 1
   ? [[.95, 372, 400, 384], [2.6, 380, 400, 384], [3.5, 300, 380, 384], [4.4, 440, 390, 384], [LEAP, 390, 410, 384], [6.2, 390, 340, 384], [7.2, 382, 410, 384], [END - 2, 366, 446, 384]]
@@ -53,8 +42,8 @@ function petals(k: Kit, t: number, front: boolean) {
 }
 
 export const bulbasaur133 = young({
-  end: END, top: 30, shots, quake: () => 0, voice: 1, bits: 3, more: { vines: 6 }, programs: { land: LAND, him: HIM, left: vineOf(0, 3), right: vineOf(1, 3), edge: vineOf(2, 3) },
-  land: (t, env) => { const V = drawn(t), last = V.slice(0, -4).findLastIndex((v, i) => i % 4 === 2 && v > 0) >> 2; return { "V[0]": V, many: Math.max(0, Math.min(DOTS - 3, last - 1)), dark_: night(t) * env, blow: env * (bump(t, 3.1, 3.4, 3.6, 4.2) + bump(t, 3.9, 4.2, 4.5, 5) + 1.6 * bump(t, 5.6, 6.2, 6.8, 7.9)) * .6 }; },
+  end: END, top: 30, shots, quake: () => 0, voice: 1, bits: 3, more: { vines: 6, when: 7 }, programs: { land: LAND, him: HIM, left: vineOf(0, 3), right: vineOf(1, 3), edge: vineOf(2, 3) },
+  land: (t, env) => ({ W: 7, clock: t, dark_: night(t) * env, blow: env * (bump(t, 3.1, 3.4, 3.6, 4.2) + bump(t, 3.9, 4.2, 4.5, 5) + 1.6 * bump(t, 5.6, 6.2, 6.8, 7.9)) * .6 }),
   draw: (k, t, { env, over, put }) => {
     const n = night(t) * env, more = { F: 6, res: k.res, cam: k.cam, pulse: [0, 0, .1, 0] }, [x, y] = at(t), [x1, y1] = at(t - .05);
     over(); k.net(k.programs.edge, { ...more, night: n * (1 - ease(t, FULL + .1, FULL + .5)), "V[0]": flat(swing(EDGE, [0, 0], (f) => env * .02 * Math.sin(t * 1.4 + f * 4))) });

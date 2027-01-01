@@ -1,10 +1,11 @@
 // How the Pokémon that minds the shop talks: each by its own nature (lib/characters.json, out of its Pokédex texts, so new ones have
 // theirs too), in the mood it is in today, with a word about its type, and those everybody knows with something only they would say.
-import type { Nature } from "./characters";
+import { BERRIES, tasteOf, type Berry, type Character, type Nature } from "./characters";
+import { BERRY, BODY, FRIEND, KNOWN_MORE, MORE, PREY, RIVAL, SET_TALK } from "./shopLines";
 
 /** When the best card of the set is of it itself. */
 export const ME: Record<Nature, string> = { sleepy: "The best card? Me, asleep on it.", shy: "The best card is… um… me. Sorry.", fierce: "The one to beat is ME!", proud: "The best card is me. Naturally.", gentle: "I hope you find my card, I’d love to come along!", playful: "Find me! I’m in there! Find me!", hungry: "The best one is me. Please don’t eat it.", naughty: "The best card? You’re looking at it. Heh.", calm: "You seek the best card. It stands before you." };
-export interface Facts { best: string; price?: string; /** That one is in 1 of so many packs. */ odds?: string; /** 1 in so many packs has something special. */ special?: number; /** What the cards of a pack go for. */ average?: string }
+export interface Facts { best: string; price?: string; /** That one is in 1 of so many packs. */ odds?: string; /** 1 in so many packs has something special. */ special?: number; /** What the cards of a pack go for. */ average?: string; /** Whose packs these are. */ set?: { id: string; name: string; year: string; count: number } }
 interface Voice { hello: string[]; one: string; few: string; many: string; all: string; bye: string; best: string; odds: string; special: string; average: string; poked: string }
 export const VOICES: Record<Nature, Voice> = {
   sleepy: { hello: ["*Yaaawn*… oh, a customer.", "Zzz… huh? Packs are on the shelf.", "Five more minutes… or just help yourself."], one: "One pack… good, not much work.", few: "{n} packs… I’ll count them later.", many: "{n} packs? I’m tired just looking.", all: "The whole shelf… now I can nap.", bye: "Night-night…", best: "I had a dream about {best}…", odds: "1 in {odds} packs has it… *yawn*", special: "1 in {special} packs is special… wake me then.", average: "A pack holds about {average}… zzz.", poked: "Mmh… let me sleep." },
@@ -41,15 +42,42 @@ export const naturesOf = (id: number, natures?: Nature[]): Nature[] => KNOWN[id]
 /** Mostly it is as it is, and now and then in its other mood. */
 export const moodOf = (natures: Nature[], random: () => number = Math.random): Nature => natures[random() < .65 ? 0 : Math.floor(random() * natures.length)];
 
-export interface Talk { hello: string; tips: string[]; bye: string; taken: (n: number, all: boolean) => string }
+/** What is known of it, as far as it goes: for a new one there is less. */
+export type Self = Partial<Pick<Character, "heightM" | "weightKg" | "speed" | "skills" | "says" | "baby">>;
+const LONGEST = 92, GRIM = /kill|dead|death|dies|corpse|blood|victim|child/i;
+/** What its own body and its page in the Pokédex have it say. */
+function ofItself(self: Self, mood: Nature, one: (from: string[]) => string): string[] {
+  const { heightM: m = 0, weightKg: kg = 0, speed = 0, says } = self, size = (s: string) => s.replace("{m}", m < 1 ? `${Math.round(m * 100)} cm` : `${m} m`).replace("{kg}", `${kg.toLocaleString("en-US")} ${kg === 1 ? "kilo" : "kilos"}`);
+  const berry = (Object.keys(BERRIES) as Berry[]).find((b) => tasteOf(mood, b) === "loves")!;
+  return [
+    says && !GRIM.test(says) && `“${says}” ${one(MORE[mood].dex)}`,
+    self.baby && one(BODY.baby),
+    m > 0 && (m <= .4 ? size(one(BODY.tiny)) : m >= 3 && size(one(BODY.huge))),
+    kg > 0 && (kg <= 2 ? size(one(BODY.light)) : kg >= 200 && size(one(BODY.heavy))),
+    ...(self.skills ?? []).map((s) => one(BODY[s])),
+    speed > 0 && (speed >= 110 ? one(BODY.fast) : speed <= 30 && one(BODY.slow)),
+    mood !== "hungry" && one(BERRY).replace("{x}", berry[0].toUpperCase() + berry.slice(1)),
+  ].filter((s): s is string => !!s && s.length <= LONGEST);
+}
+
+export interface Talk { hello: string; tips: string[]; bye: string; /** One was put back, and now there is none. */ back: string; /** `who` is whom that one pack is about, where each has its own. */ taken: (n: number, all: boolean, who?: string) => string }
 /** `ties` is whom it knows among the cards of the set. */
-export function talkOf({ id, name, type, mood, facts, ties = {}, random = Math.random }: { id: number; name?: string; type?: string; mood: Nature; facts: Facts; ties?: { rival?: string; prey?: string; friend?: string }; random?: () => number }): Talk {
-  const v = VOICES[mood], fill = (s: string) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(facts[k as keyof Facts] ?? "")), said = KNOWN[id]?.says;
-  const own = [said, type && TYPE_TALK[type], ties.rival && `There’s a ${ties.rival} in these packs. We don’t get along.`, ties.prey && `Tell me if you pull a ${ties.prey}. I’m… just asking.`, ties.friend && `If you find ${ties.friend}, say hello from me!`].filter((s): s is string => !!s);
-  // What it is like and what is good to know take turns.
-  const news = [`${name && facts.best.split(" ").includes(name.split(" ").pop()!) ? ME[mood] : fill(v.best)}${facts.price ? ` ${facts.price}!` : ""}`, facts.odds && fill(v.odds), facts.special && fill(v.special), facts.average && fill(v.average)].filter((s): s is string => !!s), tips: string[] = [];
-  for (let i = 0; i < Math.max(own.length, news.length); i++) { if (own[i]) tips.push(own[i]); if (i === 1) tips.push(v.poked); if (news[i]) tips.push(news[i]); }
+export function talkOf({ id, name, type, mood, facts, self = {}, ties = {}, random = Math.random }: { id: number; name?: string; type?: string; mood: Nature; facts: Facts; self?: Self; ties?: { rival?: string; prey?: string; friend?: string }; random?: () => number }): Talk {
+  const v = VOICES[mood], w = MORE[mood], { set } = facts, known = { ...facts, set: set?.name, year: set?.year, count: set?.count } as Record<string, unknown>;
+  const fill = (s: string) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(known[k] ?? "")), one = (from: string[]) => from[Math.floor(random() * from.length)];
+  const mixed = (list: string[]) => list.map((s) => [random(), s] as const).sort((a, b) => a[0] - b[0]).map(([, s]) => s), tie = (from: string[], x?: string) => x && one(from).replaceAll("{x}", x);
+  const famous = mixed([...(KNOWN[id] ? [KNOWN[id].says] : []), ...(KNOWN_MORE[id] ?? []).filter((s) => set || !s.includes("{"))]).map(fill);
+  // First what only this one would say, and whom it knows; then the rest of what there is to tell of it.
+  const own = [...famous, ...mixed([tie(RIVAL, ties.rival), tie(PREY, ties.prey), tie(FRIEND, ties.friend), ...ofItself(self, mood, one), type && TYPE_TALK[type]].filter((s): s is string => !!s))];
+  const packs = set ? mixed([...(SET_TALK[set.id] ?? []), ...w.packs]).map(fill).filter((s) => s.length <= LONGEST) : [];
+  const news = [`${name && facts.best.split(" ").includes(name.split(" ").pop()!) ? ME[mood] : fill(v.best)}${facts.price ? ` ${facts.price}!` : ""}`, facts.odds && fill(v.odds), facts.special && fill(v.special), facts.average && fill(v.average)].filter((s): s is string => !!s);
+  const poked = mixed([v.poked, ...w.poked]), tips: string[] = [];
+  // Itself, its packs and what is good to know take turns, and now and then it has had enough of being tapped.
+  for (let i = 0; i < Math.max(own.length, packs.length, news.length); i++) for (const line of [own[i], packs[i], i % 2 ? poked[(i - 1) / 2] : undefined, news[i]]) if (line) tips.push(line);
   // Now and then it opens with what only it would say.
-  const hello = said && random() < .4 ? said : v.hello[Math.floor(random() * v.hello.length)];
-  return { hello, tips: tips.filter((t) => t !== hello), bye: v.bye, taken: (n, all) => (all ? v.all : n === 1 ? v.one : (n < 10 ? v.few : v.many).replace("{n}", String(n))) };
+  const hello = famous.length && random() < .45 ? famous[0] : one([...v.hello, ...w.hello]), at = Math.floor(random() * 99), nth = (first: string, more: string[], n: number) => [first, ...more][(n + at) % (more.length + 1)].replaceAll("{n}", String(n));
+  return {
+    hello, tips: tips.filter((t) => t !== hello), bye: one([v.bye, ...w.bye]), back: one(w.back),
+    taken: (n, all, who) => (all ? nth(v.all, w.all, n) : n === 1 ? (who ? w.of[at % w.of.length].replaceAll("{who}", who) : nth(v.one, w.one, n)) : n < 10 ? nth(v.few, w.few, n) : nth(v.many, w.many, n)),
+  };
 }

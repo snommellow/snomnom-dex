@@ -11,7 +11,7 @@
 .room button:focus-visible { outline: 4px solid #ffd21f; outline-offset: 2px; }
 .spot { position: relative; display: grid; justify-items: center; align-items: end; grid-template-rows: minmax(0, 1fr); min-height: 0; width: min(620px, 92vw); margin: 0 auto; padding-bottom: 14px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
 .spot:active { cursor: grabbing; }
-.spot:focus-visible .ground { box-shadow: 0 0 0 5px #ffd21f; }
+html[data-keys] .spot:focus-visible .ground { box-shadow: 0 0 0 5px #ffd21f; }
 .ground { position: absolute; bottom: 24px; width: min(330px, 62vw); height: 44px; border-radius: 50%; background: radial-gradient(closest-side, rgb(10 10 30 / .5), rgb(10 10 30 / .26) 62%, transparent); }
 .it { position: relative; height: min(430px, 100%, 50dvh); transform-origin: 50% 100%; }
 .it img { display: block; height: 100%; width: min(520px, 90vw); object-fit: contain; object-position: 50% 100%; pointer-events: none; -webkit-touch-callout: none; filter: drop-shadow(0 6px 5px rgb(0 0 0 / .25)); }

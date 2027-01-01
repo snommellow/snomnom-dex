@@ -7,15 +7,15 @@ import { ART, frame, HOME as REST, landOf, layHome, slow, soften } from "./hand"
 
 const CARD = { w: 733, h: 1024 }, END = 11.4;
 /* ---------- When ---------- */
-const OUT = 1, DARK = 2.55, COMES = 3.75, ROUND = 6.55, CREST = 7.3, STILL = END - 1.95;
+const OUT = 1, DARK = 2.3, COMES = 2.6, ROUND = 6.55, CREST = 7.3, STILL = END - 1.95;
 /** How far along its way the fire is: the way is painted into order.webp. */
-const front = (t: number) => (t < 3.2 ? mix(1.34, -.16, ease(t, OUT, DARK)) : t < ROUND ? mix(-.16, .87, clamp((t - COMES) / (ROUND - COMES)) ** 1.25) : mix(.87, 1.36, ease(t, ROUND - .05, CREST + .12)));
+const front = (t: number) => (t < 2.45 ? mix(1.34, -.16, ease(t, OUT, DARK)) : t < ROUND ? mix(-.03, .87, clamp((t - COMES) / (ROUND - COMES)) ** 1.08) : mix(.87, 1.36, ease(t, ROUND - .05, CREST + .12)));
 /** The same way, on the card. */
 const WAY = path([[-.16, 704, 900], [0, 704, 880], [.08, 560, 860], [.17, 380, 830], [.27, 200, 800], [.34, 90, 750], [.40, 150, 700], [.47, 260, 610], [.53, 350, 530], [.58, 430, 440], [.63, 452, 350], [.68, 420, 255], [.74, 300, 150], [.80, 180, 128], [.84, 90, 160], [.88, 50, 250], [.93, 200, 300], [1.2, 235, 330]]);
 
 const shots = (wide: number) => (wide < 1
-  ? soften([[.95, 367, 451, 386], [2.1, 300, 400, 386], [DARK + .5, 250, 380, 380], [COMES + .2, 430, 640, 386], [COMES + 1.3, 220, 640, 386], [ROUND - .6, 330, 290, 386], [ROUND + .1, 235, 300, 330], [CREST - .05, 225, 330, 262], [CREST + .5, 290, 360, 386], [STILL, 367, 451, 386]], .42)
-  : soften([[.95, 367, 330, 640], [2.1, 330, 340, 620], [DARK + .5, 280, 340, 480], [COMES + .25, 420, 660, 600], [COMES + 1.3, 270, 640, 560], [ROUND - .65, 330, 270, 600], [ROUND + .1, 260, 290, 460], [CREST - .05, 236, 326, 380], [CREST + .5, 330, 330, 640], [STILL - .3, 367, 330, 645]], .4));
+  ? soften([[.95, 367, 451, 386], [2.1, 300, 400, 386], [DARK, 330, 500, 386], [COMES + .2, 430, 640, 386], [COMES + 1.3, 220, 640, 386], [ROUND - .6, 330, 290, 386], [ROUND + .1, 235, 300, 330], [CREST - .05, 225, 330, 262], [CREST + .5, 290, 360, 386], [STILL, 367, 451, 386]], .42)
+  : soften([[.95, 367, 330, 640], [2.1, 330, 340, 620], [DARK, 330, 470, 600], [COMES + .25, 420, 660, 600], [COMES + 1.3, 270, 640, 560], [ROUND - .65, 330, 270, 600], [ROUND + .1, 260, 290, 460], [CREST - .05, 236, 326, 380], [CREST + .5, 330, 330, 640], [STILL - .3, 367, 330, 645]], .4));
 
 const LANDS = landOf(CARD, 30, `uniform sampler2D W, H, O; uniform vec4 fire_, night_, beat_; uniform vec3 at_;
   vec3 home(vec2 q){ return texture(W,inArt(q)).rgb; }
@@ -52,7 +52,7 @@ function paint(k: Kit, t: number) {
   const strike = t > CREST - .35 ? -.55 * bump(t, CREST - .4, CREST - .12, CREST - .08, CREST + .08) + 1.25 * bump(t, CREST - .02, CREST + .2, CREST + .3, CREST + .85) - .5 * bump(t, CREST + .7, CREST + 1.05, CREST + 1.1, CREST + 1.7) : 0;
   const beat = env * .55 * Math.sin(t * 2.3) * (1 - burst) + strike, nod = -.10 * bump(t, CREST - .5, CREST - .14, CREST - .1, CREST + .08) + .085 * bump(t, CREST, CREST + .18, CREST + .6, CREST + 1.5) + .012 * env * Math.sin(t * 1.7);
   gl.disable(gl.BLEND); k.quad(programs.land, { L: 0, M: 1, C: 2, H: 5, O: 6, W: 9, res, cam, T: t, env, vel, open: 0, ink, whole, sheen,
-    fire_: [s, clamp(runs * 1.2), env, burst], night_: [ease(t, 1.7, 3.35), t > CREST ? 30 + 1100 * slow(t - CREST, 1.5) : -200, bump(t, CREST, CREST + .06, CREST + .5, CREST + 1.3), 0], beat_: [beat, nod, env * (.35 + 1.1 * runs + 1.2 * burst), 0], at_: [fx, fy, runs * (.9 + .1 * Math.sin(t * 23))] });
+    fire_: [s, clamp(runs * 1.2), env, burst], night_: [ease(t, 1.4, 2.5), t > CREST ? 30 + 1100 * slow(t - CREST, 1.5) : -200, bump(t, CREST, CREST + .06, CREST + .5, CREST + 1.3), 0], beat_: [beat, nod, env * (.35 + 1.1 * runs + 1.2 * burst), 0], at_: [fx, fy, runs * (.9 + .1 * Math.sin(t * 23))] });
   gl.enable(gl.BLEND); if (whole >= 1) return;
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE); k.clear();
   /* A spark, far down in the street, before it is a fire */
@@ -73,7 +73,7 @@ function score({ wind, thud, say }: Sounds) {
   wind(2.1, 2.4, { kind: "bandpass", tone: [[0, 210], [.5, 260], [1, 230]], loud: [[.4, .10], [.8, .08]] });
   for (let i = 0; i < 6; i++) thud(2 + .2 * i + .05 * rnd(i), 330 - 20 * i, 200, .05, .10);
   wind(COMES - .8, ROUND - COMES + 1.2, { kind: "bandpass", tone: [[0, 240], [.5, 560], [1, 1100]], loud: [[.3, .10], [.7, .38], [.92, .46]], pan: [.7, -.5] }); wind(COMES, ROUND - COMES + .5, { deep: true, tone: [[0, 90], [.8, 210], [1, 160]], loud: [[.5, .30], [.9, .5]] });
-  for (let i = 0; i < 26; i++) thud(COMES + .1 + 2.7 * (i / 26) + .05 * rnd(i), 420 + 260 * rnd(i + 3), 180, .03, .05 + .08 * (i / 26));
+  for (let i = 0; i < 26; i++) thud(COMES + .1 + 3.4 * (i / 26) + .05 * rnd(i), 420 + 260 * rnd(i + 3), 180, .03, .05 + .08 * (i / 26));
   wind(ROUND + .05, .75, { kind: "bandpass", tone: [[0, 700], [.8, 300], [1, 260]], loud: [[.4, .16], [.85, .10]] });
   say(146, CREST - .05, .9, .86); thud(CREST, 92, 34, .8, .7); wind(CREST, 2.6, { kind: "lowpass", tone: [[0, 600], [.12, 2300], [.5, 900], [1, 260]], loud: [[.05, .6], [.35, .32], [.8, .08]], pan: [-.3, .3] }); wind(CREST, 1.8, { deep: true, tone: [[0, 260], [1, 80]], loud: [[.05, .6], [.6, .2]] });
 }

@@ -73,9 +73,9 @@ const slips = (long: number) => long * .36 - TOUCH.unpocket * 1000;
 /** The pile is seen from the side so long after it starts to turn. */
 const EDGE = 150;
 /** Opening packs: taken off the rack in the shop, torn open, their cards turned over, and all of it laid out in the end. */
-export default function TcgPack({ gift, item, set, pack, box: first, cards, rule, forms, world, home, more, onInfo, onClose, onFind }: { /** This one pack is free, and in the hand at once: called when it is torn. */ gift?: () => void; /** It starts with this one on the table. */ box?: BoxFace; /** Its binder is wanted, open where this card is. */ onFind: (card: ShownCard) => void; /** Its binder on the shelf. */ item: SetBook; /** All there is to know about a card. */ onInfo: (card: ShownCard, from: HTMLElement) => void; /** The numbers of those that look different, by name. */ forms: Record<string, number>; world: World; /** Its packs in the binder. */ home: () => HTMLElement[]; set: SetFace; /** Which of its packs was tapped. */ pack: number; cards: ShownCard[]; rule: PackRule; /** The set that comes in the same packs. */ more?: string; onClose: () => void }) {
+export default function TcgPack({ gift, sealed, item, set, pack, box: first, cards, rule, forms, world, home, more, onInfo, onClose, onFind }: { /** This one pack is free, and in the hand at once: called when it is torn. */ gift?: () => void; /** With that: all of these, paid for before. */ sealed?: number[]; /** It starts with this one on the table. */ box?: BoxFace; /** Its binder is wanted, open where this card is. */ onFind: (card: ShownCard) => void; /** Its binder on the shelf. */ item: SetBook; /** All there is to know about a card. */ onInfo: (card: ShownCard, from: HTMLElement) => void; /** The numbers of those that look different, by name. */ forms: Record<string, number>; world: World; /** Its packs in the binder. */ home: () => HTMLElement[]; set: SetFace; /** Which of its packs was tapped. */ pack: number; cards: ShownCard[]; rule: PackRule; /** The set that comes in the same packs. */ more?: string; onClose: () => void }) {
   const router = useRouter(), ref = useRef<HTMLDialogElement>(null), stage = useRef<HTMLDivElement>(null), pull = useRef<(() => void) | null>(null);
-  const [at, setAt] = useState<"shop" | "box" | "tear" | "cards" | "all">(gift ? "tear" : first ? "box" : "shop"), [free, setFree] = useState(!!gift), [box, setBox] = useState(first), [kinds, setKinds] = useState<number[]>([pack]), [packs, setPacks] = useState<ShownCard[][]>(() => (gift ? [openPack(cards, rule, pack)] : [])), [turn, setTurn] = useState(0), [torn, setTorn] = useState(false);
+  const [at, setAt] = useState<"shop" | "box" | "tear" | "cards" | "all">(gift ? "tear" : first ? "box" : "shop"), [free, setFree] = useState(!!gift), [box, setBox] = useState(first), [kinds, setKinds] = useState<number[]>(sealed ?? [pack]), [packs, setPacks] = useState<ShownCard[][]>(() => (gift ? (sealed ?? [pack]).map((k) => openPack(cards, rule, k)) : [])), [turn, setTurn] = useState(0), [torn, setTorn] = useState(false);
   // The cards of the promo sets that come along in boxes.
   const sets = useContext(AllSets), promos = useMemo(() => box?.promo?.flatMap((p) => { const s = sets.find((x) => x.id === p.set); return s ? [showCard(s, p.row)] : []; }) ?? [], [box, sets]);
   // Out of a box each pack costs its part of that.
@@ -96,7 +96,7 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
   // What the one in the shop has to tell: the best there is to find, and what is likely.
   const facts = useMemo((): Facts => {
     const best = showCard(set, set.best[0]), there = cards.find((c) => c.url === best.url), odds = there ? chanceOf(there, cards, rule) : 0, hope = hopeOf(cards, rule), dear = cards.reduce((n, c) => n + (c.price ? c.price * chanceOf(c, cards, rule) : 0), 0);
-    return { best: best.name, price: best.price ? costs(best) : undefined, odds: odds > 0 ? Math.max(1, Math.round(1 / odds)).toLocaleString("en-US") : undefined, special: hope > 0 && hope < 1 ? Math.max(2, Math.round(1 / hope)) : undefined, average: dear > 0 ? dollars(dear) : undefined };
+    return { best: best.name, price: best.price ? costs(best) : undefined, odds: odds > 0 ? Math.max(1, Math.round(1 / odds)).toLocaleString("en-US") : undefined, special: hope > 0 && hope < 1 ? Math.max(2, Math.round(1 / hope)) : undefined, average: dear > 0 ? dollars(dear) : undefined, set: { id: set.id, name: set.name, year: set.day.slice(0, 4), count: set.count } };
   }, [set, cards, rule]);
   // The pack that was tapped comes along, and there is a whole shelf of them; and they all go back into it.
   // They stand on their feet: that is the point that stays when they grow.
@@ -341,6 +341,8 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
   const again = () => { owed.current?.(); then(() => { setAt("shop"); setMood({ tier: 0, up: true }); setRoom(undefined); playBook("packDown"); }, "translateY(8vh)"); };
   /** Another one like the last, straight into the hand: it comes up from below. */
   const another = () => { owed.current?.(); then(() => { const h = innerHeight * .5; take([kinds[kinds.length - 1]], [new DOMRect(innerWidth / 2 - h * .28, innerHeight + 30, h * .56, h)]); }, "translateY(-8vh)"); };
+  /** Where the box stood on the shelf that is on the table now. */
+  const stood = useRef<DOMRect>(undefined);
   const boxPaid = (many: number) => { const inside = mixed(shelf.packs.length, many, `${Math.random()}`).map((k) => openPack(cards, rule, k)); owed.current = () => enter(inside); };
   // Also when the page itself is closed in the middle of it.
   useEffect(() => { const r = rest, o = owed, end = () => { o.current?.(); r.current?.(); }; addEventListener("pagehide", end); return () => { removeEventListener("pagehide", end); end(); }; }, []);
@@ -368,8 +370,8 @@ export default function TcgPack({ gift, item, set, pack, box: first, cards, rule
         <Room src={room} art={mood.art} />
         <Weather sky={mood.sky ?? sky} hush={(!mood.up && mood.tier > 0) || !!sign} burst={mood.burst} power={gustOf(mood.tier)} soon={packs.flat().flatMap((c) => skyFor(c) ?? [])} era={style.era} />
       </div>
-      {at === "shop" && <PackShop set={shelf} first={pack} keepers={keepers} facts={facts} cards={cards} types={world.types} fliers={world.fliers} onTake={(list, from) => take(list, from)} onBox={(b) => { setBox(b); setAt("box"); }} side={box ? "boxes" : "packs"} onInfo={() => setSheet("info")} onClose={close} />}
-      {at === "box" && box && <BoxOpen key={box.id} box={box} set={set} promos={promos} extra={box.plus && cards.filter((c) => c.url && c.set.id === box.plus![0])} onPaid={() => boxPaid(box.packs)} onPacks={(from) => { const list = mixed(shelf.packs.length, box.packs, `${Math.random()}`); take(list, list.map(() => from), box); }} />}
+      {at === "shop" && <PackShop set={shelf} first={pack} keepers={keepers} facts={facts} cards={cards} types={world.types} fliers={world.fliers} onTake={(list, from) => take(list, from)} onBox={(b, from) => { stood.current = from; setBox(b); setAt("box"); }} side={box ? "boxes" : "packs"} onInfo={() => setSheet("info")} onClose={close} />}
+      {at === "box" && box && <BoxOpen key={box.id} box={box} set={set} shelf={shelf} from={() => { const was = stood.current; stood.current = undefined; return was; }} promos={promos} extra={box.plus && cards.filter((c) => c.url && c.set.id === box.plus![0])} onPaid={() => boxPaid(box.packs)} onPacks={(list, from) => take(list, from, box)} />}
       <CardSleeve spread={sheet === "sleeves"} sleeveRef={sleeve} pile={pile.map(sleeved)} gone={at !== "cards"} onOpen={openTray} />
       <CardFloor floorRef={floor} gone={at !== "cards"} onLook={() => { const down = !ref.current!.hasAttribute("data-down"); look(down); /* The cards get the keys back. */ if (!down) ref.current!.querySelector<HTMLElement>("[data-pile]")?.focus({ preventScroll: true }); }} onInfo={onInfo} onSleeve={(id) => { say(id, true); setPile((p) => (p.includes(id) ? p : [...p, id])); }} />
       {(at === "tear" || at === "cards") && (

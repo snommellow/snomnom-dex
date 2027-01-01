@@ -11,24 +11,25 @@
 .shelves[data-all] section { scroll-margin-top: var(--bar); padding-top: 0; }
 .shelves > section > h2 { display: flex; align-items: center; gap: 12px; width: fit-content; margin-bottom: 18px; padding: 8px 18px 9px; border: 4px solid var(--line); border-radius: 12px; background: var(--c, var(--line)); color: #fff; font: 800 25px/1.1 var(--font-game); }
 .shelves > section > h2 small { font: 500 17px/1 var(--font-game); }
-/* Every set in a frame of its own, well apart from the next: its pack in front of the place its book has, and its best cards. What they cost is under them, on its colour. */
+/* Every set in a frame of its own, well apart from the next: its pack in front of the place its book has, and its best cards. */
 .sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 30px 26px; }
 .shelves[data-all] .sets { max-width: 1560px; margin: 0 auto; padding: 34px 24px 54px; }
 @media (min-width: 1280px) { .sets { grid-template-columns: repeat(auto-fill, minmax(590px, 1fr)); } }
 @media (max-width: 760px) { .shelves[data-all] .sets { padding-inline: 12px; row-gap: 24px; } }
 /* Everything in it grows with it. */
 .sets > li { container-type: inline-size; min-width: 0; }
-.line { --b: 46px; --pw: 20cqw; --from: 25.5cqw; position: relative; padding-bottom: var(--b); border: 4px solid var(--line); border-radius: 14px; background: var(--k, var(--c, #2b62c9)); color: #fff; box-shadow: 0 6px 0 rgb(10 5 30 / .35); }
-.scene { position: absolute; inset: 0 0 var(--b); overflow: hidden; border-radius: 10px 10px 0 0; border-bottom: 4px solid var(--line); background: var(--k, var(--c, #2b62c9)); pointer-events: none; }
+.line { --pw: 20cqw; --from: 25.5cqw; position: relative; border: 4px solid var(--line); border-radius: 14px; background: var(--k, var(--c, #2b62c9)); color: #fff; box-shadow: 0 6px 0 rgb(10 5 30 / .35); }
+.scene { position: absolute; inset: 0; overflow: hidden; border-radius: 10px; background: var(--k, var(--c, #2b62c9)); pointer-events: none; }
 .scene img { width: 100%; height: 100%; object-fit: cover; }
 .set { display: block; width: 100%; height: 15cqw; text-align: left; }
 .set::after { content: ""; position: absolute; inset: 0; }
 .head { position: absolute; left: var(--from); right: 3cqw; top: 2.4cqw; height: 11.2cqw; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .set .logo { flex: 0 1 auto; min-width: 0; max-width: 46cqw; height: 11.2cqw; object-position: 0 50%; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 2px 3px rgb(10 5 30 / .55)); }
 .set b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: balance; font: 800 clamp(18px, 3.4cqw, 26px)/1.15 var(--font-game); text-shadow: 0 0 2px var(--line), 0 2px 6px var(--line); }
-.set small { flex: none; padding: 5px 9px 6px; border-radius: 7px; background: var(--line); font: 700 15px/1 var(--font-game); font-variant-numeric: tabular-nums; }
-.set .pack { position: absolute; z-index: 7; left: 3cqw; bottom: calc(var(--b) + 1cqw + 4px); }
-.each { position: absolute; z-index: 7; left: calc(3cqw + var(--pw) / 2); bottom: calc(var(--b) / 2); translate: -50% 50%; padding: 6px 9px 7px; border-radius: 6px; background: var(--sun); color: var(--line); font: 800 16px/1 var(--font-game); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The year, and what a pack costs: nothing lies on the pack itself. */
+.set small em { font-style: normal; padding: 5px 9px 6px; margin: -5px -9px -6px 9px; border-radius: 0 7px 7px 0; background: var(--sun); color: var(--line); font-weight: 800; }
+.set small { flex: none; display: flex; white-space: nowrap; padding: 5px 9px 6px; border-radius: 7px; background: var(--line); font: 700 15px/1 var(--font-game); font-variant-numeric: tabular-nums; }
+.set .pack { transform-origin: 50% 100%; transition: transform .28s cubic-bezier(.2, .8, .3, 1); position: absolute; z-index: 7; left: 3cqw; bottom: 2cqw; }
 
 /* Every pack as big as the next: each is cut out of its photo. */
 /* The one in front, and the others behind it, each a little further out. */
@@ -43,28 +44,29 @@
 .pack img { position: absolute; max-width: none; opacity: 0; } .pack img[data-here] { opacity: 1; transition: opacity .16s; }
 .soon { position: absolute; inset: 2% 3%; border-radius: 3px; background: rgb(255 255 255 / .16); opacity: .55; }
 .pack[data-count="2"] > span, .pack[data-count="3"] > span { width: 92%; height: 92%; }
-.pack[data-count="2"] > :nth-child(1), .pack[data-count="3"] > :nth-child(1) { z-index: 2; transform: rotate(-3deg); }
+.pack[data-count="2"] > :nth-child(1), .pack[data-count="3"] > :nth-child(1) { z-index: 2; }
 .pack[data-count="3"] > :nth-child(2) { z-index: 1; }
 .pack > :nth-child(2) { transform: translateY(-3%) rotate(5deg); }
 .pack > :nth-child(3) { transform: translateY(-5%) rotate(12deg); }
 
-.best { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 1cqw; padding: 0 2cqw calc(1cqw + 4px) var(--from); min-height: 18.8cqw; }
+.best { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 1cqw; padding: 0 2cqw 2cqw var(--from); min-height: 18.8cqw; }
 .best li { position: relative; z-index: calc(6 - var(--i)); min-width: 0; }
 .best button { position: relative; display: block; width: 100%; aspect-ratio: .716; border-radius: 5%; background: #3d3759; box-shadow: 0 3px 6px rgb(10 5 30 / .5); transform-origin: 50% 100%; transition: transform .22s cubic-bezier(.2, .9, .3, 1.2); }
 .best img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
-.worth { position: absolute; left: 50%; top: calc(100% + 1cqw + 4px + var(--b) / 2); translate: -50% -50%; transition: opacity .2s .3s; }
-.worth em { display: flex; align-items: center; height: 24px; padding: 0 7px; border-radius: 6px; background: var(--sun); color: var(--line); font: 800 13px/1 var(--font-game); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.line[data-shut] .worth { opacity: 0; transition: none; }
-@container (max-width: 719px) { .worth em { font-size: 12px; letter-spacing: -.01em; } }
-@container (max-width: 400px) { .worth em { height: 23px; padding: 0 5px; font-size: 11.5px; } }
+/* A price sticker on its corner, as on every other page. */
+.best em { position: absolute; right: .6cqw; bottom: .7cqw; display: flex; align-items: center; height: clamp(17px, 3.1cqw, 21px); padding: 0 6px; border-radius: 4px; background: var(--sun); color: var(--line); box-shadow: 0 1px 3px rgb(10 5 30 / .5); font: 800 clamp(11.5px, 2cqw, 13.5px)/1 var(--font-game); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* With less room, three of them, and those larger. */
 @container (max-width: 560px) {
   .line { --pw: 23cqw; --from: 30cqw; }
   .best { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6cqw; } .best li:nth-child(n + 4) { display: none; }
   .set { height: 14.4cqw; } .set .logo { max-width: 50cqw; }
 }
+/* Never wider than its card: a long price is said short. */
+.best em > span:not([data-marks]):nth-last-child(2) { display: none; } .best em > span:not([data-marks]):last-child { display: inline; }
+@container (max-width: 400px) { .best em { padding: 0 5px; font-size: 11px; } }
 @media (hover: hover) {
-  .set:hover .pack > :nth-child(1) { transform: translateY(-5%) rotate(-5deg); }
+  /* It comes towards one, straight. */
+  .set:hover .pack { transform: translateY(-3%) scale(1.03); }
   .best li:hover { z-index: 8; }
   .best button:hover { transform: translateY(-4%) scale(1.06); }
 }

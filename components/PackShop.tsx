@@ -7,8 +7,8 @@ import { useMoney } from "./useWallet";
 import { ChevronLeft, ChevronRight, Info, Minus, Plus, X } from "lucide-react";
 import { playBook } from "@/lib/bookSounds";
 import { affords, costs, dollars, stocked, type SetFace, type ShownCard } from "@/lib/tcgSets";
-import { plainName, type Mascot } from "@/lib/mascot";
-import { moodOf, naturesOf, talkOf, type Facts } from "@/lib/shopTalk";
+import { mascotOf, plainName, type Mascot } from "@/lib/mascot";
+import { moodOf, naturesOf, talkOf, type Facts, type Self } from "@/lib/shopTalk";
 import type { Character, Nature } from "@/lib/characters";
 import { insideOf, shortName, type BoxFace } from "@/lib/bundles";
 import BoxPhoto from "./BoxPhoto";
@@ -24,19 +24,20 @@ const ALL = 30;
 const BOXES = 15, PLACES = 18;
 /** Who was there the last time: then it is somebody else. */
 let last: number | undefined;
-interface Shift { who: Mascot; mood: Nature; seed: number; ties: { rival?: string; prey?: string; friend?: string } }
-async function shiftOf(keepers: Mascot[], cards: ShownCard[]): Promise<Shift | undefined> {
+export interface Shift { who: Mascot; mood: Nature; seed: number; self?: Self; ties: { rival?: string; prey?: string; friend?: string } }
+export async function shiftOf(keepers: Mascot[], cards: ShownCard[]): Promise<Shift | undefined> {
   const others = keepers.length > 1 ? keepers.filter((k) => k.look !== last) : keepers, who = others[Math.floor(Math.random() * others.length)];
   if (!who) return;
   const is = await import("@/lib/characters.json").then(({ default: all }) => (all as unknown as Record<string, Character>)[who.id]).catch(() => undefined);
   const known = (ids?: number[]) => { const c = cards.find((x) => x.id && x.id !== who.id && ids?.includes(x.id)); return c && plainName(c.name); };
-  return { who, mood: moodOf(naturesOf(who.id, is?.natures)), seed: Math.random(), ties: { rival: known(is?.rivals), prey: known(is?.hunts), friend: known(is?.likes) } };
+  return { who, mood: moodOf(naturesOf(who.id, is?.natures)), seed: Math.random(), self: is, ties: { rival: known(is?.rivals), prey: known(is?.hunts), friend: known(is?.likes) } };
 }
+export const atWork = (s: Shift) => { last = s.who.look; };
 /** The rack in the shop: thirty packs, and one takes as many as one likes. */
-export default function PackShop({ set, first, keepers, facts, cards, types, fliers, side: start = "packs", onTake, onBox, onInfo, onClose }: { /** Which of both is on the shelf first. */ side?: "packs" | "boxes"; /** One of the boxes was bought. */ onBox: (box: BoxFace) => void; /** Who can mind it: every time another one. */ keepers: Mascot[]; /** What it has to tell. */ facts: Facts; cards: ShownCard[]; /** By number. */ types: string[][]; /** Who stays in the air. */ fliers?: number[]; onClose: () => void; set: SetFace; /** The kind that was tapped. */ first: number; onTake: (kinds: number[], from: DOMRect[]) => void; onInfo: () => void }) {
+export default function PackShop({ set, first, keepers, facts, cards, types, fliers, side: start = "packs", onTake, onBox, onInfo, onClose }: { /** Which of both is on the shelf first. */ side?: "packs" | "boxes"; /** One of the boxes was bought. */ onBox: (box: BoxFace, /** Where it stood. */ from?: DOMRect) => void; /** Who can mind it: every time another one. */ keepers: Mascot[]; /** What it has to tell. */ facts: Facts; cards: ShownCard[]; /** By number. */ types: string[][]; /** Who stays in the air. */ fliers?: number[]; onClose: () => void; set: SetFace; /** The kind that was tapped. */ first: number; onTake: (kinds: number[], from: DOMRect[]) => void; onInfo: () => void }) {
   const kinds = set.packs.length, [order] = useState(() => stocked(kinds, ALL)), kindOf = (i: number) => order[i].kind;
   const game = gameShop(set.day), decor = useDecor(genOf(set.day, cards.flatMap((c) => c.id ?? [])));
-  const rack = useRef<HTMLOListElement>(null), [taken, setTaken] = useState<number[]>([]), [kind, setKind] = useState(first), [leaving, setLeaving] = useState(false);
+  const rack = useRef<HTMLOListElement>(null), [taken, setTaken] = useState<number[]>([]), [kind, setKind] = useState(first), [leaving, setLeaving] = useState(false), [touched, setTouched] = useState(false);
   // The boxes stand on the same boards, each in a row of its own from the top down.
   const boxes = set.boxes ?? [], [side, setSide] = useState(boxes.length ? start : "packs"), [box, setBox] = useState(0);
   const [turning, setTurning] = useState(0), pages = Math.ceil(boxes.length / BOXES), [page, setPage] = useState(0), [clear, setClear] = useState(false), at = (i: number) => boxes[(page * BOXES + i) % boxes.length];
@@ -45,12 +46,13 @@ export default function PackShop({ set, first, keepers, facts, cards, types, fli
   useEffect(() => { if (!turning) return; const done = setTimeout(() => setTurning(0), 900); return () => clearTimeout(done); }, [turning]);
   /** One lot goes back into the shelf from left to right, and the other comes down on the boards right behind it. */
   const turn = (next: "packs" | "boxes") => { if (next === side) return; playBook(next === "boxes" ? "stockBoxes" : "stockPacks"); setTip(-1); setTurning((t) => t + 1); setSide(next); };
-  const picked = at(box), money = useMoney(), over = (sum = 0) => (money === undefined ? 0 : Math.max(0, sum - money)), buy = (i: number) => { const it = at(i); if (over(it.price)) return; playBook("packUp"); if (matchMedia("(prefers-reduced-motion: reduce)").matches) return onBox(it); setBox(i); setLeaving(true); setTimeout(() => onBox(it), 190); };
+  const picked = at(box), money = useMoney(), over = (sum = 0) => (money === undefined ? 0 : Math.max(0, sum - money)), buy = (i: number) => { const it = at(i); if (over(it.price)) return; playBook("packUp"); if (matchMedia("(prefers-reduced-motion: reduce)").matches) return onBox(it); setBox(i); setLeaving(true); setTimeout(() => onBox(it, rack.current?.parentElement?.querySelectorAll("[data-kind] > span")[i]?.getBoundingClientRect()), 150); };
   const toggle = (i: number) => {
     const on = !taken.includes(i);
     playBook(on ? "packUp" : "packDown");
     setTip(-1);
     setKind(kindOf(i));
+    setTouched(true);
     setTaken(on ? [...taken, i] : taken.filter((t) => t !== i));
   };
   /** So many: some of every version, but in the app first those of the one that was touched last, as other cards are in the others. */
@@ -79,16 +81,18 @@ export default function PackShop({ set, first, keepers, facts, cards, types, fli
   const [shift, setShift] = useState<Shift>(), all = useRef({ keepers, cards });
   useEffect(() => {
     let gone = false;
-    void shiftOf(all.current.keepers, all.current.cards).then((s) => { if (gone || !s) return; last = s.who.look; setShift(s); });
+    void shiftOf(all.current.keepers, all.current.cards).then((s) => { if (gone || !s) return; atWork(s); setShift(s); });
     return () => { gone = true; };
   }, []);
+  // In the app every pack is about somebody else.
+  const about = (kind: number) => (kinds > 1 && cards.some((c) => c.from?.length === 1 && c.from[0] === kind) ? mascotOf(cards, kind, {})?.name : undefined);
   const talk = useMemo(() => {
     if (!shift) return;
     let n = shift.seed;
-    return talkOf({ id: shift.who.id, name: shift.who.name, type: types[shift.who.id]?.[0], mood: shift.mood, facts, ties: shift.ties, random: () => (n = (n * 7.13 + .37) % 1) });
+    return talkOf({ id: shift.who.id, name: shift.who.name, type: types[shift.who.id]?.[0], mood: shift.mood, facts, self: shift.self, ties: shift.ties, random: () => (n = (n * 7.13 + .37) % 1) });
   }, [shift, facts, types]);
   const { shown } = usePrices(), paying = money !== undefined && !!sum, lately = !shown?.packs ? " these days" : shown.coins ? "" : " back then";
-  const line = !talk ? "" : leaving ? talk.bye : short && (n || side === "boxes") ? `That is ${dollars(sum!)}. You need ${dollars(short)} more.` : tip >= 0 ? talk.tips[tip % talk.tips.length] : side === "boxes" ? `${shortName(picked)}: ${insideOf(picked)}.${picked.price ? ` ${costs(picked)}${lately}.` : ""}` : !n ? talk.hello : `${talk.taken(n, n === ALL)}${cost ? ` ${cost}${lately}.` : ""}`;
+  const line = !talk ? "" : leaving ? talk.bye : short && (n || side === "boxes") ? `That is ${dollars(sum!)}. You need ${dollars(short)} more.` : tip >= 0 ? talk.tips[tip % talk.tips.length] : side === "boxes" ? `${shortName(picked)}: ${insideOf(picked)}.${picked.price ? ` ${costs(picked)}${lately}.` : ""}` : !n ? (touched ? talk.back : talk.hello) : `${talk.taken(n, n === ALL, n === 1 ? about(kindOf(taken[0])) : undefined)}${cost ? ` ${cost}${lately}.` : ""}`;
   return (
     <div className={`${styles.shop} ${dots.variable}`} data-era={game.era} data-game={game.code || undefined} data-leaving={leaving || undefined} style={{ "--c": set.looks?.[first]?.color ?? set.looks?.[0]?.color ?? "#2b62c9" } as CSSProperties}>
       <header className={styles.sign}>

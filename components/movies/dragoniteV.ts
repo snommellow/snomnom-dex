@@ -1,4 +1,4 @@
-// Dragonite V, Evolving Skies 192. It lies on its back in the air and laughs, and the red birds go past. Then it tips over and drops into the mist, the whole flock after it; for a moment there is only the cloud. It shoots out again, goes once round over the valley with the birds behind it, throws its wings open, and the wind of that blows the mist out of the valley.
+// Dragonite V, Evolving Skies 192. It lies on its back in the air and laughs, and the red birds go past. Then it tips over and drops into the mist, the whole flock after it; for a moment there is only the cloud. It shoots out again, swings over the valley from one side to the other with the birds behind it, spins once like a top, throws its wings open, and the wind of that blows the mist out of the valley.
 // Dragonite, Fearow and every Spearow are cut out of the painting, the mist is the painted mist, and the wind is brushed in its colours.
 import { bump, ease, mix, path, rnd, type Kit, type Movie, type Sounds } from "./engine";
 import { ART, bitsOf, frame, landOf, slow, soften } from "./hand";
@@ -7,20 +7,20 @@ import { drawer, figuresOf, type Figure } from "./worlds";
 
 const CARD = { w: 733, h: 1024 }, END = 11.4, MID = [350, 370];
 /* ---------- When ---------- */
-const TIP = 2.2, GONE = 3.75, OUT = 4.2, GALE = 6.95;
+const TIP = 2.2, GONE = 3.24, OUT = 3.42, GALE = 6.95;
 const CLOUD = [285, 668];
 
 const shots = (wide: number) => (wide < 1
-  ? soften([[.95, 430, 300, 330], [1.9, 400, 330, 370], [2.9, 345, 440, 390], [3.7, 300, 600, 390], [4.4, 300, 640, 370], [4.95, 420, 480, 390], [5.6, 430, 300, 390], [6.25, 310, 310, 390], [6.95, 350, 380, 380], [7.4, 350, 420, 389], [8.6, 352, 440, 389], [9.4, 352, 440, 389]], .3)
-  : soften([[.95, 430, 280, 520], [1.9, 400, 320, 600], [2.9, 367, 430, 660], [3.7, 350, 600, 640], [4.4, 340, 640, 600], [4.95, 380, 490, 673], [5.6, 367, 290, 673], [6.25, 350, 300, 673], [6.95, 360, 370, 650], [7.4, 367, 400, 673], [8.6, 367, 360, 650], [9.4, 367, 360, 650]], .3));
+  ? soften([[.95, 430, 300, 330], [1.9, 400, 330, 370], [2.9, 345, 440, 390], [3.3, 310, 540, 390], [3.7, 360, 540, 390], [4.45, 460, 440, 390], [5.1, 420, 310, 390], [5.65, 280, 340, 390], [6.3, 310, 400, 390], [6.95, 350, 380, 380], [7.4, 350, 420, 389], [8.6, 352, 440, 389], [9.4, 352, 440, 389]], .3)
+  : soften([[.95, 430, 280, 520], [1.9, 400, 320, 600], [2.9, 367, 430, 660], [3.3, 350, 520, 655], [3.7, 360, 500, 655], [4.4, 380, 430, 673], [5.1, 367, 290, 673], [5.65, 350, 310, 673], [6.3, 350, 390, 673], [6.95, 360, 370, 650], [7.4, 367, 400, 673], [8.6, 367, 360, 650], [9.4, 367, 360, 650]], .3));
 const hit = (t: number, at: number, how: number) => (t > at ? Math.exp(-(t - at) * how) * ease(t, at, at + .08) : 0);
 const quake = (t: number) => .35 * hit(t, OUT + .1, 4) + .8 * hit(t, GALE, 3);
 
 /* ---------- Its way: where its middle is, how large, and how far it has turned. Once all the way round, so it ends as it began ---------- */
-const FLY = soften([[.3, 350, 370, 1, 0], [1.5, 350, 370, 1, 0], [TIP, 356, 346, 1.03, .1], [2.8, 338, 430, .86, -.28], [3.35, 305, 590, .5, -.5], [GONE, 285, 690, .3, -.4], [3.95, 290, 705, .3, -.1], [OUT, 320, 660, .38, .12], [4.65, 450, 530, .52, .02], [5.2, 520, 365, .6, -.75], [5.7, 430, 250, .68, -2], [6.2, 290, 285, .8, -3.5], [6.6, 280, 375, .96, -5], [GALE, 340, 392, 1.1, -6.1], [7.5, 350, 372, 1.05, -6.3], [8.6, 350, 366, 1, -6.2832], [9.4, 350, 370, 1, -6.2832]], .17);
+const FLY = soften([[.3, 350, 370, 1, 0], [1.5, 350, 370, 1, 0], [TIP, 356, 346, 1.03, .1], [2.7, 338, 430, .86, -.28], [3.1, 305, 590, .5, -.5], [GONE, 288, 660, .36, -.4], [3.33, 296, 664, .38, -.1], [OUT, 322, 630, .42, .12], [3.75, 450, 500, .56, .3], [4.4, 540, 350, .64, .2], [5.15, 420, 245, .72, -.3], [5.65, 225, 290, .86, -.5], [6.1, 250, 430, 1, -.15], [6.48, 330, 430, 1.06, -.25], [GALE, 340, 392, 1.1, -6.1], [7.5, 350, 372, 1.05, -6.3], [8.6, 350, 366, 1, -6.2832], [9.4, 350, 370, 1, -6.2832]], .17);
 const fly = path(FLY);
 /** Where it has gone: nothing of it is seen inside the cloud. */
-const seen = (t: number) => 1 - bump(t, GONE - .4, GONE - .05, OUT - .12, OUT + .16);
+const seen = (t: number) => 1 - bump(t, GONE - .1, GONE, OUT - .08, OUT + .02);
 
 const BODY_ = limbs([
   { way: [[331, 433, 80], [410, 335, 66], [475, 295, 36]] },
@@ -81,7 +81,7 @@ function paint(k: Kit, t: number) {
     // It looks where it goes, more and more once it has left its place.
     const v = [(x1 - x) / .06, (y1 - y) / .06], far = Math.hypot(v[0], v[1]) + 60, dir = [mix(Math.cos(head), v[0] / far, away) + .02, mix(Math.sin(head), v[1] / far, away)], turn = Math.atan2(dir[1], dir[0]) - head;
     const flap = (i ? .5 + .5 * Math.sin(t * (13 + 3 * rnd(i)) + i * 2) : .5 + .5 * Math.sin(t * 7)) * env, hid = away * bump(t, GONE - .5 + .03 * i, GONE - .1 + .03 * i, OUT + .02 * i, OUT + .25 + .02 * i);
-    return { behind: away > .3 && near < 0, who: i + 1, more: { pose: [x - foot[0], y - foot[1], s, turn], move: [i ? -.38 : -.58, flap * (i ? .95 : .6), part[2], .85 * hid], alpha: gone * (1 - hid) } };
+    return { behind: away > .3 && near < 0, who: i + 1, more: { pose: [x - foot[0], y - foot[1], s, turn], move: [i ? -.38 : -.58, flap * (i ? .95 : .6), part[2], .85 * hid], alpha: gone * (1 - .45 * hid) } };
   });
   for (const b of birds) if (b.behind) draw(b.who, b.more);
   const wind = (front: boolean) => {
@@ -95,7 +95,7 @@ function paint(k: Kit, t: number) {
   over(); k.clear();
   // The mist it goes into: it closes over it, swells, and is thrown up when it comes out again.
   const fog = bump(t, 2.7, GONE - .25, GALE, GALE + .7) * gone, swell = bump(t, GONE, OUT, OUT, OUT + .9), burst = Math.max(0, t - OUT);
-  if (fog > 0) for (let i = 0; i < 40; i++) { const a = rnd(i + 1) * 6.283, r = Math.sqrt(rnd(i + 2)), up = i % 3 === 0 ? slow(burst, 2.4) * (190 + 220 * rnd(i + 5)) : 0, x = CLOUD[0] + Math.cos(a) * r * (175 + 40 * swell) + 12 * Math.sin(t * .7 + i) + up * (.5 + .7 * Math.cos(a)), y = CLOUD[1] + 14 + Math.sin(a) * r * (62 + 26 * swell) - up * .75 + 30 * burst * burst * (up ? .3 : 0), d = Math.hypot(x - X, y - Y) + 1, push = since > 0 ? 420 * slow(since, 2) : 0; k.bit(x + (x - X) / d * push, y + (y - Y) / d * push, (62 + 62 * rnd(i + 3)) * (1 + .25 * swell + .2 * Math.min(burst, 1.5) * (up ? 1 : 0)), .5 * Math.sin(i) + .08 * t, 1, 1, 1, fog * (up ? 1 - ease(burst, .5, 1.7) : 1) * .82, 0, rnd(i + 4)); }
+  if (fog > 0) for (let i = 0; i < 40; i++) { const a = rnd(i + 1) * 6.283, r = Math.sqrt(rnd(i + 2)), up = i % 3 === 0 ? slow(burst, 2.4) * (190 + 220 * rnd(i + 5)) : 0, x = CLOUD[0] + Math.cos(a) * r * (175 + 40 * swell) + 12 * Math.sin(t * .7 + i) + up * (.5 + .7 * Math.cos(a)), y = CLOUD[1] + 14 + Math.sin(a) * r * (50 + 22 * swell) - up * .75 + 30 * burst * burst * (up ? .3 : 0), d = Math.hypot(x - X, y - Y) + 1, push = since > 0 ? 420 * slow(since, 2) : 0; k.bit(x + (x - X) / d * push, y + (y - Y) / d * push, (62 + 62 * rnd(i + 3)) * (1 + .25 * swell + .2 * Math.min(burst, 1.5) * (up ? 1 : 0)), .5 * Math.sin(i) + .08 * t, 1, 1, 1, fog * (up ? 1 - ease(burst, .5, 1.7) : 1) * .82, 0, rnd(i + 4)); }
   // A few strokes of the gale in front, and leaves and small feathers that come down slowly.
   if (since > 0) {
     wind(true);

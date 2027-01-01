@@ -5,7 +5,7 @@ import { BookImage, LayoutGrid, Library, List, type LucideIcon } from "lucide-re
 import { shelfView, showAs, type ShelfView, type ViewStore } from "./shelfMoves";
 import styles from "./ViewSwitch.module.css";
 
-const LOOKS: Record<ShelfView, [string, LucideIcon]> = { covers: ["Covers", BookImage], spines: ["Spines", Library], list: ["List", List], icons: ["Icons", LayoutGrid] };
+const LOOKS: Partial<Record<ShelfView, [string, LucideIcon]>> = { covers: ["Covers", BookImage], spines: ["Spines", Library], list: ["List", List], icons: ["Icons", LayoutGrid] };
 
 /** How the shelf shows everyone. On a phone only the one in use shows, and a tap brings out the others. */
 export default function ViewSwitch({ room, store = shelfView, looks = LOOKS }: { room: RefObject<HTMLDivElement | null>; store?: ViewStore; looks?: Partial<Record<ShelfView, readonly [string, LucideIcon]>> }) {

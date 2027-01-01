@@ -40,7 +40,7 @@ export function holdInView(target: Element) {
 
 // How the shelf shows everyone, remembered for the next visit.
 export const VIEWS = ["covers", "spines", "list", "icons"] as const;
-export type ShelfView = (typeof VIEWS)[number];
+export type ShelfView = (typeof VIEWS)[number] | "shop";
 export interface ViewStore { views: readonly ShelfView[]; subscribe: (listener: () => void) => () => void; get: () => ShelfView; first: () => ShelfView; set: (view: ShelfView) => void }
 const viewStore = (key: string, views: readonly ShelfView[], first: ShelfView): ViewStore => {
   let now: ShelfView | undefined;
@@ -61,8 +61,8 @@ const viewStore = (key: string, views: readonly ShelfView[], first: ShelfView): 
   };
 };
 export const shelfView = viewStore("snomnom-shelf-view", VIEWS, "covers");
-/** The sets of cards: the packs with their best cards, or each as a book. */
-export const tcgView = viewStore("snomnom-tcg-view", ["list", "covers", "spines"], "list");
+/** The sets of cards: the packs with their best cards, or each as a book, or the packs alone, to buy. */
+export const tcgView = viewStore("snomnom-tcg-view", ["list", "shop", "covers", "spines"], "list");
 
 /** Shows the shelf another way, staying at the same book. */
 export function showAs(room: HTMLElement, view: ShelfView, store = shelfView) {

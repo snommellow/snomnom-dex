@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 import { OPENS_AT, SHUTS_AT, playBook } from "@/lib/bookSounds";
 import styles from "./Book.module.css";
 import { depthOf, thicken } from "./RearCover";
+import { frameOf, unfold } from "./unfold";
 
 // Where a book belongs on the shelf, if that is in view.
 export function spotOnShelf(book: HTMLElement | undefined, name: string): DOMRect | null {
@@ -116,6 +117,9 @@ export function fly(open: HTMLElement, away: boolean, { book, spine, name, swap,
   const { pose, slide, angle } = held ?? poseOf(open);
   // Already shut, showing one of its covers: it needn't wait for the lid to fall.
   const isShut = away && angle > -4, set = isShut ? 30 : 0;
+  // Where its pack and its cards lie in a frame there is no book to come out.
+  const frame = book || spine ? null : frameOf(name);
+  if (frame && !swap && !isShut) return unfold(open, away, frame);
   [open, lid, open.querySelector<HTMLElement>(`.${styles.half}`)!].forEach((el) => el.getAnimations().filter((a) => !(a instanceof CSSTransition)).forEach((a) => a.cancel()));
 
   // Trading places, the two swing out to opposite sides on the way, so they never meet in the middle.
@@ -157,7 +161,7 @@ export function fly(open: HTMLElement, away: boolean, { book, spine, name, swap,
     return Promise.all(all.map((a) => a.finished)).then(() => { if (!away) { all.forEach((a) => a.cancel()); clear(); } }, clear);
   }
 
-  const spot = spotOnShelf(book, name);
+  const spot = frame ? null : spotOnShelf(book, name);
   if (!spot && !away && swap) {
     // The next book comes in from the other side, shut, and opens as it arrives.
     const shut = phone() ? 0 : -open.offsetWidth / 4;

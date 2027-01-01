@@ -33,7 +33,7 @@ export function Place({ view }: { view?: string }) {
   const [whole, setWhole] = useState(false), [ready, setReady] = useState(false);
   if (!view) return null;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img ref={(img) => { if (img?.complete && img.naturalWidth) setReady(true); }} className={styles.view} data-ready={ready || undefined} src={whole ? placePicture(view) : smallPlace(view)} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onLoad={() => setReady(true)} onError={() => setWhole(true)} />;
+  return <img ref={(img) => { if (img?.complete && img.naturalWidth) setReady(true); }} suppressHydrationWarning className={styles.view} data-ready={ready || undefined} src={whole ? placePicture(view) : smallPlace(view)} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onLoad={() => setReady(true)} onError={() => setWhole(true)} />;
 }
 
 /** Its pack, with its best two cards behind it: first the one with the Pokémon it is about. */

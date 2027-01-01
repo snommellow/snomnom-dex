@@ -8,7 +8,7 @@
 .both { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .both button { position: relative; height: min(500px, 62dvh); overflow: hidden; border: 5px solid #1a1630; border-radius: 22px; background: var(--p); text-align: left; animation: rise .45s .06s cubic-bezier(.2, .8, .3, 1) backwards; transition: opacity .3s, scale .4s cubic-bezier(.2, .9, .3, 1.1), box-shadow .15s; }
 .both button + button { animation-delay: .12s; }
-.both button:is(:hover, :focus-visible) { box-shadow: 0 0 0 5px #ffd21f; outline: 0; }
+.both button:hover, html[data-keys] .both button:focus-visible { box-shadow: 0 0 0 5px #ffd21f; outline: 0; }
 .land { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .6s cubic-bezier(.2, .8, .3, 1); }
 .both button:hover .land { scale: 1.06; }
 .host { position: absolute; left: 0; right: 0; bottom: 118px; width: auto; height: calc(100% - 136px); margin: auto; object-fit: contain; filter: drop-shadow(0 8px 2px rgb(18 10 44 / .4)); transition: translate .3s cubic-bezier(.3, 1.6, .5, 1); }

@@ -6,7 +6,7 @@ const CARD = { w: 733, h: 1024 }, END = 11.7;
 /** How far to the left his card is, and where the sun is there. */
 const HIS = -590, SUN = [HIS + 490, 285];
 /* ---------- When ---------- */
-const OFF = 1.45, SEEN = 2.75, MEET = 3.95, ROUND = 4.7, TURNS = 1.62, UP = ROUND + TURNS, HOME = 7.5, LEAVE = 8.95;
+const OFF = 1.45, SEEN = 2.75, MEET = 3.95, ROUND = 4.7, TURNS = 1.5, UP = ROUND + TURNS, HOME = 7.15, LEAVE = 8.95;
 /* ---------- Who: on the sheet from where and how large, which place of the card its corner is, how many dots each unit has, and what it turns round ---------- */
 const SHEET = [1904, 2530], WHO = [{ at: [0, 0, 1904, 1300], from: [88, 134], fine: 2, mid: [500, 450] }, { at: [0, 1306, 1242, 1224], from: [84, 102], fine: 3, mid: [320, 320] }];
 
@@ -16,15 +16,15 @@ const ring = (tall: boolean) => (tall ? { x: -322, y: 372, k: .66, r: 94 } : { x
 /** From here to there by way of a bend. */
 const hers = soften([[0, 500, 450, 1, 0], [1.05, 500, 450, 1, 0], [1.32, 522, 456, 1.02, .07], [OFF + .12, 470, 436, .97, -.05], [1.95, 230, 372, .72, -.1], [2.35, 60, 336, .47, -.04], [2.75, -40, 326, .38, .03], [3.3, -76, 322, .36, 0], [ROUND, -82, 320, .36, .02]], .1);
 const his = soften([[2.6, SUN[0], SUN[1], .012, -.3], [SEEN, SUN[0], SUN[1], .02, -.3], [3.15, SUN[0] - 90, SUN[1] - 42, .13, -.34], [3.5, SUN[0] - 228, SUN[1] - 34, .32, -.1], [MEET, -340, 322, .5, .06], [4.3, -348, 326, .5, 0], [ROUND, -346, 326, .5, 0]], .1);
-const back = soften([[UP - .2, 980, -330, 1.3, -.7], [6.55, 980, -330, 1.3, -.7], [7, 700, 190, 1.16, -.42], [HOME, 512, 446, 1.03, -.04], [7.9, 496, 456, 1, .03], [8.4, 500, 450, 1, 0], [END, 500, 450, 1, 0]], .12);
+const back = soften([[6, 1160, 20, 1.2, -.34], [6.2, 980, 130, 1.2, -.32], [6.45, 720, 290, 1.16, -.26], [6.8, 545, 420, 1.08, -.12], [HOME, 506, 448, 1.03, -.02], [7.5, 496, 456, 1, .03], [8, 500, 450, 1, 0], [END, 500, 450, 1, 0]], .12);
 const comes = soften([[6.7, 1000, -60, .62, -.5], [7.1, 860, 60, .56, -.4], [7.75, 650, 214, .38, -.1], [8.3, 628, 240, .36, .03], [LEAVE - .16, 638, 236, .36, .06], [LEAVE + .1, 590, 222, .34, -.1], [LEAVE + .45, 330, 172, .2, -.12], [LEAVE + .85, 96, 214, .05, -.05], [LEAVE + 1, 70, 222, .012, 0], [END, 70, 222, .012, 0]], .1);
 /** On a narrow screen he stays under her head, where one sees both. */
 const under = soften([[6.7, 900, 120, .62, -.5], [7.1, 700, 330, .56, -.4], [7.75, 300, 520, .44, -.12], [8.3, 236, 506, .42, .03], [LEAVE - .16, 246, 510, .42, .06], [LEAVE + .1, 206, 490, .4, -.1], [LEAVE + .5, 106, 370, .24, .5], [LEAVE + .85, 114, 250, .05, .5], [LEAVE + 1, 112, 226, .012, .4], [END, 112, 226, .012, .4]], .1);
 const A = path(hers), B = path(his), C = path(back), D = path(comes), E = path(under);
 /** How far round they are: slowly at first, then faster. */
-const angle = (t: number) => { const p = clamp((t - ROUND) / TURNS); return -2 * Math.PI * (p * p * (2 - p)); };
+const angle = (t: number) => { const p = clamp((t - ROUND) / TURNS); return -4 * Math.PI * (p * p * (2 - p)); };
 function latias(t: number, tall: boolean): number[] {
-  if (t >= 6.5) return C(t); const { x, y, k, r } = ring(tall), near = ease(t, 2, SEEN), a = A(Math.min(t, ROUND)), here = [mix(a[0], x + (a[0] + 214) * k, near), mix(a[1], y + (a[1] - 326) * k, near), a[2] * mix(1, k, near), a[3]];
+  if (t >= 6.36) return C(t); const { x, y, k, r } = ring(tall), near = ease(t, 2, SEEN), a = A(Math.min(t, ROUND)), here = [mix(a[0], x + (a[0] + 214) * k, near), mix(a[1], y + (a[1] - 326) * k, near), a[2] * mix(1, k, near), a[3]];
   if (t < ROUND - .3) return here;
   // Round, and at the end straight up and away.
   const on = ease(t, ROUND - .3, ROUND + .35), f = angle(t), out = Math.max(0, t - UP), P = [x + Math.cos(f) * r * 1.12, y + Math.sin(f) * r * 1.12 - 760 * out - 2600 * out * out], turn = f + Math.PI / 2 * ease(t, ROUND - .3, ROUND + .3);
@@ -38,12 +38,12 @@ function latios(t: number, tall: boolean): number[] {
 }
 
 /* ---------- The camera: as if it stayed on her card, and how far off it is ---------- */
-const far = (wide: boolean) => path(soften([[0, 0], [OFF, 0], [2.6, wide ? -562 : -668], [6.05, wide ? -562 : -668], [7.05, 0], [END, 0]], .22));
+const far = (wide: boolean) => path(soften([[0, 0], [OFF, 0], [2.6, wide ? -562 : -668], [5.95, wide ? -562 : -668], [6.8, 0], [END, 0]], .22));
 const AWAY = [far(false), far(true)], away = (t: number, wide: number) => AWAY[wide < 1 ? 0 : 1](t);
 const shots = (wide: number) => (wide < 1
   ? soften([[.95, 262, 400, 330], [1.3, 270, 400, 332], [1.9, 300, 420, 342], [2.6, 345, 440, 342], [3.4, 345, 440, 338], [4.3, 346, 436, 322], [5.4, 346, 440, 340], [UP, 346, 436, 340], [7, 300, 440, 342], [7.7, 246, 424, 336], [8.8, 240, 420, 332], [9.6, 240, 424, 334], [10, 280, 440, 340]], .22)
-  : soften([[.95, 270, 268, 470], [1.3, 282, 272, 476], [1.9, 330, 310, 620], [2.6, 352, 318, 690], [3.4, 352, 312, 640], [4.3, 350, 310, 566], [5.4, 352, 326, 690], [UP, 352, 322, 690], [7, 372, 320, 630], [7.7, 378, 318, 630], [8.8, 378, 312, 634], [9.6, 356, 306, 620], [10, 360, 318, 636]], .22));
-const quake = (t: number) => .25 * bump(t, OFF, OFF + .1, OFF + .15, OFF + .7) + .2 * bump(t, 6.9, 7.05, 7.1, 7.6);
+  : soften([[.95, 270, 268, 470], [1.3, 282, 272, 476], [1.9, 330, 310, 620], [2.6, 352, 318, 690], [3.4, 352, 312, 640], [4.3, 350, 310, 566], [5.4, 352, 326, 690], [UP, 352, 322, 690], [7, 372, 320, 630], [7.7, 378, 318, 630], [8.8, 378, 312, 634], [9.6, 356, 306, 620], [10, 357, 308, 623]], .22));
+const quake = (t: number) => .25 * bump(t, OFF, OFF + .1, OFF + .15, OFF + .7) + .3 * bump(t, UP - .1, UP, UP + .1, UP + .6);
 
 /* ---------- How it is drawn ---------- */
 const AIR = `/* The evening: light from his sun on all of it. */
@@ -137,8 +137,8 @@ function lights(k: Kit, t: number, env: number, open: number, front: boolean, ta
 
 function paint(k: Kit, t: number) {
   const { gl, res, programs } = k, wide = res[0] / res[1], tall = wide < 1; k.cam = [k.cam[0] + away(t, wide)[0], k.cam[1], k.cam[2]]; const cam = k.cam;
-  const { env, vel, whole, ink, sheen } = frame(t, END, (u) => { const [x, y, w] = k.shot(u); return [x + away(u, wide)[0], y, w]; }), open = ease(t, 1.2, 1.4) * (1 - ease(t, 7.2, 7.5));
-  gl.disable(gl.BLEND); k.quad(programs.land, { L: 0, M: 1, C: 2, F: 5, res, cam, T: t, env, vel, open, ink, whole, sheen, flare: .5 * bump(t, SEEN - .5, SEEN, SEEN + .1, 3.6) + .35 * bump(t, ROUND + .4, UP, UP + .1, UP + .8) });
+  const { env, vel, whole, ink, sheen } = frame(t, END, (u) => { const [x, y, w] = k.shot(u); return [x + away(u, wide)[0], y, w]; }), open = ease(t, 1.2, 1.4) * (1 - ease(t, 6.95, 7.2));
+  gl.disable(gl.BLEND); k.quad(programs.land, { L: 0, M: 1, C: 2, F: 5, res, cam, T: t, env, vel, open, ink, whole, sheen, flare: .5 * bump(t, SEEN - .5, SEEN, SEEN + .1, 3.6) + 1.1 * bump(t, ROUND + .5, UP, UP + .12, UP + .9) });
   gl.enable(gl.BLEND); if (whole >= 1) return;
   const alpha = 1 - whole, draw = (who: number, pose: number[], how: Record<string, number>) => { const { at, from, fine, mid } = WHO[who]; gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE); k.net(programs.fly, { H: 3, cam, res, mid, sheet: at, part: [...from, at[2] / fine, at[3] / fine], pose, who, T: t, env, open, alpha, face: 1, nod: 0, tail: 0, lit: 0, haze: 0, ...how }); };
   const L = (u: number) => latias(u, tall), O = (u: number) => latios(u, tall), a = L(t), b = O(t), thick = tall ? 30 : 46;
@@ -149,8 +149,8 @@ function paint(k: Kit, t: number) {
     const hover = Math.sin(t * 2.1), speed = bump(t, 3, 3.2, 3.5, 3.9), quick = Math.sin(t * 13) * (speed + bump(t, LEAVE - .1, LEAVE + .1, LEAVE + .6, LEAVE + .9)); 
     draw(1, [b[0], b[1] + hover * 4 * (1 - chase) * clamp(b[2] / .4), b[2], b[3]], { face: t >= 6.7 ? -1 : 1, beat: .42 * Math.sin(t * 5.2) * (1 - chase) + .5 * quick + chase * (.45 + .2 * Math.sin(t * 9)), nod: .8 * bump(t, MEET + .1, MEET + .3, MEET + .36, MEET + .65) - .35 * bump(t, 8, 8.3, 8.6, LEAVE), tail: speed + chase * .8, haze: .75 * (1 - ease(b[2], .03, .26)), lit: .15 * chase });
   }
-  trail(k, t, L, t < 6.5 ? OFF : 6.55, open, [.98, .4, .38], thick * clamp(a[2] / .36, 0, 2.2), .75 * (chase + bump(t, OFF + .1, 1.9, 2.3, 2.8)) * alpha);
-  const dash = bump(t, OFF - .05, OFF + .15, 2.2, 2.9) + bump(t, 6.6, 6.9, 7.1, 7.7), hang = 1 - clamp(dash + chase);
+  trail(k, t, L, t < 6.36 ? OFF : 6.36, open, [.98, .4, .38], thick * clamp(a[2] / .36, 0, 2.2), .75 * (chase + bump(t, OFF + .1, 1.9, 2.3, 2.8)) * alpha);
+  const dash = bump(t, OFF - .05, OFF + .15, 2.2, 2.9) + bump(t, 6.3, 6.45, 6.85, 7.4), hang = 1 - clamp(dash + chase);
   draw(0, [a[0] + env * hang * 2.5 * Math.sin(t * 1.1), a[1] + env * hang * 7 * Math.sin(t * 1.9 + .4) * clamp(a[2] * 1.4), a[2], a[3]], { beat: env * hang * .4 * Math.sin(t * 4.4) - .9 * bump(t, 1.1, 1.36, 1.38, OFF + .06) + 1 * bump(t, OFF, OFF + .13, OFF + .15, OFF + .42) + dash * .5 * Math.sin(t * 10.5) + chase * (.42 + .2 * Math.sin(t * 9 + 1)), nod: -.5 * bump(t, .6, .95, 1.05, 1.4) + .8 * bump(t, MEET + .35, MEET + .52, MEET + .56, ROUND) + .55 * bump(t, 7.9, 8.2, 8.5, 8.9) - .5 * bump(t, LEAVE + .1, LEAVE + .5, 9.7, 10.4), tail: dash * .8 + chase * .6 + .4 * bump(t, HOME, HOME + .2, HOME + .25, 8.3), lit: .12 * chase });
   lights(k, t, env, open, true, tall);
 }
@@ -163,8 +163,8 @@ function score({ wind, thud, say }: Sounds) {
   wind(OFF, 1.5, { tone: [[0, 500], [.3, 1900], [1, 500]], loud: [[.25, .5], [.8, .1]], pan: [.4, -.5] }); wind(OFF, 1.2, { deep: true, kind: "lowpass", tone: [[0, 300], [.4, 900], [1, 150]], loud: [[.3, .7]] });
   wind(SEEN + .2, 1.1, { tone: [[0, 1700], [.6, 1100], [1, 500]], loud: [[.6, .4]], pan: [.1, -.5] }); say(381, MEET, .75, 1); say(380, MEET + .4, .65, 1.04);
   for (let i = 0; i < 4; i++) wind(ROUND + .1 + i * .4 - i * i * .02, .62, { tone: [[0, 500], [.5, 1500 + 220 * i], [1, 600]], loud: [[.5, .24 + .05 * i]], q: .8, pan: i % 2 ? [-.6, .6] : [.6, -.6] });
-  wind(UP - .1, 1, { tone: [[0, 700], [.5, 2500], [1, 1200]], loud: [[.4, .42]] }); wind(6.65, 1.1, { tone: [[0, 1600], [.4, 1900], [1, 500]], loud: [[.4, .5]], pan: [.6, -.1] }); flap(7.35, .8); flap(7.62, .55); say(381, 8.2, .5, 1);
+  wind(UP - .1, 1, { tone: [[0, 700], [.5, 2500], [1, 1200]], loud: [[.4, .42]] }); wind(6.35, 1.1, { tone: [[0, 1600], [.4, 1900], [1, 500]], loud: [[.4, .5]], pan: [.6, -.1] }); flap(7, .8); flap(7.3, .55); say(381, 8.2, .5, 1);
   wind(LEAVE, 1.2, { tone: [[0, 600], [.3, 2100], [1, 900]], loud: [[.25, .4], [.8, .08]], pan: [.4, -.7] }); say(380, LEAVE + .55, .6, 1.02); flap(9.6, .22);
 }
 
-export const latiasEx: Movie = spread({ end: END, card: CARD, art: ART, top: 118, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, river: 5 }, voices: [380, 381], net: [64, 72], programs: { land: LAND, fly: FLY, trail: TRAIL, bits: BITS }, paint, score }, 1.42, 6.55);
+export const latiasEx: Movie = spread({ end: END, card: CARD, art: ART, top: 118, shots, quake, files: { land: 0, mask: 1, card: 2, him: 3, river: 5 }, voices: [380, 381], net: [64, 72], programs: { land: LAND, fly: FLY, trail: TRAIL, bits: BITS }, paint, score }, 1.42, 6.3);

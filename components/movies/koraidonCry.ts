@@ -1,10 +1,11 @@
 // Koraidon ex, Scarlet & Violet 247. A clearing full of light, and somebody small on a dark stone in front, whose cheeks crackle.
 // A spark jumps out into the air; it has heard. It breathes in, all its feathers lie down and the long feelers roll up - and with its cry everything opens at once: a gust runs from it through every leaf, blossoms and leaves fly past, the berries swing, and the little one holds on tight.
+// The spark runs up its feathers, and each of them stands up. The light goes out of the wood while it breathes in; its cry brings the sun back, all of it at once.
 // The leaves and petals in the air are cut out of the same painting, and the wood is moved by one and the same wind, near and far.
 import { bump, ease, mix, rnd, type Kit, type Movie, type Sounds } from "./engine";
 import { beforeOf } from "./before";
 import { bolt, dabbing, DABS, layDabs } from "./dabs";
-import { ART, frame, HOME as REST, landOf, layHome, slow, soften } from "./hand";
+import { ART, DUSK, dusk, frame, HOME as REST, landOf, layHome, slow, soften } from "./hand";
 import { posesOf, type Sway } from "./poses";
 import { rigOf, type Cell } from "./strip";
 import { piece, piecesOf } from "./worlds";
@@ -19,9 +20,9 @@ const shots = (wide: number) => (wide < 1
 /** One wind for all of it: `x` how far the gust has run, `y` how hard it blows, `z` the breath drawn in. */
 const WIND = `uniform vec4 gust_; const vec2 MOUTH=vec2(250.,325.);
 vec2 wind(vec2 p){ vec2 e2=min(p-30.,vec2(704.,872.)-p); float edge=smoothstep(0.,42.,min(e2.x,e2.y)); vec2 r=p-MOUTH; float d=length(r)+1.; vec2 n=r/d; float a=ns(p*.013+vec2(T*.22,0.)), b=ns(p*.019+vec2(5.,T*.19)); vec2 w=env*vec2(3.4*(a-.5)+1.4*sin(T*1.05+p.y*.012+p.x*.005),2.6*(b-.5));
-  float past=smoothstep(0.,90.,gust_.x-d), front=exp(-pow((gust_.x-d-30.)/64.,2.)); float flap=.62+.38*sin(T*8.5-d*.034+3.*a); w+=n*gust_.y*(13.*past*flap+12.*front)*(.65+.7*b); w-=n*gust_.z*5.*exp(-d/260.)*(.6+.4*a); return w*edge*mix(.45,1.,smoothstep(120.,420.,d)*.6+.4); }`;
-const LANDS = landOf(CARD, 30, WIND, `vec2 w=wind(p); vec3 c=land(p-w); float d=length(p-MOUTH); /* The sun in the clearing grows brighter with the cry */ float sun=smoothstep(.45,.85,dot(c,vec3(.3,.5,.2))); c+=gust_.w*sun*vec3(.16,.17,.09); c+=vec3(.95,1.,.80)*gust_.y*.13*exp(-pow((gust_.x-d)/36.,2.)); return c;`, "vec3(.10,.24,.18)");
-const FRONT = beforeOf(WIND, "q-=wind(p);", "float d=length(p-MOUTH); c+=vec3(.95,1.,.80)*gust_.y*.10*exp(-pow((gust_.x-d)/36.,2.));");
+  float past=smoothstep(0.,90.,gust_.x-d), front=exp(-pow((gust_.x-d-30.)/64.,2.)); float flap=.62+.38*sin(T*8.5-d*.034+3.*a); w+=n*gust_.y*(27.*past*flap+25.*front)*(.65+.7*b); w-=n*gust_.z*11.*exp(-d/260.)*(.6+.4*a); return w*edge*mix(.45,1.,smoothstep(120.,420.,d)*.6+.4); }`;
+const LANDS = landOf(CARD, 30, WIND, `vec2 w=wind(p); vec3 c=land(p-w); float d=length(p-MOUTH); /* The sun in the clearing grows brighter with the cry */ float sun=smoothstep(.45,.85,dot(c,vec3(.3,.5,.2))); c+=gust_.w*sun*vec3(.30,.31,.17); { vec2 z=p-vec2(330.,70.); float a=atan(z.x,z.y), ray=smoothstep(.42,.85,ns(vec2(a*9.+T*.25,3.))*.65+ns(vec2(a*23.-T*.2,8.))*.35); c+=gust_.w*ray*smoothstep(760.,120.,p.y)*(1.-c)*vec3(.85,.86,.52)*.75; } c+=vec3(.95,1.,.80)*gust_.y*.30*exp(-pow((gust_.x-d)/36.,2.)); return c;`, "vec3(.10,.24,.18)");
+const FRONT = beforeOf(WIND, "q-=wind(p);", "float d=length(p-MOUTH); c+=vec3(.95,1.,.80)*gust_.y*.22*exp(-pow((gust_.x-d)/36.,2.));");
 
 /* ---------- Who ---------- */
 const SHEET: [number, number] = [2040, 1512], C: Cell = { part: [0, 0, 1269, 1508], at: [105.8, 126.2], s: 2.6 }, D: Cell = { part: [1275, 0, 616, 998], at: [466.9, 215.8], s: 2.6 };
@@ -68,9 +69,10 @@ function paint(k: Kit, t: number) {
 
   /* Koraidon */
   const hear = bump(t, HEARS, HEARS + .35, IN - .2, IN + .5), air = env * Math.sin(t * 1.45), open = s > 0 ? ease(s, 0, .2) * (1 - ease(s, 1.25, 2.9)) : 0, ring = s > 0 && s < 2.6 ? Math.exp(-s * 2.2) * Math.sin(s * 12) : 0, hold = breath, flut = (n: number) => open * Math.sin(t * 13 + n * 1.3) * .045;
-  const fan = (side: number, n: number) => .028 * env * Math.sin(t * 1.6 + n * .8) * side + side * (-.20 * hold + .17 * open + .08 * ring) + flut(n);
+  const bristle = (n: number) => { const a = t - HEARS - .05 - .17 * n; return a < 0 || a > 1.2 ? 0 : Math.exp(-a * 3.2) * Math.sin(Math.min(a * 9, 9.42)) * 1.5; };
+  const fan = (side: number, n: number) => .028 * env * Math.sin(t * 1.6 + n * .8) * side + side * (-.20 * hold + .17 * open + .08 * ring) + flut(n) + side * .24 * bristle(n);
   const alive: Sway = (l, j) => { switch (l) {
-    case 0: return [0, -.008 * air + .012 * hold - .02 * open, -.010 * air - .035 * hold + .05 * open, -.010 * air - .045 * hold + .06 * open][j];
+    case 0: return [0, -.008 * air + .012 * hold - .02 * open, -.010 * air - .06 * hold + .085 * open, -.010 * air - .075 * hold + .10 * open][j];
     case 1: return [0, .015 * air + .06 * hear - .07 * hold + .10 * open, .02 * air + .07 * hear - .09 * hold + .10 * open + .006 * open * Math.sin(t * 38)][j];
     case 2: return j ? fan(-1, 0) * .8 : 0; case 3: return j ? fan(-1, 1) * .8 : 0; case 4: return j ? fan(1, 2) * -.8 : 0; case 5: return j ? fan(1, 3) * -.5 : 0; case 6: return j ? fan(1, 4) * .5 : 0; case 7: return j ? fan(1, 5) * .9 : 0;
     case 8: return j ? .045 * env * Math.sin(t * 1.5 - j * .7) + .06 * hold - .06 * open - .05 * ring * Math.cos(j) : 0;
@@ -81,7 +83,7 @@ function paint(k: Kit, t: number) {
     case 13: case 14: case 15: case 16: case 17: return j ? .035 * env * Math.sin(t * 1.5 + l) + (l < 16 ? 1 : -.7) * (.20 * hold - .15 * open) + flut(l) : 0;
     case 18: return j ? .030 * env * Math.sin(t * 1.3 - j * .7) + (j > 1 ? .05 * hold - .07 * open - .05 * ring : 0) : 0;
     default: return 0; } };
-  KOR.draw(k, programs.kor, 0, 0, 0, { pose: [300, 555 + 2 * hold - 2 * open, 1 / C.s, 0], face: 1, alpha: gone, T: t, mood: [.55 * open, 0, 0, 0] }, alive); usual();
+  KOR.draw(k, programs.kor, 0, 0, 0, { pose: [300, 555 + 10 * hold - 9 * open, 1 / C.s, 0], face: 1, alpha: gone, T: t, mood: [.95 * open, 0, 0, 0] }, alive); usual();
   k.quad(programs.front, { L: 0, M: 1, res, cam, T: t, env, gust_, on: gone }); usual();
 
   /* The little one */
@@ -96,7 +98,9 @@ function paint(k: Kit, t: number) {
   for (let i = 0; i < 7; i++) { const a = i * 2.4 + 1, r = 22 + 20 * rnd(i); crack(SPARK - .75 + .11 * i, .13, 566, 562, 566 + Math.cos(a) * r, 562 + Math.sin(a) * r, 3, i * 13); }
   for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, r = 50 + 34 * rnd(i + 5); crack(SPARK, .24, 566 + Math.cos(a) * 14, 560 + Math.sin(a) * 14, 566 + Math.cos(a) * r, 560 + Math.sin(a) * r, 5, i * 17); }
   { const p = ease(t, SPARK + .06, HEARS + .08), on = bump(t, SPARK + .04, SPARK + .12, HEARS, HEARS + .2) * gone; if (on > 0) { const x = mix(566, 330, p), y = mix(552, 330, p) - 90 * Math.sin(p * Math.PI); dab(x, y, 26, 0, [1, .9, .4], .8 * on, 2); dab(x, y, 15 + 3 * Math.sin(t * 40), t * 5, [1, .95, .6], on, 3); for (let i = 1; i < 9; i++) { const u = Math.max(0, p - i * .028); dab(mix(566, 330, u), mix(552, 330, u) - 90 * Math.sin(u * Math.PI), 9 - i * .8, 0, [1, .9, .45], on * (1 - i / 9) * .8, 2); } } }
-  layDabs(k, "dabs"); flies(true); ready(); layHome(k, t, END, ink, CARD.w);
+  /* It runs on: up the feathers, from one to the next, and out along the feelers */
+  [[190, 285, 110, 262], [180, 245, 108, 206], [210, 225, 202, 132], [238, 212, 234, 152], [264, 212, 268, 156], [285, 210, 282, 122], [310, 214, 372, 156], [376, 160, 392, 250], [392, 250, 446, 320], [446, 320, 506, 268]].forEach(([x0, y0, x1, y1], i) => { crack(HEARS + .05 + .15 * i, .2, x0, y0, x1, y1, 5, 300 + i * 7); crack(HEARS + .13 + .15 * i, .16, x0, y0, x1 + 12, y1 - 8, 3, 400 + i * 11); });
+  layDabs(k, "dabs"); flies(true); ready(); dusk(k, .80 * ease(t, IN - .1, CRY - .45) * (1 - ease(t, CRY, CRY + .2)) * gone, [.20, .34, .42], [270, 330, 120]); layHome(k, t, END, ink, CARD.w);
 }
 
 /** What is heard, and when: the wood, a crackle, a long breath, and the cry with the wind in all the leaves. */
@@ -104,8 +108,9 @@ function score({ wind, thud, say }: Sounds) {
   wind(.8, 4, { kind: "bandpass", tone: [[0, 900], [.5, 1500], [1, 1000]], loud: [[.4, .05], [.7, .04]], pan: [-.4, .3] });
   for (let i = 0; i < 7; i++) wind(SPARK - .75 + .11 * i, .07, { kind: "highpass", tone: [[0, 2600], [1, 3600]], loud: [[.2, .12], [.6, .06]], pan: [.4, .4] });
   wind(SPARK, .3, { kind: "highpass", tone: [[0, 2000], [1, 4200]], loud: [[.1, .3], [.5, .12]], pan: [.4, .1] }); thud(SPARK, 240, 130, .1, .2);
+  for (let i = 0; i < 10; i++) wind(HEARS + .05 + .15 * i, .09, { kind: "highpass", tone: [[0, 2400], [1, 3600]], loud: [[.2, .13], [.6, .05]], pan: [-.2 + .05 * i, -.2 + .05 * i] });
   wind(IN, CRY - IN, { kind: "bandpass", tone: [[0, 260], [.8, 640], [1, 540]], loud: [[.5, .16], [.92, .32]], pan: [.2, -.1] });
   say(1007, CRY - .04, 1, .88); thud(CRY, 90, 36, .7, .65); wind(CRY, 3, { kind: "lowpass", tone: [[0, 700], [.1, 2400], [.5, 1300], [1, 380]], loud: [[.05, .52], [.35, .36], [.75, .12]], pan: [-.4, .5] }); wind(CRY + .2, 3, { kind: "highpass", tone: [[0, 2200], [.4, 3000], [1, 1900]], loud: [[.12, .10], [.5, .08], [.85, .02]], pan: [-.2, .6] });
 }
 
-export const koraidonCry: Movie = { end: END, card: CARD, art: ART, top: 30, shots, quake: (t) => .55 * bump(t, CRY, CRY + .06, CRY + .3, CRY + 1.1), files: { land: 0, mask: 1, card: 2, bits: 3, him: 5, home: 9 }, voices: [1007], net: [52, 58], programs: { home: REST, land: LANDS, kor: KOR.shader, ded: DED.shader, front: FRONT, bits: BITS, dabs: DABS }, paint, score };
+export const koraidonCry: Movie = { end: END, card: CARD, art: ART, top: 30, shots, quake: (t) => .85 * bump(t, CRY, CRY + .06, CRY + .3, CRY + 1.1), files: { land: 0, mask: 1, card: 2, bits: 3, him: 5, home: 9 }, voices: [1007], net: [52, 58], programs: { home: REST, land: LANDS, kor: KOR.shader, ded: DED.shader, front: FRONT, bits: BITS, dabs: DABS, dusk: DUSK }, paint, score };

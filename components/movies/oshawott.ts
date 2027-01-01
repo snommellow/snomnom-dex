@@ -13,9 +13,9 @@ const breath = (t: number) => .55 * bump(t, IN1, OUT1, OUT1 + .02, IN2) + .8 * b
 /** How far the sea has come up the sand, in dots of the card. */
 const tide = (t: number) => -34 * bump(t, IN1, OUT1, OUT1 + .1, OUT1 + .55) + 46 * bump(t, OUT1 + .1, OUT1 + .8, OUT1 + .85, OUT2) - 58 * bump(t, IN2 + .1, OUT2, OUT2 + .05, OUT2 + .5) + 74 * bump(t, OUT2 + .1, OUT2 + .8, OUT2 + .85, OUT3 - .4) - 96 * bump(t, IN3 + .15, OUT3 - .1, OUT3, OUT3 + .5) + 96 * bump(t, OUT3 + .1, OUT3 + .9, OUT3 + 1, STILL + .1);
 /** The great wave: where its front is, from the upper left to the lower right. It comes, stands for a moment, and runs back. */
-const front = (t: number) => t < OUT3 + 1.65 ? mix(-60, 1120, 1 - (1 - clamp((t - OUT3 + .02) / 1.67)) ** 1.5) : mix(1120, -140, ease(t, OUT3 + 1.65, STILL + .15));
+const front = (t: number) => t < OUT3 - .05 ? -90 + 560 * bump(t, OUT1 + .02, OUT1 + .78, OUT1 + .84, IN2 + .75) + 760 * bump(t, OUT2 + .02, OUT2 + .85, OUT2 + .9, IN3 + .95) : t < OUT3 + 1.65 ? mix(-60, 1120, 1 - (1 - clamp((t - OUT3 + .02) / 1.67)) ** 1.5) : mix(1120, -140, ease(t, OUT3 + 1.65, STILL + .15));
 /** The hammock: how far it swings to the side, and how high it is thrown. */
-const swing = (t: number) => { const live = ease(t, 1, 1.8) * (1 - ease(t, 8.2, STILL)), s = Math.max(0, t - OUT3 - .4); return live * 10 * Math.sin((t - 1.1) * 1.9) + (t > OUT3 + .4 ? 62 * Math.exp(-s * 1.15) * Math.sin(s * 4.3) * (1 - ease(t, 8.6, STILL)) : 0); };
+const swing = (t: number) => { const live = ease(t, 1, 1.8) * (1 - ease(t, 8.2, STILL)), s = Math.max(0, t - OUT3 - .4); return live * 10 * Math.sin((t - 1.1) * 1.9) + 20 * bump(t, OUT1 + .25, OUT1 + .7, OUT1 + .8, IN2 + .4) + 30 * bump(t, OUT2 + .25, OUT2 + .75, OUT2 + .85, IN3 + .4) + (t > OUT3 + .4 ? 62 * Math.exp(-s * 1.15) * Math.sin(s * 4.3) * (1 - ease(t, 8.6, STILL)) : 0); };
 const toss = (t: number) => { const s = Math.max(0, t - OUT3 - .4); return -.06 * bump(t, IN3, OUT3 - .1, OUT3, OUT3 + .3) + (s > 0 ? .24 * Math.exp(-s * 1.35) * Math.sin(Math.min(s * 3.4, 9.42)) * (1 - ease(t, 8.6, STILL)) : 0); };
 
 const shots = (wide: number) => (wide < 1
@@ -73,7 +73,7 @@ const STARS = [[482, 112, 40, 6], [565, 118, 27, 5], [80, 118, 34, 5], [52, 370,
 
 function paint(k: Kit, t: number) {
   const { gl, res, cam, programs } = k, { env, vel, whole, ink, sheen } = frame(t, END, k.shot, true), gone = 1 - whole;
-  const sea = tide(t), F = front(t), wave = t > OUT3 - .05 && t < STILL + .15 ? 1 : 0, side = swing(t), up = toss(t), air = breath(t), gust = env * (3 * Math.sin(t * 1.3) + 2 * Math.sin(t * 2.3)) + 16 * bump(t, OUT3 + .1, OUT3 + .45, OUT3 + .5, OUT3 + 1.7);
+  const sea = tide(t), F = front(t), wave = t > OUT1 && t < STILL + .15 ? 1 : 0, side = swing(t), up = toss(t), air = breath(t), gust = env * (3 * Math.sin(t * 1.3) + 2 * Math.sin(t * 2.3)) + 16 * bump(t, OUT3 + .1, OUT3 + .45, OUT3 + .5, OUT3 + 1.7);
   gl.disable(gl.BLEND);
   k.quad(programs.land, { L: 0, M: 1, C: 2, res, cam, T: t, env, vel, open: 0, ink, whole, sheen, sea_: [sea, F, wave, 0] });
   gl.enable(gl.BLEND); if (whole >= 1) return;

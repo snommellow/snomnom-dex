@@ -93,6 +93,6 @@ img[data-lost] { visibility: hidden; }
 /* Every list to choose from looks like the rest of the Pokédex, and so does what drops out of it (components/OwnMenus.tsx). */
 select { appearance: none; cursor: pointer; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1630' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; background-size: 16px; }
 
-/* See components/KeyFocus.tsx. */
-html:not([data-keys]) :is(a, button, summary, dialog, [tabindex], [role]):not(input, textarea, select):focus-visible { outline: none !important; }
+/* A frame round what has the focus is for those who go with Tab: components/KeyFocus.tsx. */
+html:not([data-keys]) :focus-visible { outline: none !important; }
 html:not([data-keys]) :focus-visible::after { outline: none !important; }

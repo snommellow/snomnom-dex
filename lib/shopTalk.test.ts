@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { NATURES } from "./characters";
+import { NATURES, type Character } from "./characters";
+import characters from "./characters.json";
+import { KNOWN_MORE, MORE, TILL } from "./shopLines";
 import { KNOWN, moodOf, naturesOf, talkOf, TYPE_TALK, VOICES } from "./shopTalk";
 
 const facts = { best: "Umbreon ex", price: "$900", odds: "1,200", special: 5, average: "$3" };
@@ -14,3 +16,14 @@ test("everyone has something to say, and nothing is left open", () => {
 test("they don't talk alike", () => { const all = Object.values(VOICES).flatMap((v) => Object.values(v).flat()); assert.equal(new Set(all).size, all.length); const own = Object.values(KNOWN).map((k) => k.says); assert.equal(new Set(own).size, own.length); });
 test("the famous are as everyone knows them, others as the Pokédex has them", () => { assert.equal(naturesOf(94, ["shy"])[0], "naughty"); assert.deepEqual(naturesOf(99999, ["hungry"]), ["hungry"]); assert.deepEqual(naturesOf(99999), ["gentle"]); assert.equal(moodOf(["calm", "shy"], () => .1), "calm"); });
 test("whose own card is the best one says so", () => { const say = (name: string) => talkOf({ id: 99999, name, mood: "proud", facts }).tips.join(" "); assert.match(say("Umbreon"), /best card is me/); assert.doesNotMatch(say("Eevee"), /best card is me/); });
+test("every Pokémon there is has plenty to say, of its own and of the packs", () => {
+  const set = { id: "neo1", name: "Neo Genesis", year: "2000", count: 111 }, all = new Map<string, string>();
+  for (const [id, self] of Object.entries(characters as unknown as Record<string, Character>)) for (const mood of naturesOf(+id, self.natures)) {
+    const t = talkOf({ id: +id, mood, self, facts: { ...facts, set } }), lines = [t.hello, t.bye, t.back, ...t.tips, t.taken(1, false, "Lugia"), ...[1, 2, 3, 12, 20].map((n) => t.taken(n, false)), t.taken(30, true)];
+    for (const line of lines) assert.ok(line.length <= 96 && !/[{}]|undefined|NaN/.test(line), `${id}: ${line}`);
+    assert.ok(t.tips.length >= 9 && new Set(t.tips).size === t.tips.length, `${id} says ${t.tips.length}`);
+    all.set(id, t.tips.join());
+  }
+  assert.ok(new Set(all.values()).size > 1000);
+});
+test("nobody says what another does", () => { const own = [...Object.values(KNOWN).map((k) => k.says), ...Object.values(KNOWN_MORE).flat(), ...Object.values(MORE).flatMap((m) => Object.values(m).flat()), ...Object.values(VOICES).flatMap((v) => Object.values(v).flat()), ...Object.values(TILL).flatMap((v) => Object.values(v).flat())]; assert.equal(new Set(own).size, own.length); });

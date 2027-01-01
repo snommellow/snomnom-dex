@@ -1,0 +1,52 @@
+/* The till: the room of the shop (PackShop.module.css), with the order in a window of that game where the shelf would be. */
+.desk .floor { place-items: center; grid-template-rows: minmax(0, 1fr); padding-top: 22px; }
+.window { display: flex; flex-direction: column; width: min(760px, 100vw - 390px); max-height: 100%; min-height: 0; overflow: hidden; border: var(--k-edge); border-radius: min(var(--k-round), 18px); border-image: var(--k-frame); background: var(--k-flat, var(--k-back)) padding-box; box-shadow: 0 14px 22px rgb(10 5 30 / .42); color: var(--k-ink); font: var(--k-bold) calc(17px * var(--k-size))/1.25 var(--k-font); text-shadow: var(--k-shade); animation: come .34s .06s cubic-bezier(.2, .8, .3, 1) backwards; }
+@keyframes come { from { opacity: 0; transform: translateY(30px); } }
+.side { display: flex; flex-direction: column; min-height: 0; animation: turn .2s ease-out; }
+@keyframes turn { from { opacity: 0; transform: translateY(8px); } }
+.lines { margin: 0; padding: 2px 20px; overflow-y: auto; overscroll-behavior: contain; list-style: none; scrollbar-width: thin; }
+.lines li { display: grid; grid-template: "art name count price out" auto / 92px minmax(0, 1fr) auto minmax(86px, auto) auto; align-items: center; gap: 2px 16px; padding: 13px 0; border-bottom: 2px solid color-mix(in srgb, var(--k-ink) 26%, transparent); }
+.lines li:last-child { border: 0; }
+.picture { --pw: 44px; --aside: 17px; grid-area: art; position: relative; display: block; width: 92px; height: 96px; overflow: hidden; border-radius: min(var(--k-round), 11px); box-shadow: 0 0 0 2px var(--k-line); text-shadow: none; }
+.picture i { position: absolute; inset: 0; } .picture i img { width: 100%; height: 100%; object-fit: cover; }
+.picture > span { position: absolute; inset: 0 0 7px; display: grid; place-items: end center; }
+/* One more comes out from behind the one in front, and goes back there. */
+.picture > span > span { --x: 0px; grid-area: 1 / 1; z-index: 2; translate: var(--x) 0; transition: translate .3s cubic-bezier(.2, .8, .3, 1), scale .3s cubic-bezier(.2, .8, .3, 1), visibility .3s; }
+.picture [data-at="1"] { --x: var(--aside); z-index: 1; } .picture [data-at="2"] { --x: calc(-1 * var(--aside)); z-index: 1; } .picture [data-gone] { --x: 0px; z-index: 0; scale: .92; visibility: hidden; }
+@starting-style { .picture > span > [data-at="1"], .picture > span > [data-at="2"] { translate: 0 0; scale: .92; } }
+.picture[data-fly] > span > span { transition: none; }
+.what { grid-area: name; } .what h3 { font-size: 1.12em; line-height: 1.2; text-wrap: balance; } .what p { margin-top: 5px; opacity: .78; }
+.count { grid-area: count; display: flex; align-items: stretch; overflow: hidden; }
+.count button { display: grid; place-items: center; width: 40px; transition: background .15s; } .count button:disabled { opacity: .35; }
+.count output { display: grid; place-items: center; min-width: 30px; font-size: 1.12em; font-variant-numeric: tabular-nums; text-align: center; }
+.lines b { grid-area: price; font-size: 1.12em; font-weight: inherit; font-variant-numeric: tabular-nums; text-align: right; }
+/* The keys of that game. */
+.count, .out, .tear button { box-sizing: border-box; height: 48px; border: var(--k-edge); border-radius: var(--k-round); border-image: var(--k-frame); background: var(--k-back) padding-box; box-shadow: var(--k-in), 0 0 0 2px color-mix(in srgb, var(--k-ink) 22%, transparent); color: var(--k-ink); text-shadow: var(--k-shade); transition: scale .12s; }
+[data-dots] :is(.count, .out, .tear button) { box-shadow: var(--k-in); }
+.out { grid-area: out; display: grid; place-items: center; width: 52px; } .out svg { flex: none; }
+/* What it comes to, like the end of a receipt. */
+.order { display: grid; flex: none; gap: 8px; margin: 0; padding: 15px 20px 17px; border-top: 3px dashed color-mix(in srgb, var(--k-ink) 55%, transparent); }
+.order div { display: flex; justify-content: space-between; gap: 14px; } .order dd { margin: 0; font-variant-numeric: tabular-nums; }
+.order s { opacity: .62; text-decoration-thickness: 2px; } .order [data-row="total"] s { margin-right: 8px; font-size: .7em; }
+.order [data-row="total"] { font-size: 1.42em; line-height: 1.2; }
+.thanks { display: flex; align-items: center; gap: 10px; flex: none; padding: 13px 20px; border-bottom: 3px dashed color-mix(in srgb, var(--k-ink) 55%, transparent); } .thanks svg { flex: none; }
+.lines[data-ready] li { grid-template: "art name go" auto / 92px minmax(0, 1fr) auto; }
+.tear { grid-area: go; display: flex; align-items: center; gap: 10px; }
+.tear button:not(.out) { min-width: 84px; padding: 0 18px; font: var(--k-bold) calc(17px * var(--k-size))/1 var(--k-font); white-space: nowrap; }
+.tear button[data-main] { border-width: var(--k-main-edge, var(--k-wide)); border-color: var(--k-main-line, var(--k-line)); background: var(--k-main) padding-box; border-image: var(--k-main-frame, var(--k-frame)); box-shadow: var(--k-main-in, var(--k-in)); color: var(--k-main-ink); text-shadow: var(--k-main-shade, var(--k-shade)); }
+:is(.out, .tear button):active { scale: .95; }
+.none { max-width: 430px; margin: 0 auto; padding: 46px 24px; text-align: center; text-wrap: balance; }
+.back span + span { display: none; }
+@media (hover: hover) { .count button:hover:not(:disabled) { background: color-mix(in srgb, var(--k-ink) 16%, transparent); } :is(.out, .tear button):hover { background: var(--k-lit) padding-box; color: var(--k-lit-ink, var(--k-ink)); } .tear button[data-main]:hover { background: var(--k-main-lit) padding-box; color: var(--k-main-ink); } }
+@media (max-width: 1040px) { .window { width: min(760px, 100vw - 290px); } .lines li { column-gap: 12px; } }
+@media (max-width: 760px) {
+  .back span { display: none; } .back span + span { display: inline; }
+  .desk .floor { padding: 12px 10px 20px; align-items: start; overflow: hidden; } .window { width: 100%; }
+  .lines { padding: 0 12px; }
+  .lines li { grid-template: "art name price" auto "art count out" auto / 72px minmax(0, 1fr) auto; gap: 8px 12px; padding: 11px 0; }
+  .picture { --pw: 35px; --aside: 12px; width: 72px; height: 80px; }
+  .what { grid-area: name; } .what p { margin-top: 3px; } .count { justify-self: start; } .lines b { align-self: start; } .out { justify-self: end; }
+  .lines[data-ready] li { grid-template: "art name" auto "go go" auto / 72px minmax(0, 1fr); } .tear { justify-content: flex-end; } .tear { gap: 8px; } .tear button:not(.out) { padding: 0 12px; min-width: 76px; }
+  .order { gap: 5px; padding: 10px 12px 11px; } .order:not(:has(s)) div:nth-child(2) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .picture > span > span { transition: none; } .window, .side { animation: none; } }

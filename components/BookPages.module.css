@@ -155,7 +155,7 @@
 .amounts { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; font: 700 15px/1.2 var(--font-book); }
 .amounts span, .find { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 0 12px; min-height: 46px; border: 3px solid var(--line); border-radius: 8px; background: #fff; }
 .amounts input, .find input { flex: 1; width: 0; min-width: 0; height: 40px; background: none; outline: none; font: 700 19px/1 var(--font-book); }
-.amounts span:focus-within, .find:focus-within { box-shadow: 0 0 0 3px #ffd21f; }
+html[data-keys] :is(.amounts span, .find):focus-within { box-shadow: 0 0 0 3px #ffd21f; }
 .done { position: sticky; bottom: 0; min-height: 46px; border: 3px solid var(--line); border-radius: 8px; background: #ffd21f; font: 800 17px/1 var(--font-book); }
 .done:hover { background: #fff; }
 .looks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }

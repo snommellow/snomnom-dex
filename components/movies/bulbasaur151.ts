@@ -7,13 +7,13 @@ import { CARD, clear, fly, young } from "./young";
 
 const END = 10.2, FACE = [292, 290, 62], MID = [238, 300], OUT = 6.5;
 /** In, full, and out again, and how deep. */
-const BREATHS = [[1.3, 2.1, 2.3, 3.1, .55], [3.1, 4, 4.15, 4.95, .8], [4.95, 6.2, OUT, OUT + .55, 1.5]];
+const BREATHS = [[1.1, 2, 2.2, 2.9, .95], [3.0, 3.95, 4.15, 4.9, 1.25], [4.95, 6.2, OUT, OUT + .55, 1.75]];
 const breath = (t: number) => BREATHS.reduce((s, [a, b, c, d, how]) => s + how * bump(t, a, b, c, d), 0);
 const GLSL = `uniform vec2 wave; uniform float dusk, lit;
 float breathe(float t){ return ${BREATHS.map(([a, b, c, d, h]) => `${h.toFixed(2)}*smoothstep(${a.toFixed(2)},${b.toFixed(2)},t)*(1.-smoothstep(${c.toFixed(2)},${d.toFixed(2)},t))`).join("+")}; }
 float farOf(vec2 p){ vec2 g=p-vec2(${MID[0]}.,${MID[1]}.); return length(g*vec2(1.,1.1)); }
 /* Where the paint at p comes from: leaves lean to the one who breathes, each in its own time, and the wave of its breath goes through them. */
-vec2 shift(vec2 p){ vec2 g=p-vec2(${MID[0]}.,${MID[1]}.); float far=farOf(p), own=ns(p*.013+3.), near=smoothstep(46.,170.,far); vec2 d=g/max(far,1.);
+vec2 shift(vec2 p){ vec2 g=p-vec2(${MID[0]}.,${MID[1]}.); float far=farOf(p), own=ns(p*.013+3.), near=smoothstep(46.,170.,far)*smoothstep(30.,125.,p.x)*smoothstep(704.,610.,p.x)*smoothstep(30.,110.,p.y)*smoothstep(872.,790.,p.y); vec2 d=g/max(far,1.);
   vec2 q=p+d*breathe(T-far*.0009-own*.12)*near*env*(7.+14.*own); float w=exp(-pow((far-wave.x)/58.,2.))*wave.y; q-=d*w*(16.+22.*own);
   float t=T*.5; return q+env*near*(vec2(fb(p*.0085+vec2(t,0.)),fb(p*.0085+vec2(5.,t)))-.5)*vec2(11.,7.); }
 /* How much of the day is there. */
@@ -43,11 +43,10 @@ function leaves(k: Kit, t: number, front: boolean, env: number, day: number) {
     fly(k, i % 3, x, y, (6 + 7 * rnd(i + 2)) * (front ? 1.25 : .9), i + t * .5 * (rnd(i + 3) - .5), .96 * env * (1 - ease(t, OUT, OUT + .3)) * clear(x, y, FACE), Math.cos(t * (.8 + rnd(i + 5)) + i), light);
   }
   // It breathes out, and off they all go.
-  const age = t - OUT; if (age < 0) return;
-  for (let i = front ? 1 : 0; i < 210; i += 2) {
-    const born = .28 * rnd(i + 20) ** 1.5, g = age - born, life = 1.1 + 1.1 * rnd(i + 21); if (g < 0 || g > life) continue;
-    const a = rnd(i + 22) * Math.PI * 2, r = 74 + (380 + 620 * rnd(i + 23)) * slow(g, 2.1), x = MID[0] + 10 + Math.cos(a + .3 * g) * r, y = MID[1] - 20 + Math.sin(a + .3 * g) * r * .82 + 26 * g * g, p = g / life;
-    fly(k, i % 3, x, y, (8 + 11 * rnd(i + 24)) * (front ? 1.3 : .9) * ease(g, 0, .14), a + g * 2.4 * (rnd(i + 25) - .5), (1 - ease(p, .68, 1)) * clear(x, y, FACE), Math.cos(g * (4 + 4 * rnd(i + 26)) + i));
+  for (const [at, many, how, seed] of [[2.2, 44, .5, 300], [4.15, 90, .72, 600], [OUT, 220, 1, 0]]) for (let n = front ? 1 : 0; n < many; n += 2) {
+    const i = n + seed, g = t - at - .28 * rnd(i + 20) ** 1.5, life = (1.1 + 1.1 * rnd(i + 21)) * (.5 + .5 * how); if (g < 0 || g > life) continue;
+    const a = rnd(i + 22) * Math.PI * 2, r = 74 + (380 + 620 * rnd(i + 23)) * how * slow(g, 2.1), x = MID[0] + 10 + Math.cos(a + .3 * g) * r, y = MID[1] - 20 + Math.sin(a + .3 * g) * r * .82 + 26 * g * g, p = g / life, l = at === OUT ? [1, 1, 1] : light;
+    fly(k, i % 3, x, y, (8 + 11 * rnd(i + 24)) * (front ? 1.3 : .9) * ease(g, 0, .14), a + g * 2.4 * (rnd(i + 25) - .5), (1 - ease(p, .68, 1)) * clear(x, y, FACE), Math.cos(g * (4 + 4 * rnd(i + 26)) + i), l);
   }
 }
 
@@ -56,13 +55,13 @@ export const bulbasaur151 = young({
   land: (t, env) => ({ ...sky(t), env }),
   draw: (k, t, { env, over, put }) => {
     const { dusk, lit, wave } = sky(t), a = breath(t); leaves(k, t, false, env, dusk); put(); over();
-    k.net(k.programs.him, { H: 3, M: 1, res: k.res, cam: k.cam, mid: MID, pose: [...MID, 1, 0], squash: [1, 1], face: 1, T: t, env, open: 0, alpha: 1, dusk, lit, wave, air: a * env, swell: env * (.25 * bump(t, 3.1, 4, 4.15, 4.9) + 1.05 * bump(t, 5, 6.3, OUT, OUT + .32) - .2 * bump(t, OUT + .2, OUT + .42, OUT + .5, OUT + 1)) });
+    k.net(k.programs.him, { H: 3, M: 1, res: k.res, cam: k.cam, mid: MID, pose: [...MID, 1, 0], squash: [1, 1], face: 1, T: t, env, open: 0, alpha: 1, dusk, lit, wave, air: a * env, swell: env * (.28 * bump(t, 1.1, 2, 2.2, 2.7) + .55 * bump(t, 3, 3.95, 4.15, 4.6) + 1.05 * bump(t, 5, 6.3, OUT, OUT + .32) - .2 * bump(t, OUT + .2, OUT + .42, OUT + .5, OUT + 1)) });
     leaves(k, t, true, env, dusk); put();
   },
   score: ({ wind, thud, say }) => {
     for (const [a, b, c, d, how] of BREATHS) { wind(a, b - a, { kind: "bandpass", tone: [[0, 260], [1, 720]], loud: [[.5, .1 * how], [.9, .14 * how]], q: .9 }); wind(c, (d - c) * 1.5, { kind: "lowpass", tone: [[0, 900], [1, 260]], loud: [[.15, .26 * how], [.6, .1 * how]] }); }
     const rustle = (at: number, long: number, how: number) => { for (let i = 0; i < 9; i++) wind(at + rnd(i + at) * long, .12 + .12 * rnd(i + 3), { tone: [[0, 2400 + 1700 * rnd(i + 1)], [1, 1400]], loud: [[.2, how * (.5 + .5 * rnd(i + 2))]], q: .8 }); };
-    rustle(1.5, 1.2, .09); rustle(3.3, 1.3, .12); rustle(5.1, 1.1, .14);
+    rustle(1.3, 1.2, .12); rustle(2.2, .8, .16); rustle(3.2, 1.1, .14); rustle(4.15, .8, .22); rustle(5.1, 1.1, .14);
     wind(5, 1.5, { deep: true, kind: "lowpass", tone: [[0, 110], [1, 420]], loud: [[.9, .8]] }); thud(OUT, 92, 34, 1.3, .6);
     wind(OUT, 2.1, { tone: [[0, 600], [.2, 1700], [1, 600]], loud: [[.14, .42], [.5, .2], [.9, .05]], q: .4, pan: [-.3, .5] }); rustle(OUT + .05, 1.5, .3); say(1, 7.6, .5, .92);
   },
@@ -71,5 +70,5 @@ export const bulbasaur151 = young({
 /** The day goes, the bulb keeps some of it, and it comes back from there. */
 function sky(t: number) {
   const g = Math.max(0, t - OUT - .04);
-  return { dusk: ease(t, 4.3, 5.9) * (1 - ease(t, OUT + 1.35, OUT + 1.65)), lit: bump(t, 4.9, 6.2, OUT + .1, OUT + .75), wave: [g > 0 ? 30 + 900 * (1 - (1 - Math.min(1, g / 1.35)) ** 1.8) : 0, g > 0 ? ease(g, 0, .1) * (1 - ease(g, .75, 1.35)) : 0] };
+  return { dusk: .22 * bump(t, 1.2, 2, 2.2, 2.7) + .5 * bump(t, 3.1, 3.95, 4.15, 4.7) + ease(t, 4.75, 5.95) * (1 - ease(t, OUT + 1.35, OUT + 1.65)), lit: .3 * bump(t, 1.2, 2, 2.2, 2.7) + .55 * bump(t, 3.1, 3.95, 4.15, 4.7) + bump(t, 4.9, 6.2, OUT + .1, OUT + .75), wave: [g > 0 ? 30 + 900 * (1 - (1 - Math.min(1, g / 1.35)) ** 1.8) : 0, g > 0 ? ease(g, 0, .1) * (1 - ease(g, .75, 1.35)) : 0] };
 }

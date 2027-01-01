@@ -1,59 +1,77 @@
-// Froakie, Chaos Rising 88. "It protects its skin by covering its body in delicate bubbles. Beneath its happy-go-lucky air, it keeps a watchful eye on its surroundings." So it hangs in its pond and looks bored. And in between, for the blink of an eye, it is gone: only its shadow races over the bottom. Then it hangs there again as if nothing had been. The third time the whole pond goes round after it, and it itself is the only thing that keeps still.
+// Froakie, Chaos Rising 88. "It protects its skin by covering its body in delicate bubbles. Beneath its happy-go-lucky air, it keeps a watchful eye on its surroundings." Three strokes, as a frog swims, and with every one the light runs through the net on the bottom of the pond while the rest grows dark. Then it lets itself sink, and its foam swells and swells, until nothing of it looks out but the two watchful eyes. One kick: it shoots out, the foam flies through the whole pond, and all the light is back. And it hangs there again as if nothing had been.
 import { bump, ease, mix, path, rnd, type Kit, type Shader } from "./engine";
 import { figureOf, landOf } from "./hand";
 import { CARD, clear, fly, young } from "./young";
 
-const END = 11.5, MID = [388, 360], SHADE = [205, 515], HUB = [388, 400], ROUND = 5.35, STOP = 7.35;
-const LAND = landOf(CARD, 30, `uniform sampler2D F; uniform vec4 shadow; uniform vec3 wake; uniform float whirl, flow, much, calm; vec2 turn(vec2 p, vec2 c, float r){ p-=c; return c+vec2(p.x*cos(r)-p.y*sin(r),p.x*sin(r)+p.y*cos(r)); }`, `
+const END = 11.6, MID = [388, 360], SHADE = [205, 515], KICKS = [2.1, 3.05, 4.0], SHOOT = 6.75, BALL = 6;
+const LAND = landOf(CARD, 30, "uniform sampler2D F; uniform vec4 shadow, r0, r1, r2, r3; uniform vec3 wake; uniform float dark, glow;", `
   float in_=smoothstep(30.,100.,p.x)*smoothstep(704.,630.,p.x)*smoothstep(30.,100.,p.y)*smoothstep(872.,790.,p.y); vec2 q=p; q+=in_*vec2(3.2*sin(p.y*.021+T*1.3),2.6*cos(p.x*.018+T*1.1))*env;
-  /* Whatever races past pushes the water, and the plants bow. */
-  vec2 d=p-wake.xy; q-=in_*d/(length(d)+30.)*wake.z*20.*exp(-length(d)/90.); vec2 c0=p-vec2(${HUB[0]}.,${HUB[1]}.); float far=length(c0*vec2(1.,.9)); vec2 q0=q; q=mix(q,turn(q,vec2(${HUB[0]}.,${HUB[1]}.),-whirl*exp(-pow(far/235.,2.))),in_);
-  vec3 c=land(q); if(calm>0.) c=mix(c,land(q0),smoothstep(0.,.55,calm*1.55-.5*ns(p*.012+2.)-far*.0006)); /* The net of light on the bottom, gold when the water turns. */
-  float l=dot(c,vec3(.35,.5,.15)), net=smoothstep(.55,.80,l)*smoothstep(.30,.10,c.b-c.r*.62); float ang=atan(c0.y,c0.x), arm=.5+.5*sin(ang*3.-far*.030-flow); c=mix(c,min(vec3(1.),c*1.10+vec3(.10,.09,.02)),net*much*(.35+.65*arm)); c=mix(c,c*vec3(.80,.90,.94),much*.55*(1.-net)*smoothstep(90.,330.,far));
-  c=mix(c,mix(c,vec3(.97,.98,.72),.60),much*.55*smoothstep(.80,.97,arm)*smoothstep(70.,130.,far)*smoothstep(330.,210.,far)*smoothstep(.35,.62,ns(vec2(far*.05,ang*5.-flow*.6))));
-  vec2 s=p-shadow.xy; s=vec2(s.x*cos(-shadow.w)-s.y*sin(-shadow.w),s.x*sin(-shadow.w)+s.y*cos(-shadow.w))/shadow.z+vec2(${SHADE[0]}.,${SHADE[1]}.)+1.5*vec2(sin(p.y*.05+T*2.),cos(p.x*.05+T*2.))*env; vec2 u=(s-vec2(80.,390.))/250.; if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){ vec4 f=texture(F,u); c=mix(c,f.rgb,f.a*step(.01,shadow.z)*smoothstep(0.,.02,min(min(u.x,1.-u.x),min(u.y,1.-u.y)))); } return c;`, "vec3(.10,.42,.40)");
-const HIM: Shader = figureOf([214.615, 223.846, 325, 310], "uniform float stroke, drift, puff, look;", `
-  float hl=smoothstep(312.,282.,b.x)*smoothstep(352.,368.,b.y)*smoothstep(448.,434.,b.y), hr=smoothstep(428.,446.,b.y)*smoothstep(382.,392.,b.x)*smoothstep(446.,432.,b.x), al=smoothstep(392.,412.,b.y)*mix(smoothstep(372.,352.,b.x),smoothstep(384.,374.,b.x),smoothstep(440.,462.,b.y))*max(smoothstep(268.,284.,b.x),smoothstep(440.,452.,b.y)), ar=smoothstep(398.,424.,b.y)*smoothstep(440.,458.,b.x);
-  p=turn(p,vec2(318.,372.),hl*(-stroke*.55+.07*sin(T*1.6)*drift)); p=turn(p,vec2(410.,425.),hr*(stroke*.75+.08*sin(T*1.6+1.5)*drift)); p=turn(p,vec2(346.,392.),al*(1.-hl)*(stroke*.85+.07*sin(T*1.3+.6)*drift)); p=turn(p,vec2(446.,398.),ar*(-stroke*.25-.08*sin(T*1.4+2.)*drift));
-  float foam=round_(b,vec2(290.,330.),vec2(75.,62.))*smoothstep(332.,312.,b.x); p+=foam*(b-vec2(325.,345.))*(puff+.02*sin(T*2.2)*drift); float head=smoothstep(396.,372.,b.y)*smoothstep(310.,330.,b.x); p=turn(p,vec2(415.,385.),head*look); p.y+=head*1.6*sin(T*1.9)*drift;`, "");
+  /* Whatever swims past pushes the water, and the plants bow. */
+  vec2 d=p-wake.xy; q-=in_*d/(length(d)+30.)*wake.z*20.*exp(-length(d)/90.);
+  float ring=0.; vec4 R[4]=vec4[4](r0,r1,r2,r3); for(int i=0;i<4;i++){ vec2 e=p-R[i].xy; float l=length(e*vec2(1.,1.15)); ring+=R[i].w*smoothstep(R[i].z,R[i].z-30.,l)*smoothstep(R[i].z-230.,R[i].z-40.,l); q-=in_*e/(l+20.)*R[i].w*10.*exp(-pow((l-R[i].z)/34.,2.)); }
+  vec3 c=land(q); /* The net of light on the bottom. */
+  float l=dot(c,vec3(.35,.5,.15)), net=smoothstep(.50,.78,l)*smoothstep(.34,.10,c.b-c.r*.62); vec3 deep=c*vec3(.20,.33,.46)+vec3(.0,.02,.05);
+  vec3 lit=min(vec3(1.),c*1.16+vec3(.10,.08,.0)); float on=clamp(ring+glow,0.,1.3); c=mix(c,deep,dark*(1.-.86*min(1.,on*(.35+.65*net)))); c=mix(c,lit,net*min(1.,on));
+  vec2 s=p-shadow.xy; s=vec2(s.x*cos(-shadow.w)-s.y*sin(-shadow.w),s.x*sin(-shadow.w)+s.y*cos(-shadow.w))/shadow.z+vec2(${SHADE[0]}.,${SHADE[1]}.)+1.5*vec2(sin(p.y*.05+T*2.),cos(p.x*.05+T*2.))*env; vec2 u=(s-vec2(80.,390.))/250.; if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){ vec4 f=texture(F,u); c=mix(c,f.rgb*mix(vec3(1.),vec3(.25,.35,.48),dark*(1.-.6*min(1.,on))),f.a*smoothstep(0.,.02,min(min(u.x,1.-u.x),min(u.y,1.-u.y)))); } return c;`, "vec3(.10,.42,.40)");
+/** Foam, legs, arms and head, each on a sheet of its own, so none of them drags the other along. `kick`: -1 drawn up, 1 stretched out. */
+const [HV, HF] = figureOf([214.615, 223.846, 325, 310], "uniform float part, kick, arm, puff, look, drift, dark;", `
+  float sw=T*1.7;
+  if(part<.5){ float leg=smoothstep(352.,318.,b.x), low=smoothstep(283.,262.,b.x+(b.y-375.)*.3), toe=smoothstep(272.,258.,b.x)*low; p=turn(p,vec2(268.,386.),low*(max(kick,0.)*.50+min(kick,0.)*.55+.10*sin(sw)*drift)); p=turn(p,vec2(334.,388.),leg*(-max(kick,0.)*.95-min(kick,0.)*.30+.07*sin(sw+.7)*drift)); p.y+=leg*max(kick,0.)*(352.-b.x)*.16; p.x-=leg*max(kick,0.)*(352.-b.x)*.12; }
+  else if(part<1.5){ float low=smoothstep(446.,458.,b.y+(430.-b.x)*.35); p=turn(p,vec2(430.,458.),low*(-kick*1.25-.10*sin(sw+1.5)*drift)); p=turn(p,vec2(416.,430.),kick*.42+.08*sin(sw+2.)*drift); p.y+=max(kick,0.)*smoothstep(428.,470.,b.y)*20.; }
+  else if(part<2.5){ float low=smoothstep(446.,472.,b.y); p=turn(p,vec2(487.,470.),low*(-arm*.50-.10*sin(sw+.4)*drift)); p=turn(p,vec2(444.,404.),-arm*.62-.07*sin(sw+1.2)*drift); }
+  else if(part<3.5){ vec2 o=vec2(330.,345.); p+=(b-o)*(puff+.018*sin(T*2.2)*drift)*(1.-.5*smoothstep(350.,470.,b.x)); }
+  else if(part<4.5){ float low=smoothstep(440.,462.,b.y); p=turn(p,vec2(326.,452.),low*(max(arm,0.)*.55+min(arm,0.)*.20+.10*sin(sw+.9)*drift)); p=turn(p,vec2(347.,392.),max(arm,0.)*.66+min(arm,0.)*.34+.07*sin(sw+.2)*drift); }
+  else { p=turn(p,vec2(415.,385.),look); p.y+=1.8*sin(T*1.9)*drift; }`, `
+  float eye=part>4.5?smoothstep(1.06,.98,min(length((own-vec2(396.5,280.5))*vec2(1.,.66)+vec2(0.,0.)),length((own-vec2(487.,312.))*vec2(1.,.68)))/30.)*smoothstep(.02,.16,max(c.r-c.b,.3-dot(c.rgb,vec3(.34)))):0.; c.rgb=mix(c.rgb,c.rgb*vec3(.34,.46,.58)+vec3(.0,.01,.03),dark*(1.-eye));`);
+const HIM: Shader = [HV, HF.replace("texture(H,u)", "texture(H,(clamp(u,.003,.997)+vec2(mod(part+.5,3.)-fract(part+.5),step(2.5,part)))/vec2(3.,2.))")];
 
-/** Off and away, past the edge of the picture, and back from another side: [time, x, y, turned]. */
-const lane = path([[0, 388, 360, 0], [2.2, 388, 360, 0], [2.42, 380, 372, -.12], [2.62, 620, 190, .1], [2.74, 980, -60, .1], [2.9, 980, -60, 0], [2.92, -260, 470, 0], [3.02, -260, 470, -.05], [3.3, 330, 372, -.05], [3.44, 404, 356, .04], [3.62, 384, 361, -.01], [3.8, 388, 360, 0],
-  [4.1, 388, 360, 0], [4.28, 396, 352, .1], [4.46, 190, 560, -.25], [4.58, -260, 760, -.25], [4.7, -260, 760, 0], [4.72, 1000, 560, 0], [4.8, 1000, 560, .05], [5.06, 450, 366, .05], [5.2, 376, 358, -.05], [5.34, 388, 360, 0], [END, 388, 360, 0]]);
-/** Out of sight it changes sides at once, so that nothing ever flashes across. */
-const way = (t: number) => lane(t > 2.9 && t < 2.92 ? 2.9 : t > 4.7 && t < 4.72 ? 4.7 : t);
-const laps = (t: number) => { const u = Math.min(1, Math.max(0, (t - ROUND - .12) / (STOP - ROUND - .12))); return -Math.PI / 2 + Math.PI * 2 * 4 * (u * u * (3 - 2 * u) * .6 + u * .4); };
-const wide = (t: number) => ease(t, ROUND + .05, ROUND + .7) * (1 - ease(t, STOP - .55, STOP + .02));
-const pose = (t: number): number[] => { if (t < ROUND || t > STOP + .05) return way(t); const a = laps(t), r = wide(t); return [388 - 30 * r + Math.cos(a) * 138 * r, 360 + (Math.sin(a) * 112 + 26) * r, .16 * Math.cos(a) * r]; };
-/** The shadow lies where the light throws it, and takes a little longer. */
-const shade = (t: number) => { const [x, y, a] = pose(t - .035); return [SHADE[0] + (x - MID[0]) * .84, SHADE[1] + (y - MID[1]) * .74, a]; };
-const speed = (t: number) => { const [x, y] = pose(t + .02), [u, v] = pose(t - .02), s = Math.hypot(x - u, y - v) / .04; return x < -200 || x > 920 || u < -200 || u > 920 ? 0 : Math.min(1, s / 1500); };
-const DASH: number[][] = [[2.42, 2.76], [3.0, 3.42], [4.28, 4.6], [4.78, 5.16], [ROUND + .1, STOP]];
-function bubbles(k: Kit, t: number, front: boolean) {
-  k.clear(); const [hx, hy] = pose(t), face = [hx + 32, hy - 52, 104];
-  for (let i = front ? 1 : 0; i < 34; i += 2) { // those it always has round it
-    const fall = 24 + 20 * rnd(i), y = 860 - (((t - .9) * fall + 800 * rnd(i + 1)) % 800), x = 50 + 630 * rnd(i + 2) + 9 * Math.sin(t * 1.4 + i), on = ease(t, 1, 1.7) * (1 - ease(t, 8.9, 9.5)) * ease(y, 60, 130) * (1 - ease(y, 790, 850)); fly(k, 2 + i % 2, x, y, 4 + 6 * rnd(i + 3), 0, on * clear(x, y, face), 1); }
-  DASH.forEach(([from, to], j) => { const n = j === 4 ? 190 : 46; for (let i = front ? 1 : 0; i < n; i += 2) { // and those it leaves behind
-    const s = i + j * 200 + 50, born = mix(from, to, i / n), h = t - born, life = (j === 4 ? 1.5 : 1.1) + 1.2 * rnd(s); if (h < 0 || h > life) continue; let [x0, y0] = pose(born); if (x0 < -40 || x0 > 780) continue; x0 += 110 * (rnd(s + 1) - .5); y0 += 120 * (rnd(s + 2) - .5) + 20; const c = j === 4 ? whirl(t) - whirl(born) : 0, X = x0 - HUB[0], Y = y0 - HUB[1], x = HUB[0] + X * Math.cos(c) - Y * Math.sin(c) + 10 * Math.sin(h * 4 + i), y = HUB[1] + X * Math.sin(c) + Y * Math.cos(c) - 42 * h * h - 14 * h, kind = i % 5 < 2 ? 0 : i % 5 === 2 ? 1 : 2 + i % 2; fly(k, kind, x, y, (kind < 2 ? 6 + 13 * rnd(s + 3) ** 2 : 5 + 7 * rnd(s + 3)) * ease(h, 0, .18), 0, ease(h, 0, .06) * (1 - ease(h, life - .3, life)) * clear(x, y, face) * .96, 1); } });
-  for (let i = front ? 1 : 0; i < 30; i += 2) { // loose leaves and blossoms from the bottom go round with it
-    const on = ease(t, ROUND + .2 + .5 * rnd(i + 900), ROUND + .7 + .5 * rnd(i + 900)) * (1 - ease(t, 8.2, 9)); if (on <= 0) continue; const a = rnd(i + 901) * 6.283 + whirl(t) * (1.1 + .3 * rnd(i + 902)), r = 150 + 190 * rnd(i + 903), x = HUB[0] + Math.cos(a) * r, y = HUB[1] + 20 + Math.sin(a) * r * .9 + 26 * ease(t, STOP, 9); fly(k, 4 + i % 2, x, y, 9 + 9 * rnd(i + 904), a * 1.5, on * clear(x, y, face), Math.cos(t * 3 + i)); }
+/** Where it swims: a pull, a glide, a pull. */
+const at = path([[0, 388, 360, 0], [1.75, 388, 361, 0], [1.98, 380, 378, -.05], [KICKS[0], 392, 368, .02], [2.4, 462, 292, .15], [2.85, 474, 290, .07], [2.96, 468, 304, 0], [KICKS[1], 452, 306, -.05], [3.36, 322, 342, -.16], [3.8, 300, 352, -.08], [3.91, 306, 370, 0], [KICKS[2], 318, 362, .04], [4.3, 404, 300, .12], [4.7, 410, 306, .04], [5.5, 392, 392, 0], [6.3, 388, 408, 0], [SHOOT - .05, 388, 432, 0], [SHOOT + .06, 388, 400, 0], [SHOOT + .32, 384, 262, -.07], [SHOOT + .7, 382, 244, -.03], [8.3, 386, 330, .03], [9, 388, 360, 0], [END, 388, 360, 0]]);
+const shade = (t: number) => { const [x, y, a] = at(t - .05); return [SHADE[0] + (x - MID[0]) * .84, SHADE[1] + (y - MID[1]) * .74, a]; };
+const speed = (t: number) => { const [x, y] = at(t + .02), [u, v] = at(t - .02); return Math.min(1, Math.hypot(x - u, y - v) / .04 / 700); };
+/** Drawn up, and stretched with a jerk; the arms the other way about. */
+const ALL = [...KICKS, SHOOT];
+const kick = (t: number) => ALL.reduce((s, a, i) => s - bump(t, a - .34, a - .06, a - .03, a + .05) + (i === 3 ? 1.15 : 1) * bump(t, a - .03, a + .13, a + .34, a + .85), 0);
+const arm = (t: number) => ALL.reduce((s, a, i) => s + .75 * bump(t, a - .30, a - .05, a, a + .07) - (i === 3 ? 1.15 : .95) * bump(t, a, a + .2, a + .42, a + .95), 0) + .35 * bump(t, 5, 5.8, 6.4, SHOOT - .05) + .45 * bump(t, 7.7, 8.1, 8.3, 8.9);
+const night = (t: number) => .34 * ease(t, KICKS[0], 2.5) + .26 * ease(t, KICKS[1], 3.5) + .26 * ease(t, KICKS[2], 4.5) + .10 * ease(t, 5, 6) - .96 * ease(t, SHOOT, SHOOT + .42);
+/** Light that runs out over the bottom from where it kicked. */
+const ring = (t: number, i: number) => { const g = t - ALL[i], [x, y] = at(ALL[i]), big = i === 3; return g < 0 || g > 2.4 ? [0, 0, 0, 0] : [SHADE[0] + (x - MID[0]) * .84 + 60, SHADE[1] + (y - MID[1]) * .7, (big ? 1150 : 620) * (1 - Math.exp(-g * 1.25)), (big ? 1.25 : 1) * ease(g, 0, .1) * (1 - ease(g, big ? 1.1 : .7, big ? 2.3 : 1.7))]; };
+
+/** Its foam: where each ball ends up round it, and when it swells. The eyes stay free. */
+const FOAM = Array.from({ length: 150 }, (_, i) => { const a = rnd(i + 1) * 6.283, far = Math.sqrt(rnd(i + 2)), x = 6 + Math.cos(a) * 205 * far, y = 62 + Math.sin(a) * 128 * far, low = Math.min(1, Math.max(0, (y + 70) / 190)); return { x, y, born: 4.75 + 1.45 * (1 - low) * .75 + .42 * rnd(i + 3), size: 21 + 26 * rnd(i + 4), front: i % 5 > 1, kind: i % 3 === 1 ? 0 : BALL, turn: (rnd(i + 5) - .5) * .9 }; }).sort((a, b) => a.y - b.y);
+function foam(k: Kit, t: number, front: boolean) {
+  const g = t - SHOOT; if (t < 4.7 || g > 3) return; const [hx, hy] = at(Math.min(t, SHOOT - .05)), n = Math.max(0, night(t)), dim = mix(1, .62, n);
+  FOAM.forEach((f, i) => {
+    if (f.front !== front) return; const e = ease(t, f.born, f.born + .5), eyes = Math.hypot((f.x - 54) / 116, (f.y + 66) / 66); if (e <= 0 || (front && eyes < 1 + f.size / 95)) return;
+    let x = hx + f.x * (1 - .22 * (1 - e)) + 2.4 * Math.sin(t * 2.1 + i), y = hy + f.y + 26 * (1 - e) + 2.4 * Math.cos(t * 1.8 + i * 2), a = 1, size = f.size * (e + .18 * Math.sin(e * Math.PI)) * (1 + .03 * Math.sin(t * 3 + i) + .07 * bump(t, SHOOT - .3, SHOOT - .05, SHOOT, SHOOT + .04));
+    if (g > 0) { const w = Math.atan2(f.y - 50, f.x * .9) + (rnd(i + 7) - .5) * .5, v = 560 + 760 * rnd(i + 8), d = (1 - Math.exp(-g * 2.5)) / 2.5, life = 1.3 + 1.4 * rnd(i + 9); x += Math.cos(w) * v * d + 12 * Math.sin(g * 3 + i) * g; y += Math.sin(w) * v * d - 46 * g * g; if (g > life) return; const pop = ease(g, life - .09, life); size *= (1 + .3 * pop); a = 1 - pop; const [fx, fy] = at(t); if (front) a *= clear(x, y, [fx + 54, fy - 62, 92]); }
+    fly(k, f.kind, x, y, size, f.turn + g * 0, a, 1, [dim, mix(1, .72, n), mix(1, .84, n)]); });
 }
-/** How far the water has turned: it takes after it, and runs on when it has long stopped. */
-const run = path([[0, 0], [ROUND, 0], [5.9, .5], [6.5, 1.9], [7.1, 3.9], [STOP, 4.7], [7.9, 5.7], [8.5, 6.17], [9, 6.2832], [END, 6.2832]]), whirl = (t: number) => run(t)[0];
-const shots = (w: number) => (w < 1 ? [[.95, 384, 400, 384], [2.3, 384, 400, 384], [5.3, 384, 410, 384], [6.4, 384, 420, 384], [7.6, 384, 410, 384], [END - 2, 366, 446, 384]] : [[.95, 380, 376, 640], [2.3, 380, 376, 644], [5.3, 378, 384, 654], [6.5, 370, 404, 654], [7.6, 374, 392, 654], [END - 2, 366, 396, 654]]);
+function bubbles(k: Kit, t: number, front: boolean) {
+  const [hx, hy] = at(t), face = [hx + 54, hy - 60, 98], n = Math.max(0, night(t)), c = [mix(1, .6, n), mix(1, .72, n), mix(1, .85, n)];
+  for (let i = front ? 1 : 0; i < 34; i += 2) { // those it always has round it
+    const rise = 24 + 20 * rnd(i), y = 860 - (((t - .9) * rise + 800 * rnd(i + 1)) % 800), x = 50 + 630 * rnd(i + 2) + 9 * Math.sin(t * 1.4 + i), on = ease(t, 1, 1.7) * (1 - ease(t, 9, 9.6)) * ease(y, 60, 130) * (1 - ease(y, 790, 850)); fly(k, 2 + i % 2, x, y, 4 + 6 * rnd(i + 3), 0, on * clear(x, y, face), 1, c); }
+  ALL.forEach((from, j) => { const m = j === 3 ? 90 : 44; for (let i = front ? 1 : 0; i < m; i += 2) { // and those its feet leave behind
+    const s = i + j * 200 + 50, born = from + .34 * i / m, h = t - born, life = 1.1 + 1.2 * rnd(s); if (h < 0 || h > life) continue; const [x0, y0] = at(born), w = (j === 3 ? 1.57 : [2.5, .7, 2.5][j]) + (rnd(s + 1) - .5) * 1.5, v = 120 + 320 * rnd(s + 2), d = (1 - Math.exp(-h * 2.6)) / 2.6, x = x0 - 40 + 90 * (rnd(s + 3) - .5) + Math.cos(w) * v * d + 9 * Math.sin(h * 4 + i), y = y0 + 90 + Math.sin(w) * v * d - 40 * h * h - 12 * h, kind = i % 5 < 2 ? 0 : i % 5 === 2 ? 1 : 2 + i % 2; fly(k, kind, x, y, (kind < 2 ? 6 + 12 * rnd(s + 4) ** 2 : 5 + 7 * rnd(s + 4)) * ease(h, 0, .15), 0, ease(h, 0, .06) * (1 - ease(h, life - .2, life)) * clear(x, y, face), 1, c); } });
+  for (let i = front ? 1 : 0; i < 46; i += 2) { // blossoms and leaves, torn up from the bottom
+    const g = t - SHOOT - .2 * rnd(i + 900), life = 1.7 + rnd(i + 901); if (g < 0 || g > life) continue; const w = -Math.PI * (.05 + .9 * rnd(i + 902)), v = 420 + 620 * rnd(i + 903), d = (1 - Math.exp(-g * 2)) / 2, x = 366 + 420 * (rnd(i + 904) - .5) + Math.cos(w) * v * d, y = 620 + 120 * rnd(i + 905) + Math.sin(w) * v * d + 50 * g * g; fly(k, 4 + i % 2, x, y, 9 + 10 * rnd(i + 906), i + g * 2, ease(g, 0, .1) * (1 - ease(g, life - .5, life)) * clear(x, y, face), Math.cos(g * 3 + i)); }
+}
+const shots = (w: number) => { const keys = [[.95, 388, 400, 1]]; for (let t = 1.7; t < 9.3; t += .38) { const [x, y] = at(t - .05); keys.push([t, x, y, 1]); } return [...keys.map(([t, x, y]) => w < 1 ? [t, mix(384, Math.min(510, Math.max(222, x + 2)), ease(t, 1.5, 2.3) * (1 - ease(t, 8.4, 9.2))), mix(404, y + 46, .35), 384] : [t, 367, Math.max(216, y + 14), 648]), w < 1 ? [END - 2, 366, 446, 384] : [END - 2, 367, 396, 654]]; };
 
 export const froakie2 = young({
-  end: END, top: 30, shots, quake: () => 0, voice: 656, bits: 6, more: { shade: 6 }, programs: { land: LAND, him: HIM },
-  land: (t, env) => { const [x, y, a] = shade(t), [hx, hy] = pose(t), w = whirl(t); return { F: 6, shadow: [mix(SHADE[0], x, env), mix(SHADE[1], y, env), 1, a * env], wake: [hx, hy + 60, env * speed(t) * (t > ROUND && t < STOP ? .55 : 1)], whirl: t > 9.05 ? 0 : w, calm: ease(t, 7.55, 9), flow: w * 3, much: env * bump(t, ROUND + .3, 6.5, 7.5, 8.8) }; },
+  end: END, top: 30, shots, quake: (t) => { const g = t - SHOOT; return g > 0 && g < .8 ? .35 * Math.exp(-g * 6) * ease(g, 0, .07) * (1 - ease(g, .4, .8)) : 0; }, voice: 656, bits: 7, more: { shade: 6 }, programs: { land: LAND, him: HIM },
+  land: (t, env) => { const [x, y, a] = shade(t), [hx, hy] = at(t); return { F: 6, shadow: [mix(SHADE[0], x, env), mix(SHADE[1], y, env), 1, a * env], wake: [hx, hy + 60, env * speed(t)], dark: Math.max(0, night(t)) * env, glow: .30 * bump(t, 2.1, 3, 4.6, 5.6) * env, r0: ring(t, 0), r1: ring(t, 1), r2: ring(t, 2), r3: ring(t, 3) }; },
   draw: (k, t, { env, over, put }) => {
-    bubbles(k, t, false); put(); const [x, y, a] = pose(t), s = speed(t), still = ease(t, 1, 1.5) * (1 - s), lap = t > ROUND + .1 && t < STOP;
-    const at = (dt: number, alpha: number) => { const [u, v, r] = dt ? pose(t - dt) : [x, y, a]; over(); k.net(k.programs.him, { H: 3, M: 1, res: k.res, cam: k.cam, mid: MID, pose: [mix(MID[0], u, env), mix(MID[1], v, env) + 5 * Math.sin(t * 1.7) * still * env, 1, r * env], squash: [1, 1], face: 1, T: t, env, open: 0, alpha, drift: env * (1 - .8 * s), stroke: env * (lap ? .75 * Math.sin(t * 17) * wide(t) : .9 * s - .55 * (bump(t, 2.2, 2.38, 2.42, 2.5) + bump(t, 4.1, 4.25, 4.28, 4.36) + bump(t, ROUND - .1, ROUND + .05, ROUND + .08, ROUND + .2))), puff: env * (.10 * bump(t, 3.3, 3.5, 3.6, 4) + .14 * bump(t, 5.05, 5.2, 5.25, 5.5) + .22 * bump(t, STOP - .1, STOP + .15, STOP + .3, STOP + 1)), look: env * (.03 * Math.sin(t * 1.1) + .07 * bump(t, 7.8, 8, 8.5, 8.8)) }); };
-    if (s > .35) { at(.075, .16 * s * env); at(.045, .24 * s * env); at(.02, .34 * s * env); } at(0, 1); bubbles(k, t, true); put();
+    const all = (front: boolean) => { k.clear(); foam(k, t, front); bubbles(k, t, front); over(); put(); }; all(false);
+    const [x, y, a] = at(t), still = 1 - speed(t), deep = Math.max(0, night(t)) * .8 * env, K = kick(t) * env, A = arm(t) * env;
+    for (const part of [0, 1, 3, 2, 4, 5]) { over(); k.net(k.programs.him, { H: 3, M: 1, res: k.res, cam: k.cam, mid: MID, pose: [mix(MID[0], x, env), mix(MID[1], y, env) + 4 * Math.sin(t * 1.7) * still * env, 1, a * env], squash: [1 - .035 * K, 1 + .035 * K], face: 1, T: t, env, open: 0, alpha: 1, part, kick: K, arm: A, drift: env * (.4 + .6 * still), dark: deep,
+      puff: env * (ALL.reduce((s, b) => s + .10 * bump(t, b - .3, b - .05, b, b + .2), 0) + .22 * bump(t, 4.6, 5.6, SHOOT - .1, SHOOT + .1)), look: env * (.03 * Math.sin(t * 1.1) + .09 * bump(t, 1.2, 1.4, 1.6, 1.85) - .07 * bump(t, 5.3, 5.5, 5.8, 6) + .07 * bump(t, 5.9, 6.1, 6.35, 6.55) - .06 * bump(t, 8.2, 8.5, 8.8, 9.1)) }); }
+    all(true);
   },
   score: ({ wind, thud, say }) => {
-    const blub = (a: number, f: number, how: number) => thud(a, f, f * 1.7, .09, how), zip = (a: number, how: number, from: number, to: number) => wind(a, .5, { kind: "lowpass", tone: [[0, 300], [.3, 1500], [1, 260]], loud: [[.25, how]], pan: [from, to] });
-    wind(.9, 8.4, { kind: "lowpass", tone: [[0, 260], [.5, 330], [1, 240]], loud: [[.1, .10], [.85, .09]] }); say(656, 1.3, .45, 1); [1.2, 1.7, 2.0, 3.75, 3.95, 8.2, 8.6, 8.9].forEach((a, i) => blub(a, 330 + 60 * (i % 4), .10));
-    zip(2.4, .5, 0, .8); zip(2.98, .5, -.8, 0); zip(4.25, .5, 0, -.8); zip(4.76, .5, .8, 0); for (let i = 0; i < 26; i++) blub((i < 7 ? 2.5 + i * .06 : i < 13 ? 4.35 + (i - 7) * .06 : 5.5 + (i - 13) * .15), 380 + 420 * rnd(i), .07);
-    wind(ROUND, 3.5, { kind: "lowpass", tone: [[0, 260], [.5, 1300], [.62, 900], [1, 220]], loud: [[.3, .35], [.55, .52], [.7, .25]] }); [0, 1, 2, 3].forEach((i) => wind(ROUND + .25 + i * .42, .42, { tone: [[0, 500], [.5, 1300], [1, 500]], loud: [[.5, .16]], q: .8, pan: [i % 2 ? .6 : -.6, i % 2 ? -.6 : .6] })); [523, 659, 784, 1047].forEach((f, i) => thud(7.5 + i * .11, f, f, .7, .06)); say(656, 8.35, .4, 1.03);
+    const blub = (a: number, f: number, how: number) => thud(a, f, f * 1.7, .09, how), pull = (a: number, how: number, from: number, to: number) => { wind(a - .05, .75, { kind: "lowpass", tone: [[0, 260], [.25, 1100], [1, 220]], loud: [[.2, how]], pan: [from, to] }); thud(a, 120, 60, .16, how * .5); }, bell = (a: number, f: number, how: number) => { thud(a, f, f * .998, .8, how); thud(a, f * 2, f * 2, .5, how * .3); };
+    wind(.9, 8.6, { kind: "lowpass", tone: [[0, 260], [.5, 330], [1, 240]], loud: [[.1, .10], [.85, .09]] }); say(656, 1.25, .45, 1); pull(KICKS[0], .5, -.1, .4); pull(KICKS[1], .5, .3, -.5); pull(KICKS[2], .5, -.4, .2); KICKS.forEach((a, i) => [0, 1, 2].forEach((j) => bell(a + .12 + j * .13, [392, 440, 494][i] * [1, 1.25, 1.5][j], .05)));
+    for (let i = 0; i < 20; i++) blub(4.85 + i * .09, 260 + 20 * i + 120 * rnd(i), .06 + .002 * i); wind(4.8, 1.95, { kind: "lowpass", tone: [[0, 200], [1, 520]], loud: [[.9, .22]] });
+    thud(SHOOT, 150, 46, .4, .7); wind(SHOOT, 2, { kind: "lowpass", tone: [[0, 2400], [.3, 1300], [1, 260]], loud: [[.05, .6], [.4, .3]] }); [523, 659, 784, 1047, 1319].forEach((f, i) => bell(SHOOT + .08 + i * .1, f, .07)); for (let i = 0; i < 26; i++) blub(SHOOT + .3 + 2.1 * rnd(i + 40), 420 + 620 * rnd(i), .06); say(656, 8.45, .4, 1.03);
   },
 });

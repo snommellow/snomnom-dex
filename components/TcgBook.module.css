@@ -118,3 +118,6 @@
 }
 /* Where there is little room for it, the two figures are enough. */
 @container (height < 150px) { .got > span { display: none; } .got p[data-is="seen"] { align-self: end; } .got p[data-is="mine"] { align-self: start; } }
+/* A low phone: the key keeps its place inside the picture. */
+@media (max-width: 1040px) and (max-height: 740px) { .fill > .front { gap: 4px 10px; padding-block: 6px; } .fill > .front header { gap: 5px; } .fill > .front header > img { height: 44px; } .fill > .front header p { padding: 4px 8px; font-size: 12.5px; } .fill > .front .tear { min-height: 44px; border-width: 3px; } }
+@media (max-width: 1040px) and (max-height: 620px) { .fill > .front .packs.packs.packs { --pw: calc(var(--ph) * .12); } .fill > .front { grid-template-columns: auto minmax(0, 1fr); gap: 3px 8px; padding-block: 4px; } .fill > .front header { gap: 3px; } .fill > .front header > img { height: 30px; } .fill > .front header p { padding: 3px 5px; font-size: 11px; white-space: nowrap; } .fill > .front .tear { min-height: 40px; padding: 0 10px; font-size: 16px; gap: 1px; } }

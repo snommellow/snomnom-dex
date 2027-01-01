@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { cart, inBag, putIn } from "@/lib/bag";
 import Counter, { MOST } from "./Counter";
 import Money from "./Money";
 import { usePrices } from "./usePrices";
@@ -18,6 +19,7 @@ import { Logo, onePack, Pack } from "./TcgParts";
 import { gameShop, genOf, oldSprite } from "@/lib/shopGame";
 import ShopDecor, { useDecor } from "./ShopDecor";
 import { dots } from "./dots";
+import { comeForward, drop, useCart } from "./PackMall";
 import styles from "./PackShop.module.css";
 
 const ALL = 30;
@@ -39,20 +41,23 @@ export default function PackShop({ set, first, keepers, facts, cards, types, fli
   const kinds = set.packs.length, [order] = useState(() => stocked(kinds, ALL)), kindOf = (i: number) => (i < ALL ? order[i].kind : (i - ALL) % kinds);
   const game = gameShop(set.day), decor = useDecor(genOf(set.day, cards.flatMap((c) => c.id ?? [])));
   const rack = useRef<HTMLOListElement>(null), [taken, setTaken] = useState<number[]>([]), [kind, setKind] = useState(first), [leaving, setLeaving] = useState(false), [touched, setTouched] = useState(false);
+  /** So many were just put with what is to be paid at the checkout. */
+  const [put, setPut] = useState(0), till = useRef<HTMLButtonElement>(null), waiting = inBag(useCart());
   // The boxes stand on the same boards, each in a row of its own from the top down.
   const boxes = set.boxes ?? [], [side, setSide] = useState(boxes.length ? start : "packs"), [box, setBox] = useState(0);
   const [turning, setTurning] = useState(0), pages = Math.ceil(boxes.length / BOXES), [page, setPage] = useState(0), [clear, setClear] = useState(false), at = (i: number) => boxes[(page * BOXES + i) % boxes.length];
   /** The next boxes: these go, and those come down where they stood. */
-  const leaf = (by: number) => { if (clear) return; playBook("stockBoxes"); setTurning((t) => t + 1); setClear(true); setTimeout(() => { setPage((p) => (p + by + pages) % pages); setBox(0); setClear(false); setTurning((t) => t + 1); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420); };
+  const leaf = (by: number) => { if (clear) return; setPut(0); playBook("stockBoxes"); setTurning((t) => t + 1); setClear(true); setTimeout(() => { setPage((p) => (p + by + pages) % pages); setBox(0); setClear(false); setTurning((t) => t + 1); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420); };
   useEffect(() => { if (!turning) return; const done = setTimeout(() => setTurning(0), 900); return () => clearTimeout(done); }, [turning]);
   /** One lot goes back into the shelf from left to right, and the other comes down on the boards right behind it. */
-  const turn = (next: "packs" | "boxes") => { if (next === side) return; playBook(next === "boxes" ? "stockBoxes" : "stockPacks"); setTip(-1); setTurning((t) => t + 1); setSide(next); };
+  const turn = (next: "packs" | "boxes") => { if (next === side) return; playBook(next === "boxes" ? "stockBoxes" : "stockPacks"); setTip(-1); setPut(0); setTurning((t) => t + 1); setSide(next); };
   const picked = at(box), money = useMoney(), over = (sum = 0) => (money === undefined ? 0 : Math.max(0, sum - money)), buy = (i: number) => { const it = at(i); if (over(it.price)) return; playBook("packUp"); if (matchMedia("(prefers-reduced-motion: reduce)").matches) return onBox(it); setBox(i); setLeaving(true); setTimeout(() => onBox(it, rack.current?.parentElement?.querySelectorAll("[data-kind] > span")[i]?.getBoundingClientRect()), 150); };
   const toggle = (i: number) => {
     const on = !taken.includes(i);
     if (on && taken.length >= MOST) return;
     playBook(on ? "packUp" : "packDown");
     setTip(-1);
+    setPut(0);
     setKind(kindOf(i));
     setTouched(true);
     setTaken(on ? [...taken, i] : taken.filter((t) => t !== i));
@@ -63,6 +68,7 @@ export default function PackShop({ set, first, keepers, facts, cards, types, fli
     const goal = Math.max(0, Math.min(MOST, n));
     if (goal === taken.length) return;
     setTip(-1);
+    setPut(0);
     if (goal < taken.length) return setTaken(taken.slice(0, goal));
     const rest = Array.from({ length: ALL }, (_, i) => i).filter((i) => !taken.includes(i)).sort((a, b) => (set.series === "tcgp" ? Number(kindOf(a) !== kind) - Number(kindOf(b) !== kind) : nth(a) - nth(b)) || a - b);
     const more = [...taken, ...rest.slice(0, goal - taken.length)];
@@ -79,6 +85,24 @@ export default function PackShop({ set, first, keepers, facts, cards, types, fli
     setLeaving(true);
     playBook("packUp");
     setTimeout(() => onTake(list.map(kindOf), list.map((i) => packAt(i).getBoundingClientRect())), 150);
+  };
+  /** They go to the checkout from where they stand, to be paid with all the rest, and the next ones come forward in their places. */
+  const add = () => {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, key = till.current;
+    playBook("packUp");
+    setTip(-1);
+    if (side === "boxes") {
+      const it = rack.current!.parentElement!.querySelectorAll<HTMLElement>("[data-kind] > span")[box];
+      cart.set(putIn(cart.get(), set.id, picked.id));
+      if (it && !calm) { drop(it, 1, key); void comeForward(it); }
+      return setPut(1);
+    }
+    const list = taken.length ? taken : [alone], packs = rack.current!.querySelectorAll<HTMLElement>("button > span");
+    cart.set(list.reduce((b, i) => putIn(b, set.id, kindOf(i)), cart.get()));
+    if (!calm) list.filter((i) => i < ALL).slice(0, 10).forEach((i, k) => { drop(packs[i], 1, key, k * 45); void comeForward(packs[i]); });
+    setTaken([]);
+    setTouched(true);
+    setPut(list.length);
   };
   // The one that is opened when none was taken.
   const alone = Array.from({ length: ALL }, (_, i) => i).find((i) => kindOf(i) === kind) ?? 0;
@@ -97,7 +121,7 @@ export default function PackShop({ set, first, keepers, facts, cards, types, fli
     return talkOf({ id: shift.who.id, name: shift.who.name, type: types[shift.who.id]?.[0], mood: shift.mood, facts, self: shift.self, ties: shift.ties, random: () => (n = (n * 7.13 + .37) % 1) });
   }, [shift, facts, types]);
   const { shown } = usePrices(), paying = money !== undefined && !!sum, lately = !shown?.packs ? " these days" : shown.coins || shown.told === "game" ? "" : " back then";
-  const line = !talk ? "" : leaving ? talk.bye : short && (n || side === "boxes") ? `That is ${dollars(sum!)}. You need ${dollars(short)} more.` : tip >= 0 ? talk.tips[tip % talk.tips.length] : side === "boxes" ? `${shortName(picked)}: ${insideOf(picked)}.${picked.price ? ` ${costs(picked)}${lately}.` : ""}` : !n ? (touched ? talk.back : talk.hello) : `${talk.taken(n, n === ALL, n === 1 ? about(kindOf(taken[0])) : undefined)}${cost ? ` ${cost}${lately}.` : ""}`;
+  const line = !talk ? "" : leaving ? talk.bye : put && tip < 0 ? `${put === 1 ? "It waits" : "They wait"} for you at the checkout. You can pay for everything there.` : short && (n || side === "boxes") ? `That is ${dollars(sum!)}. You need ${dollars(short)} more.` : tip >= 0 ? talk.tips[tip % talk.tips.length] : side === "boxes" ? `${shortName(picked)}: ${insideOf(picked)}.${picked.price ? ` ${costs(picked)}${lately}.` : ""}` : !n ? (touched ? talk.back : talk.hello) : `${talk.taken(n, n === ALL, n === 1 ? about(kindOf(taken[0])) : undefined)}${cost ? ` ${cost}${lately}.` : ""}`;
   return (
     <div className={`${styles.shop} ${dots.variable}`} data-era={game.era} data-game={game.code || undefined} data-leaving={leaving || undefined} style={{ "--c": set.looks?.[first]?.color ?? set.looks?.[0]?.color ?? "#2b62c9" } as CSSProperties}>
       <header className={styles.sign}>
@@ -123,7 +147,7 @@ export default function PackShop({ set, first, keepers, facts, cards, types, fli
       </ol>
       {boxes.length > 0 && <ol className={styles.boxes} data-turning={!!turning || undefined} data-on={(side === "boxes" && !clear) || undefined} inert={side !== "boxes"} aria-label="Boxes on the shelf">
         {Array.from({ length: PLACES }, (_, i) => { const b = at(i); return (
-          <li key={i} style={{ "--i": i } as CSSProperties}><button data-kind={b.kind} style={{ "--wide": b.look?.wide ?? .7 } as CSSProperties} data-goes={(leaving && i === box) || undefined} aria-pressed={i === box} aria-label={`${shortName(b)}, ${insideOf(b)}`} disabled={leaving} onClick={() => { if (i === box) return buy(i); playBook("packUp"); setBox(i); }}><BoxPhoto box={b} /></button>{b.price && <small aria-hidden>{costs(b)}</small>}</li>
+          <li key={i} style={{ "--i": i } as CSSProperties}><button data-kind={b.kind} style={{ "--wide": b.look?.wide ?? .7 } as CSSProperties} data-goes={(leaving && i === box) || undefined} aria-pressed={i === box} aria-label={`${shortName(b)}, ${insideOf(b)}`} disabled={leaving} onClick={() => { if (i === box) return buy(i); playBook("packUp"); setPut(0); setBox(i); }}><BoxPhoto box={b} /></button>{b.price && <small aria-hidden>{costs(b)}</small>}</li>
         ); })}
       </ol>}
       {pages > 1 && <div className={styles.leaf} data-on={side === "boxes" || undefined} inert={side !== "boxes"} role="group" aria-label="More boxes"><button data-press="swap" onClick={() => leaf(-1)} aria-label="The boxes before"><ChevronLeft size={26} strokeWidth={3} aria-hidden /></button><button data-press="swap" onClick={() => leaf(1)} aria-label="More boxes"><ChevronRight size={26} strokeWidth={3} aria-hidden /></button></div>}
@@ -131,13 +155,14 @@ export default function PackShop({ set, first, keepers, facts, cards, types, fli
       </div>
       {shift && <Shopkeeper who={shift.who} flies={!!fliers?.includes(shift.who.id)} mood={shift.mood} sprite={oldSprite(game, shift.who.look)} line={line} onTap={() => setTip(tip + 1)} />}
       <footer className={styles.counter} data-ledge="0">
-        <button className={styles.info} data-press="info" onClick={onInfo}><Info size={21} aria-hidden />More info</button>
+        <button className={`${styles.info} ${styles.about}`} data-press="info" onClick={onInfo} aria-label="More info"><Info size={21} aria-hidden /><span>More info</span></button>
         {boxes.length > 0 && <div className={`${styles.many} ${styles.which}`} data-side={side} role="group" aria-label="On the shelf"><button data-press="swap" aria-pressed={side === "packs"} onClick={() => turn("packs")}>Packs</button><button data-press="swap" aria-pressed={side === "boxes"} onClick={() => turn("boxes")}>Boxes</button></div>}
         <div className={styles.amount}><div className={styles.many} data-off={side === "boxes" || undefined} inert={side === "boxes"} role="group" aria-label="How many packs">
           <Counter value={n || 1} most={can} size={21} onChange={take} />
           <button data-press="tick" aria-pressed={n === 10} disabled={can < 10} aria-label="Ten packs" onClick={() => take(n === 10 ? 0 : 10)}>10</button>
         </div>{boxes.length > 0 && <p className={styles.many} data-off={side === "packs" || undefined} aria-hidden={side === "packs"}><span key={picked.id}>{insideOf(picked)}</span></p>}</div>
-        <button className={styles.go} data-press="go" disabled={leaving || short > 0} onClick={side === "boxes" ? () => buy(box) : go}>{([["Take the box", !paying && side === "boxes"], [`Open ${Math.max(2, n)} packs`, !paying && side === "packs" && n > 1], ["Open the pack", !paying && side === "packs" && n < 2], ["Not enough money", short > 0], [`Pay ${dollars(sum ?? 0)}`, paying && !short]] as const).map(([text, on], i) => (i || boxes.length > 0) && (i < 3 || paying) && <span key={i} data-off={!on || undefined} aria-hidden={!on}>{text}</span>)}</button>
+        <button ref={till} className={`${styles.info} ${styles.add}`} data-press="tick" disabled={leaving} onClick={add} aria-label={`Add to checkout${waiting ? `, ${waiting} there already` : ""}`}>Add to checkout{waiting > 0 && <small key={waiting} aria-hidden>{waiting.toLocaleString("en-US")}</small>}</button>
+        <button className={styles.go} data-press="go" disabled={leaving || short > 0} onClick={side === "boxes" ? () => buy(box) : go}>{([["Take the box", !paying && side === "boxes"], [`Open ${Math.max(2, n)} packs`, !paying && side === "packs" && n > 1], ["Open the pack", !paying && side === "packs" && n < 2], ["Not enough money", short > 0], [`Pay ${dollars(sum ?? 0)}`, paying && !short]] as const).map(([text, on], i) => (i || boxes.length > 0) && (i < 3 || paying) && <span key={i} data-long={i === 3 || undefined} data-off={!on || undefined} aria-hidden={!on}>{text}</span>)}</button>
       </footer>
     </div>
   );

@@ -23,23 +23,23 @@ export const sells = ({ set }: SetBook) => !!set.opens && set.packs.length > 0;
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** It slides forward to the edge of its shelf, and from there goes to the checkout in the bar, which gives a little. Of several, up to three are seen to go. */
-function drop(pack: HTMLElement, many: number) {
-  const goal = document.querySelector<HTMLElement>("[data-bag]"), from = pack.getBoundingClientRect(), to = goal?.getBoundingClientRect();
+export function drop(pack: HTMLElement, many: number, /** In a shop of its own it is the key there. */ goal = document.querySelector<HTMLElement>("[data-bag]"), wait = 0) {
+  const from = pack.getBoundingClientRect(), to = goal?.getBoundingClientRect();
   if (!goal || !to?.width || calm()) return;
   const x = to.left + to.width / 2 - from.left - from.width / 2, y = to.top + to.height / 2 - from.bottom;
   for (let i = Math.min(3, many) - 1; i >= 0; i--) {
     const el = pack.cloneNode(true) as HTMLElement;
     el.removeAttribute("data-spot");
-    el.style.cssText = `position:fixed;z-index:60;left:${from.left}px;top:${from.top}px;margin:0;pointer-events:none;transform-origin:50% 100%;--pw:${from.width}px`;
+    el.style.cssText = `position:fixed;z-index:60;left:${from.left}px;top:${from.top}px;margin:0;pointer-events:none;transform-origin:50% 100%;--pw:${from.width}px;width:${from.width}px`;
     el.ariaHidden = "true";
-    document.body.append(el);
+    (goal.closest("dialog") ?? document.body).append(el);
     const near = `translateY(${from.height * .07}px) scale(1.17)`;
-    el.animate([{ transform: "none", easing: "cubic-bezier(.25, .7, .3, 1)" }, { transform: near, offset: .36 }, { transform: near, offset: .44, easing: "cubic-bezier(.55, .05, .6, .8)" }, { transform: `translate(${x}px, ${y + from.height * .07}px) scale(.14)` }], { duration: 620, delay: i * 85, fill: "backwards" })
+    el.animate([{ transform: "none", easing: "cubic-bezier(.25, .7, .3, 1)" }, { transform: near, offset: .36 }, { transform: near, offset: .44, easing: "cubic-bezier(.55, .05, .6, .8)" }, { transform: `translate(${x}px, ${y + from.height * .07}px) scale(.14)` }], { duration: 620, delay: wait + i * 85, fill: "backwards" })
       .finished.then(() => { el.remove(); goal.animate([{ scale: 1 }, { scale: 1.14 }, { scale: 1 }], { duration: 220, easing: "ease-out" }); }, () => el.remove());
   }
 }
 /** The one that stood behind it slides up to the front, as soon as its picture is there. */
-async function comeForward(pack: HTMLElement) {
+export async function comeForward(pack: HTMLElement) {
   const img = pack.querySelector("img");
   if (img && !img.complete) { pack.style.visibility = "hidden"; await img.decode().catch(() => {}); pack.style.visibility = ""; }
   pack.animate([{ scale: ".8", translate: "0 -5%", filter: "brightness(.4)" }, { scale: "1", translate: "0 0", filter: "brightness(1)" }], { duration: 340, delay: 110, easing: "cubic-bezier(.3, .7, .3, 1)", fill: "backwards" });

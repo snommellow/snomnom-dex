@@ -7,6 +7,7 @@ import KeyFocus from "@/components/KeyFocus";
 import { gameFont } from "@/lib/bookFont";
 import { siteFont } from "@/lib/siteFont";
 import { LOST_PICTURES_SCRIPT } from "@/lib/lostPictures";
+import { PHONE_SOUND_SCRIPT } from "@/lib/phoneSound";
 import { THEME_SCRIPT } from "@/lib/theme";
 
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ export default function RootLayout({
       className={`${siteFont.variable} ${gameFont.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + ";" + LOST_PICTURES_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: PHONE_SOUND_SCRIPT + ";" + THEME_SCRIPT + ";" + LOST_PICTURES_SCRIPT }} />
         {children}<PressSounds /><KeyFocus /><OwnMenus /><Band />
       </body>
     </html>

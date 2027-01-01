@@ -259,3 +259,19 @@ p.many { justify-content: center; align-items: center; padding: 0 12px; font: va
 /* Where the keys below need two lines, the shelf is that much lower. */
 @media (max-width: 940px) and (min-width: 761px) and (max-aspect-ratio: 11/10) { .shop { --pw: min(calc((100vw - 330px) / 5.6), 112px, calc((100dvh - 356px) / 6 / 2.02)); } }
 @media (max-width: 1040px) and (min-width: 761px) and (max-aspect-ratio: 11/10) { .shop[data-era]:not([data-era="now"]) { --pw: min(calc((100vw - 330px) / 5.6), 112px, calc((100dvh - 356px) / 6 / 2.02)); } }
+
+/* To the checkout instead of paid at once: a key like the one beside it, with how many wait there on its corner. */
+.add { justify-content: center; padding: 0 20px; white-space: nowrap; }
+.add small { position: absolute; z-index: 3; right: -9px; top: -15px; display: grid; place-items: center; min-width: 27px; height: 27px; padding: 0 6px; border: 3px solid var(--ink); border-radius: 9px; background: #ffd21f; color: var(--ink); font: 800 14px/1 var(--font-game); font-variant-numeric: tabular-nums; text-shadow: none; animation: pop .22s cubic-bezier(.2, .9, .3, 1.5); }
+@media (max-width: 760px) {
+  .shop .about { order: -1; flex: none; justify-content: center; width: 50px; padding: 0; } .about > span { display: none; }
+  .shop .amount { flex: 1 1 calc(100% - 59px); width: auto; max-width: none; } .shop .amount .many { max-width: none; }
+  .shop .add, .shop .go { flex: 1 1 0; min-width: 0; max-width: none; } .shop .add { padding: 0 4px; }
+  .add small { right: -4px; }
+}
+@media (prefers-reduced-motion: reduce) { .add small { animation: none; } }
+/* Room for the arrow in front of the words; a finger needs none, and leaves no key lit behind it. */
+[data-dots] > .shop .add { padding-left: 34px; }
+@media (max-width: 760px) { [data-dots] > .shop .add { padding: 0 2px; } }
+@media (hover: none) { [data-look] > .shop .add.add::before { display: none; } .shop .add.add:hover:not(:active) { background: var(--k-back) padding-box; color: var(--k-ink); filter: none; } .shop .counter:has(.add:hover) .go::before { opacity: 1; } }
+@media (max-width: 760px) { .shop .go { grid-template-columns: minmax(0, 1fr); } .shop .go > span { white-space: normal; text-align: center; text-wrap: balance; } [data-dots]:not([data-dots="gb"], [data-dots="gbc"]) > .shop .go > span[data-long] { font-size: .76em; line-height: 1; } [data-dots] > .shop .go { padding-right: 14px; } }

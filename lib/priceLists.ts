@@ -1,6 +1,6 @@
 // The other prices the TCG Dex can show (components/PriceSettings.tsx): what everything went for back then, and Pokédollars.
-import { cents, insideWorth } from "./inPrint";
-import { chanceOf, kindsOf, ruleOf } from "./openPack";
+import { cents, sharesOf } from "./inPrint";
+import { chanceOf, kindsOf, ruleOf, type PackRule } from "./openPack";
 import { round } from "./market";
 import type { BoxKind } from "./bundles";
 import type { TcgHistory } from "./tcgHistory";
@@ -43,20 +43,26 @@ const cardsOf = (s: TcgSet, p: TcgPrices["sets"][string] | undefined, priceOf: (
  *  Among those as hard to pull the one everybody wants stands out: one that really goes for four times as much costs two and a half times as much here. What comes out says how cards stand to each other; what they cost follows from what is in a pack (`singles`). */
 const PART = .2, WANTED = .7, CRAZE = 20, PLAIN = .4;
 export const byOdds = (packs: number, wanted = 1) => packs * PART * ((packs + 5) / (packs + 105)) ** 2 * Math.max(PLAIN, Math.min(CRAZE, wanted ** WANTED));
-/** Under that no card goes, in packs for each pack it takes: the common ones stay apart where the rare ones have nearly all there is. */
-const BULK = .001;
+/** Nobody should run dry for keeping the rare ones: a pack with nothing good in it is worth this many packs, which sells for 50 to 70% of what it cost. That much is shared out among all cards by how hard each is to pull, and doesn't grow any further after so many packs. It is only the least a card goes for: how the rare ones stand to each other stays as it is. */
+export const DUD = .92;
+const EVEN = 40, FLAT = .6, /** For every pack it takes, so much at any rate: the rare ones nobody asks for stay apart too. */ BULK = .001;
+const least = (packs: number) => Math.min(EVEN, packs) ** FLAT;
+/** Such a pack: each place of it holds what is left when it is nothing better. */
+const dudOf = ({ sorts: [usual] }: PackRule): PackRule => ({ by: "told", sorts: [{ often: 100, slots: usual.slots.map((slot) => [[slot.at(-1)![0], 100]]) }] });
 /** Where only one pack in hundreds has anything of a kind at all, a certain one of the few there are counts for so many times that. */
 const FEW = 4;
 /** For a card that is in no pack: as if it took so many. */
 const NO_PACK = 60, /** And one of a deck, which anyone who has the kit has. */ DECK = 10;
-/** What is in a pack, bought card by card, comes to this many packs in every set. At 75% (lib/sellBack.ts), less the little that selling many of a kind takes off, that brings back a little more than the packs cost: over time opening fills the wallet slowly, whatever set one likes. */
+/** The rare ones stand to each other, and to the pack, as if what is in one came to this many packs in every set … */
 export const INSIDE = 1.47;
+/** … and then all of them cost so much more: they are what one saves up for, and what makes a good day. The common ones have their own least (DUD), so nobody has to sell a rare one to go on. Together a pack brings back more than it costs, and that is meant to be. */
+export const CHASE = 1.2;
 /** The decks of a kit are always the same, so there is no luck in it: also at its dearest, all of it sells for less than it costs. */
 export const SURE = 1.15;
-interface Single { asks: number; k: number; packs: number; wanted: number }
-const costOf = ({ asks, packs, wanted }: Single, k: number) => round(asks * Math.min(.8 * packs, BULK * packs + k * byOdds(packs, wanted)));
+interface Single { asks: number; /** What the least it goes for is measured by, in its set. */ low: number; /** And by how much all above that is raised. */ times: number; k: number; packs: number; wanted: number }
+const costOf = ({ asks, low, times, packs, wanted }: Single, k: number) => round(asks * Math.min(.8 * packs, Math.max(low * least(packs), times * (BULK * packs + k * byOdds(packs, wanted)))));
 function singles({ sets, prices }: Parts, pack: (s: TcgSet) => number | undefined): { priceOf: (set: string, n: string) => number; oddsOf: (set: string, n: string) => number } {
-  const all = new Map<string, Single>(), ks: number[] = [];
+  const all = new Map<string, Single>(), ks: number[] = [], lows: number[] = [];
   const wantedOf = new Map(sets.map((s) => {
     const p = prices[s.id], rows = s.cards.map(([n]) => [n, rareName(p?.rare[n]) ?? p?.rare[n] ?? "", worthNow(p, n)] as const), usual = new Map([...Map.groupBy(rows, (r) => r[1])].map(([k, own]) => [k, middle(own.map((r) => r[2])) || 1]));
     return [s.id, new Map(rows.map(([n, k, now]) => [n, now / usual.get(k)!]))];
@@ -72,21 +78,24 @@ function singles({ sets, prices }: Parts, pack: (s: TcgSet) => number | undefine
       const sort = `${kinds.get(c)} ${c.from ?? ""}`;
       if (!known.has(sort)) known.set(sort, rule ? chanceOf(c, cards, rule) : 1);
       const chance = known.get(sort)!, packs = Math.max(1 / chance, (FEW / chance) / many.get(sort)!.length);
-      if (chance > 0) here.push({ at: `${c.set.id} ${c.number}`, it: { asks, k: 1, packs: kit ? DECK : packs, wanted: wantedOf.get(c.set.id)!.get(c.number)! } });
+      if (chance > 0) here.push({ at: `${c.set.id} ${c.number}`, it: { asks, low: 0, times: 1, k: 1, packs: kit ? DECK : packs, wanted: wantedOf.get(c.set.id)!.get(c.number)! } });
     }
-    // The two decks of a kit are always the same, so all of it counts.
-    const byCard = new Map(here.map(({ at, it }) => [at, it])), inside = (k: number) => { const priced = cards.map((c) => { const it = byCard.get(`${c.set.id} ${c.number}`); return { ...c, price: it ? costOf(it, k) : 0 }; }); return (rule ? insideWorth(priced, rule) : priced.reduce((n, c) => n + c.price, 0)) / asks; };
-    let low = 0, high = 400;
-    for (let i = 0; i < 28; i++) { const k = (low + high) / 2; if (inside(k) > (kit ? SURE : INSIDE)) high = k; else low = k; }
-    if (rule) ks.push(low);
+    const byCard = new Map(here.map(({ at, it }) => [at, it])), groups = new Map([...Map.groupBy(cards, (c) => kinds.get(c)!)].map(([kind, own]) => [kind, own.flatMap((c) => byCard.get(`${c.set.id} ${c.number}`) ?? [])]));
+    /** What is in a pack, in packs. */
+    const worth = (shares: Map<string, number>, low: number, times: number, k: number) => { let sum = 0; for (const [kind, n] of shares) { const own = groups.get(kind); if (own?.length) sum += (n * own.reduce((m, it) => m + costOf({ ...it, low, times }, k), 0)) / own.length; } return sum / asks; };
+    const upTo = (most: number, high: number, of: (x: number) => number) => { let from = 0, to = high; for (let i = 0; i < 28; i++) { const x = (from + to) / 2; if (of(x) > most) to = x; else from = x; } return from; };
+    let low = 0, k = 0;
+    // The two decks of a kit are always the same, so all of it counts, and nothing is raised.
+    if (!rule) k = upTo(SURE, 400, (x) => here.reduce((n, { it }) => n + costOf(it, x), 0) / asks);
+    else { const all = sharesOf(rule), dud = sharesOf(dudOf(rule)); k = upTo(INSIDE, 400, (x) => worth(all, 0, 1, x)); low = upTo(DUD, 1, (x) => worth(dud, x, CHASE, k)); ks.push(k); lows.push(low); }
     for (const { at, it } of here) {
-      it.k = low;
+      it.low = low; it.k = k; if (rule) it.times = CHASE;
       const was = all.get(at), mine = at.startsWith(`${s.id} `);
       // Those that come along in the packs of several sets cost what they do where that is least.
-      if (!was || (mine && own.has(s.id)) || (!own.has(at.slice(0, at.indexOf(" "))) && costOf(it, low) < costOf(was, was.k))) all.set(at, it);
+      if (!was || (mine && own.has(s.id)) || (!own.has(at.slice(0, at.indexOf(" "))) && costOf(it, k) < costOf(was, was.k))) all.set(at, it);
     }
   }
-  const usual = middle(ks), decks = new Set(sets.filter((s) => s.series === "tk").map((s) => s.id)), of = (set: string, n: string): Single => all.get(`${set} ${n}`) ?? { asks: PACK, k: usual, packs: decks.has(set) ? DECK : NO_PACK, wanted: wantedOf.get(set)!.get(n) ?? 1 };
+  const usual = middle(ks), dull = middle(lows), decks = new Set(sets.filter((s) => s.series === "tk").map((s) => s.id)), of = (set: string, n: string): Single => all.get(`${set} ${n}`) ?? { asks: PACK, ...(decks.has(set) ? { low: 0, times: 1, packs: DECK } : { low: dull, times: CHASE, packs: NO_PACK }), k: usual, wanted: wantedOf.get(set)!.get(n) ?? 1 };
   return { priceOf: (set, n) => { const it = of(set, n); return costOf(it, it.k); }, oddsOf: (set, n) => Math.max(1, Math.round(of(set, n).packs)) };
 }
 const worthNow = (p: TcgPrices["sets"][string] | undefined, n: string) => p?.cards[n] ?? p?.guess?.[n] ?? .05;

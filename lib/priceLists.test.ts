@@ -4,9 +4,10 @@ import { test } from "node:test";
 import { cardBooks } from "./cardBooks";
 import { withGuesses } from "./guessPrices";
 import { insideWorth } from "./inPrint";
-import { ruleOf } from "./openPack";
+import { openPack, ruleOf, tierOf } from "./openPack";
+import { NEW_WALLET, paid, soldAll, withStock, type Wallet } from "./wallet";
 import { asReal, faceAt, rowsAt } from "./priceMode";
-import { byOdds, coinList, INSIDE, SURE, newBox, newPack, packCoins, thenList, workedOut, type Listed } from "./priceLists";
+import { byOdds, CHASE, coinList, DUD, INSIDE, SURE, newBox, newPack, packCoins, thenList, workedOut, type Listed } from "./priceLists";
 import type { TcgPrices } from "./tcgPrices";
 import { HIGH, steady } from "./drift";
 import { floorOf, FULL } from "./sellBack";
@@ -63,31 +64,69 @@ test("a card always costs less than pulling it, and the harder that is the more,
   }
   assert.ok(byOdds(200) > 2 * byOdds(100) && byOdds(2000) > 6 * byOdds(400));
 });
-test("in every set opening packs brings back a little more than it costs on average, and no set is a gold mine", () => {
+test("in every set opening packs brings back more than it costs on average, and no set is far from the others", () => {
   const back: number[] = [];
   for (const s of sets) {
     if (!coins.packs[s.id] || s.series === "tk") continue;
     const other = sets.find((o) => o.id === plusOf(s, sets)), all = [...cardsOf(s), ...(other ? cardsOf(other) : [])], rule = ruleOf(all), asks = plain(coins.packs[s.id]);
     if (!rule) continue;
     const inside = insideWorth(all, rule) / asks;
-    assert.ok(inside <= INSIDE + .02, `${s.id} ${inside}`);
-    if (!/^(P-|mc)/.test(`${s.series === "mc" ? "mc" : s.id}`)) assert.ok(inside > INSIDE - .25, `${s.id} ${inside}`);
+    assert.ok(inside <= CHASE * INSIDE + DUD + .1, `${s.id} ${inside}`);
+    if (!/^(P-|mc)/.test(`${s.series === "mc" ? "mc" : s.id}`)) assert.ok(inside > CHASE * (INSIDE - .05), `${s.id} ${inside}`);
     back.push(inside * FULL);
   }
-  assert.ok(back.length > 160 && Math.abs(back.sort((a, b) => a - b)[back.length >> 1] - 1.1) < .01);
+  assert.ok(back.length > 160 && Math.abs(back.sort((a, b) => a - b)[back.length >> 1] - 1.72) < .05);
   // Even with a whole set sold down to its floor one gets nearly all of it back.
   assert.ok(INSIDE * floorOf(1) > .85 && SURE * WORST < 1);
 });
+/** All sets whose packs can be opened in Pokédollars, with the cards that come along. Those of promos and of meals are too small to tell. */
+const openable = sets.filter((s) => coins.packs[s.id] && !/^(tk|mc|pop)$/.test(s.series) && !/^(P-|SP)/.test(s.id)).flatMap((s) => { const other = sets.find((o) => o.id === plusOf(s, sets)), cards = [s, ...(other ? [other] : [])].flatMap(cardsOf), rule = ruleOf(cards); return rule ? [{ id: s.id, cards, rule, asks: plain(coins.packs[s.id]) }] : []; });
+const dice = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+type Pulled = (typeof openable)[number]["cards"][number];
+const keyOf = (c: Pulled) => `${c.set.id}|${c.number}`, wareOf = (c: Pulled) => ({ key: keyOf(c), set: c.set.id, price: c.price, odds: coins.odds![c.set.id][c.number] });
+test("a pack with nothing good in it still sells for well over half of what it cost, in every set", () => {
+  const luck = dice(3), means: number[] = [];
+  for (const x of openable) {
+    const back: number[] = [];
+    for (let i = 0; i < 150; i++) { const got = openPack(x.cards, x.rule, 0, luck); if (got.length && got.every((c) => /^(Common|Uncommon|Rare)$/.test(c.rare ?? ""))) back.push(soldAll(withStock(NEW_WALLET, got.map(keyOf), false), got.map((c) => ({ it: wareOf(c), many: 1 })), 1).sum / x.asks); }
+    if (back.length < 8) continue;
+    const mean = back.reduce((a, b) => a + b, 0) / back.length;
+    assert.ok(mean > .55, `${x.id} ${mean}`); means.push(mean);
+  }
+  const mid = means.sort((a, b) => a - b)[means.length >> 1];
+  assert.ok(means.length > 100 && mid > .62 && mid < .75, `${mid}`);
+  assert.ok(DUD * floorOf(1) > .5);
+});
+test("whoever keeps every new rare card and sells only the common ones and doubles can go on all month", () => {
+  const luck = dice(11), any = () => openable[Math.floor(luck() * openable.length)], short: number[] = [], most = 4 * 30;
+  for (let p = 0; p < 40; p++) {
+    // Two gifts a day and four packs more, of one set or of three.
+    const own = Array.from({ length: p % 2 ? 1 : 3 }, any), mine = new Map<string, number>();
+    let w: Wallet = NEW_WALLET, many = 0;
+    const open = (x: (typeof openable)[number], day: number) => {
+      const got = openPack(x.cards, x.rule, 0, luck), pile: Parameters<typeof soldAll>[1] = [];
+      w = withStock(w, got.map(keyOf), false);
+      for (const c of got) { const k = keyOf(c), kept = tierOf(c.rare) > 0 || c.rare === "Holo Rare"; if (kept && !mine.has(k)) mine.set(k, 1); else pile.push({ it: wareOf(c), many: 1 }); }
+      w = soldAll(w, pile, day).wallet;
+    };
+    for (let day = 1; day <= 30; day++) { open(own[0], day); open(any(), day); for (let i = 0; i < 4; i++) { const x = own[i % own.length], left = paid(w, x.asks); if (left) { w = left; many++; open(x, day); } } }
+    short.push(most - many);
+  }
+  assert.ok(short.filter((n) => !n).length >= 36, `${short}`);
+  assert.ok(Math.max(...short) < most / 3, `${short}`);
+});
 test("chase cards stand well above the others", () => {
+  const at = (n: string) => plain(coins.cards.sv02[n]);
   const of = (set: string, rare: string) => { const own = sets.find((s) => s.id === set)!.cards.filter(([n]) => rareOf(set, n) === rare).map(([n]) => plain(coins.cards[set][n])).sort((a, b) => a - b); return own[own.length >> 1]; };
   assert.ok(of("sv08.5", "Special Illustration Rare") > 20 * of("sv08.5", "Double Rare"));
-  assert.ok(of("sv10.5b", "Black White Rare") > 4 * of("sv10.5b", "Illustration Rare") && of("sv10.5b", "Illustration Rare") > 50 * of("sv10.5b", "Double Rare"));
+  assert.ok(of("sv10.5b", "Black White Rare") > 4 * of("sv10.5b", "Illustration Rare") && of("sv10.5b", "Illustration Rare") > 12 * of("sv10.5b", "Double Rare"));
+  // What the common ones go for at least changes nothing in how those above it stand to each other.
+  assert.ok(Math.abs(of("sv10.5b", "Black White Rare") / of("sv10.5b", "Illustration Rare") - 6.6) < .2 && Math.abs(at("203") / of("sv02", "Illustration Rare") - 6.8) < .5);
   assert.ok(of("A1", "Crown Rare") > 4 * of("A1", "Super Rare"));
   // The one everybody wants stands far above the others of its rarity, in the app as in print.
-  const at = (n: string) => plain(coins.cards.sv02[n]);
   assert.ok(at("203") > 2 * at("226") && at("203") > 2 * at("222") && at("203") > 5 * of("sv02", "Illustration Rare"), `${at("203")} ${at("226")} ${of("sv02", "Illustration Rare")}`);
   // The dearest of a set are worth saving up for.
-  assert.ok(plain(coins.cards["sv08.5"]["161"]) > 100_000);
+  assert.ok(plain(coins.cards["sv08.5"]["161"]) > 1_000_000 && at("203") > 85_000);
 });
 test("what is in a pack of the app is worth less than the pack, for those never run out", () => {
   for (const s of app) {

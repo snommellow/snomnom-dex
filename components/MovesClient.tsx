@@ -72,6 +72,18 @@ function Screen({ clip, type, name }: { clip?: string; type: string; name: strin
   );
 }
 
+/** A Pokémon that leads to its book. */
+export function Tile({ look, p, tag }: { look: number; p: Learner; tag?: string }) {
+  return (
+    <li><Link href={`/pokedex#${p.id}${p.slug ? ` ${p.slug}` : ""}`} prefetch={false} style={{ "--one": TYPE_COLOR[p.types[0]], "--two": TYPE_COLOR[p.types[1] ?? p.types[0]] } as CSSProperties}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={homePicture(look)} alt="" loading="lazy" draggable={false} onLoad={(e) => { e.currentTarget.dataset.here = ""; }} onError={(e) => { const img = e.currentTarget, next = menuIcon(p.id); if (img.src !== next) img.src = next; }} />
+      {tag && <small>{tag}</small>}
+      <b>{p.name}</b>
+    </Link></li>
+  );
+}
+
 /** Who learns it in this game, by how. */
 function Learners({ game, who }: { game: MoveGame; who: Record<number, Learner> }) {
   const ways = WAYS.flatMap(([way, label]) => { const them = game.learn[way]?.filter((one) => who[typeof one === "number" ? one : one[0]]); return them?.length ? [{ way, label: way === "tm" && game.machine ? `With ${game.machine}` : label, them }] : []; });
@@ -83,12 +95,7 @@ function Learners({ game, who }: { game: MoveGame; who: Record<number, Learner> 
         {them.map((one) => {
           const [look, level] = typeof one === "number" ? [one] : one, p = who[look];
           return (
-            <li key={look}><Link href={`/pokedex#${p.id}${p.slug ? ` ${p.slug}` : ""}`} prefetch={false} style={{ "--a": TYPE_COLOR[p.types[0]], "--b": TYPE_COLOR[p.types[1] ?? p.types[0]] } as CSSProperties}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={homePicture(look)} alt="" loading="lazy" draggable={false} onLoad={(e) => { e.currentTarget.dataset.here = ""; }} onError={(e) => { const img = e.currentTarget, next = menuIcon(p.id); if (img.src !== next) img.src = next; }} />
-              {level !== undefined && <small>{level ? `Lv. ${level}` : "Evolving"}</small>}
-              <b>{p.name}</b>
-            </Link></li>
+            <Tile key={look} look={look} p={p} tag={level === undefined ? undefined : level ? `Lv. ${level}` : "Evolving"} />
           );
         })}
       </ul>

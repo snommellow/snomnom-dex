@@ -41,7 +41,7 @@
 .nobody { padding: 26px 4px; font: 700 18px/1.3 var(--font-game); }
 .them { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 9px; list-style: none; }
 .them li { content-visibility: auto; contain-intrinsic-size: 104px 132px; }
-.them a { position: relative; display: block; height: 132px; border: 3px solid var(--line); border-radius: 12px; overflow: hidden; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50.2%); text-align: center; }
+.them a { position: relative; display: block; height: 132px; border: 3px solid var(--line); border-radius: 12px; overflow: hidden; background: linear-gradient(135deg, var(--one) 50%, var(--two) 50.2%); text-align: center; }
 .them img { width: 76px; height: 76px; margin: 8px auto 2px; object-fit: contain; opacity: 0; transition: opacity .2s, translate .2s cubic-bezier(.3, 1.6, .5, 1); } .them img[data-here] { opacity: 1; }
 @media (hover: hover) { .them a:hover img { translate: 0 -4px; } }
 .them b { position: absolute; left: 0; right: 0; bottom: 0; display: grid; place-items: center; height: 38px; padding: 0 4px 2px; border-top: 3px solid var(--line); background: #f8f7fc; color: var(--line); font: 700 13.5px/1.05 var(--font-game); }

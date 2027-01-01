@@ -22,7 +22,7 @@ export const APPS: App[] = [
   { label: "Moves", href: "/moves", host: 106, color: "#e8b98a", ready: true },
   { label: "Locations", href: "/locations", host: 131, color: "#8fd0ee" },
   // Its ability changes how it looks.
-  { label: "Abilities", href: "/abilities", host: 351, color: "#d5d9e4" },
+  { label: "Abilities", href: "/abilities", host: 351, color: "#d5d9e4", ready: true },
   { label: "Bag", href: "/bag", host: 820, color: "#dcae7c" },
   // It can become eight of them.
   { label: "Types", href: "/types", host: 133, color: "#f0c987", ready: true },

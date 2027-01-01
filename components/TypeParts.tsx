@@ -35,18 +35,22 @@ function useInView(rail: RefObject<HTMLElement | null>, on: string) {
   }, [rail, on]);
 }
 
-/** Every type, with the Pokémon that stands for it. */
-export function TypeRail({ now, face, onPick }: { now?: string; face: (type: string) => number; onPick: (type: string) => void }) {
+/** Tabs in the bar, each with a Pokémon that stands for it. */
+export function Rail({ label, tabs, now, onPick }: { label: string; tabs: { is: string; name: string; color: string; face: number }[]; now?: string; onPick: (is: string) => void }) {
   const rail = useRef<HTMLElement>(null);
   useInView(rail, now ?? "");
   return (
-    <nav ref={rail} className={`${shelf.rail} ${styles.rail}`} aria-label="Types">
-      {TYPES.map((t) => (
-        <button key={t} style={{ "--r": TYPE_COLOR[t] } as CSSProperties} aria-current={t === now || undefined} onClick={() => onPick(t)}>
+    <nav ref={rail} className={`${shelf.rail} ${styles.rail}`} aria-label={label}>
+      {tabs.map((t) => (
+        <button key={t.is} style={{ "--r": t.color } as CSSProperties} aria-current={t.is === now || undefined} onClick={() => onPick(t.is)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={menuIcon(face(t))} alt="" />{formatTerm(t)}
+          <img src={menuIcon(t.face)} alt="" />{t.name}
         </button>
       ))}
     </nav>
   );
 }
+
+/** Every type. */
+export const TypeRail = ({ now, face, onPick }: { now?: string; face: (type: string) => number; onPick: (type: string) => void }) =>
+  <Rail label="Types" tabs={TYPES.map((t) => ({ is: t, name: formatTerm(t), color: TYPE_COLOR[t], face: face(t) }))} now={now} onPick={onPick} />;

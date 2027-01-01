@@ -4,13 +4,13 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowLeft, Plus, Shuffle, X } from "lucide-react";
-import { playHit } from "@/lib/bookSounds";
 import { homePicture, iconOfLook } from "@/lib/menuIcons";
 import { sceneUrl } from "@/lib/places";
 import { formatTerm } from "@/lib/pokemonNames";
 import { TYPE_COLOR } from "@/lib/typeColors";
-import { allOf, dealt, faceOf, fieldOf, leftOf, RULES, rulesFor, taken, teamOf, thrownUrl, timesText, verdict, type Fighter, type Hit } from "@/lib/typeMatch";
-import { cryUrl, worldOf } from "@/lib/typeWorlds";
+import { allOf, dealt, faceOf, fieldOf, leftOf, RULES, rulesFor, taken, teamOf, timesText, verdict, type Fighter, type Hit } from "@/lib/typeMatch";
+import { worldOf } from "@/lib/typeWorlds";
+import { bookOf, cryOf, Plate, strike, wait } from "./BattleParts";
 import Creature from "./Creature";
 import GameText from "./GameText";
 import { goodbye } from "./leave";
@@ -21,55 +21,15 @@ import { TypeBar, TypeBlock } from "./TypeBar";
 import { Choice, goHash, TypeRail, TYPES, useHash } from "./TypeParts";
 import shelf from "./Shelf.module.css";
 import bar from "./CardBar.module.css";
+import fight from "./BattleParts.module.css";
 import styles from "./TypesClient.module.css";
 
 // Somebody else is there on every visit, but never while the page is being built.
 let luck = 0;
 const never = () => () => {}, roll = () => (luck ||= Math.random() || .5), none = () => 0;
-const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-const cryOf = (f: Fighter) => cryUrl(null, f.look);
-/** The address of its picture on its book: a form has its own. */
-const bookOf = (f: Fighter) => `/pokedex#${f.id}${f.slug ? ` ${f.slug}` : ""}`;
 
 const GROUPS = { taken: [["Weak to", 4, 2], ["Resists", .5, .25], ["Not hurt by", 0], ["Normal damage from", 1]], dealt: [["Strong against", 4, 2], ["Weak against", .5, .25], ["Can’t hurt", 0], ["Normal damage to", 1]] } as const;
 type Side = keyof typeof GROUPS;
-
-/** Name, types and health, in the corners where the games have them. */
-function Plate({ f, left, away }: { f: Fighter; left: number; away?: boolean }) {
-  return (
-    <div className={styles.plate} data-away={away || undefined}>
-      <b style={{ "--len": Math.max(11, f.name.length) } as CSSProperties}>{f.name}</b>
-      <span>{f.types.map((t) => <TypeBlock key={t} type={t} />)}</span>
-      <i role="meter" aria-label={`Health of ${f.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(left * 100)}><u style={{ transform: `scaleX(${left})`, background: left > .5 ? "#35c46a" : left > .2 ? "#ffc21f" : "#ff4b3e" }} /></i>
-    </div>
-  );
-}
-
-/** Plays one attack from `from` to `to`, as far as it is still wanted. */
-async function strike(stage: HTMLElement, from: HTMLElement, to: HTMLElement, hit: Hit, land: () => void) {
-  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), box = stage.getBoundingClientRect(), dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
-  if (calm()) return land();
-  from.animate([{ transform: "none" }, { transform: `translate(${dx * -.05}px, ${dy * -.05}px)`, offset: .35 }, { transform: `translate(${dx * .14}px, ${dy * .14}px)`, offset: .6 }, { transform: "none" }], { duration: 520, easing: "ease-in-out" });
-  await wait(240);
-  const size = box.width * .085;
-  await Promise.all(Array.from({ length: 7 }, (_, i) => {
-    const one = new Image();
-    one.src = thrownUrl(hit.by); one.alt = ""; one.className = styles.thrown; one.ariaHidden = "true";
-    const side = (i % 2 ? 1 : -1) * (i + 1) * size * .16, turn = (i % 2 ? 1 : -1) * 40 * (i % 3);
-    Object.assign(one.style, { width: `${size}px`, height: `${size}px`, left: `${a.left + a.width / 2 - box.left - size / 2}px`, top: `${a.top + a.height / 2 - box.top - size / 2}px` });
-    stage.append(one);
-    return one.animate([{ opacity: 0, transform: "scale(.5)" }, { opacity: 1, offset: .15 }, { transform: `translate(${dx * .5}px, ${dy * .5 - box.height * .12 + side}px) scale(1.05) rotate(${turn}deg)`, offset: .5 }, { opacity: 1, offset: .88 }, { opacity: 0, transform: `translate(${dx + side * .7}px, ${dy + side * .5}px) scale(1.25) rotate(${turn * 2}deg)` }], { duration: 460, delay: i * 55, easing: "cubic-bezier(.4, .1, .7, 1)", fill: "both" }).finished.catch(() => {}).then(() => { one.remove(); if (!i) { land(); recoil(to, hit.times, dx); } });
-  }));
-}
-/** The harder it is hit the further it is thrown back. What doesn’t hurt it goes by. */
-function recoil(el: HTMLElement, times: number, dx: number) {
-  if (!times) return;
-  const far = Math.sign(dx) * (4 + times * 7);
-  playHit("soft", { size: .5, hard: Math.min(1, .3 + times * .2) });
-  el.animate([{ transform: "none" }, { transform: `translateX(${far}px)`, offset: .18 }, { transform: `translateX(${-far * .45}px)`, offset: .42 }, { transform: `translateX(${far * .25}px)`, offset: .66 }, { transform: "none" }], { duration: 420, easing: "ease-out" });
-  // The games blink who is hit.
-  el.animate([1, .25, 1, .25, 1, .25, 1].map((opacity) => ({ opacity })), { duration: 420, easing: "steps(1)" });
-}
 
 interface Out { f: Fighter; key: string }
 function Arena({ types, mine, all, hit, side }: { types: string[]; mine?: Fighter; all: Fighter[]; hit: (Hit & { n: number }) | null; side: Side }) {
@@ -108,15 +68,15 @@ function Arena({ types, mine, all, hit, side }: { types: string[]; mine?: Fighte
   const text = say ?? rest;
   return (
     <section className={styles.arena} aria-label="Battle">
-      <div ref={stage} className={styles.stage}>
+      <div ref={stage} className={fight.stage}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={types[0]} ref={goodbye} className={styles.field} src={sceneUrl(fieldOf(types[0]))} alt="" />
-        {foe && <div key={foe.key} ref={goodbye} className={styles.foe}><div ref={other}><Creature who={{ id: foe.f.id, look: foe.f.look }} flies={!!foe.f.flies} onHere={() => { here.current.foe = foe.key; here.current.tell?.(); }} /></div></div>}
-        {mine && <div key={who} ref={goodbye} className={styles.own}><div ref={own}><Creature who={{ id: mine.id, look: mine.look }} flies={!!mine.flies} /></div></div>}
+        <img key={types[0]} ref={goodbye} className={fight.field} src={sceneUrl(fieldOf(types[0]))} alt="" />
+        {foe && <div key={foe.key} ref={goodbye} className={fight.foe}><div ref={other}><Creature who={{ id: foe.f.id, look: foe.f.look }} flies={!!foe.f.flies} onHere={() => { here.current.foe = foe.key; here.current.tell?.(); }} /></div></div>}
+        {mine && <div key={who} ref={goodbye} className={fight.own}><div ref={own}><Creature who={{ id: mine.id, look: mine.look }} flies={!!mine.flies} /></div></div>}
         {foe && <Plate key={`p${foe.key}`} f={foe.f} left={left[1]} away />}
         {mine && <Plate key={`m${who}`} f={mine} left={left[0]} />}
       </div>
-      <p className={styles.says} role="status"><GameText text={text} /></p>
+      <p className={fight.says} role="status"><GameText text={text} /></p>
     </section>
   );
 }
@@ -186,7 +146,7 @@ export default function TypesClient({ all }: { all: Fighter[] }) {
             <h2>{them.length} {types.map(formatTerm).join(" and ")} Pokémon</h2>
             <ul key={key}>
               {them.map((f) => (
-                <li key={f.slug ?? f.id}><Link href={bookOf(f)} prefetch={false} style={{ "--a": TYPE_COLOR[f.types[0]], "--b": TYPE_COLOR[f.types[1] ?? f.types[0]] } as CSSProperties}>
+                <li key={f.slug ?? f.id}><Link href={bookOf(f)} prefetch={false} style={{ "--one": TYPE_COLOR[f.types[0]], "--two": TYPE_COLOR[f.types[1] ?? f.types[0]] } as CSSProperties}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={homePicture(f.look)} alt="" loading="lazy" draggable={false} onLoad={(e) => { e.currentTarget.dataset.here = ""; }} onError={(e) => { const img = e.currentTarget, next = iconOfLook(f); if (img.src !== next) img.src = next; }} />
                   <b>{f.name}</b>

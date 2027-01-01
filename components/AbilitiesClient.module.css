@@ -1,0 +1,26 @@
+/* The Abilities app. The page itself is that of the moves (MovesClient.module.css), the battle that of the types (BattleParts.module.css). */
+.head.head { padding-left: 18px; gap: 9px; background: color-mix(in srgb, var(--deep) 70%, #000); }
+.head button { flex: none; display: grid; place-items: center; width: 46px; height: 44px; border: 3px solid var(--line); border-radius: 11px; background: #f1eff8; color: var(--line); transition: background .15s, scale .15s; }
+.head.head h2 { font-size: min(30px, calc((100cqw - 150px) / var(--len) * 1.65)); }
+.head button:disabled { background: #b9b4c8; color: #55516b; } .head button:not(:disabled):active { scale: .95; }
+@media (hover: hover) { .head button:not(:disabled):hover { background: #fff3bd; } }
+.stage { border-top: 4px solid var(--line); box-sizing: content-box; }
+.sky { position: absolute; z-index: 1; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s; } .sky[data-on] { opacity: 1; } .sky canvas { display: block; width: 100%; height: 100%; }
+.ground { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .8; mask-image: linear-gradient(transparent 34%, #000 56%); animation: comes .7s ease-out; }
+/* The banner slides in from the side of who it belongs to. */
+.banner { position: absolute; z-index: 4; left: 0; top: 45%; display: grid; gap: 1px; min-width: 42cqw; padding: 1.6cqh 13cqw 2cqh 5cqw; color: #17122e; animation: slides 2.3s forwards; font: 700 clamp(13px, 3.3cqw, 19px)/1.1 var(--font-game); }
+.banner::before, .banner::after { content: ""; position: absolute; z-index: -1; inset: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 6cqw) 100%, 0 100%); }
+.banner::before { background: #17122e; } .banner::after { right: 4cqw; background: #fff; }
+.banner b { font: 800 clamp(16px, 4.5cqw, 27px)/1.1 var(--font-game); white-space: nowrap; }
+
+.key { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 8px 0 4px; border: 3px solid var(--line); background: #fff; color: var(--line); text-align: left; }
+.key.key { display: flex; } .key img { flex: none; width: 42px; height: 42px; object-fit: contain; } .key b { font: 700 16px/1.05 var(--font-game); }
+.shots { display: grid; gap: 14px; padding-top: 10px; }
+.shot { border: 3px solid var(--line); border-radius: 12px; overflow: hidden; background: #141a2c; }
+.shot :is(img, video) { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; opacity: 0; transition: opacity .2s; } .shot [data-here] { opacity: 1; } .shot [data-dots] { image-rendering: pixelated; }
+.shot figcaption { padding: 8px 12px 9px; border-top: 3px solid var(--line); background: #f8f7fc; color: var(--line); font: 700 16px/1.1 var(--font-game); }
+
+@keyframes slides { 0% { transform: translateX(-102%); animation-timing-function: cubic-bezier(.2, .9, .3, 1); } 14%, 86% { transform: none; animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 100% { transform: translateX(-102%); visibility: hidden; } }
+@keyframes comes { from { opacity: 0; } }
+@media (max-width: 760px) { .head.head { padding: 0 6px 0 13px; height: 56px; } .key b { font-size: 14.5px; } .key { gap: 5px; } }
+@media (prefers-reduced-motion: reduce) { .banner, .ground, .head button, .shot :is(img, video) { animation: none; transition: none; } }

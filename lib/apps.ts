@@ -19,7 +19,7 @@ export const APPS: App[] = [
   { label: "Jukebox", href: "/jukebox", host: 39, color: "#ffa9cd", ready: true },
   // The painter.
   { label: "Themes", href: "/themes", host: 235, color: "#8fdc8a", ready: true },
-  { label: "Moves", href: "/moves", host: 106, color: "#e8b98a" },
+  { label: "Moves", href: "/moves", host: 106, color: "#e8b98a", ready: true },
   { label: "Locations", href: "/locations", host: 131, color: "#8fd0ee" },
   // Its ability changes how it looks.
   { label: "Abilities", href: "/abilities", host: 351, color: "#d5d9e4" },

@@ -10,7 +10,7 @@ export const STEPS: string[][] = [
   // New regions, games and forms: everything goes by it.
   ["series"],
   ["pokemon-data", "trainer-data"],
-  ["genders", "moves", "places", "region-views", "habitats", "sprites", "models", "covers", "form-texts"],
+  ["genders", "moves", "move-clips", "places", "region-views", "habitats", "sprites", "models", "covers", "form-texts"],
   ["go", "champions", "sleep", "trainer-facts"],
   // These look at the ones before.
   ["game-dexes", "game-facts", "trainer-figures", "nicknames"],

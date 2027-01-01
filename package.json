@@ -37,6 +37,7 @@
     "generate:sprites": "tsx scripts/generate-sprites.ts",
     "generate:models": "tsx scripts/generate-models.ts",
     "generate:moves": "tsx scripts/generate-moves.ts",
+    "generate:move-clips": "tsx scripts/generate-move-clips.ts",
     "generate:cards": "tsx scripts/generate-full-art.ts",
     "generate:plain-cards": "tsx scripts/generate-plain-cards.ts",
     "generate:regular-cards": "tsx scripts/generate-regular-cards.ts",

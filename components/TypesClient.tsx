@@ -1,16 +1,15 @@
 "use client";
 
 // The Types app: one type or two, what they do to each other, and who is of them. What is picked is fought out by two Pokémon.
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowLeft, Plus, Shuffle, X } from "lucide-react";
 import { playHit } from "@/lib/bookSounds";
-import { homePicture, iconOfLook, menuIcon } from "@/lib/menuIcons";
+import { homePicture, iconOfLook } from "@/lib/menuIcons";
 import { sceneUrl } from "@/lib/places";
 import { formatTerm } from "@/lib/pokemonNames";
-import { typesIn } from "@/lib/typeChart";
 import { TYPE_COLOR } from "@/lib/typeColors";
-import { allOf, dealt, faceOf, fieldOf, inOrder, leftOf, RULES, rulesFor, taken, teamOf, thrownUrl, timesText, verdict, type Fighter, type Hit } from "@/lib/typeMatch";
+import { allOf, dealt, faceOf, fieldOf, leftOf, RULES, rulesFor, taken, teamOf, thrownUrl, timesText, verdict, type Fighter, type Hit } from "@/lib/typeMatch";
 import { cryUrl, worldOf } from "@/lib/typeWorlds";
 import Creature from "./Creature";
 import GameText from "./GameText";
@@ -19,14 +18,11 @@ import { MusicButton } from "./Music";
 import { playCry } from "./play/cries";
 import { calm } from "./ready";
 import { TypeBar, TypeBlock } from "./TypeBar";
+import { Choice, goHash, TypeRail, TYPES, useHash } from "./TypeParts";
 import shelf from "./Shelf.module.css";
 import bar from "./CardBar.module.css";
 import styles from "./TypesClient.module.css";
 
-const TYPES = inOrder(typesIn(RULES[0].gen));
-// What is picked stands in the address, so coming back from a book finds it again.
-const subscribe = (tell: () => void) => { addEventListener("hashchange", tell); return () => removeEventListener("hashchange", tell); };
-const go = (types: string[]) => { history.replaceState(null, "", `#${types.join("+")}`); dispatchEvent(new HashChangeEvent("hashchange")); };
 // Somebody else is there on every visit, but never while the page is being built.
 let luck = 0;
 const never = () => () => {}, roll = () => (luck ||= Math.random() || .5), none = () => 0;
@@ -141,32 +137,13 @@ function Hits({ hits, side, on, onHit }: { hits: Hit[]; side: Side; on?: string;
   });
 }
 
-/** Somewhere to choose from a few words, with the yellow sliding under what is on. */
-function Choice<T extends string | number>({ label, list, now, onPick }: { label: string; list: { is: T; name: string; off?: boolean }[]; now: T; onPick: (is: T) => void }) {
-  return (
-    <div className={styles.choice} role="group" aria-label={label} style={{ "--n": list.length, "--at": list.findIndex((l) => l.is === now) } as CSSProperties}>
-      {list.map((l) => <button key={l.is} aria-pressed={l.is === now} disabled={l.off} onClick={() => onPick(l.is)}>{l.name}</button>)}
-    </div>
-  );
-}
-
-/** Keeps the tab that is on in view, without moving the page. */
-function useInView(rail: RefObject<HTMLElement | null>, on: string) {
-  useEffect(() => {
-    const el = rail.current, tab = el?.querySelector<HTMLElement>("[aria-current]");
-    if (el && tab) el.scrollTo({ left: tab.offsetLeft - (el.clientWidth - tab.offsetWidth) / 2, behavior: calm() ? "auto" : "smooth" });
-  }, [rail, on]);
-}
-
 export default function TypesClient({ all }: { all: Fighter[] }) {
-  const hash = useSyncExternalStore(subscribe, () => location.hash, () => ""), picked = decodeURIComponent(hash.slice(1)).split("+").filter((t, i, l) => TYPES.includes(t) && l.indexOf(t) === i).slice(0, 2);
+  const picked = useHash().split("+").filter((t, i, l) => TYPES.includes(t) && l.indexOf(t) === i).slice(0, 2);
   const key = (picked.length ? picked : ["fire"]).join("+"), types = useMemo(() => key.split("+"), [key]), [first, second] = types;
   const seed = useSyncExternalStore(never, roll, none), [turn, setTurn] = useState(0), [adding, setAdding] = useState(false), [side, setSide] = useState<Side>("taken"), [wanted, setWanted] = useState(RULES[0].gen), [hit, setHit] = useState<(Hit & { n: number }) | null>(null);
   const gen = rulesFor(wanted, types), hits = useMemo(() => (side === "taken" ? taken : dealt)(types, gen), [side, types, gen]);
   const team = useMemo(() => teamOf(types, all), [types, all]), them = useMemo(() => allOf(types, all), [types, all]), mine = seed && team.length ? team[(Math.floor(seed * team.length) + turn) % team.length] : undefined;
-  const rail = useRef<HTMLElement>(null);
-  useInView(rail, first);
-  const pick = (next: string[]) => { go(next); setAdding(false); setHit(null); };
+  const pick = (next: string[]) => { goHash(next.join("+")); setAdding(false); setHit(null); };
   const on = hit && hits.some((h) => h.type === hit.type && h.times === hit.times) ? hit.type : undefined;
   const fight = (h: Hit) => { setHit({ ...h, n: (hit?.n ?? 0) + 1 }); const stage = document.querySelector(`.${styles.arena}`); if (stage && stage.getBoundingClientRect().top < 100) stage.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" }); };
 
@@ -178,14 +155,7 @@ export default function TypesClient({ all }: { all: Fighter[] }) {
           <h1>Types</h1>
           <MusicButton />
         </div>
-        <nav ref={rail} className={`${shelf.rail} ${styles.rail}`} aria-label="Types">
-          {TYPES.map((t) => (
-            <button key={t} style={{ "--r": TYPE_COLOR[t] } as CSSProperties} aria-current={t === first || undefined} onClick={() => pick([t])}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={menuIcon(faceOf(t, all))} alt="" />{formatTerm(t)}
-            </button>
-          ))}
-        </nav>
+        <TypeRail now={first} face={(t) => faceOf(t, all)} onPick={(t) => pick([t])} />
       </header>
       <main className={styles.main}>
         <div className={styles.top}>

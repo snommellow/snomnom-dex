@@ -27,21 +27,31 @@ test("the first doubles of a card bring what they did, a big pile of it less and
     assert.ok(Math.abs(last - floor) < .01, `${odds} ${last}`);
     assert.ok(rate(odds, 2) > .65 && rate(odds, 8) < .45, `${odds} ${rate(odds, 2)} ${rate(odds, 8)}`);
   }
+  // Twenty of the same at once bring less than half of what they would one by one.
+  assert.ok(soldAll(stocked(Array(20).fill("a")), [{ it: ware("a"), many: 20 }], D).sum < 20 * 1000 * FULL * .5);
   // Never blocked.
   assert.equal(sellAll(stocked(Array(200).fill("a")), ware("a"), 200).stock.a, undefined);
 });
 test("selling one card changes nothing for any other", () => {
   const low = sellAll(stocked(Array(30).fill("a")), ware("a"), 30);
   assert.equal(rateFor(low, ware("b"), D), FULL);
-  assert.equal(rateFor(sold(withStock(low, ["b"], false), ware("b", 400, 500, "sv02"), D), ware("a"), D), rateFor(low, ware("a"), D));
+  assert.equal(rateFor(sold(withStock(low, ["b"], true), ware("b", 400, 500, "sv02"), D), ware("a"), D), rateFor(low, ware("a"), D));
 });
-test("by itself all of it comes back, a fifth of what is missing every day, and then it is forgotten", () => {
+test("by itself all of it comes back, a quarter of what is missing every day, and then it is forgotten", () => {
   const low = sellAll(stocked(Array(80).fill("a")), ware("a"), 60), at = (d: number) => rateFor(low, ware("a"), D + d);
-  for (const d of [1, 2, 9]) assert.ok(Math.abs(FULL - at(d) - (FULL - at(d - 1)) * .8) < 1e-9);
+  for (const d of [1, 2, 9]) assert.ok(Math.abs(FULL - at(d) - (FULL - at(d - 1)) * .75) < 1e-9);
   assert.ok(at(7) > .6 && at(40) > FULL - .001);
   // A clock that was set back changes nothing.
   assert.equal(at(-9), at(0));
   assert.deepEqual(Object.keys(sold(withStock(low, ["b"], false), ware("b"), D + 40).market), ["b"]);
+});
+test("whoever opens packs brings it back sooner than whoever waits", () => {
+  const low = sellAll(stocked(Array(20).fill("a")), ware("a"), 20), after = (packs: number, days = 0) => rateFor(withStock(low, Array(packs * 10).fill("z"), false), ware("a"), D + days);
+  assert.ok(after(5) > after(0, 3) && after(10) > .66 && after(20) > .73, `${after(5)} ${after(0, 3)} ${after(10)} ${after(20)}`);
+  // Both together, in whatever order.
+  assert.ok(Math.abs(FULL - after(5, 2) - (FULL - after(5)) * .75 ** 2) < 1e-9);
+  // A card that is bought is no pack.
+  assert.equal(rateFor(withStock(low, ["z"], true), ware("a"), D), after(0));
 });
 test("of doubles one stays, also where the other came for free", () => {
   const w = stocked(["a", "a", "a", "b", "c"]), all = copiesOf({ a: 3, b: 1, c: 2 }, w), over = doublesOf(w, all), { wallet, many, sum } = soldAll(w, Object.entries(over).map(([k, n]) => ({ it: ware(k), many: n })), D);

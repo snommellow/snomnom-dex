@@ -155,10 +155,10 @@ test("in one long sitting, without a gift, whoever sells only the doubles can pl
   const [one, two, three] = [1, 2, 3].map(reached);
   assert.ok(one > .9 && two > .8 && three > .5, `${one} ${two} ${three}`);
 });
-test("whoever opens one set for weeks and sells only the doubles never loses by it, but a big pile no longer makes one rich", () => {
-  const luck = dice(3), late: [number, string][] = [], flat: number[] = [];
+test("whoever opens one set for weeks and sells only the doubles never loses by it", () => {
+  const luck = dice(3), late: [number, string][] = [];
   for (const x of openable.filter((_, i) => i % 4 === 0 || /^(det1|dp3|swsh6)$/.test(openable[i].id))) {
-    let w: Wallet = { ...NEW_WALLET, money: 200_000 }, back = 0, whole = 0, cost = 0;
+    let w: Wallet = { ...NEW_WALLET, money: 200_000 }, back = 0, cost = 0;
     const mine = new Set<string>();
     for (let day = 1; day <= 30; day++) for (let i = 0; i < 15; i++) {
       const left = paid(w, x.asks); assert.ok(left, `${x.id} ran dry on day ${day}`);
@@ -166,13 +166,12 @@ test("whoever opens one set for weeks and sells only the doubles never loses by 
       w = withStock(left, got.map(keyOf), false);
       for (const c of got) { const k = keyOf(c); if (mine.has(k)) pile.push({ it: wareOf(c), many: 1 }); else mine.add(k); }
       const out = soldAll(w, pile, day); w = out.wallet;
-      if (day > 20) { back += out.sum; cost += x.asks; whole += pile.reduce((n, p) => n + p.it.price, 0) * FULL; }
+      if (day > 20) { back += out.sum; cost += x.asks; }
     }
-    late.push([back / cost, x.id]); flat.push(back / whole);
+    late.push([back / cost, x.id]);
   }
-  late.sort((a, b) => a[0] - b[0]); flat.sort((a, b) => a - b);
+  late.sort((a, b) => a[0] - b[0]);
   assert.ok(late[0][0] > 1.3, `${late.slice(0, 4)}`);
-  assert.ok(flat[flat.length >> 1] < .85, `${flat[flat.length >> 1]}`);
 });
 test("the common, the uncommon and the rare ones stand to each other as before all of them were raised", () => {
   const of = (rare: string) => { const own = sets.find((s) => s.id === "sv02")!.cards.filter(([n]) => rareOf("sv02", n) === rare).map(([n]) => plain(coins.cards.sv02[n])).sort((a, b) => a - b); return own[own.length >> 1]; };

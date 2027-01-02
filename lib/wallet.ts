@@ -1,7 +1,7 @@
 // The Pokédollar game: what is in the wallet, the cards that were paid for with it, and the market they are sold on. It stays in this browser.
 // It is only for Adventure (lib/playMode.ts): the free cards of Creative are in a save of their own.
 
-import { FULL, floorOf, rested, stepOf } from "./sellBack";
+import { FULL, floorOf, played, rested, stepOf } from "./sellBack";
 
 /** By the card's key. */
 type Counts = Record<string, number>;
@@ -47,11 +47,11 @@ export function copiesOf(seen: Counts, w: Wallet): Counts {
   for (const k of keys) { all[k] = Math.max(w.stock[k] ?? 0, (seen[k] ?? 0) + (w.extra[k] ?? 0)); if (!all[k]) delete all[k]; }
   return all;
 }
-/** With these in it, out of a pack or bought one by one. */
+/** With these in it, out of a pack or bought one by one. Those that come out of packs bring what was sold before back up, as days do. */
 export function withStock(w: Wallet, keys: string[], bought: boolean): Wallet {
   const stock = { ...w.stock }, extra = { ...w.extra };
   for (const k of keys) { stock[k] = (stock[k] ?? 0) + 1; if (bought) { extra[k] = (extra[k] ?? 0) + 1; if (!extra[k]) delete extra[k]; } }
-  return { ...w, stock, extra };
+  return { ...w, stock, extra, market: bought || !keys.length ? w.market : Object.fromEntries(Object.entries(w.market).map(([k, [rate, day]]): [string, Sold] => [k, [played(rate, keys.length), day]])) };
 }
 /** With one of these bought for that much. The same wallet when there isn't enough. */
 export function bought(w: Wallet, key: string, price: number): Wallet {

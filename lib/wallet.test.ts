@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bought, copiesOf, NEW_WALLET, paid, rateFor, readWallet, sold, soldAll, doublesOf, START, withStock, type Wallet, type Ware } from "./wallet";
-import { floorOf, FULL, PASSIVE } from "./sellBack";
+import { floorOf, FULL } from "./sellBack";
 
 const D = 20_800, ware = (key: string, odds = 8, price = 1000, set = "sv01"): Ware => ({ key, set, price, odds });
 const stocked = (keys: string[]) => withStock(NEW_WALLET, keys, false);
@@ -19,35 +19,29 @@ test("any card is sold for three quarters of its price, bought or pulled", () =>
   assert.deepEqual(doublesOf(w, { a: 2 }), {});
 });
 test("only what was paid for can be sold", () => { const w = { ...NEW_WALLET }; assert.equal(sold(w, ware("a"), D), w); });
-test("selling many of the same brings less, down to a floor that is higher the harder the card is to pull", () => {
+test("the first doubles of a card bring what they did, a big pile of it less and less, down to a floor", () => {
   const rate = (odds: number, many: number) => rateFor(sellAll(stocked(Array(many).fill("a")), ware("a", odds), many), ware("a", odds), D);
-  for (const [odds, floor] of [[1, .6], [3, .62], [40, .65], [1440, .65], [50_000, .65]] as const) {
+  for (const [odds, floor] of [[1, .15], [3, .15], [40, .3], [1440, .3], [50_000, .3]] as const) {
     let last = FULL;
-    for (let n = 1; n <= 90; n++) { const now = rate(odds, n); assert.ok(now <= last && now >= floorOf(odds)); last = now; }
+    for (let n = 1; n <= 60; n++) { const now = rate(odds, n); assert.ok(now <= last && now >= floorOf(odds)); last = now; }
     assert.ok(Math.abs(last - floor) < .01, `${odds} ${last}`);
+    assert.ok(rate(odds, 2) > .65 && rate(odds, 8) < .45, `${odds} ${rate(odds, 2)} ${rate(odds, 8)}`);
   }
-  // Gently: the first ten of the same still bring 65% or more, and one sale never takes off more than two hundredths.
-  for (const odds of [1, 8, 40, 1440]) { assert.ok(rate(odds, 10) >= .65, `${odds} ${rate(odds, 10)}`); for (let n = 0; n < 20; n++) assert.ok(rate(odds, n) - rate(odds, n + 1) < .02); }
-  // Back to back, a rare one goes down faster.
-  assert.ok(rate(400, 1) < rate(2, 1));
   // Never blocked.
   assert.equal(sellAll(stocked(Array(200).fill("a")), ware("a"), 200).stock.a, undefined);
 });
-test("by itself it comes back half of the way every day, and never all of it", () => {
-  const low = sellAll(stocked(Array(80).fill("a")), ware("a"), 60), at = (d: number) => rateFor(low, ware("a"), D + d), gain = [1, 2, 3, 4].map((d) => at(d) - at(d - 1));
-  assert.ok(Math.abs(at(1) - (at(0) + (PASSIVE - at(0)) * .5)) < 1e-9);
-  assert.ok(gain.every((g, i) => !i || Math.abs(g - gain[i - 1] / 2) < 1e-9));
-  assert.ok(at(400) <= PASSIVE && at(400) > PASSIVE - .001);
-  // What is above that waits there, and a clock that was set back changes nothing.
-  const once = sold(stocked(["a", "a"]), ware("a"), D);
-  assert.ok(rateFor(once, ware("a"), D) > PASSIVE && rateFor(once, ware("a"), D + 9) === rateFor(once, ware("a"), D));
-  assert.equal(at(-9), at(0));
+test("selling one card changes nothing for any other", () => {
+  const low = sellAll(stocked(Array(30).fill("a")), ware("a"), 30);
+  assert.equal(rateFor(low, ware("b"), D), FULL);
+  assert.equal(rateFor(sold(withStock(low, ["b"], false), ware("b", 400, 500, "sv02"), D), ware("a"), D), rateFor(low, ware("a"), D));
 });
-test("only selling something else brings back all of it, soonest from another set and another rarity", () => {
-  const low = sellAll(stocked([...Array(40).fill("a"), ...Array(80).fill("b")]), ware("a"), 30, D), days = (other: Ware) => { let w = low, n = 0; while (rateFor(w, ware("a"), D) < FULL) { w = sold(w, other, D); assert.ok(++n < 60); } return n; };
-  const both = days(ware("b", 400, 500, "sv02")), set = days(ware("b", 8, 500, "sv02")), rarity = days(ware("b", 400, 500));
-  assert.ok(both < set && set === rarity && both > 5 && set < 40, `${both} ${set}`);
-  assert.equal(rateFor(sold(low, ware("b", 8), D), ware("a"), D) < PASSIVE, true);
+test("by itself all of it comes back, a fifth of what is missing every day, and then it is forgotten", () => {
+  const low = sellAll(stocked(Array(80).fill("a")), ware("a"), 60), at = (d: number) => rateFor(low, ware("a"), D + d);
+  for (const d of [1, 2, 9]) assert.ok(Math.abs(FULL - at(d) - (FULL - at(d - 1)) * .8) < 1e-9);
+  assert.ok(at(7) > .6 && at(40) > FULL - .001);
+  // A clock that was set back changes nothing.
+  assert.equal(at(-9), at(0));
+  assert.deepEqual(Object.keys(sold(withStock(low, ["b"], false), ware("b"), D + 40).market), ["b"]);
 });
 test("of doubles one stays, also where the other came for free", () => {
   const w = stocked(["a", "a", "a", "b", "c"]), all = copiesOf({ a: 3, b: 1, c: 2 }, w), over = doublesOf(w, all), { wallet, many, sum } = soldAll(w, Object.entries(over).map(([k, n]) => ({ it: ware(k), many: n })), D);
@@ -65,8 +59,9 @@ test("starting the pulls over leaves what was paid for", () => assert.deepEqual(
 test("what was saved is read again, and nonsense is not", () => {
   const w = bought(sold(stocked(["a", "b"]), ware("a"), D), "c", 900);
   assert.deepEqual(readWallet(JSON.stringify(w)), w);
-  // From when shops gave half at most: what was sold then starts afresh.
-  assert.deepEqual(readWallet(JSON.stringify({ ...w, market: { a: [.42, D, "sv01|2"] } })).market, {});
+  // From when a card took others as hard to pull down with it: the card stays as it was, the group is gone.
+  assert.deepEqual(readWallet(JSON.stringify({ ...w, market: { a: [.66, D, "sv01|2"], "sv01|2": [.7, D, "sv01|2"] } })).market, { a: [.66, D] });
+  assert.deepEqual(readWallet(JSON.stringify({ ...w, market: { a: [.1, D] } })).market, {});
   assert.deepEqual(readWallet("{"), NEW_WALLET);
   assert.deepEqual(readWallet('{"money":"9"}'), NEW_WALLET);
   assert.deepEqual(readWallet('{"money":5,"stock":{"a":-3,"b":1.5,"c":2},"market":{"x":[1,2]}}'), { ...NEW_WALLET, money: 5, stock: { c: 2 } });

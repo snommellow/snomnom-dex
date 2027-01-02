@@ -1,12 +1,12 @@
 // The Pokédollar game: what is in the wallet, the cards that were paid for with it, and the market they are sold on. It stays in this browser.
 // It is only for Adventure (lib/playMode.ts): the free cards of Creative are in a save of their own.
 
-import { bandOf, BOTH, FULL, floorOf, kindStep, MIX, rested, sameStep } from "./sellBack";
+import { FULL, floorOf, rested, stepOf } from "./sellBack";
 
 /** By the card's key. */
 type Counts = Record<string, number>;
-/** What a card, or all as hard to pull in a set, brings since it was sold: which part of its price, on which day, and which of those groups it is in. */
-type Sold = [rate: number, day: number, group: string];
+/** What a card brings since it was sold: which part of its price, and on which day. */
+type Sold = [rate: number, day: number];
 export interface Wallet {
   money: number;
   /** The last day a gift was opened, and which of the two were (lib/gift.ts). */
@@ -27,23 +27,14 @@ export const NEW_WALLET: Wallet = { money: START, gifts: ["", false, false], sto
 /** What is to be sold: what it costs to buy, and how many packs it takes to pull one. */
 export interface Ware { key: string; set: string; price: number; odds: number }
 
-const groupOf = (w: Ware) => `${w.set}|${bandOf(w.odds)}`;
-const rateNow = (w: Wallet, name: string, day: number) => { const it = w.market[name]; return it ? rested(it[0], day - it[1]) : FULL; };
-/** The part of its price it brings on that day (lib/market.ts): that of the card or of its group, whichever is less. */
-export const rateFor = (w: Wallet, ware: Ware, day: number) => Math.min(rateNow(w, ware.key, day), rateNow(w, groupOf(ware), day));
+/** The part of its price it brings on that day (lib/sellBack.ts). Only selling that very card changes it. */
+export const rateFor = (w: Wallet, ware: Ware, day: number) => { const it = w.market[ware.key]; return it ? rested(it[0], day - it[1]) : FULL; };
 /** What the next one brings. */
 export const offerFor = (w: Wallet, ware: Ware, day: number) => Math.max(1, Math.floor(ware.price * rateFor(w, ware, day)));
-/** One sold: it and its like bring less from now on, and all that is of another set or another rarity gets a little better. */
+/** One sold: the next of it brings a little less. Those that are as good as back are forgotten. */
 function after(w: Wallet, ware: Ware, day: number): Wallet["market"] {
-  const own = groupOf(ware), [set, band] = own.split("|"), least = floorOf(ware.odds), next: Wallet["market"] = {};
-  for (const [name, [, on, group]] of Object.entries(w.market)) {
-    if (group === own) { next[name] = w.market[name]; continue; }
-    const [otherSet, otherBand] = group.split("|"), was = rateNow(w, name, day), rate = was + (FULL - was) * (otherSet !== set && otherBand !== band ? BOTH : MIX);
-    // As good as all of it.
-    if (rate < FULL - .004) next[name] = [rate, Math.max(on, day), group];
-  }
-  for (const [name, step] of [[ware.key, sameStep(ware.odds)], [own, kindStep(ware.odds)]] as const) { const was = rateNow(w, name, day); next[name] = [was - (was - least) * step, Math.max(w.market[name]?.[1] ?? 0, day), own]; }
-  return next;
+  const was = rateFor(w, ware, day), next = Object.fromEntries(Object.entries(w.market).filter(([, [rate, on]]) => rested(rate, day - on) < FULL - .004));
+  return { ...next, [ware.key]: [was - (was - floorOf(ware.odds)) * stepOf(was, ware.odds), Math.max(w.market[ware.key]?.[1] ?? 0, day)] };
 }
 
 const plus = (all: Counts, key: string, n: number): Counts => { const next = { ...all, [key]: (all[key] ?? 0) + n }; if (!next[key]) delete next[key]; return next; };
@@ -88,12 +79,12 @@ export const doublesOf = (w: Wallet, copies: Counts): Counts => Object.fromEntri
 const isDay = (x: unknown): x is string => typeof x === "string" && /^\d{4}-\d\d-\d\d$/.test(x);
 const count = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : 0);
 const counts = (x: unknown, least: number): Counts => Object.fromEntries(Object.entries(x && typeof x === "object" ? x : {}).filter(([k, n]) => k.length < 200 && Number.isInteger(n) && n && n >= least)) as Counts;
-/** What was saved, without anything that doesn't belong there. A part of the price below the lowest floor is from when shops gave half at most: that one starts afresh. */
+/** What was saved, without anything that doesn't belong there. What whole groups of cards brought is from before: only the card itself counts now. */
 export function readWallet(saved: string | null): Wallet {
   try {
     const w = JSON.parse(saved ?? "null") as Partial<Wallet> | null;
     if (!w || typeof w.money !== "number" || !Number.isFinite(w.money)) return NEW_WALLET;
-    const market = Object.fromEntries(Object.entries(w.market ?? {}).filter(([, m]) => Array.isArray(m) && count(m[0]) >= floorOf(1) && count(m[0]) < FULL && Number.isInteger(m[1]) && typeof m[2] === "string"));
+    const market = Object.fromEntries(Object.entries(w.market ?? {}).flatMap(([k, m]): [string, Sold][] => (Array.isArray(m) && count(m[0]) >= floorOf(1) && count(m[0]) < FULL && Number.isInteger(m[1]) && (m as unknown[])[2] !== k ? [[k, [m[0], m[1]]]] : [])));
     const stock = counts(w.stock, 1), held = Object.fromEntries(Object.entries(w.held ?? {}).filter(([k, h]) => Array.isArray(h) && Number.isInteger(h[0]) && h[0] > 0 && h[0] <= (stock[k] ?? 0) && count(h[1]) >= 0));
     return { money: Math.max(0, Math.round(w.money)), gifts: Array.isArray(w.gifts) && isDay(w.gifts[0]) ? [w.gifts[0], w.gifts[1] === true, w.gifts[2] === true] : NEW_WALLET.gifts, stock, extra: counts(w.extra, -Infinity), held, market, earned: Math.max(0, count(w.earned)), spent: Math.max(0, count(w.spent)) };
   } catch { return NEW_WALLET; }

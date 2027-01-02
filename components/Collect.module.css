@@ -159,3 +159,6 @@ html[data-keys] .auto input:focus-visible + span { outline: 4px solid #2b62c9; o
 @media (prefers-reduced-motion: reduce) { .main, .slots, .card > img { animation: none; } .list button, .slots button img { transition: none; } }
 
 @media (max-width: 560px) { .options .auto { grid-template-columns: minmax(0, 1fr); gap: 5px; } .auto span { min-height: 44px; } }
+/* On a phone the three of them share the line by what is written on them, so that how many there are is never cut off. */
+@media (max-width: 420px) { .kinds.kinds button { gap: 4px; padding: 0 2px; font-size: 15px; } .kinds.kinds button img { flex: none; margin-inline: -3px; } .kinds.kinds small { font-size: 12.5px; } }
+@media (max-width: 340px) { .kinds.kinds button img { display: none; } }

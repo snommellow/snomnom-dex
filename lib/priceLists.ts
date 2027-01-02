@@ -43,8 +43,10 @@ const cardsOf = (s: TcgSet, p: TcgPrices["sets"][string] | undefined, priceOf: (
  *  Among those as hard to pull the one everybody wants stands out: one that really goes for four times as much costs two and a half times as much here. What comes out says how cards stand to each other; what they cost follows from what is in a pack (`singles`). */
 const PART = .2, WANTED = .7, CRAZE = 20, PLAIN = .4;
 export const byOdds = (packs: number, wanted = 1) => packs * PART * ((packs + 5) / (packs + 105)) ** 2 * Math.max(PLAIN, Math.min(CRAZE, wanted ** WANTED));
-/** Nobody should run dry for keeping the rare ones: a pack with nothing good in it is worth this many packs, which sells for 50 to 70% of what it cost. That much is shared out among all cards by how hard each is to pull, and doesn't grow any further after so many packs. It is only the least a card goes for: how the rare ones stand to each other stays as it is. */
-export const DUD = .92;
+/** All cards together, from the commonest to the dearest, cost so much more than the two below say by themselves: whoever keeps one of each and sells only the doubles can go on buying packs. It is the same for every rarity, so they stand to each other as before. Not for the decks of a kit (SURE). A new card brings in nothing for one who keeps it, so what is sold has to pay for several packs: whoever sells everything gets rich, and that is the price of it. Much above this the dearest reach their limit (`costOf`) and the gaps shrink. */
+export const UP = 4;
+/** Nobody should run dry for keeping the rare ones: a pack with nothing good in it is worth this many packs, before all of them were raised. That much is shared out among all cards by how hard each is to pull, and doesn't grow any further after so many packs. It is only the least a card goes for: how the rare ones stand to each other stays as it is. */
+export const DUD = .92 * UP;
 const EVEN = 40, FLAT = .6, /** For every pack it takes, so much at any rate: the rare ones nobody asks for stay apart too. */ BULK = .001;
 const least = (packs: number) => Math.min(EVEN, packs) ** FLAT;
 /** Such a pack: each place of it holds what is left when it is nothing better. */
@@ -56,7 +58,7 @@ const NO_PACK = 60, /** And one of a deck, which anyone who has the kit has. */ 
 /** The rare ones stand to each other, and to the pack, as if what is in one came to this many packs in every set … */
 export const INSIDE = 1.47;
 /** … and then all of them cost so much more: they are what one saves up for, and what makes a good day. The common ones have their own least (DUD), so nobody has to sell a rare one to go on. Together a pack brings back more than it costs, and that is meant to be. */
-export const CHASE = 1.2;
+export const CHASE = 1.2 * UP;
 /** The decks of a kit are always the same, so there is no luck in it: also at its dearest, all of it sells for less than it costs. */
 export const SURE = 1.15;
 interface Single { asks: number; /** What the least it goes for is measured by, in its set. */ low: number; /** And by how much all above that is raised. */ times: number; k: number; packs: number; wanted: number }
@@ -87,7 +89,7 @@ function singles({ sets, prices }: Parts, pack: (s: TcgSet) => number | undefine
     let low = 0, k = 0;
     // The two decks of a kit are always the same, so all of it counts, and nothing is raised.
     if (!rule) k = upTo(SURE, 400, (x) => here.reduce((n, { it }) => n + costOf(it, x), 0) / asks);
-    else { const all = sharesOf(rule), dud = sharesOf(dudOf(rule)); k = upTo(INSIDE, 400, (x) => worth(all, 0, 1, x)); low = upTo(DUD, 1, (x) => worth(dud, x, CHASE, k)); ks.push(k); lows.push(low); }
+    else { const all = sharesOf(rule), dud = sharesOf(dudOf(rule)); k = upTo(INSIDE, 400, (x) => worth(all, 0, 1, x)); low = upTo(DUD, 40, (x) => worth(dud, x, CHASE, k)); ks.push(k); lows.push(low); }
     for (const { at, it } of here) {
       it.low = low; it.k = k; if (rule) it.times = CHASE;
       const was = all.get(at), mine = at.startsWith(`${s.id} `);

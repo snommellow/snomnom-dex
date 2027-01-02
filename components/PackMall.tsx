@@ -64,7 +64,7 @@ export function Ware({ set, color, price, title, note, unit, children, onAdd, on
       {children}
       <div className={styles.front}>
         <div className={`${looks.look} ${tags.goods} ${styles.price}`} data-look={style.look} data-era={style.era}>
-          {!!price?.price && <span className={tags.tag}><small key={many} title={many > 1 ? `${them(many)}, ${costs(price)} each` : undefined}>{costs(price, price.price * many)}</small></span>}
+          {!!price?.price && <span data-sum className={tags.tag}><small key={many} title={many > 1 ? `${them(many)}, ${costs(price)} each` : undefined}>{costs(price, price.price * many)}</small></span>}
           <button className={styles.info} onClick={see} title={`What is in ${title}`} aria-label={`See what is in ${title}`}><i aria-hidden>i</i></button>
         </div>
         {note && <p className={styles.note}>{note}</p>}

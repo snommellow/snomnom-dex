@@ -52,3 +52,5 @@
 @media (hover: hover) { .bar.bar.bar div:has(> input) > button:hover svg { background: var(--sun); } }
 /* The narrowest phones: everything of the first line stays in it. */
 @media (max-width: 380px) { .bar.bar [data-lines] { gap: 5px; } .bar.bar [data-lines] > div { gap: 5px; } .bar.bar [data-lines] [data-wallet] { padding-inline: 7px; font-size: 15px; } }
+/* At 320 the keys stand closer, so that one's money and the music are still beside each other. */
+@media (max-width: 340px) { .bar.bar [data-lines] { padding-inline: 8px; } .bar.bar [data-lines] h1 { font-size: 15px; letter-spacing: -.02em; } .bar.bar [data-lines] [data-wallet] { padding-inline: 5px; font-size: 14px; } }

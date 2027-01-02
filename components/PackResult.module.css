@@ -154,3 +154,5 @@
 [data-look]:is([data-look="RB"], [data-look="GS"]) .go button:active:not(:disabled)::before { background-image: var(--k-tip-hit); }
 [data-look="XY"][data-look] .go button::before { left: auto; right: auto; top: auto; bottom: auto; inset: -9px; border-width: 24px; animation: hug 1.1s ease-in-out infinite; } [data-look="XY"][data-look] .go button:active::before { animation: none; inset: -7px; }
 [data-look="TCGP"] .go button[data-main]:not(:disabled) { animation: light 2.4s ease-in-out infinite; }
+/* The lowest phones: the words make themselves small, and the cards stay clear of the keys. */
+@media (max-width: 760px) and (max-height: 600px) { .result { --tall: min(23dvh, 50vw); --small: 8dvh; } .page { padding: 8px 0; gap: 4px; } .head img { width: 34px; height: 34px; } .words h2 { font-size: calc(21px * var(--h)); } .head p { display: none; } .sum { margin: 5px 0 7px; } .sum strong { font-size: calc(25px * var(--n)); } .go { gap: 6px; } .go button { min-height: 44px; font-size: calc(14px * var(--k-size)); white-space: nowrap; padding: 0 4px; } .stage { margin-top: 10px; } .band { height: calc(var(--small) + 24px); padding-top: 14px; } }

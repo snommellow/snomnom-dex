@@ -69,6 +69,20 @@
 /* Whoever stands there, and however much it has to say, the bag stays as large as it is and where it is. */
 @media (min-width: 761px) and (max-width: 1040px) { .desk:has([data-side="open"]) > div:not([aria-hidden]) { grid-template-columns: 262px minmax(0, 1fr) 10px; } .desk:has([data-side="open"]) .floor { padding-inline: 0; } }
 @media (max-width: 760px) { .desk:has([data-side="open"]) > div:not([aria-hidden]) { grid-template-rows: auto minmax(0, 1fr) 128px auto; } }
-@media (max-width: 760px) and (max-height: 740px) { .desk:has([data-side="open"]) > div:not([aria-hidden]) { grid-template-rows: auto minmax(0, 1fr) 92px auto; } .desk:has([data-side="open"]) p[role="status"]:has(~ button) { font-size: 15px; padding: 8px 12px; } }
+@media (max-width: 760px) and (max-height: 740px) { .desk:has([data-side="open"]) > div:not([aria-hidden]) { grid-template-rows: auto minmax(0, 1fr) 92px auto; } }
+/* What it says stays in its own row, in the letters of every game: never over the keys of the bag. */
+@media (max-width: 760px) and (max-height: 740px) {
+  .desk:has([data-side="open"]) div:has(> p[role="status"] ~ button) { grid-template-columns: 104px minmax(0, 1fr); gap: 8px; }
+  .desk:has([data-side="open"]) p[role="status"]:has(~ button) { font-size: 15px; line-height: 1.2; padding: 7px 12px 8px; }
+  .desk:has([data-side="open"]) :is([data-era="gb"], [data-era="gbc"]) p[role="status"]:has(~ button) { font-size: 9.5px; line-height: 1.45; padding: 5px 7px 14px; }
+  .desk:has([data-side="open"]) :is([data-era="gba"], [data-era="ds"]) p[role="status"]:has(~ button) { font-size: 16px; line-height: .95; padding: 6px 24px 9px 10px; }
+}
+/* A phone that low has no room for its words; it still stands there, and the keys of the bag are whole. */
+@media (max-width: 760px) and (max-height: 600px) {
+  .desk:has([data-side="open"]) > div:not([aria-hidden]) { grid-template-rows: auto minmax(0, 1fr) 50px auto; }
+  .desk:has([data-side="open"]) .floor { padding-block: 4px 0; } .desk:has([data-side="open"]) footer { padding-block: 5px; }
+  .desk:has([data-side="open"]) button[aria-label$="minds the shop"] { height: 48px; }
+  .desk:has([data-side="open"]) p[role="status"]:has(~ button) { position: absolute; clip-path: inset(50%); }
+}
 /* The bag of Pokopia has a shape of its own: no window around it. */
 .window:has([data-bag-of="POKO"]) { overflow: visible; border: 0; background: none; box-shadow: none; filter: drop-shadow(0 10px 12px rgb(10 5 30 / .34)); }

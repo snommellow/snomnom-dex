@@ -102,3 +102,7 @@ select { appearance: none; cursor: pointer; text-overflow: ellipsis; background-
 /* A frame round what has the focus is for those who go with Tab: components/KeyFocus.tsx. */
 html:not([data-keys]) :focus-visible { outline: none !important; }
 html:not([data-keys]) :focus-visible::after { outline: none !important; }
+
+/* Until the prices of how one plays are there: no other ones first, and not the bar of the other way to play (lib/priceMode.ts). */
+:where(nav[data-apps]) > *, :where(main) :where(em, [data-sum]) { transition: opacity .18s; }
+html[data-waits]:has(nav[data-apps]) :is(nav[data-apps] > *, main em, main [data-sum]) { opacity: 0; }

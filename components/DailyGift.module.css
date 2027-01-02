@@ -49,3 +49,5 @@
   .pick ul { grid-template-columns: 1fr 1fr; gap: 14px 4px; padding: 14px 8px 20px; } .pick li button { --pw: 78px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .gift[open], .room { animation: none; } .fan > span { transition: none; } }
+/* The narrowest phones: its host stands clear of the title, and what the keys say stays inside them. */
+@media (max-width: 360px) { .all h2 { font-size: 25px; } .host { width: 92px; height: 92px; top: -62px; right: 8px; } .all li button { padding-inline: 6px; font-size: 16px; } .all li, .all li:has(p) { column-gap: 10px; padding-inline: 9px; } }

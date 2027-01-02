@@ -15,6 +15,9 @@ const KEYS = { coins: MONEY, told: "snomnom-price-money", cards: "snomnom-price-
 const FIRST: State = { mode: USUAL, shown: null };
 const listeners = new Set<() => void>(), lists = new Map<string, Promise<PriceList>>();
 let now: State | undefined, asked = 0;
+/** Runs before anything is drawn: whoever plays in Adventure never sees the bar of Creative and its dollars first. What they stand in stays empty until `show` (app/globals.css). */
+export const WAIT_SCRIPT = `try{if(localStorage.getItem("${MONEY}")==="coins"||localStorage.getItem("snomnom-price-money")==="game")document.documentElement.dataset.waits=""}catch(e){}`;
+const ready = () => { if (typeof document !== "undefined") delete document.documentElement.dataset.waits; };
 /** The last prices that came are kept here, for a day when they don't. */
 const SHELF = "snomnom-prices";
 const keep = async (url: string, r: Response) => { try { await (await caches.open(SHELF)).put(url, r); } catch { /* not kept then */ } };
@@ -42,7 +45,7 @@ async function shownFor(mode: PriceMode): Promise<Shown | null> {
   const list = await listOf("then");
   return { coins: false, ...told, ...(mode.cards === "then" ? { cards: list } : {}), ...(mode.packs === "then" ? { packs: list } : {}) };
 }
-const show = (state: State) => { now = state; money.coins = !!state.shown?.coins; money.told = state.shown?.told; account.set(state.mode.coins); listeners.forEach((l) => l()); };
+const show = (state: State) => { now = state; money.coins = !!state.shown?.coins; money.told = state.shown?.told; account.set(state.mode.coins); listeners.forEach((l) => l()); requestAnimationFrame(ready); };
 export const priceMode = {
   subscribe(l: () => void) { listeners.add(l); return () => { listeners.delete(l); }; },
   get(): State {
@@ -50,7 +53,7 @@ export const priceMode = {
       now = { mode: read(), shown: null };
       const { mode } = now, mine = ++asked;
       // Today's until the others are there.
-      void shownFor(mode).then((shown) => { if (shown && mine === asked) show({ mode, shown }); }, () => { if (mine === asked) show(FIRST); });
+      void shownFor(mode).then((shown) => { if (shown && mine === asked) show({ mode, shown }); else if (!shown) ready(); }, () => { if (mine === asked) show(FIRST); });
     }
     return now;
   },

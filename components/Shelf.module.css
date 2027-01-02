@@ -148,7 +148,7 @@
   .slab[data-long] h2 { font-size: 34px; }
   .slab p { margin-top: 7px; }
   .hosts { right: 6px; }
-  .shelf { padding-inline: 12px; }
+  .shelf { padding-inline: 12px; grid-template-columns: repeat(auto-fill, minmax(min(140px, 50% - 6px), 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .wall, .wall::after, .host img { transition: none; } .wall img[data-new] { animation: none; } }
 
@@ -169,3 +169,5 @@
 @media (max-width: 760px) { .room:has([data-apps]) { --bar: 176px; padding-bottom: 70px; } }
 /* All of the bar stays, but for a phone on its side: there its first line goes, or nothing would be left to see. */
 @media (max-width: 760px) and (max-height: 430px) { .room, .room:has([data-apps]) { --bar: 112px; } .bar { top: -64px; } }
+/* What slides in from the side never makes the page wider: a phone would show all of it smaller, and its bar below would hang off the screen. */
+.room { overflow-x: clip; }

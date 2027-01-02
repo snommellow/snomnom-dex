@@ -63,7 +63,7 @@ export const TcgCover = memo(function TcgCover({ item, onOpen }: { item: SetBook
   const { set, series, color, mine, have = 0 } = item, title = series.replace("Pokémon TCG ", "").toUpperCase(), many = `${set.count} ${set.count === 1 ? "card" : "cards"}`, year = set.day.slice(0, 4);
   // On the shelf of its own series that needs no saying on every book.
   const among = !set.shelf, far = have >= set.count ? `All ${set.count}` : `${have} / ${set.count}`;
-  const head = <div className={styles.head}><b data-long={set.name.length > 26 || undefined}>{set.name}</b><small>{among ? null : have ? far.replace(" / ", " of ") : many}{set.price ? <span className={styles.price}>{costs(set)}</span> : null}</small></div>;
+  const head = <div className={styles.head}><b data-long={set.name.length > 26 || undefined}>{set.name}</b><small>{among ? null : have ? far.replace(" / ", " of ") : many}{set.price ? <span data-sum className={styles.price}>{costs(set)}</span> : null}</small></div>;
   return (
     <BookCover
       id={set.id} color={color}

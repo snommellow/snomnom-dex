@@ -36,13 +36,14 @@ body:has([data-desk][data-open]) .apps { opacity: 0; visibility: hidden; }
 @media (max-width: 760px) {
   .apps { position: fixed; z-index: 21; inset: auto 0 0; padding-bottom: env(safe-area-inset-bottom); border-top: 2px solid rgb(255 255 255 / .14); background: var(--bar-color, var(--line)); }
   .apps { margin: 0; gap: 0; padding-inline: 6px; }
-  .apps ul { flex: 3; justify-content: space-around; gap: 2px; padding: 5px 0; }
+  .apps ul { flex: 2.1; justify-content: space-around; gap: 2px; padding: 5px 0; }
   .apps li { flex: 1; min-width: 0; }
   .apps :is(a, button) { flex-direction: column; justify-content: center; gap: 1px; width: 100%; height: 58px; padding: 0; font-size: 13px; }
   .apps img { width: 38px; height: 38px; margin: -2px 0 0; }
   /* Down there a line between them is enough. */
-  .apps .extra { flex: 2; margin-left: 6px; padding-left: 6px; border-left: 3px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+  .apps .extra { flex: 2.7; margin-left: 4px; padding-left: 4px; border-left: 3px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
   .apps .extra :is(a, button) { padding: 0; color: #fff; } .apps .extra li + li { border: 0; } .apps .extra li :is(a, button) { border-radius: 12px !important; } .apps .extra :is(a, button):hover { background: rgb(255 255 255 / .16); }
   .apps small, .apps em { display: none; } .apps .extra small { position: absolute; left: calc(50% + 6px); top: 1px; display: block; min-width: 19px; padding: 2px 4px 3px; border-radius: 7px; background: var(--sun); color: var(--line); font-size: 12.5px; text-align: center; opacity: 1; } .apps span::first-letter { text-transform: uppercase; } .apps span { display: block; }
   .apps i { left: calc(50% + 12px); top: 2px; }
 }
+@media (max-width: 340px) { .apps :is(a, button) { font-size: 12px; } }

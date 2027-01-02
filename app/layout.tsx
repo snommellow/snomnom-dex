@@ -9,6 +9,7 @@ import { siteFont } from "@/lib/siteFont";
 import { LOST_PICTURES_SCRIPT } from "@/lib/lostPictures";
 import { PHONE_SOUND_SCRIPT } from "@/lib/phoneSound";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { WAIT_SCRIPT } from "@/lib/priceMode";
 
 export const metadata: Metadata = {
   title: "Snomnom Dex — Pokédex",
@@ -28,7 +29,7 @@ export default function RootLayout({
       className={`${siteFont.variable} ${gameFont.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <script dangerouslySetInnerHTML={{ __html: PHONE_SOUND_SCRIPT + ";" + THEME_SCRIPT + ";" + LOST_PICTURES_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: PHONE_SOUND_SCRIPT + ";" + THEME_SCRIPT + ";" + WAIT_SCRIPT + ";" + LOST_PICTURES_SCRIPT }} />
         {children}<PressSounds /><KeyFocus /><OwnMenus /><Band />
       </body>
     </html>

@@ -72,3 +72,5 @@
 }
 @media (prefers-reduced-motion: reduce) { .stock li, .board li, .tray, .step > div, .tick, .fan span { animation: none; } .stock li, .board .face, .kinds::before, .fan span, .way::after { transition: none; } }
 @media (max-width: 760px) { [data-lines] .kinds { order: -1; } }
+/* The narrowest phones: the key to sell is whole, and the music stays in the first line. */
+@media (max-width: 360px) { .kinds.kinds button { min-width: 48px; font-size: 16px; } .tray { min-width: 0; width: calc(100vw - 16px); gap: 8px; } .fan { width: 46px; } .clear { width: 44px; height: 46px; } .tray p { font-size: 15px; } .tray p span { font-size: 12px; } .sell { padding: 0 10px; font-size: 15px; } }

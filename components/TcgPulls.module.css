@@ -72,3 +72,5 @@
   .stage ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .room, .room * { animation: none !important; } }
+@media (max-width: 350px) { .stage { --h: 214px; } .stage figure { gap: 12px; } .stage figcaption { min-width: 0; overflow-wrap: anywhere; font-size: 15px; } .stage figcaption h3 { font-size: 22px; } .stage figcaption strong { font-size: 15px; white-space: normal; } }
+@media (max-width: 350px) { .balls img { width: 25px; height: 25px; } }

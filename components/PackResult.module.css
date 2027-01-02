@@ -89,7 +89,8 @@
 .flood { position: absolute; z-index: 311; inset: 0; overflow: hidden; opacity: 0; } .flood img { position: absolute; left: -3%; top: -3%; width: 10.6%; max-width: none; height: 10.6%; transform: scale(10); transform-origin: 0 0; object-fit: cover; object-position: 50% 28%; filter: blur(1.6px) brightness(.62) saturate(1.15); }
 .card[data-best] { perspective: 1500px; }
 .flip { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; } .flip > * { position: absolute; inset: 0; backface-visibility: hidden; } .flip > .rear { transform: rotateY(180deg); }
-.foil { overflow: hidden; border-radius: 4.5% / 3.2%; mix-blend-mode: screen; pointer-events: none; } .foil i { position: absolute; inset: -20% -60%; opacity: 0; background: linear-gradient(112deg, transparent 38%, rgb(255 130 205 / .4) 44%, rgb(255 255 255 / .75) 50%, rgb(120 215 255 / .42) 56%, transparent 62%); }
+/* On the front itself, not beside it: blended between the two sides, an iPhone lays them flat in the middle of the turn. */
+.flip > span { isolation: isolate; } .foil { position: absolute; inset: 0; overflow: hidden; border-radius: 4.5% / 3.2%; mix-blend-mode: screen; pointer-events: none; } .foil i { position: absolute; inset: -20% -60%; opacity: 0; background: linear-gradient(112deg, transparent 38%, rgb(255 130 205 / .4) 44%, rgb(255 255 255 / .75) 50%, rgb(120 215 255 / .42) 56%, transparent 62%); }
 /* One and the same line of light goes over all of it. Whoever is on it isn't foil but ink, so there it is only a little softer and warmer, without the colours: in the same places as above, or it would come apart at their outline. */
 .foil[data-foil="who"] i { background: linear-gradient(112deg, transparent 38%, rgb(255 226 176 / .3) 44%, rgb(255 246 226 / .54) 50%, rgb(255 226 176 / .3) 56%, transparent 62%); }
 

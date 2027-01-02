@@ -2,7 +2,7 @@ import { Band } from "@/components/Music";
 import OwnMenus from "@/components/OwnMenus";
 import PressSounds from "@/components/PressSounds";
 import SwipeTabs from "@/components/SwipeTabs";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import KeyFocus from "@/components/KeyFocus";
 import { gameFont } from "@/lib/bookFont";
@@ -15,7 +15,11 @@ import { WAIT_SCRIPT } from "@/lib/priceMode";
 export const metadata: Metadata = {
   title: "Snomnom Dex — Pokédex",
   description: "Every Pokémon has a book of its own.",
+  // Brave on a phone and the Dark Reader extension repaint a page by themselves, unless it says this.
+  other: { "darkreader-lock": "true" },
 };
+// The same colours whether the phone is set to light or to dark.
+export const viewport: Viewport = { colorScheme: "only light" };
 
 export default function RootLayout({
   children,

@@ -65,7 +65,7 @@ const Item = memo(function Item({ it, kept, times, late, elRef, onTap, onHold, o
     <button ref={elRef} type="button" tabIndex={-1} className={styles.card} data-review-card={it.key} data-good={place >= 0 || undefined} data-best={best || undefined} data-tier={it.tier || undefined} aria-pressed={kept} aria-hidden={!it.first || undefined} aria-label={`${card.name}, ${card.number}${times > 1 ? `, ${times} times` : ""}, in my binder`} onClick={(e) => { e.stopPropagation(); onTap(it); }}
       {...(place >= 0 && { onPointerEnter: (e: PointerEvent) => { onHold(it.key, true); if (e.pointerType !== "touch") onName(it, e.currentTarget); }, onPointerLeave: off, onPointerCancel: off, onFocus: (e: FocusEvent) => { if (e.currentTarget.matches(":focus-visible")) { onHold(it.key, true); onName(it, e.currentTarget); } }, onBlur: off })}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {best ? <span className={styles.flip} data-flip><span><Tilt className={styles.held} over={over}>{face}</Tilt></span><img className={styles.rear} src={BACK} alt="" decoding="sync" referrerPolicy="no-referrer" /><span className={styles.foil} data-foil="round"><i /></span><span className={styles.foil} data-foil="who"><i /></span></span>
+      {best ? <span className={styles.flip} data-flip><span><Tilt className={styles.held} over={over}>{face}</Tilt><span className={styles.foil} data-foil="round"><i /></span><span className={styles.foil} data-foil="who"><i /></span></span><img className={styles.rear} src={BACK} alt="" decoding="sync" referrerPolicy="no-referrer" /></span>
         : place > 0 ? <Tilt className={styles.held} over={over}>{face}</Tilt> : <>{face}{over}</>}
     </button>
   );

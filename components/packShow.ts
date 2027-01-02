@@ -184,13 +184,14 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
     flood.append(art); table.append(veil, flood); extra.push(veil, flood);
     show(veil, [{ opacity: 0 }, { opacity: .78 }], 420);
     show(flip, [{ transform: "rotateY(0)" }, { transform: "rotateY(-180deg)" }], 540, { easing: "cubic-bezier(.45, 0, .25, 1)" });
-    void move(c, mid, 640, { lift: 40 }); close();
+    void move(c, mid, 640, { ease: "cubic-bezier(.4, 0, .2, 1)" }); close();
     await sleep(640); if (over) return;
-    // It waits there, and leans in a little.
-    show(flip, [{ transform: "rotateY(-180deg)" }, { transform: "rotateY(-194deg) rotateX(3deg) scale(.97)" }], wait, { easing: "cubic-bezier(.3, 0, .4, 1)" });
+    // It waits there. Then one even turn: no swing back before it, no change of size, nothing that could look like a jerk.
     await sleep(wait); if (over) return;
     { const turns = (hurry ? 72 : 240) / rate; playBook("cardTurn", turns - Math.min(turns, TOUCH.cardTurn * 1000)); }
-    show(flip, [{ transform: "rotateY(-194deg) rotateX(3deg) scale(.97)", easing: "cubic-bezier(.5, 0, .75, .5)" }, { transform: "rotateY(-270deg) scale(1.05)", offset: .4, easing: "cubic-bezier(.2, .6, .25, 1)" }, { transform: "rotateY(-366deg) scale(1.03)", offset: .8 }, { transform: "rotateY(-360deg) scale(1)" }], 600, { easing: "linear" });
+    const turn = show(flip, [{ transform: "rotateY(-180deg)" }, { transform: "rotateY(-360deg)" }], 640, { easing: "cubic-bezier(.45, 0, .2, 1)" });
+    // Once round it lies as it did at first, so nothing has to hold it there.
+    void finished(turn).then(() => { if (!over) for (const a of flip.getAnimations()) a.cancel(); });
     await sleep(240); if (over) return;
     const full = c.tier > 0 ? 1 : .6;
     flood.style.opacity = String(full);

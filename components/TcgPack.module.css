@@ -1,7 +1,7 @@
 /* Opening booster packs. */
 .desk { --glow: #fff; width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: transparent; isolation: isolate; color: #fff; font-family: var(--font-game); cursor: default; }
 .desk::backdrop { background: none; }
-.desk[open] { display: grid; place-items: safe center center; overflow: hidden auto; scrollbar-width: none; }
+.desk[open] { display: grid; place-items: safe center center; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
 .desk[data-leaving] { pointer-events: none; }
 /* Over the till: that sinks into the dark behind it. */
 .desk[data-over]:not([data-leaving]) .scene { animation: over .28s ease-out; }

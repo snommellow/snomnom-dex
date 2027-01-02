@@ -17,6 +17,7 @@ import { binder, type Binder } from "@/lib/binder";
 import { putGoodOnesIn } from "@/lib/autoBinder";
 import { goInside } from "./BagInside";
 import { restPage } from "./restPage";
+import { stayPut } from "./stayPut";
 import type { Facts } from "@/lib/shopTalk";
 import { mascotsOf } from "@/lib/mascot";
 import { lookOf } from "@/lib/shopGame";
@@ -171,6 +172,7 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
     way.at(-1)?.finished.then(() => { delete desk.dataset.arriving; }, () => {});
     return () => { way.forEach((a) => a.cancel()); delete desk.dataset.arriving; from.forEach((el) => { el.style.visibility = ""; }); };
   }, []);
+  useEffect(() => stayPut(ref.current!), []);
   // From the first tear on there is nothing to be seen of the page.
   const awake = useRef<() => void>(undefined), covered = at === "tear" || at === "cards" || at === "all";
   useEffect(() => {

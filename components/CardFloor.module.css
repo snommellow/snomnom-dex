@@ -19,5 +19,5 @@
 .falling span, .falling div, .falling img { animation: none !important; transition: none !important; }
 /* In the old games it is an arrow of a few dots. */
 :global([data-dots]) .look svg { display: none; }
-:global([data-dots]) .look::after { content: ""; width: 28px; height: 16px; background: currentColor; clip-path: polygon(0 100%, 0 75%, 14.3% 75%, 14.3% 50%, 28.6% 50%, 28.6% 25%, 42.9% 25%, 42.9% 0, 57.1% 0, 57.1% 25%, 71.4% 25%, 71.4% 50%, 85.7% 50%, 85.7% 75%, 100% 75%, 100% 100%); transition: rotate .2s; }
-:global([data-dots]):global([data-down]) .look::after, :global([data-dots]) :global([data-down]) .look::after { rotate: 180deg; }
+:global([data-dots]) .look::after { content: ""; width: 28px; height: 16px; background: currentColor; clip-path: polygon(0 100%, 0 75%, 14.3% 75%, 14.3% 50%, 28.6% 50%, 28.6% 25%, 42.9% 25%, 42.9% 0, 57.1% 0, 57.1% 25%, 71.4% 25%, 71.4% 50%, 85.7% 50%, 85.7% 75%, 100% 75%, 100% 100%); rotate: 180deg; transition: rotate .2s; }
+:global([data-dots]):global([data-down]) .look::after, :global([data-dots]) :global([data-down]) .look::after { rotate: 0deg; }

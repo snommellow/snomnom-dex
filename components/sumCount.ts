@@ -15,8 +15,8 @@ export interface SumCount {
   /** All that is still going on ends. */ end: () => void;
 }
 /** `plate` is what it stands on and `beside` the words next to it, which make room. `write` says a part of it, `dollars` is what it is worth. `coins` is where they fly, down to the foot of `root`. */
-export function startSum({ el, plate, beside, coins, root, whole, dollars, write, wheel, calm, hurried }: {
-  el: HTMLElement; plate: HTMLElement; beside: HTMLElement; coins: HTMLElement; root: HTMLElement; whole: number; dollars: number; write: (n: number) => string; wheel: string; calm: boolean; hurried: () => boolean;
+export function startSum({ el, plate, beside, coins, root, whole, dollars, write, wheel, calm, hurried, speed }: {
+  el: HTMLElement; plate: HTMLElement; beside: HTMLElement; coins: HTMLElement; root: HTMLElement; whole: number; dollars: number; write: (n: number) => string; wheel: string; calm: boolean; hurried: () => boolean; /** How many times as fast as usual it all goes now. */ speed: () => number;
 }): SumCount {
   const wheels = new Map<string, HTMLElement>(), dear = dearOf(dollars), climb = dear > 1 ? (`climb${dear}` as "climb2") : undefined;
   let part = 0, run = 0, first = true, climbs = false;
@@ -49,18 +49,22 @@ export function startSum({ el, plate, beside, coins, root, whole, dollars, write
   };
   const swell = (by: number) => { plate.style.transform = by ? `scale(${1 + by})` : ""; beside.style.transform = by ? `translateX(${plate.offsetWidth * by}px)` : ""; };
   const go = (to: number, ms: number, big: Dear | null) => {
-    const mine = ++run, from = part, began = performance.now(), long = calm ? 0 : hurried() ? Math.min(ms, 200) : ms, slow = !!big && big > 1 && long > 200;
-    if (slow && climb) { climbs = true; playBook(climb); }
+    const mine = ++run, from = part, long = calm ? 0 : hurried() ? Math.min(ms, 200) : ms, slow = !!big && big > 1 && long > 200;
+    // Once it is sped up it stays so to its end.
+    let fast = speed(), gone = 0, last = performance.now();
+    if (slow && climb && fast === 1) { climbs = true; playBook(climb); }
     const step = (t: number) => {
       if (mine !== run) return;
-      const p = long ? Math.min(1, Math.max(0, (t - began) / long)) : 1;
+      if (fast < speed()) { fast = speed(); if (climbs && climb) { hush(climb); climbs = false; } }
+      gone += Math.max(0, t - last) * fast; last = Math.max(last, t);
+      const p = long ? Math.min(1, gone / long) : 1;
       // A small sum is there soon. A large one starts slowly and gets away from one.
       part = p === 1 ? to : from + (to - from) * (slow ? p ** 1.8 : 1 - (1 - p) ** 3);
       figure(part * whole, p < 1);
       if (slow && big) swell(SWELL[big] * p ** 1.6);
       if (p < 1) requestAnimationFrame(step); else if (big) { climbs = false; blow(big, slow || big === 1); }
     };
-    step(began);
+    step(last);
   };
   /** All of it is there: the plate gives a jolt, and a great deal of money lets coins fly out from behind it. */
   const blow = (big: Dear, all: boolean) => {

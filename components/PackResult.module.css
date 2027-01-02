@@ -99,7 +99,7 @@
 .board { position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--hard) 86%, transparent) 0 0), var(--grain, none) 0 0 / var(--grain-page, auto), var(--hard); background-blend-mode: normal, soft-light; box-shadow: 0 0 0 var(--edge) #1a1630, inset 0 calc(var(--u) * 2) 0 rgb(255 255 255 / .34), inset 0 calc(var(--u) * -3) 0 rgb(10 5 30 / .28), 0 calc(var(--u) * 5) 0 var(--under), 0 calc(var(--u) * 5 + var(--edge)) 0 #1a1630, 0 calc(var(--u) * 30) calc(var(--u) * 44) rgb(6 2 20 / .5); }
 [data-half="l"] > .board { border-radius: calc(var(--u) * 12) 0 0 calc(var(--u) * 12); clip-path: inset(-90px 0 -90px -90px); } [data-half="r"] > .board { border-radius: 0 calc(var(--u) * 12) calc(var(--u) * 12) 0; clip-path: inset(-90px -90px -90px 0); }
 /* The edges of all the pages that lie there. */
-.board::after { content: ""; position: absolute; top: calc(var(--u) * 9); bottom: calc(var(--u) * 9); background: repeating-linear-gradient(to right, #cfc4a8 0 1px, #fffdf4 1px 3px); box-shadow: 0 0 0 max(1px, calc(var(--u) * 1.5)) #1a1630; transition: width .3s ease-out; }
+.board::after { content: ""; position: absolute; top: calc(var(--u) * 9); bottom: calc(var(--u) * 9); background: repeating-linear-gradient(to right, #cfc4a8 0 1px, #fffdf4 1px 3px); box-shadow: 0 0 0 max(1px, calc(var(--u) * 1.5)) #1a1630; } @media (min-width: 761px) { .board::after { transition: width .3s ease-out; } }
 [data-half="l"] > .board::after { right: 50%; width: calc(50% - var(--u) * (23 - 3 - 12 * var(--l, .5))); } [data-half="r"] > .board::after { left: 50%; width: calc(50% - var(--u) * (23 - 3 - 12 * var(--r, .5))); }
 .half > .leaf { position: absolute; top: calc(var(--u) * 9); bottom: calc(var(--u) * 9); } [data-half="l"] > .leaf { left: calc(var(--u) * 23); right: 0; } [data-half="r"] > .leaf { left: 0; right: calc(var(--u) * 23); }
 .leaf { display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 8.7); padding: calc(var(--u) * 12) calc(var(--u) * 12) calc(var(--u) * 27) calc(var(--u) * 27); background: var(--in); backface-visibility: hidden; } .leaf[data-side="l"] { padding-inline: calc(var(--u) * 12) calc(var(--u) * 27); }
@@ -133,7 +133,7 @@
   .result { --tall: min(27dvh, 60vw); --small: 10dvh; }
   .page { grid-template: auto auto minmax(0, 1fr) / 1fr; align-content: space-between; padding: 14px 0; gap: 14px; }
   .stage { --gap: 9px; justify-self: center; margin-top: 12px; } .band { align-self: end; padding-top: 34px; height: calc(var(--small) + 50px); }
-  .head img { width: 44px; height: 44px; } .sum { margin: 10px 0; } .facts { margin-bottom: 12px; } .go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .go button { min-height: 46px; padding: 0 8px; font-size: calc(16px * var(--k-size)); } .go button[data-main] { padding: 0 14px; } .go:has([data-more]):has(> :nth-child(5)) [data-main] { grid-column: 1 / -1; } [data-dots] .go button { font-size: calc(14px * var(--k-size)); } [data-dots] .go button[data-main] { padding: 0 4px 0 12px; } [data-dots] .go button:has(svg) { --k-tip-at: 12px; }
+  .head img { width: 44px; height: 44px; } .sum { margin: 10px 0; } .facts { margin-bottom: 12px; } .go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .go button { min-height: 46px; padding: 0 8px; font-size: calc(16px * var(--k-size)); } .go button[data-main] { padding: 0 14px; } .go:has(> :nth-child(odd):last-child) [data-main] { grid-column: 1 / -1; } [data-dots] .go button { font-size: calc(14px * var(--k-size)); } [data-dots] .go button[data-main] { padding: 0 4px 0 12px; } [data-dots] .go button:has(svg) { --k-tip-at: 12px; }
   .card:not([data-best]) .corner[data-tagged] { flex-direction: column; align-items: flex-end; gap: 3px; }
   .corner.corner > i { width: 16px; height: 20px; margin-right: 2px; } .card[data-best] .corner > i { width: 23px; height: 28px; margin-right: 4px; }
   .corner em { height: 20px; font-size: 12px; } .card[data-best] .corner em { height: 28px; font-size: 16px; } .chips b { font-size: 11px; }
@@ -156,3 +156,33 @@
 [data-look="TCGP"] .go button[data-main]:not(:disabled) { animation: light 2.4s ease-in-out infinite; }
 /* The lowest phones: the words make themselves small, and the cards stay clear of the keys. */
 @media (max-width: 760px) and (max-height: 600px) { .result { --tall: min(23dvh, 50vw); --small: 8dvh; } .page { padding: 8px 0; gap: 4px; } .head img { width: 34px; height: 34px; } .words h2 { font-size: calc(21px * var(--h)); } .head p { display: none; } .sum { margin: 5px 0 7px; } .sum strong { font-size: calc(25px * var(--n)); } .go { gap: 6px; } .go button { min-height: 44px; font-size: calc(14px * var(--k-size)); white-space: nowrap; padding: 0 4px; } .stage { margin-top: 10px; } .band { height: calc(var(--small) + 24px); padding-top: 14px; } }
+/* A long total has the line for itself, and where it is from stands under it. */
+@media (max-width: 760px) { .sum { flex-wrap: wrap; gap: 5px 16px; } .sum > span:last-child { flex: 1 0 100%; line-height: 1.25; text-wrap: balance; } .sum > span:last-child br { display: none; } .sum strong { max-width: 100%; } }
+/* The widest letters on the narrowest phones: both columns stay on the screen, and a long name takes two lines. */
+@media (max-width: 760px) { .go { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 350px) { [data-dots] .go button { white-space: normal; font-size: calc(12px * var(--k-size)); line-height: 1.25; } }
+/* The tall letters of these games need the room that the row of cards at the bottom has to keep. */
+@media (max-width: 760px) and (max-height: 720px) { :is([data-dots="gba"], [data-dots="ds"]) { .sum { gap: 2px 16px; margin: 4px 0; } .sum strong { padding: 2px 16px; font-size: calc(28px * var(--n)); } .sum > span:last-child { font-size: 19px; line-height: 1.1; } .head p { line-height: 1.1; } .go button { font-size: calc(12.5px * var(--k-size)); line-height: 1; } } }
+/* Small and down in the corner, in reach of the thumb, in the same place while the cards come and while they are put away. */
+.hurry { position: absolute; z-index: 330; right: 12px; bottom: 12px; display: grid; place-items: center; width: 46px; height: 42px; padding: 0; border: var(--k-edge); border-radius: var(--k-round); border-image: var(--k-frame); background: var(--k-back) padding-box; box-shadow: var(--k-in); color: var(--k-ink); text-shadow: var(--k-shade); font: var(--k-bold) calc(15px * var(--k-size))/1 var(--k-font); opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+.hurry[data-on] { opacity: 1; visibility: visible; } .hurry::after { content: ""; position: absolute; inset: -8px; }
+.hurry:active { transform: var(--k-press); filter: var(--k-hit); } @media (hover: hover) { .hurry:hover { background: var(--k-lit) padding-box; color: var(--k-lit-ink, var(--k-ink)); } }
+
+/* On a phone all there is to press is down where the thumb is, and the big key lies lowest: what it was on top, the cards in the middle, and the keys at the foot.
+   As the cards are put away there is less to say, and the binder moves up for the one row of keys more that comes then.
+   While things move there is nothing to press but the small key that speeds them up, and it lies in the same place. */
+@media (max-width: 760px) {
+  .result { --keys: 46px; --foot: calc(var(--keys) * 2 + 8px); --tall: min(29dvh, 64vw, 300px); }
+  .page.page { position: relative; grid-template: auto minmax(0, 1fr) auto / 1fr; align-content: stretch; gap: 0; padding: 14px 0 calc(var(--foot) + 18px); }
+  .words { align-self: start; } .words > div { align-self: start; } .words > div:not([data-on]) { translate: none; }
+  .stage { align-self: center; margin-top: 0; } .band { height: calc(var(--small) + 42px); padding-top: 18px; }
+  .result[data-put] { --foot: calc(var(--keys) * 3 + 16px); }
+  .words .go { position: absolute; left: 0; right: 0; bottom: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .words .go button { min-width: 0; min-height: 0; height: var(--keys); line-height: 1.05; }
+  .words .go.go.go [data-main] { order: 3; grid-column: 1 / -1; } [data-dots] .words .go button { white-space: normal; }
+  /* The key that speeds up lay where these come: a finger still tapping it presses none of them. */
+  .words > div[data-on] .go { animation: rest .7s; }
+  /* Leafing is done beside the binder: under it the box and the small one have their place. */
+  .turn.turn { top: 50%; width: 42px; margin-top: -23px; } .turn.turn[data-way="-1"] { left: auto; right: calc(100% + 5px); } .turn.turn[data-way="1"] { left: calc(100% + 5px); } .binder[data-live="large"]::before { display: none; }
+}
+@media (max-width: 760px) and (max-height: 600px) { .result { --keys: 44px; --tall: min(27dvh, 54vw); } .page.page { padding-top: 8px; } .band { height: calc(var(--small) + 34px); padding-top: 10px; } }
+@keyframes rest { from, 99% { pointer-events: none; } }

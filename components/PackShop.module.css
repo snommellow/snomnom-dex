@@ -275,3 +275,12 @@ p.many { justify-content: center; align-items: center; padding: 0 12px; font: va
 @media (max-width: 760px) { [data-dots] > .shop .add { padding: 0 2px; } }
 @media (hover: none) { [data-look] > .shop .add.add::before { display: none; } .shop .add.add:hover:not(:active) { background: var(--k-back) padding-box; color: var(--k-ink); filter: none; } .shop .counter:has(.add:hover) .go::before { opacity: 1; } }
 @media (max-width: 760px) { .shop .go { grid-template-columns: minmax(0, 1fr); } .shop .go > span { white-space: normal; text-align: center; text-wrap: balance; } [data-dots]:not([data-dots="gb"], [data-dots="gbc"]) > .shop .go > span[data-long] { font-size: .76em; line-height: 1; } [data-dots] > .shop .go { padding-right: 14px; } }
+
+/* On a phone what stands on the shelf is picked right above it. */
+.tabs { display: none; }
+@media (max-width: 760px) {
+  .shop[data-shelves] { grid-template-rows: auto auto minmax(0, 1fr) auto auto; } .shop[data-shelves] .floor { grid-row: 3; } .shop[data-shelves] :is(.keeper, .ground[data-own]) { grid-row: 4; } .shop[data-shelves] .counter { grid-row: 5; }
+  .tabs { grid-area: 2 / 1; position: relative; z-index: 5; display: flex; justify-content: center; padding: 0 8px 9px; background: var(--ink); transition: opacity .14s; } .shop .tabs .many.which { order: 0; height: 46px; max-width: none; } .counter .many.which { display: none; }
+  .shop[data-leaving] .tabs { opacity: 0; }
+}
+@media (max-width: 350px) { :is([data-dots="gb"], [data-dots="gbc"]) > .shop .add.add { white-space: normal; line-height: 1.15; text-align: center; } }

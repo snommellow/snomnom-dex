@@ -58,7 +58,7 @@ export default function MarketClient({ sets: today, day, forms }: { sets: SetFac
           {money !== undefined && <p data-wallet className={styles.purse}><Money of={money} /></p>}
           <MusicButton />
         </div>{mode.coins && <div>
-          <nav className={styles.kinds} aria-label="Sell or buy" style={{ "--at": tab === "buy" ? 1 : 0 } as CSSProperties}>
+          <nav data-swipe className={styles.kinds} aria-label="Sell or buy" style={{ "--at": tab === "buy" ? 1 : 0 } as CSSProperties}>
             <button aria-current={tab === "sell" ? "page" : undefined} onClick={() => turn("sell")}>Sell</button>
             <button aria-current={tab === "buy" ? "page" : undefined} onClick={() => turn("buy")}>Buy</button>
           </nav>

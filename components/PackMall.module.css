@@ -55,3 +55,16 @@
   .bag.bag.bag.bag { padding: 0; } .bag.bag.bag.bag:has(b) { gap: 2px; padding: 0 9px 0 2px; } .bag > span { display: none; } .bag small { position: absolute; right: -5px; top: -5px; }
 }
 @media (prefers-reduced-motion: reduce) { .see > span > span, .info i, .many button, .buy { transition: none; } .price small, .bag b { animation: none; } }
+
+/* While one shops on a phone the checkout is in reach of the thumb as well, over the bar at the bottom. */
+.bag.bag.bag.bag[data-low] { display: none; }
+@media (max-width: 760px) {
+  .bag.bag.bag.bag[data-low] { position: fixed; z-index: 20; right: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); display: flex; min-width: 56px; height: 56px; border-radius: 16px; background: var(--sun, #ffcb05); animation: up .26s cubic-bezier(.2, .8, .3, 1) backwards; transition: background .15s, scale .15s, translate .24s, opacity .24s, visibility .24s; }
+  /* Only how many: what they come to is in the bar on top, and a wider key would lie on those of the packs. */
+  .bag.bag.bag.bag[data-low]:has(b) { padding: 0; } .bag.bag.bag[data-low] img { width: 42px; height: 42px; } .bag.bag.bag[data-low] b { display: none; } .bag.bag.bag[data-low]:active { scale: .95; }
+  .bag.bag.bag.bag[data-low][data-away] { opacity: 0; visibility: hidden; translate: 0 20px; }
+}
+@keyframes up { from { opacity: 0; translate: 0 20px; } }
+@media (prefers-reduced-motion: reduce) { .bag.bag.bag.bag[data-low] { animation: none; transition: none; } }
+/* The narrowest phones: with the sum the bar would need a line more. */
+@media (max-width: 350px) { .bag.bag.bag.bag:has(b) { padding: 0; } .bag.bag.bag b { display: none; } }

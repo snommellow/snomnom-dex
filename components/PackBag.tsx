@@ -33,6 +33,7 @@ import ShopDecor, { useDecor } from "./ShopDecor";
 import Shopkeeper from "./Shopkeeper";
 import OpenPacks, { isKit, readyToOpen } from "./OpenPacks";
 import { playCry } from "./play/cries";
+import { tcgView } from "./shelfMoves";
 import { shopPress } from "./shopPress";
 import type { SetBook } from "@/lib/setShelf";
 import { skyOfSet } from "@/lib/weather";
@@ -82,6 +83,8 @@ export default function PackBag({ first: begin, sets, books, world, forms, every
   const ref = useRef<HTMLDialogElement>(null), list = useRef<HTMLUListElement>(null), wanted = useCart(), owned = useBag(), money = useMoney();
   const lines = useMemo(() => linesOf(wanted, sets, true), [wanted, sets]), mine = useMemo(() => linesOf(owned, sets, false).reverse(), [owned, sets]);
   const many = lines.reduce((n, l) => n + l.packs.length, 0), sum = lines.reduce((n, l) => n + (l.price?.price ?? 0) * l.packs.length, 0), short = money === undefined ? 0 : Math.max(0, sum - money), ready = mine.reduce((n, l) => n + l.packs.length, 0);
+  // Whoever pays and opens them at once is on the way through: afterwards it goes on where the checkout was opened.
+  const [till, setTill] = useState<"shop" | "page" | undefined>(() => (begin !== "pay" ? undefined : tcgView.get() === "shop" ? "shop" : "page"));
   const [side, setSide] = useState(begin), [thanks, setThanks] = useState<string>();
   const [word, setWord] = useState<Word>(() => ({ of: begin === "pay" && inBag(cart.get()) ? "till" : begin === "open" && inBag(bag.get()) ? "ready" : "empty", n: Math.floor(Math.random() * 99) })), tell = (of: keyof Till) => setWord((w) => ({ of, n: w.n + 1 }));
   // Where it is: with the set most of them are of. It stays there until another has more, in the bag until the last of them is gone, and where nothing is left.
@@ -297,7 +300,7 @@ export default function PackBag({ first: begin, sets, books, world, forms, every
   const rate = tellsIn.told === "game" ? RATE : 1;
   const off = (n: number) => (money === undefined ? <s>{dollars(n)}</s> : dollars(n));
   return (<>
-    <dialog ref={ref} className={`${pack.desk} ${looks.look} ${dots.variable} ${styles.desk}`} data-at="shop" data-look={style.look} data-dots={style.era === "now" ? undefined : style.era} aria-label={side === "pay" ? "Checkout" : "Bag"} onClickCapture={(e) => shopPress(e.target, set, { go: shop.go })} onCancel={(e) => { e.preventDefault(); shut(); }}>
+    <dialog ref={ref} className={`${pack.desk} ${looks.look} ${dots.variable} ${styles.desk}`} data-for={side} data-at="shop" data-look={style.look} data-dots={style.era === "now" ? undefined : style.era} aria-label={side === "pay" ? "Checkout" : "Bag"} onClickCapture={(e) => shopPress(e.target, set, { go: shop.go })} onCancel={(e) => { e.preventDefault(); shut(); }}>
       <div className={pack.scene} aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {views.map((v) => v && <img key={v.src} src={v.src} data-map={v.map && ""} style={v.map && ({ "--w": v.map.w, "--h": v.map.h } as CSSProperties)} onLoad={(e) => { e.currentTarget.dataset.here = ""; }} alt="" referrerPolicy="no-referrer" />)}
@@ -350,6 +353,6 @@ export default function PackBag({ first: begin, sets, books, world, forms, every
       </div>
     </dialog>
     {opened && <OpenPacks item={opened.item} packs={opened.packs} world={world} forms={forms} onTorn={(packs) => bag.set(takeOut(bag.get(), opened.item.set.id, packs))} onInfo={(c, from) => onInfo([{ ...c, opening: true }], 0, from)} onFail={failed}
-      bag={{ next: mine.find((l) => l.set.id === opened.item.set.id && !l.box)?.packs ?? [], left: ready, from: opened.from, place: room?.place, sky: room?.sky, onShelves: onClose }} onBook={() => { onClose(); onBook(opened.item); }} onClose={() => { home(); setOpened(undefined); tell(inBag(bag.get()) < opened.packs.length + ready || !ready ? "back" : "ready"); }} />}
+      bag={{ next: mine.find((l) => l.set.id === opened.item.set.id && !l.box)?.packs ?? [], left: ready, from: opened.from, place: room?.place, sky: room?.sky, till }} onBook={() => { onClose(); onBook(opened.item); }} onClose={() => { home(); setOpened(undefined); setTill(undefined); tell(inBag(bag.get()) < opened.packs.length + ready || !ready ? "back" : "ready"); }} />}
   </>);
 }

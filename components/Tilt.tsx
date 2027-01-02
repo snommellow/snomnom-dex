@@ -5,6 +5,9 @@ import { calm } from "./ready";
 import { slowly } from "./sheen";
 import { sway } from "./phoneTilt";
 
+/** A finger held on the pile tips it as the mouse does: it says where that is, or nothing once it is let go. */
+export const TIP = "tip";
+export interface Tip { clientX: number; clientY: number }
 /** The light goes over a card once by itself: so long after now, for so long, and so bright. */
 export interface Pass { after: number; ms: number; bright: number }
 /** A finger turns it as in TCG Pocket: from wherever it is grabbed, so far up and down and so far to the sides, in degrees. The further it goes the harder it gets. */
@@ -67,7 +70,7 @@ export default function Tilt({ className, wake, over, pass, finger, phone, child
     };
     l.frame = requestAnimationFrame(step);
   };
-  const point = (e: PointerEvent) => { const l = lean.current, box = ref.current!.getBoundingClientRect(); if (l.free) { l.free = false; l.fx = l.fy = l.vx = l.vy = 0; } l.toX = (e.clientX - box.left) / box.width; l.toY = (e.clientY - box.top) / box.height; if (!l.on) { l.x = l.y = .5; } follow(); };
+  const point = (e: { clientX: number; clientY: number }) => { const l = lean.current, box = ref.current!.getBoundingClientRect(); if (l.free) { l.free = false; l.fx = l.fy = l.vx = l.vy = 0; } l.toX = (e.clientX - box.left) / box.width; l.toY = (e.clientY - box.top) / box.height; if (!l.on) { l.x = l.y = .5; } follow(); };
   const grab = (e: PointerEvent) => { if (e.pointerType !== "touch" || !finger || !e.isPrimary) return; const l = lean.current; l.grab = { x: e.clientX, y: e.clientY, fx: l.fx, fy: l.fy, wide: ref.current!.offsetWidth }; l.toFx = l.fx; l.toFy = l.fy; };
   const drag = (e: PointerEvent) => {
     const l = lean.current, g = l.grab;
@@ -89,6 +92,8 @@ export default function Tilt({ className, wake, over, pass, finger, phone, child
     const l = lean.current, off = sway(swayTo);
     return () => { off(); l.px = l.py = 0; follow(); };
   }, [phone]); // eslint-disable-line react-hooks/exhaustive-deps -- `follow` only reads refs
+  const tip = useEffectEvent((e: Event) => { const at = (e as CustomEvent<Tip | null>).detail, l = lean.current; if (!at) { l.held = false; setHeld(false); follow(); return; } if (!l.held) { l.held = true; setHeld(true); } rise(); point(at); });
+  useEffect(() => { const el = ref.current!; el.addEventListener(TIP, tip); return () => el.removeEventListener(TIP, tip); }, []);
   // The next card of a pile goes on from how the pile leans already.
   const join = useEffectEvent(() => {
     const pile = ref.current!.closest<HTMLElement>("[data-tilts]"), l = lean.current, at = (n: string) => Number(pile?.style.getPropertyValue(n) || 0);
@@ -110,7 +115,7 @@ export default function Tilt({ className, wake, over, pass, finger, phone, child
   return (
     <div
       ref={ref} className={`${styles.tilt} ${className ?? ""}`}
-      data-held={held || undefined}
+      data-tilt data-held={held || undefined}
       onPointerEnter={(e) => { if (e.pointerType !== "touch") { lean.current.held = true; setHeld(true); rise(); point(e); } }}
       onPointerDown={grab} onPointerLeave={() => { lean.current.held = false; lean.current.grab = null; setHeld(false); follow(); }}
       onPointerMove={(e) => { if (e.pointerType === "touch") { drag(e); return; } if (!lean.current.held) { lean.current.held = true; setHeld(true); } if (lean.current.held) rise(); point(e); }}

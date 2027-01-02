@@ -18,7 +18,8 @@ import SetsTab from "./SetsTab";
 import styles from "./BagInside.module.css";
 
 /** The pull box, the sets, a new binder, or which one. */
-export type Inside = { box: true } | { sets: true } | { set: string } | { new: true } | { binder: string; swap?: number };
+/** Or none of them: the page itself. */
+export type Inside = { main: true; /** As far down as one was. */ stay?: boolean } | { box: true } | { sets: true } | { set: string } | { new: true } | { binder: string; swap?: number };
 
 /** Asks the page for one of these, from wherever one is. */
 export const INSIDE = "snomnom-inside";

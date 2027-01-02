@@ -510,7 +510,7 @@ export default function PokedexClient({ pokemon: everyone }: Props) {
           </div>
         </div>
         {game && !national && (
-          <nav className={styles.rail} aria-label={`Parts of the ${game.dex.code} Dex`}>
+          <nav data-swipe className={styles.rail} aria-label={`Parts of the ${game.dex.code} Dex`}>
             <button className={styles.liked} aria-current={liked || undefined} onClick={() => goOff(document.querySelector("main"), () => showLiked(true))} style={{ "--r": LIKED } as CSSProperties}><Heart size={24} strokeWidth={3} fill="currentColor" aria-hidden />Favorites</button>
             {game.dex.parts.map((part, i) => (
               <button key={part.list} aria-current={(!liked && part === game.part) || undefined} onClick={() => (part === game.part ? showLiked(false) : changeDex(i ? `${game.dex.code} ${i}` : game.dex.code))} style={{ "--r": game.dex.color } as CSSProperties}>
@@ -520,7 +520,7 @@ export default function PokedexClient({ pokemon: everyone }: Props) {
             ))}
           </nav>
         )}
-        {national && <nav className={styles.rail} ref={railRef} aria-label="Regions">
+        {national && <nav data-swipe className={styles.rail} ref={railRef} aria-label="Regions">
           <button className={styles.liked} aria-current={liked || undefined} onClick={() => goOff(document.querySelector("main"), () => showLiked(true))} style={{ "--r": LIKED } as CSSProperties}><Heart size={24} strokeWidth={3} fill="currentColor" aria-hidden />Favorites</button>
           {DEX_REGIONS.map((r) => (
             <button key={r.name} aria-current={(browsing && r === here) || undefined} onClick={() => travel(r)} style={{ "--r": r.color } as CSSProperties}>

@@ -40,7 +40,7 @@ export function Rail({ label, tabs, now, onPick }: { label: string; tabs: { is: 
   const rail = useRef<HTMLElement>(null);
   useInView(rail, now ?? "");
   return (
-    <nav ref={rail} className={`${shelf.rail} ${styles.rail}`} aria-label={label}>
+    <nav data-swipe ref={rail} className={`${shelf.rail} ${styles.rail}`} aria-label={label}>
       {tabs.map((t) => (
         <button key={t.is} style={{ "--r": t.color } as CSSProperties} aria-current={t.is === now || undefined} onClick={() => onPick(t.is)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

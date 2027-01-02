@@ -1,11 +1,11 @@
 "use client";
 
-import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useContext, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { bag as myBag, putIn, takeOut } from "@/lib/bag";
 import { asReal } from "@/lib/priceMode";
 import { useRouter } from "next/navigation";
 import { flushSync } from "react-dom";
-import { ArrowLeft, X } from "lucide-react";
+import { ArrowLeft, FastForward, X } from "lucide-react";
 import { playBook } from "@/lib/bookSounds";
 import { TOUCH } from "@/lib/cardSounds";
 import { chanceOf, hopeOf, openPack, tierOf, turnsOver, type PackRule } from "@/lib/openPack";
@@ -16,6 +16,7 @@ import { costs, dollars, everyPack, showCard, type SetFace, type ShownCard } fro
 import { binder, type Binder } from "@/lib/binder";
 import { putGoodOnesIn } from "@/lib/autoBinder";
 import { goInside } from "./BagInside";
+import { restPage } from "./restPage";
 import type { Facts } from "@/lib/shopTalk";
 import { mascotsOf } from "@/lib/mascot";
 import { lookOf } from "@/lib/shopGame";
@@ -24,6 +25,7 @@ import CardFloor, { type Floor, type Thrown } from "./CardFloor";
 import CardSleeve, { pileUp, SleeveTray, type Sleeve, type Sleeved } from "./CardSleeve";
 import CardPlay, { readyPlay, type Play } from "./CardPlay";
 import { BACK } from "./flyCard";
+import { fetchPassing, passing, rush } from "./cardRush";
 import { SILENT } from "@/lib/packQuotes";
 import { ballOf, LATELY, pickBall, verdictOf, type Ball, type Verdict } from "@/lib/packVerdict";
 import { cardKey } from "@/lib/fullArtCards";
@@ -31,7 +33,7 @@ import type { SetBook } from "@/lib/setShelf";
 import { sortAway, type Home } from "@/lib/sortAway";
 import { goOff, leave } from "./leave";
 import { PackPile, PackSpread, still, type Choice, type ShowFilm } from "./PackCards";
-import PackFoil, { PackBehind, PackTorn, tearGap, tearRest } from "./PackFoil";
+import PackFoil, { PackBehind, PackTorn, tearGap, tearHold, tearRest } from "./PackFoil";
 import PackInfo from "./PackInfo";
 import PackResult, { type Result } from "./PackResult";
 import Room from "./Room";
@@ -77,7 +79,7 @@ const slips = (long: number) => long * .36 - TOUCH.unpocket * 1000;
 const EDGE = 150;
 /** Opening packs: taken off the rack in the shop, torn open, their cards turned over, and all of it laid out in the end. */
 /** Opened at the till, out of the bag there. */
-export interface FromBag { /** Of this set there are still these in it, and so many in all. */ next: number[]; left: number; /** Where they were seen in it. */ from: DOMRect[]; /** The place and the weather that were picked for it. */ place?: ShopScene; sky?: Sky | "none"; /** Past the till, to the shelves. */ onShelves: () => void }
+export interface FromBag { /** Of this set there are still these in it, and so many in all. */ next: number[]; left: number; /** Where they were seen in it. */ from: DOMRect[]; /** The place and the weather that were picked for it. */ place?: ShopScene; sky?: Sky | "none"; /** They were just paid for at the checkout, and one has not been back in the bag since: what one was looking at there. */ till?: "shop" | "page" }
 export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first, cards, rule, forms, world, home, more, onInfo, onClose, onFind }: { /** This one pack is free, and in the hand at once: called when it is torn. */ gift?: (packs: number[]) => void; bag?: FromBag; /** With that: all of these, paid for before. */ sealed?: number[]; /** It starts with this one on the table. */ box?: BoxFace; /** Its binder is wanted, open where this card is. */ onFind: (card: ShownCard) => void; /** Its binder on the shelf. */ item: SetBook; /** All there is to know about a card. */ onInfo: (card: ShownCard, from: HTMLElement) => void; /** The numbers of those that look different, by name. */ forms: Record<string, number>; world: World; /** Its packs in the binder. */ home: () => HTMLElement[]; set: SetFace; /** Which of its packs was tapped. */ pack: number; cards: ShownCard[]; rule: PackRule; /** The set that comes in the same packs. */ more?: string; onClose: () => void }) {
   const router = useRouter(), ref = useRef<HTMLDialogElement>(null), stage = useRef<HTMLDivElement>(null), pull = useRef<(() => void) | null>(null);
   const [at, setAt] = useState<"shop" | "box" | "tear" | "cards" | "all">(first ? "box" : gift ? "tear" : "shop"), [free, setFree] = useState(!!gift && !first), [box, setBox] = useState(first), [kinds, setKinds] = useState<number[]>(sealed ?? [pack]), [packs, setPacks] = useState<ShownCard[][]>(() => (gift && !first ? (sealed ?? [pack]).map((k) => openPack(cards, rule, k)) : [])), [turn, setTurn] = useState(0), [torn, setTorn] = useState(false);
@@ -137,7 +139,8 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
   };
   // Everything that was thrown aside lies on the floor. The arrows at the bottom look down on it, and back up.
   const floor = useRef<Floor>(null), sleeve = useRef<Sleeve>(null);
-  const look = (down: boolean) => ref.current?.toggleAttribute("data-down", down);
+  const look = (down: boolean) => { if (!down || ref.current?.querySelector("[data-floor] li")) ref.current?.toggleAttribute("data-down", down); };
+  const lookAt = useEffectEvent(look);
   // What one said about a card, "pack card" by "pack card": in a sleeve, or not. The pile holds those in one that aren't in the hand.
   const [said, setSaid] = useState<ReadonlyMap<string, boolean>>(new Map()), saidRef = useRef(said), [pile, setPile] = useState<string[]>([]), [tray, setTray] = useState<Sleeved[]>([]);
   const say = (id: string, on: boolean) => { saidRef.current = new Map(saidRef.current).set(id, on); setSaid(saidRef.current); };
@@ -168,6 +171,13 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
     way.at(-1)?.finished.then(() => { delete desk.dataset.arriving; }, () => {});
     return () => { way.forEach((a) => a.cancel()); delete desk.dataset.arriving; from.forEach((el) => { el.style.visibility = ""; }); };
   }, []);
+  // From the first tear on there is nothing to be seen of the page.
+  const awake = useRef<() => void>(undefined), covered = at === "tear" || at === "cards" || at === "all";
+  useEffect(() => {
+    if (!covered) return;
+    const soon = setTimeout(() => { if (ref.current && ref.current.dataset.leaving === undefined) awake.current = restPage(ref.current); }, 700);
+    return () => { clearTimeout(soon); awake.current?.(); awake.current = undefined; };
+  }, [covered]);
   const result = useRef<Result>(null);
   /** From the results into one of the places the cards went to. */
   const visit = (home: Home) => {
@@ -177,7 +187,21 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
     if (best) onFind(best);
     close();
   };
+  /** All the way out, past the bag or the book it was opened from: those are gone already as this fades, so only the page comes out from under it. */
+  const toMain = (stay?: boolean) => {
+    const desk = ref.current!, out = () => { if (goInside({ main: true, stay })) { router.push("/tcg"); } };
+    if (desk.dataset.leaving !== undefined) return;
+    desk.dataset.leaving = ""; awake.current?.();
+    playBook("packDown");
+    if (!stay && location.pathname.endsWith("/tcg")) scrollTo({ top: 0, behavior: "instant" });
+    if (still()) return out();
+    desk.style.pointerEvents = "none";
+    document.querySelectorAll<HTMLElement>("dialog[open]").forEach((d) => { if (!d.contains(desk) && d !== desk) d.style.visibility = "hidden"; });
+    desk.style.visibility = "visible";
+    desk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: "ease-in-out", fill: "forwards" }).finished.then(out, out);
+  };
   const close = () => {
+    awake.current?.();
     const desk = ref.current!, boxes = home().map(spotOf);
     if (desk.dataset.leaving !== undefined) return;
     if (still()) return onClose();
@@ -244,6 +268,7 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
   // The finest have a film or a show of their own (CardPlay). Its pictures are on their way as soon as the packs are in the hand.
   const [film, setFilm] = useState<{ card: ShownCard; play: Play; from: () => DOMRect | undefined; place: () => HTMLElement | null | undefined; turn: (lands?: boolean) => void } | null>(null);
   useEffect(() => { for (const c of packs.flat()) if (turnsOver(c)) void readyPlay(c, 20000); }, [packs]);
+  useEffect(() => { if (packs.length > 1) fetchPassing(passing(packs)); }, [packs]);
   const showFilm: ShowFilm = (card, place, turn) => {
     if (still()) return turn();
     readyPlay(card, 1200).then((ready) => { if (!ready || !ref.current?.open) return turn(); let done = false; setFilm({ card, play: ready, place, from: () => place()?.getBoundingClientRect(), turn: (lands) => { if (!done) { done = true; turn(lands); } } }); }, () => turn());
@@ -280,7 +305,8 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
     ring(0, 130);
     rise();
     write(packs);
-    draw(packs[0], still() ? 0 : PULL, slips(PULL + 60), () => setAt("cards"));
+    const hold = tearHold(packs.length);
+    draw(packs[0], still() ? 0 : hold + PULL, hold + slips(PULL + 60), () => setAt("cards"));
     // Last, when all of that is worked out: only then the strips are seen to go.
     tearRest(packs.length);
   };
@@ -367,6 +393,20 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
     draw(next, COME + NEXT, COME + slips(NEXT + 60), () => setPulling(false));
   };
   const finish = () => { rest.current?.(); look(false); then(() => { setAt("all"); setMood({ tier: 0, up: true, sky: verdict ? skyFor(verdict.star) : undefined }); if (verdict) setRoom(verdict.star.thumb || verdict.star.url); }); };
+  /** All that is left goes by, super fast, and then comes the end. */
+  const rushing = useRef(false);
+  const hurry = () => {
+    const desk = ref.current!, pile = desk.querySelector<HTMLElement>("[data-pile]"), stageNow = stage.current;
+    if (rushing.current) return;
+    if (still() || !stageNow) return finish();
+    rushing.current = true;
+    look(false);
+    const h = Math.min(innerHeight * .5, 440), lies = pile?.getBoundingClientRect(), box = lies?.width ? lies : new DOMRect(innerWidth / 2 - h * .358, innerHeight / 2 - h / 2, h * .716, h);
+    stageNow.dataset.rushing = "";
+    playBook("riffle");
+    const row = [...desk.querySelectorAll<HTMLElement>("[data-queue] li")];
+    void rush(desk, box, passing(packs, turn), (n) => row.forEach((li, i) => { li.toggleAttribute("data-now", i === n); li.toggleAttribute("data-done", i < n); })).then((off) => { off(); rushing.current = false; if (ref.current?.open) finish(); });
+  };
   const again = () => { loose.current = undefined; then(() => { setAt("shop"); setMood({ tier: 0, up: true }); setRoom(undefined); playBook("packDown"); }, "translateY(8vh)"); };
   /** Another one like the last, straight into the hand: it comes up from below. */
   const another = () => { loose.current = undefined; then(() => { const h = innerHeight * .5; take([kinds[kinds.length - 1]], [new DOMRect(innerWidth / 2 - h * .28, innerHeight + 30, h * .56, h)]); }, "translateY(-8vh)"); };
@@ -400,6 +440,24 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
     addEventListener("keydown", stay, true);
     return () => removeEventListener("keydown", stay, true);
   }, [hands, sheet]);
+  // A swipe down looks at the pile, one up comes back: as the arrow does. On the card itself it is the pile of cards that sees to it (PackCards).
+  useEffect(() => {
+    if (at !== "cards" || sheet) return;
+    const desk = ref.current!, stop = new AbortController();
+    let from: { x: number; y: number; t: number } | undefined;
+    const on = (e: TouchEvent) => { const f = e.touches[0], el = e.target as Element; from = e.touches.length > 1 || el.closest("dialog") !== desk || el.closest("[data-pile]") ? undefined : { x: f.clientX, y: f.clientY, t: e.timeStamp }; };
+    const over = (e: TouchEvent) => { if (!from) return; const f = e.touches[0]; /* Else the browser would load the page anew. */ if (e.cancelable && Math.abs(f.clientY - from.y) > Math.abs(f.clientX - from.x)) e.preventDefault(); };
+    const off = (e: TouchEvent) => {
+      const f = e.changedTouches[0], was = from;
+      from = undefined;
+      if (!was || e.timeStamp - was.t > 800) return;
+      const y = f.clientY - was.y, down = desk.hasAttribute("data-down");
+      if (Math.abs(y) > 46 && Math.abs(y) > Math.abs(f.clientX - was.x) * 1.5 && y > 0 !== down) lookAt(!down);
+    };
+    desk.addEventListener("touchstart", on, { passive: true, signal: stop.signal }); desk.addEventListener("touchmove", over, { passive: false, signal: stop.signal }); desk.addEventListener("touchend", off, { signal: stop.signal }); desk.addEventListener("touchcancel", () => { from = undefined; }, { signal: stop.signal });
+    return () => stop.abort();
+  }, [at, sheet]);
+  const fastKey = <button className={`${styles.skip} ${styles.fast}`} onClick={hurry} aria-label="Skip" title="Skip"><FastForward size={22} strokeWidth={2.4} fill="currentColor" aria-hidden /></button>;
   const many = packs.length > 1, bestOf = (p: ShownCard[]) => Math.max(...p.map((c) => tierOf(c.rare)));
 
   // A pack that gives itself away is opened with bated breath, the more so the better what is in it.
@@ -424,7 +482,7 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
           {many && <ol data-queue aria-hidden={!torn || undefined} data-torn={torn || undefined} className={styles.queue} style={{ "--n": packs.length } as CSSProperties} aria-label={`Pack ${turn + 1} of ${packs.length}`}>{packs.map((p, i) => <li key={i} data-now={(torn && i === turn) || undefined} data-tier={i < turn ? bestOf(p) || undefined : undefined} data-done={i < turn || undefined}><Pack set={onePack(shelf, kinds[i])} /></li>)}</ol>}
           {at === "tear" ? (
             <>
-              <div className={styles.spot} data-torn={torn || undefined} style={{ "--pull": `${PULL + 60}ms` } as CSSProperties}>
+              <div className={styles.spot} data-torn={torn || undefined} data-late={many ? "" : undefined} style={{ "--late": `${tearHold(packs.length)}ms`, "--pull": `${PULL + 60}ms` } as CSSProperties}>
                 {kinds.slice(1).map((k, i) => <PackBehind key={i} nth={i + 1} of={kinds.length} set={onePack(shelf, k)} />).reverse()}
                 <span className={styles.wad} data-wad aria-hidden>{[0, 1, 2].map((i) => <i key={i} style={{ backgroundImage: `url("${BACK}")` }} />)}</span>
                 <PackFoil set={onePack(shelf, kinds[0])} torn={torn} sign={signs[0]} lit={litIn(packs[0])} onTear={open} pullRef={pull} />
@@ -438,13 +496,13 @@ export default function TcgPack({ gift, sealed, bag, item, set, pack, box: first
               <PackTorn set={onePack(shelf, kinds[turn])} sign={signs[turn]} lit={litIn(packs[turn])} />
             </div>
           ) : laid === null
-            ? <PackPile key={turn} bare={bare} onBare={toggleBare} choice={choice} isNew={isNew} cards={packs[turn]} onFilm={showFilm} onScene={scene} onDone={nextPack} onBack={(many, kept) => { floor.current?.lift(many); setPile((p) => p.filter((id) => !kept.some((i) => id === `${turn} ${i}`))); }} onInfo={(c, from) => { look(false); onInfo(c, from); }} onThrow={(all) => floor.current?.drop(all)} onKeep={keep} onLook={look} onLay={(seen, thrown) => { look(false); floor.current?.lift(thrown); setPile((p) => p.filter((id) => !id.startsWith(`${turn} `))); then(() => { setLaid(seen); setMood({ tier: 0, up: true }); playBook("deal"); }, "scale(.94)"); }}>{many && <button className={styles.skip} onClick={finish} aria-label="Skip to the end"><span data-long>Skip to the end</span><span data-short aria-hidden>Skip</span></button>}</PackPile>
-            : <><PackSpread key={turn} choice={choice} isNew={isNew} onThrow={(all) => floor.current?.drop(all)} onKeep={keep} cards={packs[turn]} seen={laid} last={turn === packs.length - 1} onFilm={showFilm} onScene={scene} onNext={nextPack} />{many && turn < packs.length - 1 && <button className={styles.skip} onClick={finish}>Skip to the end</button>}</>}
+            ? <PackPile key={turn} bare={bare} onBare={toggleBare} choice={choice} isNew={isNew} cards={packs[turn]} onFilm={showFilm} onScene={scene} onDone={nextPack} onBack={(many, kept) => { floor.current?.lift(many); setPile((p) => p.filter((id) => !kept.some((i) => id === `${turn} ${i}`))); }} onInfo={(c, from) => { look(false); onInfo(c, from); }} onThrow={(all) => floor.current?.drop(all)} onKeep={keep} onLook={look} onLay={(seen, thrown) => { look(false); floor.current?.lift(thrown); setPile((p) => p.filter((id) => !id.startsWith(`${turn} `))); then(() => { setLaid(seen); setMood({ tier: 0, up: true }); playBook("deal"); }, "scale(.94)"); }}>{many && fastKey}</PackPile>
+            : <><PackSpread key={turn} choice={choice} isNew={isNew} onThrow={(all) => floor.current?.drop(all)} onKeep={keep} cards={packs[turn]} seen={laid} last={turn === packs.length - 1} onFilm={showFilm} onScene={scene} onNext={nextPack} />{many && turn < packs.length - 1 && fastKey}</>}
           {/* On their way already, so that no card comes up empty. */}
           <div hidden>{packs.slice(turn, turn + 2).flat().map((c, i) => <span key={`${turn} ${i}`}><Small card={c} eager /><Small card={{ ...c, thumb: c.url }} eager /></span>)}</div>
         </div>
       )}
-      {at === "all" && verdict && <PackResult resultRef={result} packs={packs} verdict={verdict} ball={ball} price={paid.price} sells={coins} item={item} cards={cards} types={(c) => (c.id ? world.types[c.id] ?? [] : [])} onInfo={onInfo} bag={bag && { left: bag.left, next: nextOut.length, onNext: fromBag, onShelves: bag.onShelves }} onShop={bag ? close : again} onAgain={another} another={shelf.price} onPulls={() => setSheet("pulls")} onVisit={visit} />}
+      {at === "all" && verdict && <PackResult resultRef={result} packs={packs} verdict={verdict} ball={ball} price={paid.price} sells={coins} item={item} cards={cards} types={(c) => (c.id ? world.types[c.id] ?? [] : [])} onInfo={onInfo} bag={bag && { left: bag.left, next: nextOut.length, onNext: fromBag }} cameFrom={bag ? bag.till ?? "bag" : gift ? "gift" : "book"} onMain={toMain} onBag={close} onShop={again} onAgain={another} another={shelf.price} onPulls={() => setSheet("pulls")} onVisit={visit} />}
       {film && <CardPlay card={film.card} play={film.play} place={film.place} from={film.from} onEnd={() => film.turn(true)} onDone={() => { film.turn(); /* Closed for good before the cards get the keys back, or they go nowhere. */ flushSync(() => setFilm(null)); setTimeout(() => ref.current?.querySelector<HTMLElement>("[data-pile]")?.focus({ preventScroll: true })); }} />}
       {sheet === "info" && <PackInfo set={set} cards={cards} rule={rule} more={more} onClose={shut} />}
       {sheet === "sleeves" && <SleeveTray cards={tray} isOn={(id) => said.get(id) !== false} onTurn={say} onInfo={onInfo} onClose={shutTray} />}

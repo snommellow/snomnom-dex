@@ -2,7 +2,7 @@
 
 // A card worth keeping isn't thrown on the floor: a clear sleeve is pushed over it, and it goes on the pile in the corner. That can be
 // opened to look at them again, and to take one out of its sleeve. When all packs are done, those in a sleeve go into one's binder.
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
+import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { Undo2, X } from "lucide-react";
 import { playBook } from "@/lib/bookSounds";
 import type { ShownCard } from "@/lib/tcgSets";
@@ -44,15 +44,10 @@ export function pileUp(sheet: HTMLElement, drop: (out: HTMLElement[]) => void, d
 
 export default function CardSleeve({ sleeveRef, pile, gone, spread, onOpen }: { /** They lie in a row now. */ spread: boolean; sleeveRef: Ref<Sleeve>; pile: Sleeved[]; gone: boolean; onOpen: () => void }) {
   const ref = useRef<HTMLButtonElement>(null), [coming, setComing] = useState<ReadonlySet<string>>(new Set()), there = pile.filter((p) => !coming.has(p.id));
-  /** On a phone it lies beside the price, where there is room; elsewhere in the corner. */
-  const settle = () => { const it = ref.current, says = it?.parentElement?.querySelector("[data-says]")?.getBoundingClientRect(); if (it && says?.height) it.style.setProperty("--b", `${Math.max(12, innerHeight - (says.top + says.height / 2) - it.offsetHeight / 2)}px`); };
-  useEffect(() => { addEventListener("resize", settle); return () => removeEventListener("resize", settle); }, []);
-  useLayoutEffect(settle, [pile.length]);
   useImperativeHandle(sleeveRef, () => ({
     keep: (all) => {
       const it = ref.current, desk = it?.parentElement, own = all.filter((t) => t.el && t.id);
       if (still() || !it || !desk || !own.length) return;
-      settle();
       setComing((c) => new Set([...c, ...own.map((t) => t.id!)]));
       const left = it.offsetLeft, top = it.offsetTop;
       own.forEach((t) => {

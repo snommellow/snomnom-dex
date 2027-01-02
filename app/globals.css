@@ -105,4 +105,12 @@ html:not([data-keys]) :focus-visible::after { outline: none !important; }
 
 /* Until the prices of how one plays are there: no other ones first, and not the bar of the other way to play (lib/priceMode.ts). */
 :where(nav[data-apps]) > *, :where(main) :where(em, [data-sum]) { transition: opacity .18s; }
-html[data-waits]:has(nav[data-apps]) :is(nav[data-apps] > *, main em, main [data-sum]) { opacity: 0; }
+/* Asked of the header and not of the whole page: a question to <html> about what is in it is asked again, of everything there is, each time anything is added anywhere. That made every card that landed hold up the picture. */
+html[data-waits] :is(nav[data-apps] > *, header:has(nav[data-apps]) ~ main :is(em, [data-sum])) { opacity: 0; }
+
+/* Under a finger nothing is marked, lifted off or opened as a picture by holding it a little too long: holding belongs to the cards. What one types into stays as it is. */
+@media (pointer: coarse) {
+  html { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  img, a, svg, canvas, video { -webkit-user-drag: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  input, textarea, select, [contenteditable="true"] { -webkit-touch-callout: default; -webkit-user-select: text; user-select: text; }
+}

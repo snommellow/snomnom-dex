@@ -122,13 +122,16 @@ export default function PackShop({ set, first, keepers, facts, cards, types, fli
   }, [shift, facts, types]);
   const { shown } = usePrices(), paying = money !== undefined && !!sum, lately = !shown?.packs ? " these days" : shown.coins || shown.told === "game" ? "" : " back then";
   const line = !talk ? "" : leaving ? talk.bye : put && tip < 0 ? `${put === 1 ? "It waits" : "They wait"} for you at the checkout. You can pay for everything there.` : short && (n || side === "boxes") ? `That is ${dollars(sum!)}. You need ${dollars(short)} more.` : tip >= 0 ? talk.tips[tip % talk.tips.length] : side === "boxes" ? `${shortName(picked)}: ${insideOf(picked)}.${picked.price ? ` ${costs(picked)}${lately}.` : ""}` : !n ? (touched ? talk.back : talk.hello) : `${talk.taken(n, n === ALL, n === 1 ? about(kindOf(taken[0])) : undefined)}${cost ? ` ${cost}${lately}.` : ""}`;
+  const shelves = boxes.length > 0 && <div data-swipe className={`${styles.many} ${styles.which}`} data-side={side} role="group" aria-label="On the shelf"><button data-press="swap" aria-pressed={side === "packs"} disabled={leaving} onClick={() => turn("packs")}>Packs</button><button data-press="swap" aria-pressed={side === "boxes"} disabled={leaving} onClick={() => turn("boxes")}>Boxes</button></div>;
   return (
-    <div className={`${styles.shop} ${dots.variable}`} data-era={game.era} data-game={game.code || undefined} data-leaving={leaving || undefined} style={{ "--c": set.looks?.[first]?.color ?? set.looks?.[0]?.color ?? "#2b62c9" } as CSSProperties}>
+    <div className={`${styles.shop} ${dots.variable}`} data-shelves data-era={game.era} data-game={game.code || undefined} data-leaving={leaving || undefined} style={{ "--c": set.looks?.[first]?.color ?? set.looks?.[0]?.color ?? "#2b62c9" } as CSSProperties}>
       <header className={styles.sign}>
         <Logo set={set}><h2>{set.name}</h2></Logo>
         {money !== undefined && <p className={styles.purse} aria-label="Your money"><Money of={money} short /></p>}
         <button data-press="back" onClick={onClose} aria-label="Close"><X size={24} aria-hidden /></button>
       </header>
+      {/* On a phone they are tabs under the name, and the keys at the bottom are only for buying. */}
+      {shelves && <div className={styles.tabs}>{shelves}</div>}
       <i className={styles.plank} data-ledge="0" aria-hidden /><ShopDecor decor={decor} at="ground" />
       <div className={styles.floor}>
       <div className={styles.case} data-ledge="18"><i aria-hidden /><ShopDecor decor={decor} at="shelf" fliers={fliers} not={shift?.who.id} /><ol ref={rack} className={styles.rack} data-turning={!!turning || undefined} data-off={side === "boxes" || undefined} inert={side === "boxes"} aria-label="Packs on the shelf">
@@ -156,7 +159,7 @@ export default function PackShop({ set, first, keepers, facts, cards, types, fli
       {shift && <Shopkeeper who={shift.who} flies={!!fliers?.includes(shift.who.id)} mood={shift.mood} sprite={oldSprite(game, shift.who.look)} line={line} onTap={() => setTip(tip + 1)} />}
       <footer className={styles.counter} data-ledge="0">
         <button className={`${styles.info} ${styles.about}`} data-press="info" onClick={onInfo} aria-label="More info"><Info size={21} aria-hidden /><span>More info</span></button>
-        {boxes.length > 0 && <div className={`${styles.many} ${styles.which}`} data-side={side} role="group" aria-label="On the shelf"><button data-press="swap" aria-pressed={side === "packs"} onClick={() => turn("packs")}>Packs</button><button data-press="swap" aria-pressed={side === "boxes"} onClick={() => turn("boxes")}>Boxes</button></div>}
+        {shelves}
         <div className={styles.amount}><div className={styles.many} data-off={side === "boxes" || undefined} inert={side === "boxes"} role="group" aria-label="How many packs">
           <Counter value={n || 1} most={can} size={21} onChange={take} />
           <button data-press="tick" aria-pressed={n === 10} disabled={can < 10} aria-label="Ten packs" onClick={() => take(n === 10 ? 0 : 10)}>10</button>

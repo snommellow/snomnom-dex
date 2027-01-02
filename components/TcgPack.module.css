@@ -119,7 +119,7 @@
 @media (prefers-reduced-motion: reduce) { .spot[data-torn] .rest { opacity: 0; } }
 .spot[data-torn] .wad { opacity: 1; animation: pulled var(--pull) var(--late, 0s) both; }
 /* Not to be seen before the pack is there that they are in. */
-.spot[data-late] .wad { animation: pulled var(--pull) var(--late) both, inside 1ms var(--late) both; }
+.spot[data-torn][data-late] .wad { animation: pulled var(--pull) var(--late) both, inside 1ms var(--late) both; }
 @keyframes inside { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pulled { 0% { transform: none; animation-timing-function: ease-out; } 14% { transform: translateY(-9%); animation-timing-function: cubic-bezier(.45, 0, .3, 1); } 74% { transform: translateY(-56%); animation-timing-function: ease-in-out; } 100% { transform: translateY(-50%) scale(1.04); } }
 
@@ -167,7 +167,10 @@
 .name { position: relative; z-index: 6; min-height: 86px; text-align: center; }
 .name > span { display: grid; justify-items: center; }
 .name .hint { width: fit-content; margin: 0 auto; font: var(--k-bold) calc(23px * var(--k-size))/1.3 var(--k-font); animation: seep .5s .3s backwards; }
-/* A bar for every card of the pack: a tap goes to it. */
+/* With the row above it and the arrows below, one pack leaves the card this much. */
+@media (min-width: 761px) { .desk[data-at="cards"] .stage:not([data-many]) { --h: min(60dvh, 100dvh - 358px, 590px); padding-bottom: 56px; } }
+/* A bar for every card of the pack: a tap goes to it. They stand over the card, right under the row of packs. */
+.desk[data-at="cards"] .queue { order: -2; } .desk[data-at="cards"] .walk { order: -1; margin-bottom: 6px; }
 .walk { display: flex; align-items: center; justify-content: center; gap: 8px; }
 /* Small cards: those seen with their picture, those to come from behind, and the one in the hand larger, in white. */
 .steps { display: flex; align-items: center; min-width: 0; height: 58px; }
@@ -309,21 +312,24 @@
 .desk[data-sign] .spot { scale: 1.04; transition: scale 1.2s cubic-bezier(.2, .6, .2, 1); } .desk[data-sign="3"] .spot { scale: 1.08; }
 
 /* On a phone the card comes first: what it goes for stands in one line, and the keys in one row with short names. */
-.stage [data-short] { display: none; } .only { display: grid; place-items: center; min-width: 48px; padding: 0 10px; } .only svg { margin: 0 !important; }
-.desk .only::before { display: none; }
+.only { display: grid; place-items: center; min-width: 58px; padding: 0 10px; } .only svg { margin: 0 !important; }
+.desk :is(.only, .fast)::before { display: none; } .fast { display: grid; place-items: center; min-width: 58px; padding: 0 12px; } .fast svg { margin: 0 !important; }
+/* The sleeve has a tick once the card is in one. */
+.stage .keep { display: grid; place-items: center; } .keep:not([data-kept]) [data-tick] { display: none; }
+/* While the rest of the packs goes by, only the row of packs is left. */
+.stage[data-rushing] { pointer-events: none; } .stage[data-rushing] > :not(.queue) { opacity: 0; animation: none; transition: opacity .1s; }
 @media (max-width: 760px) {
   .desk[data-at="tear"] .stage { --h: min(100dvh - 220px, 116vw, 590px); } .desk[data-at="tear"] .stage[data-many] { --h: min(100dvh - 250px, 108vw, 590px); }
   .desk[data-at="cards"] .stage { --h: min(100dvh - 246px, 128vw, 660px); gap: 8px; min-height: 100dvh; padding: 10px 8px 48px; align-content: safe center; }
   .desk[data-at="cards"] .stage[data-many] { --h: min(100dvh - 310px, 128vw, 660px); padding-top: 16px; }
   .desk[data-at="cards"] .name { display: grid; align-content: center; min-height: 50px; width: 100%; }
   .desk[data-at="cards"] .name .prize { display: flex; align-items: center; justify-content: center; gap: 10px; width: fit-content; } .desk[data-at="cards"] .name .prize > :first-child { font-size: 27px; } .desk[data-at="cards"] .name .prize:not([data-tier="0"]) > :first-child { font-size: 36px; }
-  .desk[data-at="cards"] .name .prize .fresh { left: calc(100% + 10px); top: 50%; translate: 0 -50%; }
+  .desk[data-at="cards"] .name .prize .fresh { position: static; flex: none; translate: none; }
   .steps, .steps button { height: 52px; }
-  .desk[data-at="cards"] .stage .skips[data-skips] { display: grid; grid-template-columns: 1fr 1.5fr 1.5fr 48px; gap: 6px; width: 100%; max-width: 420px; margin-top: 4px; padding: 0; }
-  .desk[data-at="cards"] .stage[data-many] .skips[data-skips] { grid-template-columns: 1fr 1.5fr 1.5fr 1fr 48px; }
+  .desk[data-at="cards"] .stage .skips[data-skips] { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; max-width: 420px; margin-top: 4px; padding: 0; }
+  .desk[data-at="cards"] .stage[data-many] .skips[data-skips] { grid-template-columns: repeat(5, 1fr); }
   .desk[data-dots][data-at="cards"] .stage .skips[data-skips] { gap: 4px; } .desk[data-dots] .skips[data-skips] .skip { padding: 0; font-size: calc(14px * var(--k-size)); } .desk:is([data-dots="gb"], [data-dots="gbc"]) .skips[data-skips] .skip { font-size: 9px; }
-  .skips[data-skips] .skip { min-width: 0; height: 46px; min-height: 46px; padding: 0 3px; font-size: calc(15.5px * var(--k-size)); white-space: nowrap; } .skips[data-skips] .skip::before { display: none; } .skips[data-skips] .skip[data-kept] { gap: 0; } .skips[data-skips] .skip[data-kept] svg { display: none; }
-  .skips[data-skips] [data-long] { display: none; } .skips[data-skips] [data-short] { display: inline; }
+  .skips[data-skips] .skip { min-width: 0; height: 46px; min-height: 46px; padding: 0 3px; font-size: calc(15.5px * var(--k-size)); white-space: nowrap; } .skips[data-skips] .skip::before { display: none; }
 }
 /* Only the cards: as large as the screen lets them be, what they go for, and the key that brings the others back. */
 .queue { transition: opacity .25s, visibility .25s; }
@@ -336,5 +342,8 @@
 @media (hover: none) { .desk[data-look] .skips[data-skips] .skip:hover:not(:active) { background: var(--k-back) padding-box; color: var(--k-ink); filter: none; } }
 .desk[data-at="cards"][data-bare] .name { display: grid; align-content: center; min-height: 50px; width: 100%; }
 .desk[data-at="cards"][data-bare] .name .prize { display: flex; align-items: center; justify-content: center; gap: 10px; width: fit-content; } .desk[data-at="cards"][data-bare] .name .prize > :first-child { font-size: 27px; } .desk[data-at="cards"][data-bare] .name .prize:not([data-tier="0"]) > :first-child { font-size: 36px; }
-.desk[data-at="cards"][data-bare] .name .prize .fresh { left: calc(100% + 10px); top: 50%; translate: 0 -50%; }
-@media (max-width: 760px) { .desk[data-at="cards"] .table { --cols: 4; --w: min((100vw - 52px) / 4, (100dvh - 336px) / 3 * .716); gap: 29px 9px; padding-bottom: 24px; width: calc(var(--w) * 4 + 30px); } }
+.desk[data-at="cards"][data-bare] .name .prize .fresh { position: static; flex: none; translate: none; }
+@media (max-width: 760px) { .desk[data-at="cards"] .table { --cols: 4; --w: min((100vw - 52px) / 4, (100dvh - 336px) / 3 * .716); gap: 29px 9px; padding-bottom: 24px; width: calc(var(--w) * 4 + 30px); }
+  /* One line under each, so that it never lies under the next row. */
+  .desk[data-at="cards"] .table .prize { left: -3px; right: -3px; flex-wrap: nowrap; column-gap: 4px; } .desk[data-at="cards"] .table .prize .said { flex-wrap: nowrap; } .desk[data-at="cards"] .table .fresh { top: 1px; } }
+@media (max-width: 350px) { .desk:is([data-dots="gb"], [data-dots="gbc"])[data-at="cards"] .stage .skips[data-skips] .skip { font-size: 7.5px; letter-spacing: -.04em; } }

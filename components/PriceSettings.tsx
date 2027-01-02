@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { Settings } from "lucide-react";
+import Link from "next/link";
+import { Save, Settings } from "lucide-react";
 import { playBook } from "@/lib/bookSounds";
 import { playMode, PLAYS } from "@/lib/playMode";
 import { priceMode, type PriceMode, type When } from "@/lib/priceMode";
@@ -44,6 +45,7 @@ export default function PriceSettings({ room }: { room: RefObject<HTMLElement | 
             {pick<When>("Packs and boxes", at.packs, WHEN, (packs) => void set({ packs }))}</div></div>
           </div></div>
           <p role="status">{failed ? "Those prices didn’t load. Try again." : at.coins ? "You pay for packs, boxes and cards with Pokédollars, and can sell what you got that way." : at.told === "game" ? "Just look through the cards. Prices are the ones of Adventure, and still nothing costs anything." : old ? "Cards at their oldest known price, packs at what shops asked when they were new. A * is an estimate." : "Just look through the cards. Prices are what they really sell for now, and a * is an estimate."}{!failed && !at.coins && at.told === "real" && ` $1 makes ₽${RATE}.`}</p>
+          <Link href="/settings" className={styles.saves} onClick={() => playBook("tick")}><Save size={19} strokeWidth={2.5} aria-hidden />Save or reset</Link>
         </div>
       )}
     </div>

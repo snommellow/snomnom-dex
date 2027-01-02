@@ -108,6 +108,8 @@
 
 .filter.prices { gap: 0; }
 .filter.prices > p { margin-top: 16px; font: 500 15px/1.35 var(--font-game); text-wrap: pretty; }
+.saves { display: flex; align-items: center; justify-content: center; gap: 9px; height: 46px; margin-top: 14px; border-radius: 8px; background: var(--line); color: #fff; font: 700 16px/1 var(--font-game); }
+.saves:hover { background: var(--sun); color: var(--line); }
 .when { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .28s cubic-bezier(.3, .8, .3, 1), opacity .2s; }
 .when > div { display: grid; gap: 16px; min-height: 0; overflow: hidden; }
 .when section:first-child { margin-top: 16px; }

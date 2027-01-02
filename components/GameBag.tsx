@@ -132,7 +132,7 @@ export default function GameBag({ lines, list, look, order, every, news, onNews,
   const small = (of: Thing) => <span className={styles.small} data-alone="row"><img src={cardSign(of.card ? "card" : of.page ? (of.page.set ? "deck" : "cards") : of.line?.kit ? "two" : of.line?.box ? "deck" : "pack")} alt="" draggable={false} /></span>;
   return (
     <section ref={ref} className={styles.bag} data-bag-of={look} data-pocket={pocket} data-tiles={tiles || undefined} data-none={!thing || undefined} aria-label="What is in your bag" onKeyDown={keys}>
-      <div className={styles.pockets} data-kind={kind}>
+      <div data-swipe="arrows" className={styles.pockets} data-kind={kind}>
         <button className={styles.turn} data-press="swap" onClick={() => turn(nr - 1)} aria-label="Pocket before">{KEYS.includes(look) ? <kbd aria-hidden>L</kbd> : <Before size={22} strokeWidth={3} aria-hidden />}</button>
         {kind !== "name" && <div role="group" aria-label="Pockets">{POCKETS.map(([p, name], i) => <button key={p} data-press="swap" aria-pressed={p === pocket} title={kind === "icons" ? name : undefined} aria-label={kind === "icons" ? `${name}, ${manyIn(p)}` : undefined} onClick={() => turn(i)}>{kind === "icons" ? <>{sign(p)}{look === "TCGB" && <small>{few(manyIn(p))}</small>}</> : <>{look === "SITE" && sign(p)}{name}<small>{few(manyIn(p))}</small></>}</button>)}</div>}
         {look === "RS" && <i key={pocket} className={styles.ball} data-way={way} aria-hidden />}

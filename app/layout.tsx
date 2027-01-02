@@ -1,6 +1,7 @@
 import { Band } from "@/components/Music";
 import OwnMenus from "@/components/OwnMenus";
 import PressSounds from "@/components/PressSounds";
+import SwipeTabs from "@/components/SwipeTabs";
 import type { Metadata } from "next";
 import "./globals.css";
 import KeyFocus from "@/components/KeyFocus";
@@ -30,7 +31,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <script dangerouslySetInnerHTML={{ __html: PHONE_SOUND_SCRIPT + ";" + THEME_SCRIPT + ";" + WAIT_SCRIPT + ";" + LOST_PICTURES_SCRIPT }} />
-        {children}<PressSounds /><KeyFocus /><OwnMenus /><Band />
+        {children}<PressSounds /><KeyFocus /><OwnMenus /><SwipeTabs /><Band />
       </body>
     </html>
   );

@@ -21,9 +21,11 @@ export const useCart = () => useSyncExternalStore(cart.subscribe, cart.get, cart
 /** Those one can buy a pack of. */
 export const sells = ({ set }: SetBook) => !!set.opens && set.packs.length > 0;
 
+/** The way to the checkout that can be seen: on a phone that is the one down by the thumb. */
+const nearestTill = () => [...document.querySelectorAll<HTMLElement>("[data-bag]")].findLast((b) => b.getBoundingClientRect().width > 0) ?? null;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** It slides forward to the edge of its shelf, and from there goes to the checkout in the bar, which gives a little. Of several, up to three are seen to go. */
-export function drop(pack: HTMLElement, many: number, /** In a shop of its own it is the key there. */ goal = document.querySelector<HTMLElement>("[data-bag]"), wait = 0) {
+export function drop(pack: HTMLElement, many: number, /** In a shop of its own it is the key there. */ goal = nearestTill(), wait = 0) {
   const from = pack.getBoundingClientRect(), to = goal?.getBoundingClientRect();
   if (!goal || !to?.width || calm()) return;
   const x = to.left + to.width / 2 - from.left - from.width / 2, y = to.top + to.height / 2 - from.bottom;
@@ -106,8 +108,8 @@ export default function PackMall({ books, onSee }: { books: SetBook[]; onSee: (i
 }
 
 /** In the bar: how many are to be paid for, and what they come to. Gimmighoul sits in its chest of coins. */
-export function CheckoutButton({ sets, always, onOpen }: { sets: SetFace[]; /** Also with nothing in it. */ always: boolean; onOpen: () => void }) {
+export function CheckoutButton({ sets, always, low, away, onOpen }: { sets: SetFace[]; /** Also with nothing in it. */ always: boolean; /** The second one, on phones, over the bar at the bottom. */ low?: boolean; /** Something else is open. */ away?: boolean; onOpen: () => void }) {
   const wanted = useCart(), n = inBag(wanted), sum = bySet(wanted).reduce((all, { set, packs }) => all + packs.reduce((n, p) => { const s = sets.find((x) => x.id === set); return n + ((isBox(p) ? s?.boxes?.find((b) => b.id === p)?.price : s?.price) ?? 0); }, 0), 0);
   // eslint-disable-next-line @next/next/no-img-element
-  return always || n > 0 ? <button data-bag className={styles.bag} onClick={() => { playBook("menu"); onOpen(); }} title="Checkout" aria-label={`Checkout, ${inWords(wanted, (id) => sets.some((s) => s.id === id && s.series === "tk"))}${sum ? `, ${shortly({ price: sum })}` : ""}`}><img src={iconOf(999)} alt="" draggable={false} /><span>Checkout</span>{sum > 0 && <b key={sum}>{shortly({ price: sum })}</b>}{n > 0 && <small>{n.toLocaleString("en-US")}</small>}</button> : null;
+  return always || n > 0 ? <button data-bag data-low={low || undefined} data-away={away || undefined} className={styles.bag} onClick={() => { playBook("menu"); onOpen(); }} title="Checkout" aria-label={`Checkout, ${inWords(wanted, (id) => sets.some((s) => s.id === id && s.series === "tk"))}${sum ? `, ${shortly({ price: sum })}` : ""}`}><img src={iconOf(999)} alt="" draggable={false} /><span>Checkout</span>{sum > 0 && <b key={sum}>{shortly({ price: sum })}</b>}{n > 0 && <small>{n.toLocaleString("en-US")}</small>}</button> : null;
 }

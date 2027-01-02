@@ -2,6 +2,7 @@
 
 // Getting about on the shelves. Shared by the Pokédex and the Trainers page.
 import { flushSync } from "react-dom";
+import { OPENS, playMode } from "@/lib/playMode";
 import { goOff } from "./leave";
 import { morphShelf } from "./morphShelf";
 import { turnShelf } from "./turnShelf";
@@ -43,7 +44,7 @@ export const VIEWS = ["covers", "spines", "list", "icons"] as const;
 export type ShelfView = (typeof VIEWS)[number] | "shop";
 export interface ViewStore { views: readonly ShelfView[]; subscribe: (listener: () => void) => () => void; get: () => ShelfView; first: () => ShelfView; set: (view: ShelfView) => void }
 /** One of a few words, kept on this computer. */
-export const wordStore = <T extends string>(key: string, views: readonly T[], first: T) => {
+export const wordStore = <T extends string>(key: string, views: readonly T[], first: T, /** What it is as long as nobody chose one. */ unset: () => T = () => first) => {
   let now: T | undefined;
   const listeners = new Set<() => void>();
   return {
@@ -51,7 +52,7 @@ export const wordStore = <T extends string>(key: string, views: readonly T[], fi
     subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
     get: () => {
       if (now === undefined) try { now = views.find((v) => v === localStorage.getItem(key)); } catch { /* private browsing */ }
-      return now ??= first;
+      return now ??= unset();
     },
     first: () => first,
     set: (view: T) => {
@@ -61,10 +62,11 @@ export const wordStore = <T extends string>(key: string, views: readonly T[], fi
     },
   };
 };
-const viewStore: (key: string, views: readonly ShelfView[], first: ShelfView) => ViewStore = wordStore;
+const viewStore: (key: string, views: readonly ShelfView[], first: ShelfView, unset?: () => ShelfView) => ViewStore = wordStore;
 export const shelfView = viewStore("snomnom-shelf-view", VIEWS, "covers");
 /** The sets of cards: the packs with their best cards, or each as a book, or the packs alone, to buy. */
-export const tcgView = viewStore("snomnom-tcg-view", ["list", "shop", "covers", "spines"], "list");
+export const tcgView = viewStore("snomnom-tcg-view", ["list", "shop", "covers", "spines"], "list", () => { const play = playMode.chosen(); return play ? OPENS[play] : "list"; });
+playMode.follow((play) => tcgView.set(OPENS[play]));
 
 /** Shows the shelf another way, staying at the same book. */
 export function showAs(room: HTMLElement, view: ShelfView, store = shelfView) {

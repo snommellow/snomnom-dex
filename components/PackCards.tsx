@@ -1,6 +1,6 @@
 "use client";
 
-import { Maximize2, Minimize2 } from "lucide-react";
+import { Info, LayoutGrid, Maximize2, Minimize2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { autoBinder, goesIn } from "@/lib/autoBinder";
@@ -19,10 +19,14 @@ import Prize from "./Prize";
 import { SleeveIcon, useBinder } from "./Owned";
 import { ownedOf, Small } from "./TcgParts";
 import { litOf } from "./holo";
-import Tilt, { type Pass } from "./Tilt";
+import Tilt, { TIP, type Pass, type Tip } from "./Tilt";
 import styles from "./TcgPack.module.css";
 
 export const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** A finger that stays so long neither taps nor throws. */
+const STAYS = 240;
+/** So soon after a tap a second one makes it a double one, and the card goes into a sleeve. Meanwhile it is on its way off already, so nobody waits for anything. */
+const TWICE = 210;
 /** How hard one throws without a swipe. */
 const flick = () => .8 + Math.random();
 /** The sharp one, with the small one until it is there. */
@@ -70,9 +74,6 @@ export interface Choice { of: (i: number) => boolean | undefined; set: (i: numbe
 /** A good one gets its sleeve by itself, unless one took it out. */
 const wants = (c: ShownCard, chosen: boolean | undefined, owned: boolean) => chosen ?? (tierOf(c.rare) > 0 && !owned && goesIn(autoBinder.get(), c.rare));
 
-/** What a key says, and the same in short where four of them stand in a row. */
-const Says = ({ long, short }: { long: string; short: string }) => <><span data-long>{long}</span><span data-short aria-hidden>{short}</span></>;
-
 export function PackPile({ bare, onBare, choice, isNew, cards, onFilm, onScene, onDone, onLay, onThrow, onKeep, onBack, onInfo, onLook, children }: { /** Only the cards, without the keys. */ bare: boolean; onBare: () => void; choice: Choice; /** It never came before. */ isNew: (i: number) => boolean; cards: ShownCard[]; /** So many come up from the floor again, and these from the pile of sleeves. */ onBack: (many: number, sleeved: number[]) => void; /** All there is to know about it. */ onInfo: (card: ShownCard, from: HTMLElement) => void; /** Onto the floor. */ onThrow: (all: Thrown[]) => void; /** Into a sleeve. */ onKeep: (all: Thrown[]) => void; /** At the floor, or up again. */ onLook: (down: boolean) => void; onFilm: ShowFilm; /** After another pack: its cards slide in. */ next?: boolean; /** What the room looks like now. */ onScene: (card: ShownCard, up: boolean) => void; onDone: () => void; /** Lays them all out instead; so many were seen already, and so many of them lie on the floor. */ onLay: (seen: number, thrown: number) => void; children?: ReactNode }) {
   const pile = useRef<HTMLDivElement>(null), grip = useRef<{ x: number; y: number; t: number; moved: boolean; /** Held at its top, 1, or at its foot, -1: it swings from there. */ hold: number } | null>(null);
   // `turned` are those that were turned over, `far` is how far one has been: up to there one can go back and forth.
@@ -97,9 +98,26 @@ export function PackPile({ bare, onBare, choice, isNew, cards, onFilm, onScene, 
   useEffect(() => { if (soon) litOf(soon).catch(() => {}); }, [soon]);
   const topCard = () => pile.current!.querySelector<HTMLElement>("[data-top]")!;
 
+  /** A finger that stays on the pile tips it, as the mouse does by being over it. */
+  const tips = useRef<{ timer?: ReturnType<typeof setTimeout>; on: boolean }>({ on: false });
+  const tip = (at: Tip | null) => pile.current?.querySelector("[data-top] [data-tilt]")?.dispatchEvent(new CustomEvent(TIP, { detail: at }));
+  const letGo = () => { const t = tips.current, was = t.on; clearTimeout(t.timer); t.on = false; if (was) tip(null); return was; };
+  useEffect(() => { const t = tips.current; return () => clearTimeout(t.timer); }, []);
+
+  const taps = useRef<{ timer?: ReturnType<typeof setTimeout>; off?: Animation; /** The finger that is down is the second one. */ second: boolean; /** When it was turned over. */ turned: number }>({ second: false, turned: 0 });
+  useEffect(() => { const t = taps.current; return () => clearTimeout(t.timer); }, []);
+  /** It was no single tap: it comes back from where it was going. */
+  const unTap = () => { const t = taps.current, was = t.timer !== undefined; clearTimeout(t.timer); t.timer = undefined; const a = t.off; t.off = undefined; if (a) { a.updatePlaybackRate(-2); a.play(); a.finished.then(() => a.cancel(), () => {}); } return was; };
+  const tap = (x: number, y: number) => {
+    const t = taps.current, card = topCard(), side = x < 0 ? -1 : 1, w = card.offsetWidth, to = `translate(${side * w * .13}px, ${y * w * .05}px) rotate(${side * 3}deg)`;
+    if (!still()) t.off = card.animate([{ transform: "none" }, { transform: to }], { duration: TWICE, easing: "cubic-bezier(.5, 0, .9, .7)", fill: "forwards" });
+    t.timer = setTimeout(() => { if (t.off) card.style.transform = to; t.off?.cancel(); t.off = undefined; t.timer = undefined; step(x || 1, y * .7); }, TWICE);
+  };
+
   /** Off to one side, or into a sleeve, and on to the next one or to another further on. */
   const toss = (dx: number, dy: number, speed = flick(), keep: boolean = wants(top, choice.of(at), inBinder), to = at + 1) => {
     if (over.current) return;
+    letGo(); clearTimeout(taps.current.timer); taps.current.timer = undefined;
     const card = topCard(), { offsetWidth, offsetHeight } = pile.current!, { left, top: high } = pile.current!.getBoundingClientRect(), box = new DOMRect(left, high, offsetWidth, offsetHeight), side = dx < 0 ? -1 : 1;
     // One worth keeping gets a sleeve, all others on the floor. One that is in there already just makes way.
     const stays = !keep && tier > 0 && inBinder;
@@ -132,6 +150,7 @@ export function PackPile({ bare, onBare, choice, isNew, cards, onFilm, onScene, 
   /** To any card: back to one seen before, or on, but never past one that is still to be turned over. */
   const jump = (to: number) => {
     if (over.current || waiting.current || to === at || !cards[to]) return;
+    letGo(); unTap();
     pile.current!.focus({ preventScroll: true });
     if (to > at) {
       if (!up) return step();
@@ -155,11 +174,13 @@ export function PackPile({ bare, onBare, choice, isNew, cards, onFilm, onScene, 
     if (up) return toss(dx, dy);
     if (waiting.current) return;
     waiting.current = true;
+    letGo();
     onFilm(top, () => pile.current, (lands) => {
       waiting.current = false;
       if (!pile.current) return;
       if (lands) setLanded((l) => new Set([...l, at]));
       setTurned((t) => new Set([...t, at]));
+      taps.current.turned = performance.now();
       onScene(top, true);
       if (!lands) playBook("cardTurn", turnAt(tier));
       playBook(`reveal${Math.max(1, tier)}` as "reveal1", lands ? LANDS : tier > 1 ? 470 : 300);
@@ -167,28 +188,56 @@ export function PackPile({ bare, onBare, choice, isNew, cards, onFilm, onScene, 
   };
   const back = () => { const card = topCard(), was = card.style.transform; delete pile.current!.dataset.drag; if (was) { card.animate([{ transform: was }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.2, .9, .3, 1.3)" }); card.style.transform = ""; playBook("cardLand"); } };
   const dragging = {
-    onPointerDown: (e: PointerEvent) => { const box = pile.current!.getBoundingClientRect(); grip.current = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: false, hold: Math.max(-1, Math.min(1, 1 - (2 * (e.clientY - box.top)) / box.height)) }; },
+    onPointerDown: (e: PointerEvent) => {
+      if (!e.isPrimary) return;
+      taps.current.second = unTap();
+      if (e.pointerType !== "mouse" && !over.current && !waiting.current) {
+        const t = tips.current, at = { clientX: e.clientX, clientY: e.clientY };
+        clearTimeout(t.timer);
+        t.timer = setTimeout(() => { t.on = true; grip.current = null; navigator.vibrate?.(8); tip(at); }, STAYS);
+      }
+      const box = pile.current!.getBoundingClientRect(); grip.current = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: false, hold: Math.max(-1, Math.min(1, 1 - (2 * (e.clientY - box.top)) / box.height)) };
+    },
     onPointerMove: (e: PointerEvent) => {
       const g = grip.current;
-      if (!g || !up) return;
+      if (tips.current.on) {
+        // Not further than the mouse could go.
+        const box = e.currentTarget.getBoundingClientRect(), within = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+        tip({ clientX: within(e.clientX, box.left, box.right), clientY: within(e.clientY, box.top, box.bottom) });
+        return;
+      }
+      if (!g) return;
+      if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > 7) clearTimeout(tips.current.timer);
+      if (!up) return;
       const dx = e.clientX - g.x, dy = e.clientY - g.y;
       if (!g.moved && Math.hypot(dx, dy) > 7) { g.moved = true; pile.current!.dataset.drag = ""; e.currentTarget.setPointerCapture(e.pointerId); }
       if (g.moved) topCard().style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.max(-16, Math.min(16, dx * 0.05 * g.hold))}deg)`;
     },
     onPointerUp: (e: PointerEvent) => {
+      // Held, it is not sent off.
+      if (letGo()) return;
       const g = grip.current, dx = g ? e.clientX - g.x : 0, dy = g ? e.clientY - g.y : 0, far = Math.hypot(dx, dy);
       grip.current = null;
       if (!g) return;
       if (!g.moved) {
         // A tap sends it off to the side one points at.
         const { left, top: high, width, height } = pile.current!.getBoundingClientRect(), x = (e.clientX - left) / width - 0.5, y = (e.clientY - high) / height - 0.5;
-        return step(x || 1, y * 0.7);
+        if (!up) return step(x || 1, y * 0.7);
+        // The second tap on one that was just turned over doesn't send it away.
+        if (e.timeStamp - taps.current.turned < 320) return;
+        if (taps.current.second) { taps.current.second = false; return toss(0, 0, 0, inBinder && !sleeved ? undefined : true); }
+        return tap(x, y);
       }
+      // Drawn down, one looks at the pile, if there is one. The card stays in the hand.
+      if (e.pointerType === "touch" && dy > 46 && dy > Math.abs(dx) * 1.5) { back(); onLook(true); return; }
       if (far > 95 || (far > 30 && far / Math.max(1, e.timeStamp - g.t) > 0.5)) return toss(dx, dy, far / Math.max(1, e.timeStamp - g.t));
       back();
     },
-    onPointerCancel: () => { grip.current = null; back(); },
+    onPointerCancel: () => { if (letGo()) return; grip.current = null; back(); },
+    // A phone would offer to save the picture.
+    onContextMenu: (e: React.MouseEvent) => { if (grip.current || tips.current.on) e.preventDefault(); },
   };
+  const keeps = sleeved ? "In a sleeve: take it out" : inBinder ? "In my binder: take it out" : "Put in a sleeve";
   return (
     <>
       <div
@@ -205,7 +254,7 @@ export function PackPile({ bare, onBare, choice, isNew, cards, onFilm, onScene, 
       <div className={styles.walk} data-walk>
         <ol className={styles.steps} aria-label={`Card ${at + 1} of ${cards.length}`}>{cards.map((c, i) => { const known = i <= far && faceUp(i); return <li key={i} data-now={i === at || undefined} data-tier={known ? tierOf(c.rare) || undefined : undefined} data-done={i < far || undefined}><button onClick={() => jump(i)} aria-current={i === at || undefined} aria-label={known ? c.name : `Card ${i + 1}`}><i key={known ? "face" : "back"} data-face={known || undefined} style={{ backgroundImage: `${known && c.thumb ? `url("${c.thumb}"), ` : ""}url("${BACK}")` }} /></button></li>; })}</ol>
       </div>
-      <div className={styles.skips} data-skips><button className={styles.skip} disabled={!up} onClick={() => onInfo(sleeved ? { ...top, sleeved } : top, topCard())} aria-label="Card info"><Says long="Card info" short="Info" /></button><button className={styles.skip} disabled={!up} data-kept={sleeved || inBinder || undefined} aria-pressed={sleeved || inBinder} onClick={() => { if (sleeved) { choice.set(at, false); playBook("unpocket"); } else if (inBinder) { binder.toggle(ownedOf(top)); playBook("unpocket"); } else toss(0, 0, 0, true); }}>{sleeved ? <><SleeveIcon size={24} /><Says long="In a sleeve" short="Sleeved" /></> : inBinder ? <><SleeveIcon size={24} /><Says long="In my binder" short="Binder" /></> : <Says long="Put in a sleeve" short="Sleeve" />}</button><button className={styles.skip} onClick={() => { if (!over.current) onLay(Math.max(far, at) + (faceUp(Math.max(far, at)) ? 1 : 0), onFloor()); }} aria-label="Show all cards"><Says long="Show all cards" short="See all" /></button>{children}<button className={`${styles.skip} ${styles.only}`} data-only aria-pressed={bare} onClick={onBare} aria-label={bare ? "Show the buttons" : "Only the cards"} title={bare ? "Show the buttons" : "Only the cards"}>{bare ? <Minimize2 size={21} strokeWidth={2.6} aria-hidden /> : <Maximize2 size={21} strokeWidth={2.6} aria-hidden />}</button></div>
+      <div className={styles.skips} data-skips><button className={`${styles.skip} ${styles.fast}`} disabled={!up} onClick={() => { unTap(); onInfo(sleeved ? { ...top, sleeved } : top, topCard()); }} aria-label="Card info" title="Card info"><Info size={25} strokeWidth={2.6} aria-hidden /></button><button className={`${styles.skip} ${styles.fast}`} onClick={() => { if (!over.current) onLay(Math.max(far, at) + (faceUp(Math.max(far, at)) ? 1 : 0), onFloor()); }} aria-label="Show all cards" title="Show all cards"><LayoutGrid size={23} strokeWidth={2.6} aria-hidden /></button><button className={`${styles.skip} ${styles.fast} ${styles.keep}`} disabled={!up} data-kept={sleeved || inBinder || undefined} aria-pressed={sleeved || inBinder} onClick={() => { if (sleeved) { choice.set(at, false); playBook("unpocket"); } else if (inBinder) { binder.toggle(ownedOf(top)); playBook("unpocket"); } else toss(0, 0, 0, true); }} aria-label={keeps} title={keeps}><SleeveIcon size={27} /></button>{children}<button className={`${styles.skip} ${styles.only}`} data-only aria-pressed={bare} onClick={onBare} aria-label={bare ? "Show the buttons" : "Only the cards"} title={bare ? "Show the buttons" : "Only the cards"}>{bare ? <Minimize2 size={21} strokeWidth={2.6} aria-hidden /> : <Maximize2 size={21} strokeWidth={2.6} aria-hidden />}</button></div>
     </>
   );
 }
@@ -250,7 +299,7 @@ export function PackSpread({ choice, isNew, cards, seen, last, onFilm, onScene, 
             <li key={i} style={{ "--i": i, "--lean": ((i * 53) % 7) - 3 } as CSSProperties}>
               <button onClick={() => (up ? main() : turn(i))} aria-label={up ? c.name : "Turn this card"} title={up ? c.name : undefined}><Turning card={c} up={up} landed={landed.has(i)} nth={i} />{choice.of(i) && <Plastic />}</button>
               {up && isNew(i) && <b className={styles.fresh}>New</b>}
-              {up && <Prize card={c} after={landed.has(i) ? LANDS + 90 : isHit(c.rare) ? (tierOf(c.rare) > 1 ? 620 : 420) : 500 + i * 60} quiet={!isHit(c.rare)} />}
+              {up && <Prize card={c} after={landed.has(i) ? LANDS + 90 : isHit(c.rare) ? (tierOf(c.rare) > 1 ? 620 : 420) : 500 + i * 60} quiet={!isHit(c.rare)} among />}
             </li>
           );
         })}

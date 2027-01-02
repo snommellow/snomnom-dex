@@ -15,10 +15,12 @@ const SPARKS = [[62, -20, 34], [36, -30, 22], [78, -36, 18], [50, -46, 15], [18,
 /** How far down it is torn. A box, or a pack in a wrapper of its own shape, doesn't fill the frame to the top. */
 const lineOf = (set: SetFace) => { const wide = set.looks?.[0]?.wide, top = wide ? Math.max(0, 1 - 1.06 / wide / 1.8) : 0; return top + 0.082 * (1 - top); };
 
-/** With several, one is torn right after the other: so many milliseconds lie between two of them. All of it is over before the cards of the first are out. */
-export const tearGap = (packs: number) => Math.min(40, 160 / Math.max(1, packs - 1));
+/** With several, one is torn right after the other, so that each is seen and heard by itself: so many milliseconds lie between two of them. However many there are, it never takes long. */
+export const tearGap = (packs: number) => Math.min(130, 760 / Math.max(1, packs - 1));
+/** So long the first one waits with its cards: until the last is torn. */
+export const tearHold = (packs: number) => (packs - 1) * tearGap(packs);
 /** What one hears of those behind: a tear for each, as its strip comes off, as far as one can still tell them apart. */
-export const tearRest = (packs: number) => { for (let i = 1, last = -99; i < packs; i++) { const at = i * tearGap(packs); if (at - last < 68) continue; last = at; playBook("tearNext", Math.max(0, at + 75 - TOUCH.tearNext * 1000)); } };
+export const tearRest = (packs: number) => { for (let i = 1, last = -99; i < packs; i++) { const at = i * tearGap(packs); if (at - last < 62) continue; last = at; playBook("tearNext", Math.max(0, at + 75 - TOUCH.tearNext * 1000)); } };
 
 /** One of those behind the first: it is torn along with it, and its strip comes off a moment later. */
 export const PackBehind = ({ set, nth, of }: { set: SetFace; nth: number; of: number }) => (

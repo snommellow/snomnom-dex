@@ -154,7 +154,7 @@ export default function TrainersClient({ trainers }: { trainers: ShelfTrainer[] 
             )}
           </div>
         </div>
-        <nav className={shelf.rail} ref={railRef} aria-label="Regions">
+        <nav data-swipe className={shelf.rail} ref={railRef} aria-label="Regions">
           {TRAINER_SHELVES.map((s) => {
             const face = s.hosts.map(find).find((t) => t?.art);
             return (

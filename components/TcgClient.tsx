@@ -96,7 +96,14 @@ export default function TcgClient({ world, series, sets: today, forms, day }: { 
 
   // After a pull one can look where a card went.
   useEffect(() => {
-    const go = (e: Event) => { e.preventDefault(); within.current?.open((e as CustomEvent<Inside>).detail); };
+    const go = (e: Event) => {
+      e.preventDefault();
+      const of = (e as CustomEvent<Inside>).detail;
+      if (!("main" in of)) return within.current?.open(of);
+      // All that lies over the page goes, and it starts at its beginning, or is as one left it.
+      setOpen(null); setInside(false); setShowPulls(false); setGifts(false);
+      if (!of.stay) { setQuery(""); scrollTo({ top: 0, behavior: "instant" }); }
+    };
     addEventListener(INSIDE, go);
     return () => removeEventListener(INSIDE, go);
   }, []);
@@ -172,6 +179,7 @@ export default function TcgClient({ world, series, sets: today, forms, day }: { 
           nearby={[row[at - 1], row[at + 1]]} shop={open.shop} gift={open.gift} onShop={(id, swap) => openShop(id, true, swap)} onGoTo={(item, swap, part) => setOpen({ item, swap, part })}
         />
       )}
+      {view === "shop" && !picking && <CheckoutButton sets={sets} always low away={!!open} onOpen={() => setInside("pay")} />}
       <ModeStart />
       <InsideHost ref={within} begun={begun} series={series} sets={sets} day={day} forms={forms} world={world} />
       {inside && <PackBag first={inside} sets={sets} books={books} world={world} forms={forms} every={index} onInfo={take} onInside={(of, book) => within.current?.open(of, book)} begun={begun} onBook={(item) => setOpen({ item })} onClose={() => setInside(false)} />}
@@ -201,7 +209,7 @@ function Rail({ shelves, now, onNow: setNow }: { shelves: SeriesShelf[]; now: st
     if (tab) rail.scrollTo({ left: tab.offsetLeft - rail.offsetLeft - (rail.clientWidth - tab.clientWidth) / 2, behavior: "smooth" });
   }, [now]);
   return (
-    <nav ref={ref} className={`${shelf.rail} ${styles.rail}`} aria-label="Series">
+    <nav data-swipe ref={ref} className={`${shelf.rail} ${styles.rail}`} aria-label="Series">
       {shelves.map(({ s, color, own }) => (
         <button key={s.id} aria-current={s.id === now || undefined} style={{ "--r": color } as CSSProperties} onClick={() => {
           const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;

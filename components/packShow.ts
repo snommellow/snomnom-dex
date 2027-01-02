@@ -12,6 +12,8 @@ import type { ShownCard } from "@/lib/tcgSets";
 const SPEED = { spread: 560, each: 6, rise: 430, after: 150, home: 520, gather: 460, drop: 420, open: 1050, pocket: 560, turn: 360 };
 /** The best one's arrival, by how rare it is: how long it waits face down, how long it is shown, and how large (1 is its size on the page). */
 const ARRIVAL = [{ wait: 90, show: 300, size: 1.12 }, { wait: 220, show: 480, size: 1.24 }, { wait: 300, show: 600, size: 1.3 }, { wait: 520, show: 1050, size: 1.4 }];
+/** What is sped up is over in so long. */
+const FAST = 820;
 /** What a binder takes at most, and the pockets on two pages of it. */
 const MOST = 5500, WIDE = 1.46, PAGE = 9, SPREAD = PAGE * 2;
 /** The pull box: how wide and how tall it is drawn, and how much of that its front covers. */
@@ -49,7 +51,7 @@ export interface Show {
   /** They lie as they should, now that one more or one fewer is kept. */ lay: () => void;
   putAway: () => void;
   /** One of the best five is taken in the hand, or let go of. */ hold: (key: string, on: boolean) => void;
-  /** Hurries what is going on. False when nothing is. */ skip: () => boolean;
+  /** All that is going on runs on to its end in about a second. False when nothing is. */ skip: () => boolean;
   hover: (x: number, y: number) => void; leave: () => void; /** The one under the hand. */ at: () => ShowCard | undefined;
   /** The large binder is leafed through. */ leaf: (way: 1 | -1) => void;
   resize: () => void; end: () => void;
@@ -62,16 +64,41 @@ const make = (cls: string, html = "") => { const el = document.createElement("di
 export function startShow(it: Shown, told: Told, styles: Record<string, string>): Show {
   const { table, stage, band, touch, ball, root } = it, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let over = false, hurry = false, phase: Phase = "deal", under = -1;
-  const waiting = new Set<() => void>(), extra: HTMLElement[] = [];
+  const waiting = new Map<() => void, () => void>(), extra: HTMLElement[] = [];
   const cards: Going[] = told.cards.map((c, i) => ({ ...c, el: it.els[i], role: c.under ? "under" : "rest", base: 1 }));
   const top = cards.filter((c) => c.place >= 0).sort((a, b) => a.place - b.place);
-  /** Waits, or not at all while it is being skipped. */
-  const sleep = (ms: number) => new Promise<void>((done) => { if (hurry || calm || over) return done(); const f = () => { clearTimeout(t); waiting.delete(f); done(); }, t = setTimeout(f, ms); waiting.add(f); });
-  const stop = () => { hurry = true; [...waiting].forEach((f) => f()); };
+  /** How many times as fast as usual it goes, and when it would be over at the usual speed. */
+  let rate = 1, due = 0, pump = 0;
+  const expect = (ms: number) => { due = performance.now() + ms; };
+  /** Waits, or not at all once it has to be over at once. */
+  const sleep = (ms: number) => new Promise<void>((done) => {
+    if (hurry || calm || over) return done();
+    const until = performance.now() + ms, f = () => { clearTimeout(t); waiting.delete(f); done(); };
+    let t = setTimeout(f, ms / rate);
+    waiting.set(f, () => { clearTimeout(t); t = setTimeout(f, Math.max(0, until - performance.now()) / rate); });
+  });
+  const stop = () => { hurry = true; [...waiting.keys()].forEach((f) => f()); };
+  /** Nothing is left out: it only goes as much faster as it takes for the rest to be over in a second, however much that is. */
+  const speedUp = () => {
+    if (rate > 1 || hurry || calm) return;
+    const began = performance.now();
+    rate = Math.max(2.5, Math.min(26, (due - began) / FAST)); hushLater();
+    waiting.forEach((again) => again());
+    const each = (now: number) => {
+      if (over || rate === 1) return;
+      // More to do than was thought: a little faster still.
+      if (now - began > FAST) rate = Math.min(60, rate * 1.04);
+      for (const a of root.getAnimations({ subtree: true })) if (a.playState !== "finished" && a.effect?.getComputedTiming().iterations !== Infinity && a.playbackRate !== rate) a.updatePlaybackRate(rate);
+      pump = requestAnimationFrame(each);
+    };
+    each(began);
+  };
+  /** From here on one can do something again, and it all goes as usual. */
+  const settle = () => { hurry = false; rate = 1; cancelAnimationFrame(pump); };
   const say = (p: Phase) => { phase = p; told.phase(p); };
   /** Never the same sound twice at once. */
   let heard = -1000;
-  const hear = (name: Parameters<typeof playBook>[0], gap = 60) => { const t = performance.now(); if (over || t - heard < gap) return; heard = t; playBook(name); };
+  const hear = (name: Parameters<typeof playBook>[0], gap = 60) => { if (rate > 1) gap = Math.max(gap, 110); const t = performance.now(); if (over || t - heard < gap) return; heard = t; playBook(name); };
   const finished = (a: Animation) => a.finished.then(() => {}, () => {});
 
   /** To where its middle is x, y and it is w wide. `lift`: how far it goes up on its way. */
@@ -88,6 +115,7 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
     const half = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - lift, w: ((from.w + to.w) / 2) * (lift ? 1.05 : 1), r: ((from.r ?? 0) + (to.r ?? 0)) / 2 + (lift ? 3 : 0) };
     const frames = lift ? [{ transform: css(from, base), easing: "cubic-bezier(.4, 0, .7, .75)" }, { transform: css(half, base), offset: .45, easing: "cubic-bezier(.25, .3, .2, 1)" }, { transform: css(to, base) }] : [{ transform: css(from, base) }, { transform: css(to, base) }];
     const going = (c.going = el.animate(frames, { duration: ms, delay, easing: lift ? "linear" : ease, fill: "backwards" }));
+    if (rate > 1) going.playbackRate = rate;
     return finished(going).then(() => { if (c.going === going) c.going = null; });
   }
 
@@ -161,7 +189,7 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
     // It waits there, and leans in a little.
     show(flip, [{ transform: "rotateY(-180deg)" }, { transform: "rotateY(-194deg) rotateX(3deg) scale(.97)" }], wait, { easing: "cubic-bezier(.3, 0, .4, 1)" });
     await sleep(wait); if (over) return;
-    playBook("cardTurn", (hurry ? 72 : 240) - Math.min(hurry ? 72 : 240, TOUCH.cardTurn * 1000));
+    { const turns = (hurry ? 72 : 240) / rate; playBook("cardTurn", turns - Math.min(turns, TOUCH.cardTurn * 1000)); }
     show(flip, [{ transform: "rotateY(-194deg) rotateX(3deg) scale(.97)", easing: "cubic-bezier(.5, 0, .75, .5)" }, { transform: "rotateY(-270deg) scale(1.05)", offset: .4, easing: "cubic-bezier(.2, .6, .25, 1)" }, { transform: "rotateY(-366deg) scale(1.03)", offset: .8 }, { transform: "rotateY(-360deg) scale(1)" }], 600, { easing: "linear" });
     await sleep(240); if (over) return;
     const full = c.tier > 0 ? 1 : .6;
@@ -180,9 +208,9 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
   /** The four beside it feel it land. */
   const nudge = () => { if (!calm && !hurry) for (const c of top.slice(1)) c.el.animate([{ translate: "0 0" }, { translate: `${c.place % 2 ? 7 : 11}px ${c.place > 2 ? 5 : -5}px`, offset: .28, easing: "cubic-bezier(.3, 0, .3, 1)" }, { translate: "0 0" }], { duration: 460, easing: "ease-out" }); };
 
-  const sum = startSum({ ...it.sum, root, whole: told.whole, dollars: told.dollars, write: told.write, wheel: styles.wheel, calm, hurried: () => hurry });
+  const sum = startSum({ ...it.sum, root, whole: told.whole, dollars: told.dollars, write: told.write, wheel: styles.wheel, calm, hurried: () => hurry, speed: () => rate });
   /** How long a move takes that is asked for now, and a card that touches down at its end, heard just then. */
-  const lasts = (ms: number) => (calm ? 0 : hurry ? Math.min(ms, 260) : ms);
+  const lasts = (ms: number) => (calm ? 0 : hurry ? Math.min(ms, 260) : ms / rate);
   const touches = (ms: number) => playBook("cardLand", Math.max(0, lasts(ms) - TOUCH.cardLand * 1000));
 
 
@@ -194,6 +222,8 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
     await Promise.race([Promise.all(row.flatMap((c) => [...c.el.querySelectorAll("img")].map((img) => img.decode().catch(() => {})))), new Promise((f) => setTimeout(f, 2500))]);
     if (over) return;
     root.dataset.ready = "";
+    const best = ARRIVAL[top[0].tier];
+    expect(430 + SPEED.spread + Math.min(700, n * SPEED.each) + 4 * SPEED.after + SPEED.rise + 1140 + best.wait + best.show + SPEED.home + 400);
     // The whole pile comes up, and is spread out in one sweep.
     playBook("pile");
     row.forEach((c, i) => void move(c, { ...c.at!, y: r.y - Math.min(i * .12, 16) }, 380, { ease: "cubic-bezier(.2, .8, .3, 1)" }));
@@ -226,13 +256,13 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
     await sleep(280); if (over) return;
     sum.finish();
     await sleep(120); if (over) return;
-    hurry = false; say("shown"); lay(200);
+    settle(); say("shown"); lay(200);
   }
 
   let pocketed = 0;
   /** A hundred cards fall faster than one can hear apart: a tap for every one that comes long enough after the last, each just as its card touches down, a little higher as the box fills, and a firm one for the very last. */
   function taps(first: Animation, many: number, gap: number) {
-    const { delay = 0, duration = 0 } = first.effect!.getTiming(), until = (i: number) => Number(first.startTime) + i * gap + delay + Number(duration) - Number(document.timeline.currentTime) - TOUCH.boxed * 1000, end = many - 1;
+    const { delay = 0, duration = 0 } = first.effect!.getTiming(), until = (i: number) => (Number(first.startTime) + i * gap + delay + Number(duration) - Number(document.timeline.currentTime)) / rate - TOUCH.boxed * 1000, end = many - 1;
     for (let i = 0, last = -1e3; i < end; i++) { const at = until(i); if (at - last < 58 || until(end) - at < 50) continue; last = at; playBook(`boxed${1 + Math.floor((4 * i) / many)}` as Boxed, Math.max(0, at)); }
     playBook("boxedLast", Math.max(0, until(end)));
   }
@@ -255,7 +285,9 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
     const page = (from: number) => { const leaf = make(styles.leaf); for (let i = from; i < from + PAGE; i++) { const p = document.createElement("span"), has = fill(i); p.className = styles.pocket; p.dataset.i = String(i); if (has) { p.append(has.img); p.dataset.key = has.key; p.title = has.name; } if (side === "mine" || has?.there) p.dataset.there = ""; leaf.append(p); } const no = document.createElement("p"); no.textContent = from < many ? String(from / PAGE + 1) : ""; leaf.dataset.side = (from / PAGE) % 2 ? "r" : "l"; leaf.append(no); return leaf; };
     /** How thick the pages lie on either side. */
     const thick = () => { el.style.setProperty("--l", String(last ? now / last : .5)); el.style.setProperty("--r", String(last ? 1 - now / last : .5)); };
-    let now = start; const soon: Record<number, HTMLElement[]> = {};
+    let now = start; const soon: Record<number, HTMLElement[]> = {}, made = new Map<number, HTMLElement>();
+    /** A page that was made ahead, or a new one. */
+    const leafAt = (from: number) => { const has = made.get(from); made.delete(from); return has ?? page(from); };
     el.dataset.side = side; right.dataset.half = "r"; left.dataset.half = "l";
     cover.append(...[...it.covers[side].children].map((c) => c.cloneNode(true)));
     right.append(board(), page(now * SPREAD + PAGE)); left.append(board(), page(now * SPREAD), cover); el.append(right, left, rings); thick();
@@ -276,12 +308,29 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
       },
       /** The pages next to these: their pictures are there by the time one turns to them. */
       ready: () => { for (const to of [now - 1, now + 1]) if (to >= 0 && to <= last) soon[to] ??= [page(to * SPREAD), page(to * SPREAD + PAGE)]; },
+      /** The next one they go to: made now, and its pictures unpacked, so that nothing has to wait for it while it turns. */
+      ahead: (to: number) => { if (to === now || calm) return; for (const from of [to * SPREAD, to * SPREAD + PAGE]) if (!made.has(from)) { const leaf = page(from); made.set(from, leaf); leaf.querySelectorAll("img").forEach((img) => { img.decode().catch(() => {}); }); } },
+      /** Through many pages at once, to `to`, in `ms` as one sees them: empty leaves fly over, one after the other, and the last one brings the real pages. */
+      riffle: async (to: number, leaves: number, ms: number) => {
+        const on = to > now, from = on ? right : left, other = on ? left : right, long = Math.min(ms, 240), blank = () => { const leaf = make(styles.leaf); for (let i = 0; i < PAGE; i++) { const p = document.createElement("span"); p.className = styles.pocket; leaf.append(p); } return leaf; };
+        now = to; made.clear(); hear("leaf", 90); thick();
+        hold(from).replaceWith(page(to * SPREAD + (on ? PAGE : 0)));
+        await Promise.all(Array.from({ length: leaves }, (_, i) => {
+          const leaf = make(styles.turning), front = blank(), back = blank();
+          leaf.dataset.way = on ? "on" : "back"; front.dataset.side = on ? "r" : "l"; back.dataset.side = on ? "l" : "r"; leaf.append(front, back); leaf.style.zIndex = String(5 + leaves - i); el.append(leaf);
+          // Those to come lie on top of each other; those that are over, the last one on top.
+          const delay = leaves > 1 ? ((ms - long) * i) / (leaves - 1) : 0, a = leaf.animate([{ transform: "rotateY(0)", zIndex: 5 + leaves - i }, { transform: `rotateY(${on ? -180 : 180}deg)`, zIndex: 6 + i }], { duration: long * rate, delay: delay * rate, easing: "cubic-bezier(.4, 0, .3, 1)", fill: "both" });
+          a.playbackRate = rate;
+          return finished(a).then(() => { if (i === leaves - 1) hold(other).replaceWith(page(to * SPREAD + (on ? 0 : PAGE))); });
+        }));
+        el.querySelectorAll(`:scope > .${styles.turning}`).forEach((x) => x.remove());
+      },
       /** The leaf goes over with what is on it: forwards, or back. */
       turn: async (to: number, ms: number) => {
-        const on = to > now, from = on ? right : left, other = on ? left : right, was = hold(from), lying = hold(other), next = page(to * SPREAD + (on ? 0 : PAGE)), leaf = make(styles.turning);
+        const on = to > now, from = on ? right : left, other = on ? left : right, was = hold(from), lying = hold(other), next = leafAt(to * SPREAD + (on ? 0 : PAGE)), leaf = make(styles.turning);
         now = to; thick();
         leaf.dataset.way = on ? "on" : "back";
-        was.replaceWith(page(to * SPREAD + (on ? PAGE : 0))); leaf.append(was, next); el.append(leaf); hear("leaf", 90);
+        was.replaceWith(leafAt(to * SPREAD + (on ? PAGE : 0))); leaf.append(was, next); el.append(leaf); hear("leaf", 90);
         if (!calm) await finished(leaf.animate([{ transform: "rotateY(0)" }, { transform: `rotateY(${on ? -180 : 180}deg)` }], { duration: hurry ? 160 : ms, easing: "cubic-bezier(.4, 0, .3, 1)", fill: "forwards" }));
         lying.replaceWith(next); leaf.remove();
       },
@@ -357,7 +406,7 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
   }
   async function putAway() {
     if (phase !== "shown") return;
-    sum.end(); letGo(); under = -1; for (const c of cards) delete c.el.dataset.over; told.over(null, 0, 0); touch.style.width = "0"; say("away");
+    sum.end(); letGo(); under = -1; for (const c of cards) delete c.el.dataset.over; told.over(null, 0, 0); touch.style.width = "0"; root.dataset.put = ""; say("away");
     const mine = cards.filter((c) => c.first && told.kept(c.key)), fresh = cards.filter((c) => c.fresh && !mine.includes(c)), news = cards.filter((c) => c.fresh), own = told.own(), pockets = new Map(own.flatMap((c, i) => (c ? [[told.keyOf(c.url), i] as const] : []))), inSet = new Map(told.pool.map((c, i) => [told.keyOf(c.url), i]));
     own.forEach((c) => { if (c) large.set(told.keyOf(c.url), c.url); });
     loose = cards.filter((c) => !mine.includes(c) && !c.fresh);
@@ -378,6 +427,7 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
     const wait = [...fresh, ...mine], left = b.x + (loose.length ? bw * 1.15 : 0), room = b.x + b.w - left - (mine.length && !narrow ? ow + 18 : 0), step = Math.min(r.w + 12, (room - r.w) / Math.max(1, wait.length - 1)), first = left + (room - r.w - step * (wait.length - 1)) / 2 + r.w / 2, waitY = narrow && mine.length ? foot - oh - 12 - r.tall / 2 : r.y;
     wait.forEach((c, i) => void move(c, { x: first + i * step, y: waitY, w: r.w, r: 0, z: 70 + i }, SPEED.pocket, { delay: Math.min(i * 25, 600), lift: c.place >= 0 ? 24 : 0 }));
     loose.forEach((c, i) => void move(c, { x: bx + ((i * 37) % 9) - 4, y: foot - bt * BOX.front - r.tall * .5 - Math.min(i * .15, 24), w: r.w, r: ((i * 53) % 7) - 3, z: 40 }, SPEED.gather, { delay: (i / loose.length) * 160 }));
+    { const long = (list: Going[], place: (c: Going) => number) => Math.min(MOST, list.length * (list.length > 25 ? 48 : list.length > 10 ? 90 : 190)) + new Set(list.map((c) => Math.floor(place(c) / SPREAD))).size * (SPEED.turn + SPEED.pocket); expect(SPEED.gather + 340 + 1300 + Math.max(long(news, setPlace), long(mine, ownPlace)) + SPEED.pocket); }
     await sleep(SPEED.gather + 220); if (over) return;
     const gap = Math.min(45, 900 / Math.max(1, loose.length)), falls = loose.map((c, i) => move(c, standing(i), SPEED.drop, { delay: i * gap, ease: "cubic-bezier(.5, 0, .6, 1)" }).then(() => { if (over) return; count("box"); }));
     const fall = loose[0]?.going; if (fall) void fall.ready.then((a) => { if (!over) taps(a, loose.length, hurry ? 0 : gap); }, () => {});
@@ -387,11 +437,18 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
     await Promise.all([books.set.open(table.clientHeight - s.y), books.mine?.open(oh + 60), ...falls]); if (over) return;
 
     /** One after another into the pages where they belong. */
-    const fill = async (book: Book, list: Going[], place: (c: Going) => number, each: (c: Going, pocket: HTMLElement) => Promise<unknown>) => {
+    const fill = async (book: Book, list: Going[], place: (c: Going) => number, each: (c: Going, pocket: HTMLElement | null, rush?: { to: Spot; ms: number; delay: number }) => Promise<unknown>) => {
       const turns = new Set(list.map((c) => Math.floor(place(c) / SPREAD))).size - 1, usual = list.length > 25 ? 48 : list.length > 10 ? 90 : 190, whole = list.length * usual + turns * (SPEED.turn + SPEED.pocket), pace = Math.min(1, MOST / Math.max(1, whole));
       let flying: Promise<unknown>[] = [];
-      for (const c of list) {
-        const spread = Math.floor(place(c) / SPREAD);
+      for (const [n, c] of list.entries()) {
+        const spread = Math.floor(place(c) / SPREAD), later = list.slice(n), pages = new Set(later.map((x) => Math.floor(place(x) / SPREAD)));
+        // Sped up, and there are pages to go: through all of them in one go, and each card to where its pocket is on the page.
+        if (rate > 1 && !hurry && !calm && pages.size > 1) {
+          const end = Math.floor(place(list.at(-1)!) / SPREAD), long = Math.min(560, 240 + pages.size * 60), spot = Array.from({ length: SPREAD }, (_, i) => { const b = boxOf(book.pocket(book.now() * SPREAD + i)!); return { x: b.x + b.w / 2, y: b.y + b.h / 2, w: b.w, r: 0, z: 330 }; });
+          await Promise.all([...flying, book.now() === end ? undefined : book.riffle(end, Math.min(9, pages.size), long), ...later.map((x, i) => each(x, null, { to: spot[place(x) % SPREAD], ms: 230, delay: ((long - 200) * i) / later.length }))]);
+          return;
+        }
+        const ahead = list.slice(n).find((x) => Math.floor(place(x) / SPREAD) !== spread); if (ahead) book.ahead(Math.floor(place(ahead) / SPREAD));
         if (spread !== book.now()) { await Promise.all(flying); if (over) return; flying = []; await book.turn(spread, SPEED.turn * Math.max(.6, pace)); if (over) return; }
         const p = book.pocket(place(c)); if (p) flying.push(each(c, p));
         await sleep(usual * pace); if (over) return;
@@ -399,9 +456,10 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
       await Promise.all(flying);
     };
     const quick = Math.max(.6, Math.min(1, 40 / wait.length));
-    const fly = async (c: Going, p: HTMLElement, land: () => void) => {
-      const to = boxOf(p);
+    const fly = async (c: Going, p: HTMLElement | null, land: () => void, rush?: { to: Spot; ms: number; delay: number }) => {
       hear("cardUp", 95);
+      if (!p) { if (rush) await move(c, rush.to, rush.ms * rate, { delay: rush.delay * rate, lift: 24 }); if (over) return; hear("pocket", 110); land(); c.el.style.visibility = "hidden"; return; }
+      const to = boxOf(p);
       const arrives = performance.now() + lasts(SPEED.pocket * quick);
       if (arrives - pocketed > 95) { pocketed = arrives; playBook("pocket", Math.max(0, arrives - performance.now() - TOUCH.pocket * 1000)); }
       await move(c, { x: to.x + to.w / 2, y: to.y + to.h / 2, w: to.w, r: 0, z: 330 }, SPEED.pocket * quick, { lift: 30 }); if (over) return;
@@ -412,15 +470,15 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
     // One that goes into one's own has to be there before it counts for the set.
     const arrived = new Map(mine.map((c) => { let done = () => {}; const there = new Promise<void>((f) => { done = f; }); return [c.key, { there, done }] as const; }));
     await Promise.all([
-      books.mine && fill(books.mine, mine, ownPlace, async (c, p) => {
+      books.mine && fill(books.mine, mine, ownPlace, async (c, p, rush) => {
         // The pocket is its sleeve: the one it came in slips off as it goes in.
         void sleep(SPEED.pocket * .6).then(() => { c.el.dataset.bare = ""; });
-        await fly(c, p, () => { coming.delete(c.key); count("mine"); const img = picture(c.card.thumb, c.card.url); img.className = styles.here; p.replaceChildren(img); p.dataset.key = c.key; p.title = c.card.name; });
+        await fly(c, p, () => { coming.delete(c.key); count("mine"); p ??= books.mine!.pocket(ownPlace(c)); if (!p) return; const img = picture(c.card.thumb, c.card.url); img.className = styles.here; p.replaceChildren(img); p.dataset.key = c.key; p.title = c.card.name; }, rush);
         arrived.get(c.key)!.done();
       }),
-      fill(books.set, news, setPlace, async (c, p) => {
+      fill(books.set, news, setPlace, async (c, p, rush) => {
         const own = arrived.get(c.key);
-        if (own) { await own.there; if (over) return; await appear(p); } else await fly(c, p, () => { p.dataset.there = ""; });
+        if (own) { await own.there; if (over) return; p ??= books.set!.pocket(setPlace(c)); if (p && !rush) await appear(p); else if (p) p.dataset.there = ""; } else await fly(c, p, () => { p ??= books.set!.pocket(setPlace(c)); if (p) p.dataset.there = ""; }, rush);
         landed.add(c.key);
       }),
     ]);
@@ -428,7 +486,7 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
     // The binders can be leafed through now, and the box opened.
     const doors: [Home, HTMLElement | undefined, string][] = [["box", loose.length ? it.box[1] : undefined, "Open the pull box"]];
     for (const [home, el, name] of doors) if (el) { const door = document.createElement("button"); door.className = styles.door; door.title = name; door.setAttribute("aria-label", name); door.onclick = () => told.visit(home); el.append(door); extra.push(door); }
-    hurry = false; playBook("star1"); say("done"); openUp();
+    settle(); playBook("star1"); say("done"); openUp();
   }
 
   void deal();
@@ -443,7 +501,7 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
     lay: () => { if (phase === "shown") lay(200); },
     hold: take,
     putAway: () => void putAway().then(() => { if (!over && phase === "done") resize(); }),
-    skip: () => { if (phase !== "deal" && phase !== "away") return false; stop(); return true; },
+    skip: () => { if (phase !== "deal" && phase !== "away") return false; speedUp(); return true; },
     hover: (x, y) => {
       if (phase !== "shown") return;
       const row = lying(); if (!row.length) return;
@@ -455,7 +513,7 @@ export function startShow(it: Shown, told: Told, styles: Record<string, string>)
     leaf: leafOn,
     resize,
     end: () => {
-      over = true; sum.end(); hushLater(); [...waiting].forEach((f) => f());
+      over = true; settle(); sum.end(); hushLater(); [...waiting.keys()].forEach((f) => f());
       for (const c of cards) { c.going?.cancel(); c.el.removeAttribute("style"); for (const k of ["up", "held", "near", "piled", "bare", "over"]) delete c.el.dataset[k]; c.el.querySelector("[data-flip]")?.getAnimations().forEach((a) => a.cancel()); }
       extra.forEach((el) => el.remove()); books = {};
       it.box.forEach((el) => delete el.dataset.on); for (const el of Object.values(it.labels)) { delete el.dataset.on; el.querySelector("b")!.textContent = "0"; }

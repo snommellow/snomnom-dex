@@ -39,7 +39,9 @@
 .out { transition: opacity .15s; animation: dim-in .2s .3s backwards; } .tray[data-leaving] .out { opacity: 0; } @keyframes dim-in { from { opacity: 0; } }
 .out:hover span { background: #ffd21f; scale: 1.08; } .tray li:not([data-on]) .out span { background: #ffd21f; }
 @media (max-width: 760px) {
-  .pile { --p: 54px; right: 18px; bottom: var(--b, 200px); } .pile > b { right: -10px; top: -11px; min-width: 26px; height: 26px; padding: 0 5px; font-size: 14.5px; }
+  /* Under the keys, beside the arrow: there it is in nobody's way, however long a price is. */
+  .pile { --p: 32px; right: 16px; bottom: 3px; } .pile::after { content: ""; position: absolute; inset: 0 -12px 0 -34px; }
+  .pile > b { right: calc(100% + 5px); top: 50%; translate: 0 -50%; min-width: 26px; height: 26px; padding: 0 5px; font-size: 14.5px; } :global(:is([data-dots="gba"], [data-dots="ds"])) .pile > b { height: 32px; line-height: .8; }
   .tray ul { --p: 72px; right: 0; max-width: 100vw; padding: 22px 18px; gap: 20px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .pile, .tray, .tray * { transition: none; animation: none; } }

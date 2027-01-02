@@ -64,7 +64,7 @@ export default function BinderClient({ world, series, sets: today, day, forms }:
           <button className={shelf.tool} title="Settings" aria-label="Settings" onClick={() => { playBook("menu"); setOptions(true); }}><Settings size={20} aria-hidden /></button>
           <MusicButton />
         </div><div>
-          <nav className={styles.kinds} aria-label="Your cards" style={{ "--at": TABS.indexOf(tab) } as CSSProperties}>
+          <nav data-swipe className={styles.kinds} aria-label="Your cards" style={{ "--at": TABS.indexOf(tab) } as CSSProperties}>
             <button aria-current={tab === "yours" ? "page" : undefined} onClick={() => show("yours")}><ItemPic of="mine" />Yours</button>
             <button aria-current={tab === "sets" ? "page" : undefined} onClick={() => show("sets")}><ItemPic of="sets" />Sets</button>
             <button aria-current={tab === "box" ? "page" : undefined} onClick={() => show("box")}><ItemPic of="packs" />Pull box{pulled > 0 && <small>{pulled.toLocaleString("en-US")}</small>}</button>

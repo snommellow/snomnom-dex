@@ -47,3 +47,33 @@
 .modes button:hover { background: #ffe88a; } .modes button[aria-pressed="true"] { background: var(--sun); }
 .modes p { min-height: 25px; font: 700 18px/1.35 var(--font-game); text-align: center; text-wrap: balance; text-shadow: 0 1px 0 var(--line), 0 0 10px rgb(10 14 40 / .7); }
 @media (max-width: 700px) { .modes p { min-height: 49px; } .modes button { min-width: 140px; } }
+
+/* What each of both has for itself. */
+.plays { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: min(100%, 900px); margin-bottom: 20px; }
+.play { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 5px solid var(--line); border-radius: 20px; background: #fff; color: var(--line); }
+.scene { position: relative; height: 128px; overflow: hidden; border-bottom: 5px solid var(--line); background: var(--p); }
+.scene > img:first-child { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scene > img:not(:first-child) { position: absolute; right: 16px; bottom: 4px; width: auto; height: 116px; object-fit: contain; filter: drop-shadow(0 5px 1px rgb(18 10 44 / .4)); }
+.scene h3 { position: absolute; left: 0; bottom: 0; padding: 10px 34px 10px 16px; background: var(--p); color: #fff; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 100%, 0 100%); font: 800 25px/1 var(--font-game); }
+/* The numbers and the question stand in the same place, so nothing moves when it asks. */
+.told { display: grid; flex: 1; padding: 8px 18px 4px; } .told > * { grid-area: 1 / 1; transition: opacity .16s; }
+.told dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 2px solid #e4e1ec; } .told dl div:last-child { border: 0; }
+.told dt { font: 500 17px/1 var(--font-game); } .told dd { font: 800 19px/1 var(--font-game); font-variant-numeric: tabular-nums; }
+.told p { align-self: center; overflow-wrap: anywhere; font: 600 17px/1.35 var(--font-game); text-wrap: pretty; } .told p b { display: block; margin-bottom: 6px; font: 800 21px/1.1 var(--font-game); }
+.told > [data-off] { opacity: 0; pointer-events: none; }
+.told ul { display: grid; gap: 5px; align-content: center; min-width: 0; margin: 0 -6px; }
+.told li button { display: flex; align-items: center; gap: 11px; width: 100%; height: 46px; padding: 0 12px 0 5px; border: 3px solid var(--line); border-radius: 10px; background: #f1eff8; text-align: left; transition: background .15s; }
+.told li b { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 6px; background: var(--p); color: #fff; font: 800 18px/1 var(--font-game); }
+.told li span { display: grid; gap: 3px; min-width: 0; font: 800 15.5px/1 var(--font-game); white-space: nowrap; }
+.told li small { overflow: hidden; font: 600 14px/1.1 var(--font-game); text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.told li button:disabled { background: #e3e0eb; color: #6b6880; } .told li button:disabled b { background: #9a96ab; }
+.told li button:active { translate: 0 1px; }
+.both { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; padding: 8px 14px 14px; }
+.both button { display: flex; align-items: center; justify-content: center; gap: 9px; height: 52px; border: 4px solid var(--line); border-radius: 11px; background: #fff; font: 800 18px/1 var(--font-game); white-space: nowrap; transition: background .15s, translate .1s; }
+.both button[data-main] { background: var(--sun); } .both button[data-bad] { background: #d8482f; color: #fff; }
+.both button:active { translate: 0 2px; } .both button:disabled { background: #d9d6e2; color: #6b6880; }
+@media (hover: hover) { .told li button:not(:disabled):hover { background: #ffe88a; } .both button:not(:disabled):hover { background: #ffe88a; } .both button[data-bad]:not(:disabled):hover { background: #b93620; } }
+@media (max-width: 700px) { .plays { grid-template-columns: 1fr; gap: 14px; } .scene { height: 104px; } .scene > img:not(:first-child) { height: 94px; } .both { gap: 8px; } .both button { gap: 7px; } }
+.main .told button:focus-visible, .main .both button:focus-visible { outline: 4px solid var(--p); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .told > *, .told li button, .both button { transition: none; } }
+@media (max-width: 370px) { .both { padding: 8px 10px 12px; } .both button { font-size: 16.5px; } .both button:nth-last-child(3) svg, .both button:nth-last-child(3) ~ button svg { display: none; } }
